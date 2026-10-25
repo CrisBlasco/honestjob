@@ -1,0 +1,23 @@
+# tecnico/ — Decisiones e implementación técnica
+
+**Objetivo:** reunir todo lo relativo a **cómo se construye** "Honor entre Ladrones" — arquitectura,
+stack, modelo de datos, máquina de estados, seguridad, notificaciones y, más adelante, el propio código.
+El **qué** del juego vive en `../ideation/`; aquí está el **cómo**.
+
+La **fuente de verdad de las decisiones** sigue siendo `../PENDIENTES-y-Decisiones.md` (raíz): las
+decisiones técnicas se registran allí (p. ej. §1 "Stack del MVP") y se desarrollan en detalle aquí.
+
+## Documentos
+
+| Documento | Qué contiene |
+|-----------|--------------|
+| `Convenciones-Desarrollo.md` | **Convenciones de desarrollo — LECTURA OBLIGATORIA antes de tocar código.** Coherencia entre sesiones/subagentes, idioma de nombres, estructura del repo, reglas de oro de seguridad, arquitectura, **testing y cobertura**, Git/CI, y la **Definición de HECHO**. |
+| `Traidores-Online-Diseno.md` | **Documento de diseño técnico.** Arquitectura y stack (§6.2 — todo Cloudflare), máquina de estados de la sala (§6.3), modelo de datos/entidades (§6.4), filtrado de info oculta (§6.6) y cuentas de usuario. (§1–5 describen el género genérico, bannereado; §6+ es lo vigente.) |
+
+## Stack (resumen — detalle en el doc de diseño §6.2)
+Todo **Cloudflare**: Pages (front React+TS+Tailwind, PWA) · Workers + **1 Durable Object por sala** ("El Perista", máquina de estados + autoridad) · **DO Alarms** para transiciones de fase · **D1 (SQLite)** para índice y Expediente · Web Push + email (Resend) · chat en vivo (WebSocket+Hibernation) en ajuste y conclave. Gestión por **Wrangler CLI** (operable por agente).
+
+## Reglas técnicas (ver `../CLAUDE.md`)
+- **Nombres descriptivos, NUNCA abreviaturas** (`R`, `U=m·T/N`, `c(s)`…): traducir a nombres completos (`puntuacionReconEquipo`, `umbralVisibilidadSisa`…).
+- **Los secretos nunca cruzan la red:** cada respuesta es la vista `serializeFor(jugador)` filtrada por rol; los campos ocultos (roles ajenos, sisa por jugador, coartadas, pregunta especial, vigía) no se serializan al cliente.
+- **La Bóveda se modela siempre por cuadrillas** (`{esperado, aportado, integrantes[]}`), aunque en el MVP haya una sola = toda la banda; nunca mostrar déficit de un grupo <2 personas.

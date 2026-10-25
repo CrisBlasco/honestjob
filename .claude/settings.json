@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"systemMessage\":\"📌 Recuerda: registra toda decisión en PENDIENTES-y-Decisiones.md §1 (fecha + porqué + docs afectados) y actualiza el CLAUDE.md si cambió una regla estable.\"}'"
+          }
+        ]
+      }
+    ]
+  }
+}

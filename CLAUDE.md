@@ -1,0 +1,150 @@
+# CLAUDE.md — Honor entre Ladrones
+
+**Honor entre Ladrones** es un juego web de **deducción social** (versión propia de *The Traitors* /
+"el pueblo duerme"), temática **heist**: una cuadrilla de ladrones da golpes cada noche por un
+**botín común**; unos **Codiciosos** ocultos **sisan** del botín y **delatan** a los **Honrados**. IP
+propia (no usar la marca "The Traitors").
+
+**Estado:** fin de la fase de **diseño** (el conceptual está cerrado; sin código aún). El diseño del juego vive en `ideation/`, las decisiones técnicas en `tecnico/`, y el índice maestro de decisiones en `PENDIENTES-y-Decisiones.md` (raíz).
+
+---
+
+## Restricciones permanentes del proyecto
+
+Enmarcan toda decisión; si algo las rompe, hay que replantearlo:
+- **Coste de mantenimiento bajo** (juego gratis; publicidad probable a futuro) → escala a cero, free-tier.
+- **Gestionable por agente / dueña no técnica** → plataformas operables por CLI/API (Wrangler); nada que exija operar servidores a mano.
+- **IP propia** (no usar la marca "The Traitors").
+- **Solo puntos, nada de dinero real** por ahora (evita terreno de apuestas/regulación).
+
+## Anti-objetivos (qué NO hacer)
+
+- **No filtrar secretos al cliente** jamás (vista `serializeFor` por rol; ver convenciones).
+- **No WebSockets** salvo el chat en vivo del **ajuste de cuentas** y el **conclave secreto**; el resto, polling.
+- **No cuadrillas en el MVP** (diseñar el modelo preparado, pero desactivadas).
+- **No introducir stack/dependencias** fuera de lo decidido sin registrarlo en `PENDIENTES`.
+- **No inflar este CLAUDE.md** con cosas que cambian a menudo (eso va a `PENDIENTES` o a los docs).
+
+---
+
+## Estructura del proyecto
+
+```
+/ (raíz)
+  CLAUDE.md                     ← este archivo: estructura, cómo trabajar y reglas del proyecto
+  PENDIENTES-y-Decisiones.md    ← FUENTE DE VERDAD e índice maestro de decisiones (empezar aquí)
+  ideation/                     ← diseño del juego: ambientación, reglas, mecánica, balance → ideation/CLAUDE.md
+    investigacion/              ← evidencia que fundamenta el diseño (no cambia)
+  tecnico/                      ← decisiones e implementación técnica → tecnico/CLAUDE.md
+```
+
+- **`PENDIENTES-y-Decisiones.md` (raíz)** — la **fuente de verdad**: decisiones cerradas (§1), abiertas
+  (§2), parámetros a calibrar (§3), próximos pasos (§4), temas a vigilar (§5) e índice de documentos (§0).
+  Cubre decisiones de *diseño* **y** *técnicas*. **Empezar siempre por aquí.**
+- **`ideation/`** — todo lo que define el juego (ambientación, modo de juego, reglas, mecánica, balance,
+  configuración, investigación). Contenido de cada archivo en **`ideation/CLAUDE.md`**.
+- **`tecnico/`** — arquitectura, stack, modelo de datos, máquina de estados y demás decisiones de
+  implementación. Contenido y objetivo en **`tecnico/CLAUDE.md`**.
+
+---
+
+## Cómo trabajar en este repo
+
+- **Antes de nada, leer `PENDIENTES-y-Decisiones.md`** (es el índice y la fuente de verdad).
+- El diseño avanza de forma **conversacional**: se discute una idea y, al decidirse, se **anota** en
+  el/los `.md` canónicos **y** en `PENDIENTES` (manteniendo referencias cruzadas; sin dejar
+  contradicciones entre documentos).
+- Distinguir siempre **MVP · post-MVP · mejora futura · parámetro a calibrar con datos**.
+- **Organización en carpetas (regla):** cada área temática en su carpeta, y **cada carpeta tiene un
+  `CLAUDE.md`** que explica su contenido (y reglas locales si las hay). Cortos y sin duplicar la raíz; no
+  crear carpetas ni `CLAUDE.md` para cosas triviales.
+- **Registro de decisiones (regla):** toda decisión se anota en **`PENDIENTES §1` en el momento** de
+  tomarla, con **fecha + porqué + docs afectados**. `PENDIENTES` es el log de decisiones; este CLAUDE.md
+  solo contiene reglas estables.
+- Responder en **español**.
+
+---
+
+## Glosario de dominio (términos canónicos)
+
+Usar estos términos tal cual (en español) en código y docs — ancla de la convención de nombres:
+
+- **Botín** — caja común; se reparte al final al bando ganador. · **Alijo** — mordida privada del codicioso.
+- **Sisa** — meter mano en el golpe y quedarse una parte. · **Bóveda** — el golpe de la noche.
+- **Recon** (El Plano) — la trivia que prepara el golpe. · **Coartada** — protege de la delación esa noche (nunca "escudo").
+- **Delación** — entregar a un honrado a la policía. · **Ajuste de cuentas** — la votación del día (voto público).
+- **Confidente** — tirada del servidor que delata a quien más sisa (no es un jugador). · **Vigía** — rol honrado que ve si alguien sisó.
+- **Cuadrilla** — subgrupo del golpe `{esperado, aportado, integrantes}`; en MVP una sola = toda la banda.
+- **Reclutamiento** — con 1 codicioso vivo, ofrecer a un honrado unirse. · **Expediente** — informe completo al terminar.
+- **El Perista** — el sistema/servidor autoritativo. · **Codicioso / Honrado** — los dos bandos.
+
+Glosario ampliado en `ideation/Guia-Rapida-Como-Se-Juega.md §10` y `ideation/Tematica-Honor-Entre-Ladrones.md`.
+
+---
+
+## Convenciones de desarrollo
+
+> **Convenciones completas** (estructura del repo, seguridad, testing/cobertura, Git/CI, Definición de HECHO
+> y cómo operan los subagentes) en **`tecnico/Convenciones-Desarrollo.md`** — **lectura obligatoria antes de
+> tocar código**. Resumen de las reglas destacadas:
+
+- **Idioma de los nombres:** **dominio en español** (del glosario: `sisa`, `alijo`, `botin`, `boveda`,
+  `coartada`, `codicioso`, `honrado`, `reclutamiento`, `cuadrilla`, `recon`, `confidente`, `vigia`, `calor`…)
+  y **lo técnico/genérico en inglés** (`score`, `total`, `status`, `deadline`, `threshold`…), camelCase.
+  Composición dominio+calificador: `alijoTotal`, `sisaByPlayer`, `bovedaBlind`, `reconTeamScore`.
+- **NUNCA abreviaturas ni símbolos como nombre** (`R`, `U=m·T/N`, `c(s)`, `V_ronda`). Traducir:
+  `R → reconTeamScore` · `U=m·T/N → sisaVisibilityThreshold` · `f → confiscatedFraction` ·
+  `μ → meritFraction` · `V_ronda = c·N_vivos → botinPerRound = botinPerAlivePlayer * alivePlayers`.
+  Las fórmulas de `ideation/` pueden usar símbolos; en código se traducen dejando el símbolo en un comentario.
+- **Seguridad (regla de oro):** los secretos nunca cruzan la red (`serializeFor`); tipos separados verdad/vista.
+- **Testing (pragmático equilibrado):** reglas puras ~100 %, **filtrado de secretos obligatorio**, ≥90 % en
+  reglas/serializadores, ≥80 % global.
+
+### A tener presente desde el día 1 (para no refactorizar)
+
+- **La Bóveda se modela siempre por cuadrillas**, aunque las **cuadrillas no entren en el primer MVP**. La
+  unidad del golpe es una **cuadrilla** = `{esperado, aportado, integrantes[]}` (déficit = `esperado − aportado`).
+  **En el MVP hay una sola cuadrilla = toda la banda** (`esperado`/`aportado` = sumatorio); post-MVP habrá varias
+  rotatorias de 2–3. Así, activar cuadrillas luego es cambiar cuántas cuadrillas hay, no reescribir la bóveda.
+- **Nunca** exponer en el tablero público un déficit de un grupo de **menos de 2 personas**: destaparía quién
+  sisó. La **sisa por jugador** es interna y secreta (alimenta Vigía/confidente/expediente), nunca va al tablero
+  de cuadrillas. *(Ver `PENDIENTES §1` "Modelo unificado de La Bóveda".)*
+
+---
+
+## Stack del MVP (decidido — todo Cloudflare)
+
+Elegido tras consultar especialistas independientes de front/back/infra (2026-10-25). Razones: coste casi
+nulo con muchas salas dormidas (escala a cero) y **gestión por agente** (una sola CLI, Wrangler).
+
+- **Front:** React + TypeScript + Tailwind (PWA móvil) en **Cloudflare Pages**.
+- **Backend "El Perista":** TypeScript en **Cloudflare Workers**; **1 sala = 1 Durable Object** (máquina de estados + autoridad).
+- **Transiciones de fase:** **DO Alarms** (cada sala agenda su alarma; escala a cero).
+- **Persistencia:** estado vivo en **DO Storage**; **D1 (SQLite)** para índice de salas + Expediente final. Backups: `d1 export` → R2.
+- **Tiempo real:** polling de base; **chat en vivo (WebSocket + Hibernation) en el ajuste de cuentas y el conclave secreto**; el resto por polling.
+- **Notificaciones:** **Web Push (VAPID)** + **email (Resend)** de respaldo (el push en iOS exige PWA instalada).
+- **DevOps:** **Wrangler CLI + API de Cloudflare** → operable por Claude Code (deploy, migraciones, secretos, logs).
+- **Coste:** ≈ $0–1/mes a baja escala; ~$5/mes al crecer (Workers Paid). *Precios a verificar (2026).*
+- **Regla de oro:** los secretos nunca cruzan la red → cada respuesta es la vista `serializeFor(jugador)` por rol.
+
+Detalle y alternativas descartadas en `tecnico/Traidores-Online-Diseno.md §6.2` y `PENDIENTES §1`.
+
+---
+
+## Comandos
+
+> *(Placeholder — se rellenan en el scaffolding del proyecto Cloudflare.)*
+> - Instalar dependencias: `…`
+> - Desarrollo local: `…` (p. ej. `wrangler dev` / `vite`)
+> - Tests: `…` (`vitest`) · Cobertura: `…`
+> - Typecheck / lint: `…`
+> - Desplegar: `…` (git push / `wrangler deploy`)
+
+---
+
+## Mantenimiento de este archivo
+
+- **Actualizar cuando** cambie algo **estable**: una regla, una restricción, el stack, la estructura de
+  carpetas o los comandos. Las **decisiones** NO van aquí (van a `PENDIENTES`).
+- **Mantenerlo corto** (se carga en cada sesión): reglas y punteros, no detalle.
+- **Última revisión:** 2026-10-25.

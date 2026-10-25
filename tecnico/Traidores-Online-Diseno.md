@@ -1,0 +1,430 @@
+# Honor entre Ladrones — Diseño general y arquitectura
+
+> Documento base: **raíces del género** (investigación de *The Traitors* / *El pueblo duerme*),
+> **traducción a producto online**, **arquitectura técnica** y **alcance del MVP**.
+>
+> ⚠️ **Nota de vigencia:** el juego evolucionó a un universo propio, **"Honor entre Ladrones"**
+> (temática heist). Las **§1–§5** describen el **género genérico** del que partimos (traidores/fieles,
+> asesinato, Mesa Redonda, escudo…); para el **diseño actual** usa `Tematica-Honor-Entre-Ladrones.md`,
+> `Mecanica-Huella-Confidente.md`, `Balance-Economia-Recompensa.md` y `Reglas-del-Juego.md`, con la
+> **fuente de verdad** de decisiones en `PENDIENTES-y-Decisiones.md`. La **§6 (arquitectura)** y la
+> **§8 (MVP)** sí están actualizadas a "Honor entre Ladrones".
+>
+> Fecha: 2026-10-25
+
+---
+
+## 1. Resumen ejecutivo
+
+*The Traitors* ("Traidores") es un juego de **deducción social** en el que un grupo oculto
+de **Traidores** intenta sobrevivir y eliminar en secreto al resto, mientras los
+**Fieles** (mayoría) intentan desenmascarar y expulsar a los traidores mediante votación.
+Es la evolución televisiva y "de alto presupuesto" de juegos de salón clásicos como
+*El pueblo duerme*, *Mafia* y *Los hombres lobo de Castronegro*.
+
+El objetivo de este documento es triple:
+
+1. **Investigar** el juego y sus raíces tradicionales.
+2. **Aprender la dinámica**: roles, fases, ciclo día/noche y condiciones de victoria.
+3. **Imaginar su versión online**, con un sitio web actuando como "narrador" e
+   intermediario neutral que automatiza la lógica, reparte información secreta y modera
+   las votaciones y el chat.
+
+---
+
+## 2. Orígenes: de la hoguera al plató
+
+| Juego | Año / origen | Aportación clave |
+|-------|--------------|------------------|
+| **Mafia** | 1986, Dimitri Davidoff (URSS) | El núcleo: grupo informado (mafia) vs. grupo desinformado (ciudadanos); ciclo noche/día. |
+| **Los hombres lobo de Castronegro** (*El pueblo duerme*) | 2001, des Pallières & Marly | Tematización "pueblo vs. lobos", roles especiales (vidente, bruja, cazador…), 8–18 jugadores, figura del **Narrador**. |
+| **The Traitors** | 2021, formato TV (NL → UK, US, AU…) | Capa de **misiones** que construyen un **bote de premio**, **escudos** de inmunidad, **Mesa Redonda** de expulsión, **reclutamiento** de traidores y un **final** con voto de "terminar o seguir". |
+
+**Idea común a todos:** información asimétrica. Un bando sabe quién es quién; el otro debe
+inferirlo a partir del comportamiento, las contradicciones y la presión social. Todo el
+"motor" del juego es la gestión de esa información oculta — exactamente lo que un sitio
+web puede automatizar de forma perfecta e imparcial.
+
+---
+
+## 3. Dinámica del juego (reglas aprendidas)
+
+### 3.1 Roles
+
+- **Traidores (Traitors):** minoría oculta (típicamente 3–4 al inicio). Se conocen entre
+  sí. Cada noche "asesinan" a un Fiel. Ganan si llegan al final sin ser descubiertos.
+- **Fieles (Faithful):** mayoría. No saben quién es traidor. Ganan si expulsan a todos los
+  traidores (o si no queda ninguno al final).
+- **Narrador / Máster:** en la versión de salón, dirige las fases, da y pide información,
+  y hace cumplir las reglas. **En la versión online, este rol lo asume el sistema.**
+
+### 3.2 El ciclo principal
+
+```
+   ┌──────────────────────────────────────────────┐
+   │                   DÍA                          │
+   │  1. Desayuno: se revela quién fue "asesinado"  │
+   │  2. Misión: prueba en grupo → suma al bote     │
+   │     (opción de ganar un ESCUDO de inmunidad)   │
+   │  3. Mesa Redonda: debate + votación →          │
+   │     el más votado es EXPULSADO y revela su rol  │
+   └──────────────────────────────────────────────┘
+                        ↓
+   ┌──────────────────────────────────────────────┐
+   │                  NOCHE                          │
+   │  4. Los Traidores se reúnen en secreto y        │
+   │     eligen a un Fiel para "asesinar"            │
+   │  5. (Si solo quedan 2 traidores) opción de      │
+   │     RECLUTAR a un Fiel en vez de asesinar       │
+   └──────────────────────────────────────────────┘
+                        ↓  (se repite)
+```
+
+### 3.3 Mecánicas clave
+
+- **Asesinato (noche):** los traidores eligen una víctima que queda eliminada al instante.
+  El resto no lo sabe hasta el "desayuno".
+- **Escudo / inmunidad:** quien posee un escudo no puede ser asesinado esa noche (pero
+  **sí** puede ser expulsado en la Mesa Redonda). Si los traidores atacan a alguien con
+  escudo, no muere nadie esa noche.
+- **Mesa Redonda (expulsión):** debate abierto y luego **voto individual y secreto**. Los
+  votos se revelan en orden y el más votado es expulsado, revelando públicamente si era
+  Fiel o Traidor. (Momento de máxima tensión y "giro".)
+- **Reclutamiento / seducción:** cuando quedan pocos traidores (p. ej. 2), pueden ofrecer
+  a un Fiel unirse a ellos en lugar de asesinar. El Fiel puede aceptar o rechazar (y
+  rechazar puede implicar ser asesinado).
+- **Bote de premio:** las misiones diarias acumulan dinero/puntos. Es el incentivo
+  compartido que mantiene a todos jugando y cooperando… aunque desconfíen.
+
+### 3.4 El final (endgame)
+
+Tras la última Mesa Redonda, los supervivientes votan: **"terminar el juego" o "seguir"**.
+
+- Para terminar se requiere **unanimidad**.
+- Si no hay unanimidad, se hace **otra expulsión** y se vuelve a votar.
+- Cuando se termina (o quedan solo 2 jugadores) se revelan los roles:
+  - **Solo quedan Fieles →** reparten el bote.
+  - **Queda algún Traidor →** el/los traidor(es) se lleva(n) **todo** el bote.
+
+> ⚠️ **En "Honor entre Ladrones" el endgame cambió:** no hay voto de "terminar/seguir". La partida
+> acaba cuando **no queda ningún Codicioso** (ganan Honrados) o cuando **quedan solo 2 jugadores**.
+> El reparto es por ronda y los alijos ya están cobrados (ver `Balance §3`, `Reglas §11`, `PENDIENTES §1`).
+
+### 3.5 Condiciones de victoria (resumen)
+
+| Bando | Gana si… |
+|-------|----------|
+| **Fieles** | Al cierre del juego no queda ningún traidor vivo. |
+| **Traidores** | Al menos un traidor sobrevive hasta el final. |
+
+---
+
+## 4. Traducción a un producto online
+
+### 4.1 Principio de diseño: "el sitio web es el Narrador perfecto"
+
+En la mesa física, el Narrador es la única fuente de verdad: conoce todos los roles, da
+las instrucciones, y evita trampas. Online, el servidor hace ese papel **mejor**:
+
+- Reparte roles de forma secreta y verificable.
+- Envía a cada jugador **solo la información que le corresponde** (vista filtrada por rol).
+- Gestiona temporizadores, el **registro público de votos** y el cálculo de resultados sin errores
+  ni favoritismos.
+- Permite jugar **en remoto y asíncrono** (no hace falta estar en la misma sala).
+
+### 4.2 Modos de juego
+
+**Decisión cerrada: el MVP es ASÍNCRONO / "por días"** (`PENDIENTES §1`). Cada fase dura lo que fije
+el host (**~30 min ↔ 1 día**); los jugadores entran cuando pueden. Es nuestro mayor diferenciador y
+evita la complejidad de coordinar a todos en vivo.
+
+Los otros modos quedan para más adelante: **síncrono / tiempo real** (replica fiel del programa,
+~45–90 min) e **híbrido** (debate asíncrono + ventana en vivo para el ajuste de cuentas).
+
+### 4.3 Experiencia por tipo de usuario
+
+- **Anfitrión (host):** crea la sala, configura nº de traidores, duración de fases,
+  misiones activas y tamaño del bote. Comparte un **código / enlace** de sala.
+- **Jugador:** entra con el código, recibe su rol en privado, participa en misiones, chat,
+  votaciones y (si es traidor) en el "cónclave" nocturno secreto.
+- **Espectador** (opcional): quien ha sido eliminado pasa a un chat de "fantasmas" y puede
+  ver la partida sin influir — mantiene el enganche de los eliminados.
+
+---
+
+## 5. Flujos funcionales online
+
+### 5.1 Creación y lobby
+
+1. El host crea la sala → el sistema genera un **código corto** y un enlace.
+2. Los jugadores entran (sin necesidad de cuenta: basta un nick; cuenta opcional para
+   historial y ranking).
+3. Al llegar al mínimo de jugadores, el host inicia → el sistema **asigna roles en
+   secreto** y notifica a cada uno individualmente.
+
+### 5.2 Fase de noche (traidores)
+
+- El sistema abre un **canal privado solo para traidores** (los Fieles ni lo ven).
+- Los traidores debaten y seleccionan víctima; se requiere acuerdo (o voto mayoritario
+   entre ellos). Temporizador para evitar bloqueos.
+- El sistema registra la víctima pero **no la anuncia** hasta el desayuno.
+- Si procede, ofrece el flujo de **reclutamiento** en vez de asesinato.
+
+### 5.3 Fase de día
+
+- **Desayuno:** animación/anuncio de quién fue asesinado (y, en su caso, "el escudo
+   salvó a alguien, no hubo víctima").
+- **Misión:** minijuego cooperativo que suma al bote. *(En "Honor entre Ladrones": el recon "El
+   Plano" de día + el golpe "La Bóveda" de noche; la **coartada** se sortea vía una pregunta especial
+   del recon, no es un escudo aleatorio suelto — ver `Tematica §4`, `Mecanica §2`.)*
+- **Mesa Redonda:** chat de debate con tiempo límite → **votación pública** (voto abierto: cada
+   jugador ve a quién vota cada cual) → expulsión del más votado y revelado de su rol. El historial
+   de votos queda registrado y consultable en el tablón del detective.
+  - Gestión de **empates** (regla configurable: repetir votación, desempate del host,
+     azar, o "nadie es expulsado").
+
+### 5.4 Final y cierre
+
+- Al cumplirse la condición de parada (nº de jugadores o voto unánime de "terminar"):
+  - El sistema revela todos los roles.
+  - Calcula el reparto del bote según el bando superviviente.
+  - Muestra un **resumen de la partida** (quién mató a quién, votos, giros) para
+     compartir — gran palanca de viralidad.
+
+---
+
+## 6. Arquitectura técnica propuesta
+
+### 6.1 Requisitos no negociables
+
+- **Secreto de la información:** el cliente **nunca** debe recibir datos que su rol no
+  pueda ver. Toda la verdad vive en el servidor, que envía vistas filtradas por jugador.
+- **Fuente de verdad autoritativa en el servidor:** el cliente solo propone acciones; el
+  servidor valida (fase correcta, jugador vivo, voto permitido…) y confirma.
+- **Actualización oportuna (no "tiempo real" duro):** como el MVP es **asíncrono**, basta con push
+  ligero / SSE / polling para reflejar cambios (voto emitido, fase cambiada, jugador detenido) cuando
+  el jugador entra; no hace falta mantener a todos conectados a la vez.
+
+### 6.2 Stack del MVP — DECIDIDO (todo Cloudflare, 2026-10-25)
+
+Elegido tras consultar a especialistas independientes de front/back/infra. El MVP se construye **todo
+sobre Cloudflare** (una plataforma, una cuenta, una CLI) por dos razones que pesan en las restricciones
+del proyecto: **coste casi nulo con muchas salas dormidas** (escala a cero real) y **gestión por agente**.
+
+| Capa | Decisión | Por qué |
+|------|----------|---------|
+| Frontend | **React + TypeScript + Tailwind** (PWA móvil) en **Cloudflare Pages** | Un deploy por git; escala a cero; instalable para Web Push. (Next.js vía Pages opcional; SPA si da fricción.) |
+| Backend / "El Perista" | **TypeScript en Cloudflare Workers**; **1 sala = 1 Durable Object** (máquina de estados + autoridad) | El DO *es* "El Perista": estado consistente, aislado, hiberna → coste ~0 en reposo. |
+| Transiciones de fase | **DO Alarms** (cada sala agenda su propia alarma) | Temporizador por sala sin cron externo; salas dormidas no cuestan CPU. |
+| Tiempo real | **Polling** de base + **WebSocket con Hibernation API** para el **chat del ajuste de cuentas y el conclave secreto** | La hibernación mantiene el chat en vivo sin romper el escalado a cero; el resto del juego no necesita más que polling. |
+| Persistencia | Estado vivo en **DO Storage**; **D1 (SQLite)** para índice de salas y **Expediente** final | Ambos escalan a cero; D1 integra con Workers y es agent-friendly (SQL). |
+| Notificaciones | **Web Push (VAPID)** primario + **email (Resend)** de respaldo | Gratis; email cubre el límite de iOS (push exige PWA instalada). |
+| Backups | `d1 export` programado → **R2** | Dump semanal barato desde el día 1. |
+| DevOps / gestión | **Wrangler CLI + API de Cloudflare** → operable por **Claude Code** (deploy, migraciones, secretos, logs) | Cumple la restricción de "gestionable por agente / dueña no técnica". |
+
+**Coste:** ≈ $0–1/mes a baja escala (solo el dominio); primer escalón realista ~$5/mes (plan Workers Paid,
+probablemente requerido por Durable Objects). *Precios/límites a verificar (2026).*
+
+**Riesgo conocido (producto):** Web Push en iPhone exige instalar la PWA → se mitiga con email + botón de
+"compartir enlace". **Regla de oro:** los secretos nunca cruzan la red — cada respuesta es la vista
+`serializeFor(jugador)` filtrada por rol (§6.1); el Durable Object encaja con esto y con el modelo unificado
+de cuadrilla (§6.4).
+
+*(Supersede el stack genérico anterior —Node/Redis/Postgres/Socket.IO— que describía el patrón general del
+género, no esta implementación.)*
+
+### 6.3 Máquina de estados de la sala — "Honor entre Ladrones"
+
+Orden canónico del ciclo (coincide con `../ideation/Guia-Rapida-Como-Se-Juega.md`):
+
+```
+LOBBY → ROLE_ASSIGNMENT → ┌─ RECON → NOCHE(golpe) → AMANECER → AJUSTE ─┐ → FIN → EXPEDIENTE
+                          └───────────────── (bucle) ─────────────────┘
+```
+
+La primera ronda arranca en **RECON** (nadie vota sin haber visto una noche). **Cada transición la dispara
+el servidor** (el Durable Object): o se cumple la condición (todos han actuado) o vence la **DO Alarm**
+(deadline de fase configurable). El cliente nunca provoca una transición.
+
+| Estado | Entra cuando… | Acciones permitidas | Salidas / efectos (servidor) | Sale cuando… | Notificaciones |
+|---|---|---|---|---|---|
+| **LOBBY** | se crea la sala | host configura; jugadores se unen por código | registra jugadores; valida mínimo | host pulsa *empezar* y hay mínimo | "la sala va a empezar" |
+| **ROLE_ASSIGNMENT** | empieza la partida | — (automático) | asigna 🙈 roles (codiciosos, vigía) y `alias`; codiciosos se ven | instantáneo | privado: "eres Honrado/Codicioso"; a codiciosos, acceso al conclave |
+| **RECON** (El Plano) | tras asignar o tras un AJUSTE | cada jugador responde la trivia | calcula `puntuacionReconEquipo`, incremento de botín, `bovedaACiegas`, sortea coartada 🙈; actualiza mérito-recon | todos responden **o** deadline | "nueva ronda: contesta el reconocimiento" + recordatorio |
+| **NOCHE / El Golpe** | tras RECON | todos: aportar (honrado auto-tope; codicioso fija dial de sisa). Codiciosos (conclave): elegir delación; si queda 1 codicioso, opción de reclutar. Objetivo de reclutamiento: aceptar/rechazar | guarda `aportacionesPorJugador`/`sisaPorJugador` 🙈 | todos actúan **o** deadline | "es la hora del golpe: aporta"; a codiciosos "elegid objetivo"; al reclutado "te han ofrecido unirte" |
+| **(resolución de la noche)** | al salir de NOCHE | — | déficit por cuadrilla (MVP: banda); tira el dado del confidente por codicioso (prob. de `calorAcumulado`); resuelve delación (falla con coartada) y reclutamiento (sin respuesta = rechazo→delatado) | automático → AMANECER | — |
+| **AMANECER** (Resultado) | tras resolver la noche | (lectura) | publica 🌐 botín + déficit (magnitud), quién cayó y por qué vía (confidente revela codicioso); comprueba fin | ack **o** temporizador corto | "resultados del golpe"; "te han detenido" |
+| **AJUSTE** (voto) | tras AMANECER, salvo que el confidente cazara a alguien (se salta) | debate en **chat en vivo**; **voto público** | expulsa al más votado + revela rol 🌐; actualiza mérito-voto; comprueba fin | todos votan **o** deadline | "hora de votar" + recordatorio; "expulsado: era X" |
+| **FIN → EXPEDIENTE** | no quedan codiciosos (ganan honrados) **o** quedan 2 jugadores | — | calcula pagos (reparto base+mérito, alijos, confiscación); revela todo; vuelca el **Expediente** a D1 | automático | "partida terminada — abre el expediente" |
+
+**Bifurcaciones:** (a) si el confidente caza a alguien en AMANECER, se **salta AJUSTE** esa jornada (el día
+elimina máx. 1); (b) el **fin de partida** se comprueba tras AMANECER **y** tras AJUSTE (el último codicioso
+puede caer por dado o por voto; llegar a 2 jugadores puede pasar en ambos); (c) **reclutamiento** aceptado =
+sin baja (alarga la partida); (d) **abandono** (inactivo una ronda entera) lo resuelve el servidor en la
+transición. (El antiguo `ENDGAME_VOTE` de "terminar/seguir" queda descartado.)
+
+### 6.4 Entidades y propiedades — "Honor entre Ladrones"
+
+Leyenda de visibilidad: 🌐 **público** · 🔒 **privado** (solo su dueño) · 🙈 **secreto de servidor** (no se
+serializa a ningún cliente hasta el Expediente final). Nombres según convención **dominio en español /
+técnico en inglés**, sin abreviaturas (ver `Convenciones-Desarrollo.md §1`).
+
+#### Duraderas → D1 (SQLite): sobreviven a la partida
+
+- **`User` (cuenta):** `id`; `email` 🔒 (único; login + aviso de respaldo); `emailVerified` 🔒;
+  `nickname` 🔒→🌐 (identidad real; se revela al final de cada partida); `createdAt`; `notificationPrefs` 🔒.
+  Acceso **sin contraseña** (magic link; verificación **diferible**: juegas ya y confirmas al pulsar el
+  enlace, lo que desbloquea notificaciones y multi-dispositivo).
+- **`PushSubscription`:** `id`, `userId`, `endpoint`, `keys`, `createdAt` 🔒 (1..n por dispositivo).
+- **`RoomIndex`:** `code` (único para unirse), `durableObjectId`, `hostUserId`,
+  `status` (lobby/active/finished), `createdAt` — fila ligera para encontrar/listar salas.
+- **`ReconQuestion` (banco de trivia):** `id`, `text`, `options[]`, `correctAnswer` 🙈,
+  `category`, `difficulty` — contenido reskineable.
+- **`Expediente`:** snapshot al terminar → `roomId`, `roles`, `coartadasByNight`, `reclutamientos[]`
+  (incluidos los **intentos rechazados**), `vigia {who, watched[], sisoByNight}`, `payoutsAndRanking[]`,
+  `eventLog[]`. 🌐 **solo tras terminar**.
+
+#### Estado vivo → Durable Object de la sala (la verdad autoritativa)
+
+- **`Room`:** `code`, `hostUserId`, `config` { `codiciososCount`, `phaseDuration`, `cuadrillasEnabled`
+  (MVP: false), `vigiaEnabled`, y los diales de balance con nombre descriptivo — `botinPerAlivePlayer`,
+  `reconBotinFraction`, `sisaVisibilityThresholdMultiplier`, `confiscatedFraction`, `meritFraction`,
+  `reconMeritWeight`, `meritSmoothing` }, `currentPhase`, `roundNumber`, `status`.
+- **`PlayerInGame`:** `id`, `roomId`, `userId`; `alias` 🌐 (nombre de ladrón visible);
+  `role` (honrado/codicioso) 🙈; `isVigia` 🙈; `status` (alive/detained/expelled/abandoned) 🌐;
+  `alijoTotal` 🔒; `calorTotal` 🔒; `confidenteProbability` 🔒 (ves la tuya);
+  `hasCoartadaTonight` 🙈; `lastActiveRound`, `connected`;
+  `reconMerit {hits, asked}` 🔒; `voteMerit {onCodicioso, cast}` 🔒 (se cierra al final).
+- **`Round`:** `number`, `phase`, `phaseDeadline` (timestamp → DO Alarm).
+- **`Heist` (bóveda, por ronda):** `reconTeamScore` 🌐; `bovedaBlind` 🌐 (de `sisaVisibilityThreshold`);
+  `potentialBotin` 🌐; `contributionsByPlayer` 🙈; `sisaByPlayer` 🙈 (interno — alimenta
+  vigía/confidente/expediente); **`cuadrillas[]` = `{expected, contributed, members[]}`** 🌐 (**MVP: una
+  sola = toda la banda**; nunca un grupo <2 personas); `totalDeficit` 🌐 (magnitud = suma).
+- **`Vote`:** `roundNumber`, `voterId`, `targetId` — 🌐 (voto público).
+- **Delación / Confidente:** `DelacionEvent` { `roundNumber`, `targetId`, `blockedByCoartada`, `result` }
+  (objetivo/resultado 🌐 en amanecer; autores 🙈); `ConfidenteCatch` { `roundNumber`, `caughtId` } 🌐
+  (revela codicioso). **El confidente no es un jugador**: es la tirada que hace el servidor.
+- **`Reclutamiento`:** `roundNumber`, `targetPlayerId`, `status` (offered/accepted/rejected/noResponse)
+  🙈 → 🌐 en el Expediente.
+- **`ChatMessage`:** `channel` (general / conclave-secret), `senderId`, `text`, `timestamp`. General 🌐;
+  conclave 🙈 (solo codiciosos vivos).
+- **`EventLog`:** `roundNumber`, `phase`, `type` (sisa, delacion, confidente, vote, expulsion,
+  reclutamiento, coartada, abandono…), `payload`, `timestamp`, `visibility` — base del **tablón** (solo lo
+  público/revelado) y del **Expediente** (toda la verdad, al final).
+- **`NotificationQueue`:** avisos pendientes (`userId`, `type`, `channel`, `status`) → Web Push / email.
+
+### 6.5 Antitrampa y moderación
+
+- Votos y acciones **solo aceptados** del jugador autenticado para esa sala/fase.
+- Canal secreto de **codiciosos** cerrado a los **honrados** por **autorización de rol en el servidor**
+  (no por ocultar en el cliente).
+- Límite de tiempo y de reconexión; **abandono** (inactivo una ronda entera) = fuera, resuelto por el
+  servidor en la transición (codicioso que abandona pierde todo; esa ronda **sí se vota**).
+- Rate limiting en el chat; filtros básicos de toxicidad.
+
+### 6.6 Filtrado de información oculta (seguridad)
+
+Cómo garantizamos que los datos 🙈 **nunca** llegan al navegador de un honrado, incluso si no se presenta:
+
+1. **El Durable Object es el único que tiene la verdad.** Los campos 🙈 viven solo en el servidor; el cliente es tonto.
+2. **Toda respuesta se construye con `serializeFor(jugador)`:** el DO proyecta solo lo que el rol+fase de ese
+   jugador puede ver. Los secretos **no se envían ocultos ni cifrados: directamente no están en los bytes**.
+3. **Es independiente de la presencia.** La ausencia solo dispara *defaults en el servidor* (honrado
+   auto-aporta; no responder a un reclutamiento = rechazo); nunca implica enviar secretos al cliente.
+4. **WebSocket filtrado por conexión:** el DO sabe a qué jugador pertenece cada socket; al difundir (chat,
+   "cambió la fase", "entró un voto") filtra por destinatario. Un honrado nunca recibe el conclave.
+5. **Las notificaciones no llevan secretos** ("te toca votar", no "Ana es codiciosa").
+6. **Barrera en compilación:** tipos TypeScript separados para la *verdad* (solo servidor) y la *vista del
+   jugador* (lo serializable), para que un secreto no se cuele por despiste.
+
+En una frase: **si un dato no debe verse, no sale del Durable Object.**
+
+---
+
+## 7. Diferencias y oportunidades frente a la mesa física
+
+| Reto en vivo | Solución / ventaja online |
+|--------------|---------------------------|
+| Se necesita un Narrador fiable y presente | El servidor narra, sin errores ni filtraciones. |
+| Difícil llevar el registro de quién votó a quién | Voto **público** registrado y consultable ronda a ronda, sin trampas. |
+| Hay que estar en la misma sala | Juego remoto, incluso asíncrono por días. |
+| Los eliminados se aburren y se van | Chat de "fantasmas" + rol de espectador. |
+| Las misiones físicas requieren materiales | Minijuegos digitales infinitos y variados. |
+| No queda registro de la partida | Log completo → resumen compartible y ranking. |
+
+**Nuevas oportunidades:** estadísticas personales ("% de partidas como traidor
+sobrevivido"), ligas y torneos, personalización de roles especiales (vidente, médico…),
+integración de **vídeo** para el factor "leer la cara", y partidas públicas con
+emparejamiento.
+
+---
+
+## 8. Alcance de un MVP (primera versión)
+
+**Incluir:**
+- **Cuentas mínimas** (email + nickname, magic link con verificación diferible) para identidad persistente y notificaciones.
+- Salas con código, lobby y asignación secreta de roles.
+- Ciclo completo **RECON → NOCHE → AMANECER → AJUSTE**: aportación/sisa, delación, dado del confidente,
+  **ajuste de cuentas con voto PÚBLICO** y revelado del expulsado.
+- Chat general + **canal secreto de codiciosos (conclave)**, con **chat en vivo** en el ajuste y el conclave.
+- Condiciones de victoria y **Expediente** final con revelado de toda la verdad y ranking.
+- **Modo asíncrono / por días** (decisión cerrada — ver `../PENDIENTES-y-Decisiones.md` §1), 6–12
+  jugadores, con la **ventana del ajuste de cuentas** por jornada; 1 misión sencilla (trivia).
+- **Notificaciones** de turno/fase (Web Push + email de respaldo).
+- **Tablón del detective:** historial consultable de **pistas públicas** (votos, delaciones, déficit
+  por ronda, recon **por jugador**, estado de la banda) — hace jugable la deducción en asíncrono.
+  Muestra solo huellas reveladas, nunca la verdad oculta (ver §6.6 y
+  `../ideation/Deduccion-Sabotaje-Minijuegos-Ideacion.md` §2.3).
+- **Reclutamiento** ("comprar a un honrado") y **la coartada** (sorteada vía pregunta especial del
+  recon). *(Reclutamiento CERRADO: solo con 1 codicioso vivo, opcional, sustituye a la delación; si
+  reclutas repartes el botín — ver `PENDIENTES` §1.)*
+- **Cuadrillas** (2–3 jug., seleccionables por el host) → **POST-MVP** (el MVP corre siempre sin cuadrillas,
+  con el modelo ya preparado — ver §6.4). **Vigía** opcional sí entra en el MVP.
+
+**Dejar para después:**
+- Bote con dinero real (empezar con puntos simbólicos).
+- Coartadas avanzadas, roles especiales; el **soplo de rebalanceo** del Confidente.
+- Modo síncrono en tiempo real, vídeo.
+- **Rankings / perfil de ladrón y torneos** (requieren **cuenta opcional**): total ganado, **% sisado**,
+  victorias **como leal** y **como codicioso**, y marcador de **"mejor detective"**.
+
+---
+
+## 9. Riesgos y consideraciones
+
+- **Equilibrio del juego:** la proporción codiciosos/honrados es crítica. Usamos **≈√N** (no "1 de
+  cada 4–5"), con el **confidente**, el **Vigía** y la **coartada** como diales, y una diana de
+  ~40 % de victoria codiciosa que **emerge** de la curva de captura (ver `../ideation/Balance-Economia-Recompensa.md`
+  y `../ideation/Configuracion-Equilibrio-MVP.md`). Debe medirse y recalibrarse con datos.
+- **Colusión fuera de la plataforma:** jugadores que se comunican por otro canal. Mitigable
+  en partidas públicas con desconocidos; inevitable entre amigos (y parte de la gracia).
+- **Experiencia de los eliminados:** diseñar para que "morir pronto" no sea frustrante.
+- **Dinero real = regulación:** si el bote es monetario, entra en terreno de apuestas/
+  sorteos con implicaciones legales. Empezar sin dinero real.
+
+---
+
+## 10. Conclusión
+
+*The Traitors* es, en esencia, *El pueblo duerme* con una capa de producción: misiones,
+bote, escudos y un final dramático. Su mecánica central — **información asimétrica
+gestionada por un árbitro neutral** — encaja de forma natural en una web: el servidor es
+el Narrador ideal, capaz de repartir secretos, moderar votaciones imparciales y permitir
+jugar en remoto, en vivo o por días.
+
+Un **MVP** centrado en el ciclo noche/día, la Mesa Redonda y el canal secreto de traidores
+captura el 90% de la diversión con una complejidad razonable, dejando el bote real, los
+roles especiales y lo social/competitivo para iteraciones posteriores.
+
+---
+
+## Fuentes
+
+- [The Traitors — Wikipedia](https://en.wikipedia.org/wiki/The_Traitors)
+- [Round Table — The Traitors Fandom](https://thetraitors.fandom.com/wiki/Round_Table)
+- [Los hombres lobo de Castronegro — Wikipedia (ES)](https://es.wikipedia.org/wiki/Los_hombres_lobo_de_Castronegro)
+- [Reglas y objetivos: Los Hombres Lobo de Castronegro (PDF)](https://www.quejuegosdemesa.com/wp-content/uploads/2019/01/hombres-lobo-de-castronegro.pdf)
+- [MRob87/mafia-web — GitHub](https://github.com/MRob87/mafia-web)
+- [AlecM33/Werewolf — GitHub](https://github.com/AlecM33/Werewolf)
+- [davidchilin/werewolves_game — GitHub](https://github.com/davidchilin/werewolves_game)
+- [Developing a Real-time Werewolf Game with React × WebRTC (note.com)](https://note.com/f4samurai/n/n4dc1334208c6?hl=en)
