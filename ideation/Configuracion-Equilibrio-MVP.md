@@ -1,11 +1,11 @@
 # Tabla de configuración de equilibrio — *Honor entre Ladrones* (MVP)
 
-> Preajustes concretos de **nº de codiciosos y roles por tamaño de sala**, derivados de la
+> Preajustes concretos de **nº de buitres y roles por tamaño de sala**, derivados de la
 > evidencia en [`Equilibrio-Deduccion-Social-Investigacion.md`](./investigacion/Equilibrio-Deduccion-Social-Investigacion.md).
 > Pensado para implementarse tal cual en el MVP y recalibrarse después con datos reales.
 >
-> **Términos:** esta tabla usa el genérico (traidores/fieles/vidente) = **Codiciosos / Honrados /
-> El Vigía**. Nota clave: **El Vigía ve si el objetivo *sisó esa noche*** (no su "bando") — ver
+> **Términos:** esta tabla usa el genérico (traidores/fieles/vidente) = **Buitres / Honrados /
+> El Vigía**. Nota clave: **El Vigía ve si el objetivo *picoteó esa noche*** (no su "bando") — ver
 > `PENDIENTES §1`.
 >
 > Fecha: 2026-10-25
@@ -56,7 +56,7 @@ desploma a la mayoría: 70% → 37% de victoria).
 |-----|:-----:|:-------------:|--------|
 | **Traidor** | Traidores | Sí | Conoce a los demás traidores; vota el asesinato nocturno. |
 | **Fiel** | Fieles | Sí | Sin información; debe deducir y coordinar el voto. |
-| **Vidente / El Vigía** | Honrados | Sí (opcional por sala) | Vigila a **1** jugador y ve **si sisó esa noche** (sisar es exclusivo de codicioso → "sisó" = culpa fiable; "no sisó" no descarta). **Elige objetivo tras el ajuste de cuentas** (ronda 1: en el recon); **recibe el resultado en privado tras la Bóveda**. Palanca principal de equilibrio. |
+| **Vidente / El Vigía** | Honrados | Sí (opcional por sala) | Vigila a **1** jugador y ve **si picoteó esa noche** (picotear es exclusivo de buitre → "picoteó" = culpa fiable; "no picoteó" no descarta). **Elige objetivo tras el ajuste de cuentas** (ronda 1: en el recon); **recibe el resultado en privado tras la Bóveda**. Palanca principal de equilibrio. |
 | **Coartada** (ítem, no rol) | — | Sí | Se **sortea** entre quienes aciertan una **pregunta especial** (secreta) del recon. **Inmunidad a la DELACIÓN** de esa noche (no al Confidente ni a la expulsión del día). Si te delatan con coartada, falla y **no cae nadie**; el objetivo se entera del intento. Coartadas e intentos **no son públicos**. |
 
 Roles para iteraciones posteriores (no MVP): Médico/Protector, Cazador, Reclutamiento de

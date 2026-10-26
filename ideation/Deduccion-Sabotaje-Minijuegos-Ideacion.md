@@ -6,7 +6,7 @@
 > se abre). El estado actual manda en [`Mecanica-Huella-Confidente.md`](./Mecanica-Huella-Confidente.md)
 > y [`PENDIENTES-y-Decisiones.md`](../PENDIENTES-y-Decisiones.md). **Sigue vigente:** el **tablón del
 > detective** (§2.3) y los **motores de minijuego** (§4). Términos genéricos (fieles/traidores,
-> vidente) = **Honrados / Codiciosos / El Vigía**.
+> vidente) = **Honrados / Buitres / El Vigía**.
 
 > Cómo evitar que *Traidores Online* sea puro azar: dar a los Fieles **señales reales para
 > deducir**, diseñar una **economía de puntos con sabotaje** que premie el juego traidor sin
@@ -75,7 +75,7 @@ consultable**: es lo que hace **jugable la deducción por días** (lección de w
 prueba permanente*). Reúne **todo lo que da pistas**:
 
 - **Histórico de votos** (quién votó a quién, ronda a ronda).
-- **Patrón de delaciones** (a quién han ido entregando los Codiciosos).
+- **Patrón de delaciones** (a quién han ido entregando los Buitres).
 - **Déficit por ronda y por cuadrilla** (dónde faltó dinero — la "escena del crimen").
 - **Resultado del recon**: extras de botín ganados/perdidos por ronda; y, si se decide, aciertos/
   fallos por jugador (ver nota).
@@ -83,10 +83,10 @@ prueba permanente*). Reúne **todo lo que da pistas**:
 
 > **La línea roja (esto ES el juego):** el tablón muestra solo **las huellas que el Perista ha
 > revelado**, y **con la nitidez que permitió el recon** (un golpe "a ciegas" da un déficit borroso).
-> **Nunca** muestra la **verdad oculta** —quién sisó de verdad, los roles, el alijo de cada uno—
+> **Nunca** muestra la **verdad oculta** —quién picoteó de verdad, los roles, el alijo de cada uno—
 > hasta el **"parte del golpe"** final. El tablón es el expediente, no la confesión.
 >
-> **Vistas filtradas por rol:** lo privado es solo tuyo —tu **medidor de calor**, tu **sisa**, el
+> **Vistas filtradas por rol:** lo privado es solo tuyo —tu **medidor de calor**, tu **tajada**, el
 > resultado de tu **Vigía**—; nunca viaja al cliente de otro.
 
 **A decidir — granularidad del recon por jugador:** publicar aciertos/fallos exactos por persona es

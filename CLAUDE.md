@@ -2,7 +2,7 @@
 
 **Honor entre Ladrones** es un juego web de **deducción social** (versión propia de *The Traitors* /
 "el pueblo duerme"), temática **heist**: una cuadrilla de ladrones da golpes cada noche por un
-**botín común**; unos **Codiciosos** ocultos **sisan** del botín y **delatan** a los **Honrados**. IP
+**botín común**; unos **Buitres** ocultos **picotean** del botín y **delatan** a los **Honrados**. IP
 propia (no usar la marca "The Traitors").
 
 **Estado:** fin de la fase de **diseño** (el conceptual está cerrado; sin código aún). El diseño del juego vive en `ideation/`, las decisiones técnicas en `tecnico/`, y el índice maestro de decisiones en `PENDIENTES-y-Decisiones.md` (raíz).
@@ -69,14 +69,14 @@ Enmarcan toda decisión; si algo las rompe, hay que replantearlo:
 
 Usar estos términos tal cual (en español) en código y docs — ancla de la convención de nombres:
 
-- **Botín** — caja común; se reparte al final al bando ganador. · **Alijo** — mordida privada del codicioso.
-- **Sisa** — meter mano en el golpe y quedarse una parte. · **Bóveda** — el golpe de la noche.
+- **Botín** — caja común; se reparte al final al bando ganador. · **Alijo** — mordida privada del buitre.
+- **Tajada** — lo que un buitre se queda del golpe (verbo: **picotear**). · **Bóveda** — el golpe de la noche.
 - **Recon** (El Plano) — la trivia que prepara el golpe. · **Coartada** — protege de la delación esa noche (nunca "escudo").
 - **Delación** — entregar a un honrado a la policía. · **Ajuste de cuentas** — la votación del día (voto público).
-- **Confidente** — tirada del servidor que delata a quien más sisa (no es un jugador). · **Vigía** — rol honrado que ve si alguien sisó.
+- **Confidente** — tirada del servidor que delata a quien más picotea (no es un jugador). · **Vigía** — rol honrado que ve si alguien picoteó.
 - **Cuadrilla** — subgrupo del golpe `{esperado, aportado, integrantes}`; en MVP una sola = toda la banda.
-- **Reclutamiento** — con 1 codicioso vivo, ofrecer a un honrado unirse. · **Expediente** — informe completo al terminar.
-- **El Perista** — el sistema/servidor autoritativo. · **Codicioso / Honrado** — los dos bandos.
+- **Reclutamiento** — con 1 buitre vivo, ofrecer a un honrado unirse. · **Expediente** — informe completo al terminar.
+- **El Perista** — el sistema/servidor autoritativo. · **Buitre / Honrado** — los dos bandos.
 
 Glosario ampliado en `ideation/Guia-Rapida-Como-Se-Juega.md §10` y `ideation/Tematica-Honor-Entre-Ladrones.md`.
 
@@ -88,12 +88,13 @@ Glosario ampliado en `ideation/Guia-Rapida-Como-Se-Juega.md §10` y `ideation/Te
 > y cómo operan los subagentes) en **`tecnico/Convenciones-Desarrollo.md`** — **lectura obligatoria antes de
 > tocar código**. Resumen de las reglas destacadas:
 
-- **Idioma de los nombres:** **dominio en español** (del glosario: `sisa`, `alijo`, `botin`, `boveda`,
-  `coartada`, `codicioso`, `honrado`, `reclutamiento`, `cuadrilla`, `recon`, `confidente`, `vigia`, `calor`…)
+- **Idioma de los nombres:** **dominio en español** (del glosario: `tajada`, `alijo`, `botin`, `boveda`,
+  `coartada`, `buitre`, `honrado`, `reclutamiento`, `cuadrilla`, `recon`, `confidente`, `vigia`, `calor`…)
   y **lo técnico/genérico en inglés** (`score`, `total`, `status`, `deadline`, `threshold`…), camelCase.
-  Composición dominio+calificador: `alijoTotal`, `sisaByPlayer`, `bovedaBlind`, `reconTeamScore`.
+  Composición dominio+calificador: `alijoTotal`, `tajadaByPlayer`, `bovedaBlind`, `reconTeamScore`.
+  La **tajada** es la **cantidad** que un buitre se queda del golpe; **picotear** es el **acto** (p. ej. `picoteoByNight`).
 - **NUNCA abreviaturas ni símbolos como nombre** (`R`, `U=m·T/N`, `c(s)`, `V_ronda`). Traducir:
-  `R → reconTeamScore` · `U=m·T/N → sisaVisibilityThreshold` · `f → confiscatedFraction` ·
+  `R → reconTeamScore` · `U=m·T/N → tajadaVisibilityThreshold` · `f → confiscatedFraction` ·
   `μ → meritFraction` · `V_ronda = c·N_vivos → botinPerRound = botinPerAlivePlayer * alivePlayers`.
   Las fórmulas de `ideation/` pueden usar símbolos; en código se traducen dejando el símbolo en un comentario.
 - **Seguridad (regla de oro):** los secretos nunca cruzan la red (`serializeFor`); tipos separados verdad/vista.
@@ -107,7 +108,7 @@ Glosario ampliado en `ideation/Guia-Rapida-Como-Se-Juega.md §10` y `ideation/Te
   **En el MVP hay una sola cuadrilla = toda la banda** (`esperado`/`aportado` = sumatorio); post-MVP habrá varias
   rotatorias de 2–3. Así, activar cuadrillas luego es cambiar cuántas cuadrillas hay, no reescribir la bóveda.
 - **Nunca** exponer en el tablero público un déficit de un grupo de **menos de 2 personas**: destaparía quién
-  sisó. La **sisa por jugador** es interna y secreta (alimenta Vigía/confidente/expediente), nunca va al tablero
+  picoteó. La **tajada por jugador** es interna y secreta (alimenta Vigía/confidente/expediente), nunca va al tablero
   de cuadrillas. *(Ver `PENDIENTES §1` "Modelo unificado de La Bóveda".)*
 
 ---
@@ -147,4 +148,4 @@ Detalle y alternativas descartadas en `tecnico/Traidores-Online-Diseno.md §6.2`
 - **Actualizar cuando** cambie algo **estable**: una regla, una restricción, el stack, la estructura de
   carpetas o los comandos. Las **decisiones** NO van aquí (van a `PENDIENTES`).
 - **Mantenerlo corto** (se carga en cada sesión): reglas y punteros, no detalle.
-- **Última revisión:** 2026-10-25.
+- **Última revisión:** 2026-10-27.

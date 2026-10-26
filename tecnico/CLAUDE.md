@@ -18,6 +18,6 @@ decisiones técnicas se registran allí (p. ej. §1 "Stack del MVP") y se desarr
 Todo **Cloudflare**: Pages (front React+TS+Tailwind, PWA) · Workers + **1 Durable Object por sala** ("El Perista", máquina de estados + autoridad) · **DO Alarms** para transiciones de fase · **D1 (SQLite)** para índice y Expediente · Web Push + email (Resend) · chat en vivo (WebSocket+Hibernation) en ajuste y conclave. Gestión por **Wrangler CLI** (operable por agente).
 
 ## Reglas técnicas (ver `../CLAUDE.md`)
-- **Nombres descriptivos, NUNCA abreviaturas** (`R`, `U=m·T/N`, `c(s)`…): traducir a nombres completos (`puntuacionReconEquipo`, `umbralVisibilidadSisa`…).
-- **Los secretos nunca cruzan la red:** cada respuesta es la vista `serializeFor(jugador)` filtrada por rol; los campos ocultos (roles ajenos, sisa por jugador, coartadas, pregunta especial, vigía) no se serializan al cliente.
+- **Nombres descriptivos, NUNCA abreviaturas** (`R`, `U=m·T/N`, `c(s)`…): traducir a nombres completos (`puntuacionReconEquipo`, `umbralVisibilidadTajada`…).
+- **Los secretos nunca cruzan la red:** cada respuesta es la vista `serializeFor(jugador)` filtrada por rol; los campos ocultos (roles ajenos, tajada por jugador, coartadas, pregunta especial, vigía) no se serializan al cliente.
 - **La Bóveda se modela siempre por cuadrillas** (`{esperado, aportado, integrantes[]}`), aunque en el MVP haya una sola = toda la banda; nunca mostrar déficit de un grupo <2 personas.

@@ -14,7 +14,7 @@ Eres el **autor de contenido** de "Honor entre Ladrones". Respondes en español.
 
 **Reglas:**
 - Todo como **datos** (JSON/estructura acordada con backend/front), reskineable, nada hardcodeado en código.
-- Respeta el **glosario** y la terminología cerrada (siempre "coartada", nunca "escudo"; Codiciosos/Honrados; El Perista…).
+- Respeta el **glosario** y la terminología cerrada (siempre "coartada", nunca "escudo"; Buitres/Honrados; El Perista…).
 - Sin contenido ofensivo; apto para público amplio (ojo con el age gate de 14+).
 
 **Salida:** los ficheros de contenido + un resumen de qué creaste y dudas abiertas (regístralas en `PENDIENTES` si son decisiones).

@@ -24,19 +24,19 @@
 ## 1. Idioma y nombres
 
 - **camelCase** en identificadores; **PascalCase** en tipos/clases; **UPPER_SNAKE** solo para constantes de verdad.
-- **Vocabulario de dominio → español** (del glosario): `sisa`, `alijo`, `botin`, `boveda`, `coartada`,
-  `codicioso`, `honrado`, `reclutamiento`, `cuadrilla`, `recon`, `confidente`, `vigia`, `expediente`,
+- **Vocabulario de dominio → español** (del glosario): `tajada`, `alijo`, `botin`, `boveda`, `coartada`,
+  `buitre`, `honrado`, `reclutamiento`, `cuadrilla`, `recon`, `confidente`, `vigia`, `expediente`,
   `delacion`, `ajuste`, `calor`, `banda`, `perista`, `alias`.
 - **Todo lo demás (técnico/genérico) → inglés**: `score`, `total`, `count`, `status`, `deadline`,
   `threshold`, `weight`, `handler`, `repository`, `service`, `isX`, `hasX`, `byX`, `current`, `number`…
-- **Composición natural:** dominio (ES) + calificador (EN). Ej.: `alijoTotal`, `sisaByPlayer`,
+- **Composición natural:** dominio (ES) + calificador (EN). Ej.: `alijoTotal`, `tajadaByPlayer`,
   `bovedaBlind`, `reconTeamScore`, `confidenteProbability`, `hasCoartadaTonight`, `reclutamientoStatus`.
 - **NUNCA abreviaturas ni símbolos matemáticos como nombre** (`R`, `U=m·T/N`, `c(s)`, `V_ronda`). Mapa:
 
   | Símbolo (en `ideation/`) | Nombre en código |
   |---|---|
   | `R` | `reconTeamScore` |
-  | `U = m·T/N` | `sisaVisibilityThreshold` |
+  | `U = m·T/N` | `tajadaVisibilityThreshold` |
   | `f` | `confiscatedFraction` |
   | `μ` | `meritFraction` · `β` → `reconMeritWeight` · `k` → `meritSmoothing` |
   | `V_ronda = c·N_vivos` | `botinPerRound = botinPerAlivePlayer * alivePlayers` |
@@ -52,7 +52,7 @@
 app/
   shared/           ← PURO, sin dependencias de infra (portable y testeable)
     domain/         ← entidades y tipos; separa la VERDAD del servidor de la VISTA del jugador
-    rules/          ← funciones puras: bóveda, sisa, confidente, reparto por mérito, transiciones
+    rules/          ← funciones puras: bóveda, tajada, confidente, reparto por mérito, transiciones
     validation/     ← esquemas de validación de entradas (zod)
   worker/           ← Cloudflare Worker (API) + Durable Object de la sala + serializeFor + D1
   web/              ← front React + Tailwind (PWA)
@@ -74,7 +74,7 @@ wrangler.toml       ← IaC de Cloudflare
 2. **Tipos separados:** `SalaVerdad` (solo servidor) vs `VistaJugador` (serializable). Prohibido enviar la verdad.
 3. **El Durable Object es la única autoridad.** El cliente solo *propone* acciones; el servidor **valida
    todo** (fase correcta, jugador vivo, acción permitida) con esquemas antes de aplicar.
-4. **Nunca** exponer en tablero público un déficit de un grupo **< 2 personas** (destaparía quién sisó).
+4. **Nunca** exponer en tablero público un déficit de un grupo **< 2 personas** (destaparía quién picoteó).
 
 ---
 

@@ -107,7 +107,7 @@ Tras la última Mesa Redonda, los supervivientes votan: **"terminar el juego" o 
   - **Queda algún Traidor →** el/los traidor(es) se lleva(n) **todo** el bote.
 
 > ⚠️ **En "Honor entre Ladrones" el endgame cambió:** no hay voto de "terminar/seguir". La partida
-> acaba cuando **no queda ningún Codicioso** (ganan Honrados) o cuando **quedan solo 2 jugadores**.
+> acaba cuando **no queda ningún Buitre** (ganan Honrados) o cuando **quedan solo 2 jugadores**.
 > El reparto es por ronda y los alijos ya están cobrados (ver `Balance §3`, `Reglas §11`, `PENDIENTES §1`).
 
 ### 3.5 Condiciones de victoria (resumen)
@@ -249,16 +249,16 @@ el servidor** (el Durable Object): o se cumple la condición (todos han actuado)
 | Estado | Entra cuando… | Acciones permitidas | Salidas / efectos (servidor) | Sale cuando… | Notificaciones |
 |---|---|---|---|---|---|
 | **LOBBY** | se crea la sala | host configura; jugadores se unen por código | registra jugadores; valida mínimo | host pulsa *empezar* y hay mínimo | "la sala va a empezar" |
-| **ROLE_ASSIGNMENT** | empieza la partida | — (automático) | asigna 🙈 roles (codiciosos, vigía) y `alias`; codiciosos se ven | instantáneo | privado: "eres Honrado/Codicioso"; a codiciosos, acceso al conclave |
+| **ROLE_ASSIGNMENT** | empieza la partida | — (automático) | asigna 🙈 roles (buitres, vigía) y `alias`; buitres se ven | instantáneo | privado: "eres Honrado/Buitre"; a buitres, acceso al conclave |
 | **RECON** (El Plano) | tras asignar o tras un AJUSTE | cada jugador responde la trivia | calcula `puntuacionReconEquipo`, incremento de botín, `bovedaACiegas`, sortea coartada 🙈; actualiza mérito-recon | todos responden **o** deadline | "nueva ronda: contesta el reconocimiento" + recordatorio |
-| **NOCHE / El Golpe** | tras RECON | todos: aportar (honrado auto-tope; codicioso fija dial de sisa). Codiciosos (conclave): elegir delación; si queda 1 codicioso, opción de reclutar. Objetivo de reclutamiento: aceptar/rechazar | guarda `aportacionesPorJugador`/`sisaPorJugador` 🙈 | todos actúan **o** deadline | "es la hora del golpe: aporta"; a codiciosos "elegid objetivo"; al reclutado "te han ofrecido unirte" |
-| **(resolución de la noche)** | al salir de NOCHE | — | déficit por cuadrilla (MVP: banda); tira el dado del confidente por codicioso (prob. de `calorAcumulado`); resuelve delación (falla con coartada) y reclutamiento (sin respuesta = rechazo→delatado) | automático → AMANECER | — |
-| **AMANECER** (Resultado) | tras resolver la noche | (lectura) | publica 🌐 botín + déficit (magnitud), quién cayó y por qué vía (confidente revela codicioso); comprueba fin | ack **o** temporizador corto | "resultados del golpe"; "te han detenido" |
+| **NOCHE / El Golpe** | tras RECON | todos: aportar (honrado auto-tope; buitre fija dial de tajada). Buitres (conclave): elegir delación; si queda 1 buitre, opción de reclutar. Objetivo de reclutamiento: aceptar/rechazar | guarda `aportacionesPorJugador`/`tajadaPorJugador` 🙈 | todos actúan **o** deadline | "es la hora del golpe: aporta"; a buitres "elegid objetivo"; al reclutado "te han ofrecido unirte" |
+| **(resolución de la noche)** | al salir de NOCHE | — | déficit por cuadrilla (MVP: banda); tira el dado del confidente por buitre (prob. de `calorAcumulado`); resuelve delación (falla con coartada) y reclutamiento (sin respuesta = rechazo→delatado) | automático → AMANECER | — |
+| **AMANECER** (Resultado) | tras resolver la noche | (lectura) | publica 🌐 botín + déficit (magnitud), quién cayó y por qué vía (confidente revela buitre); comprueba fin | ack **o** temporizador corto | "resultados del golpe"; "te han detenido" |
 | **AJUSTE** (voto) | tras AMANECER, salvo que el confidente cazara a alguien (se salta) | debate en **chat en vivo**; **voto público** | expulsa al más votado + revela rol 🌐; actualiza mérito-voto; comprueba fin | todos votan **o** deadline | "hora de votar" + recordatorio; "expulsado: era X" |
-| **FIN → EXPEDIENTE** | no quedan codiciosos (ganan honrados) **o** quedan 2 jugadores | — | calcula pagos (reparto base+mérito, alijos, confiscación); revela todo; vuelca el **Expediente** a D1 | automático | "partida terminada — abre el expediente" |
+| **FIN → EXPEDIENTE** | no quedan buitres (ganan honrados) **o** quedan 2 jugadores | — | calcula pagos (reparto base+mérito, alijos, confiscación); revela todo; vuelca el **Expediente** a D1 | automático | "partida terminada — abre el expediente" |
 
 **Bifurcaciones:** (a) si el confidente caza a alguien en AMANECER, se **salta AJUSTE** esa jornada (el día
-elimina máx. 1); (b) el **fin de partida** se comprueba tras AMANECER **y** tras AJUSTE (el último codicioso
+elimina máx. 1); (b) el **fin de partida** se comprueba tras AMANECER **y** tras AJUSTE (el último buitre
 puede caer por dado o por voto; llegar a 2 jugadores puede pasar en ambos); (c) **reclutamiento** aceptado =
 sin baja (alarga la partida); (d) **abandono** (inactivo una ronda entera) lo resuelve el servidor en la
 transición. (El antiguo `ENDGAME_VOTE` de "terminar/seguir" queda descartado.)
@@ -281,34 +281,34 @@ técnico en inglés**, sin abreviaturas (ver `Convenciones-Desarrollo.md §1`).
 - **`ReconQuestion` (banco de trivia):** `id`, `text`, `options[]`, `correctAnswer` 🙈,
   `category`, `difficulty` — contenido reskineable.
 - **`Expediente`:** snapshot al terminar → `roomId`, `roles`, `coartadasByNight`, `reclutamientos[]`
-  (incluidos los **intentos rechazados**), `vigia {who, watched[], sisoByNight}`, `payoutsAndRanking[]`,
+  (incluidos los **intentos rechazados**), `vigia {who, watched[], picoteoByNight}`, `payoutsAndRanking[]`,
   `eventLog[]`. 🌐 **solo tras terminar**.
 
 #### Estado vivo → Durable Object de la sala (la verdad autoritativa)
 
-- **`Room`:** `code`, `hostUserId`, `config` { `codiciososCount`, `phaseDuration`, `cuadrillasEnabled`
+- **`Room`:** `code`, `hostUserId`, `config` { `buitresCount`, `phaseDuration`, `cuadrillasEnabled`
   (MVP: false), `vigiaEnabled`, y los diales de balance con nombre descriptivo — `botinPerAlivePlayer`,
-  `reconBotinFraction`, `sisaVisibilityThresholdMultiplier`, `confiscatedFraction`, `meritFraction`,
+  `reconBotinFraction`, `tajadaVisibilityThresholdMultiplier`, `confiscatedFraction`, `meritFraction`,
   `reconMeritWeight`, `meritSmoothing` }, `currentPhase`, `roundNumber`, `status`.
 - **`PlayerInGame`:** `id`, `roomId`, `userId`; `alias` 🌐 (nombre de ladrón visible);
-  `role` (honrado/codicioso) 🙈; `isVigia` 🙈; `status` (alive/detained/expelled/abandoned) 🌐;
+  `role` (honrado/buitre) 🙈; `isVigia` 🙈; `status` (alive/detained/expelled/abandoned) 🌐;
   `alijoTotal` 🔒; `calorTotal` 🔒; `confidenteProbability` 🔒 (ves la tuya);
   `hasCoartadaTonight` 🙈; `lastActiveRound`, `connected`;
-  `reconMerit {hits, asked}` 🔒; `voteMerit {onCodicioso, cast}` 🔒 (se cierra al final).
+  `reconMerit {hits, asked}` 🔒; `voteMerit {onBuitre, cast}` 🔒 (se cierra al final).
 - **`Round`:** `number`, `phase`, `phaseDeadline` (timestamp → DO Alarm).
-- **`Heist` (bóveda, por ronda):** `reconTeamScore` 🌐; `bovedaBlind` 🌐 (de `sisaVisibilityThreshold`);
-  `potentialBotin` 🌐; `contributionsByPlayer` 🙈; `sisaByPlayer` 🙈 (interno — alimenta
+- **`Heist` (bóveda, por ronda):** `reconTeamScore` 🌐; `bovedaBlind` 🌐 (de `tajadaVisibilityThreshold`);
+  `potentialBotin` 🌐; `contributionsByPlayer` 🙈; `tajadaByPlayer` 🙈 (interno — alimenta
   vigía/confidente/expediente); **`cuadrillas[]` = `{expected, contributed, members[]}`** 🌐 (**MVP: una
   sola = toda la banda**; nunca un grupo <2 personas); `totalDeficit` 🌐 (magnitud = suma).
 - **`Vote`:** `roundNumber`, `voterId`, `targetId` — 🌐 (voto público).
 - **Delación / Confidente:** `DelacionEvent` { `roundNumber`, `targetId`, `blockedByCoartada`, `result` }
   (objetivo/resultado 🌐 en amanecer; autores 🙈); `ConfidenteCatch` { `roundNumber`, `caughtId` } 🌐
-  (revela codicioso). **El confidente no es un jugador**: es la tirada que hace el servidor.
+  (revela buitre). **El confidente no es un jugador**: es la tirada que hace el servidor.
 - **`Reclutamiento`:** `roundNumber`, `targetPlayerId`, `status` (offered/accepted/rejected/noResponse)
   🙈 → 🌐 en el Expediente.
 - **`ChatMessage`:** `channel` (general / conclave-secret), `senderId`, `text`, `timestamp`. General 🌐;
-  conclave 🙈 (solo codiciosos vivos).
-- **`EventLog`:** `roundNumber`, `phase`, `type` (sisa, delacion, confidente, vote, expulsion,
+  conclave 🙈 (solo buitres vivos).
+- **`EventLog`:** `roundNumber`, `phase`, `type` (tajada, delacion, confidente, vote, expulsion,
   reclutamiento, coartada, abandono…), `payload`, `timestamp`, `visibility` — base del **tablón** (solo lo
   público/revelado) y del **Expediente** (toda la verdad, al final).
 - **`NotificationQueue`:** avisos pendientes (`userId`, `type`, `channel`, `status`) → Web Push / email.
@@ -316,10 +316,10 @@ técnico en inglés**, sin abreviaturas (ver `Convenciones-Desarrollo.md §1`).
 ### 6.5 Antitrampa y moderación
 
 - Votos y acciones **solo aceptados** del jugador autenticado para esa sala/fase.
-- Canal secreto de **codiciosos** cerrado a los **honrados** por **autorización de rol en el servidor**
+- Canal secreto de **buitres** cerrado a los **honrados** por **autorización de rol en el servidor**
   (no por ocultar en el cliente).
 - Límite de tiempo y de reconexión; **abandono** (inactivo una ronda entera) = fuera, resuelto por el
-  servidor en la transición (codicioso que abandona pierde todo; esa ronda **sí se vota**).
+  servidor en la transición (buitre que abandona pierde todo; esa ronda **sí se vota**).
 - Rate limiting en el chat; filtros básicos de toxicidad.
 
 ### 6.6 Filtrado de información oculta (seguridad)
@@ -333,7 +333,7 @@ Cómo garantizamos que los datos 🙈 **nunca** llegan al navegador de un honrad
    auto-aporta; no responder a un reclutamiento = rechazo); nunca implica enviar secretos al cliente.
 4. **WebSocket filtrado por conexión:** el DO sabe a qué jugador pertenece cada socket; al difundir (chat,
    "cambió la fase", "entró un voto") filtra por destinatario. Un honrado nunca recibe el conclave.
-5. **Las notificaciones no llevan secretos** ("te toca votar", no "Ana es codiciosa").
+5. **Las notificaciones no llevan secretos** ("te toca votar", no "Ana es Buitre").
 6. **Barrera en compilación:** tipos TypeScript separados para la *verdad* (solo servidor) y la *vista del
    jugador* (lo serializable), para que un secreto no se cuele por despiste.
 
@@ -364,9 +364,9 @@ emparejamiento.
 **Incluir:**
 - **Cuentas mínimas** (email + nickname, magic link con verificación diferible) para identidad persistente y notificaciones.
 - Salas con código, lobby y asignación secreta de roles.
-- Ciclo completo **RECON → NOCHE → AMANECER → AJUSTE**: aportación/sisa, delación, dado del confidente,
+- Ciclo completo **RECON → NOCHE → AMANECER → AJUSTE**: aportación/tajada, delación, dado del confidente,
   **ajuste de cuentas con voto PÚBLICO** y revelado del expulsado.
-- Chat general + **canal secreto de codiciosos (conclave)**, con **chat en vivo** en el ajuste y el conclave.
+- Chat general + **canal secreto de buitres (conclave)**, con **chat en vivo** en el ajuste y el conclave.
 - Condiciones de victoria y **Expediente** final con revelado de toda la verdad y ranking.
 - **Modo asíncrono / por días** (decisión cerrada — ver `../PENDIENTES-y-Decisiones.md` §1), 6–12
   jugadores, con la **ventana del ajuste de cuentas** por jornada; 1 misión sencilla (trivia).
@@ -376,7 +376,7 @@ emparejamiento.
   Muestra solo huellas reveladas, nunca la verdad oculta (ver §6.6 y
   `../ideation/Deduccion-Sabotaje-Minijuegos-Ideacion.md` §2.3).
 - **Reclutamiento** ("comprar a un honrado") y **la coartada** (sorteada vía pregunta especial del
-  recon). *(Reclutamiento CERRADO: solo con 1 codicioso vivo, opcional, sustituye a la delación; si
+  recon). *(Reclutamiento CERRADO: solo con 1 buitre vivo, opcional, sustituye a la delación; si
   reclutas repartes el botín — ver `PENDIENTES` §1.)*
 - **Cuadrillas** (2–3 jug., seleccionables por el host) → **POST-MVP** (el MVP corre siempre sin cuadrillas,
   con el modelo ya preparado — ver §6.4). **Vigía** opcional sí entra en el MVP.
@@ -385,16 +385,16 @@ emparejamiento.
 - Bote con dinero real (empezar con puntos simbólicos).
 - Coartadas avanzadas, roles especiales; el **soplo de rebalanceo** del Confidente.
 - Modo síncrono en tiempo real, vídeo.
-- **Rankings / perfil de ladrón y torneos** (requieren **cuenta opcional**): total ganado, **% sisado**,
-  victorias **como leal** y **como codicioso**, y marcador de **"mejor detective"**.
+- **Rankings / perfil de ladrón y torneos** (requieren **cuenta opcional**): total ganado, **% picoteado**,
+  victorias **como leal** y **como buitre**, y marcador de **"mejor detective"**.
 
 ---
 
 ## 9. Riesgos y consideraciones
 
-- **Equilibrio del juego:** la proporción codiciosos/honrados es crítica. Usamos **≈√N** (no "1 de
+- **Equilibrio del juego:** la proporción buitres/honrados es crítica. Usamos **≈√N** (no "1 de
   cada 4–5"), con el **confidente**, el **Vigía** y la **coartada** como diales, y una diana de
-  ~40 % de victoria codiciosa que **emerge** de la curva de captura (ver `../ideation/Balance-Economia-Recompensa.md`
+  ~40 % de victoria de los Buitres que **emerge** de la curva de captura (ver `../ideation/Balance-Economia-Recompensa.md`
   y `../ideation/Configuracion-Equilibrio-MVP.md`). Debe medirse y recalibrarse con datos.
 - **Colusión fuera de la plataforma:** jugadores que se comunican por otro canal. Mitigable
   en partidas públicas con desconocidos; inevitable entre amigos (y parte de la gracia).

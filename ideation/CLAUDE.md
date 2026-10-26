@@ -13,9 +13,9 @@ documentos desarrollan el detalle de cada tema.
 | `Reglas-del-Juego.md` | **Manual del jugador por temas** (estilo reglamento de mesa): mecánica y normas. |
 | `Guia-Rapida-Como-Se-Juega.md` | **Manual del jugador cronológico**: el juego desde cero, en el orden en que ocurre (reconocimiento → golpe → resultado → voto). |
 | `Tematica-Honor-Entre-Ladrones.md` | Temática: pitch, glosario mecánica→tema, ciclo, roles y tono. |
-| `Mecanica-Huella-Confidente.md` | Núcleo mecánico: La Bóveda, la sisa, las dos capas de huella, el confidente (el dado) y la coartada. |
+| `Mecanica-Huella-Confidente.md` | Núcleo mecánico: La Bóveda, la tajada, las dos capas de huella, el confidente (el dado) y la coartada. |
 | `Balance-Economia-Recompensa.md` | Matemática del balance: economía por ronda, alijo garantizado, reparto base+mérito, diana de victoria. |
-| `Configuracion-Equilibrio-MVP.md` | Nº de codiciosos/roles por tamaño de sala (≈√N) + spec de configuración. |
+| `Configuracion-Equilibrio-MVP.md` | Nº de buitres/roles por tamaño de sala (≈√N) + spec de configuración. |
 | `Deduccion-Sabotaje-Minijuegos-Ideacion.md` | Ideación temprana: fuentes de deducción, tablón del detective, motores de minijuego. **Parcialmente superado** (ver banners internos). |
 
 ### `investigacion/` (archivada — fundamenta pero no cambia)
@@ -28,5 +28,5 @@ documentos desarrollan el detalle de cada tema.
 ## Convenciones
 - Al cerrar una decisión, anotarla también en `../PENDIENTES-y-Decisiones.md` (índice maestro), sin dejar contradicciones entre documentos.
 - Distinguir siempre **MVP · post-MVP · mejora futura · parámetro a calibrar con datos**.
-- Terminología cerrada: siempre **"coartada"** (nunca "escudo"); **Codiciosos** / **Honrados**; **El Perista** (sistema); **El Plano** (recon); **La Bóveda** (golpe).
+- Terminología cerrada: siempre **"coartada"** (nunca "escudo"); **Buitres** / **Honrados**; **El Perista** (sistema); **El Plano** (recon); **La Bóveda** (golpe).
 - Las fórmulas pueden usar símbolos matemáticos aquí; al pasar a `../tecnico/` o a código se traducen a nombres descriptivos (ver regla en `../CLAUDE.md`).
