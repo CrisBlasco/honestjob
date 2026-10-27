@@ -38,12 +38,15 @@ radiales ni los aros. Spec:
 - **No incluir la palabra** (wordmark) en el favicon/app-icon.
 - **Firma horizontal** (isotipo + wordmark): **ancho mínimo 120 px**.
 
-*(Asset del favicon: `diseno/assets/logo-favicon.png` — **pendiente de copiar**, necesito la ruta del PNG.)*
+**Ficheros entregados (2026-10-27)** en `diseno/assets/`: favicon/sello `Sello de caja abierta_16x16.png` ·
+`…_32x32.png` · `…_64x64.png`; app icon `Icono de aplicación.ico` / `.png`; emblema completo
+`Emblema del golpe.png`. *(Recomendación técnica: renombrar a nombres **web-safe** sin espacios ni acentos —
+p. ej. `favicon-16.png`, `app-icon.ico`, `heist-emblem.png` — antes de cablearlos en el build.)*
 
-**Estado: APROBADO v1 (2026-10-27)**; se iterarán las variantes. Pendiente:
-- **Variantes restantes:** horizontal con *wordmark*, app-icon recortado, monocromo (1 tinta). *(Favicon: ✅ speccado.)*
+**Estado: APROBADO v1 (2026-10-27)**; se iterarán las variantes. **Entregado:** favicon/app-icon ✅ e
+iconografía ✅ (ver abajo). Pendiente:
+- **Variantes de logo restantes:** horizontal con *wordmark* y monocromo (1 tinta).
 - **Nombre internacional** que acompañe al isotipo (`Briefing §10`, aún por decidir).
-- **Tokens de color** derivados (oro + carbón) → alimentan el sistema de diseño (Tailwind/shadcn).
 
 ---
 
@@ -65,10 +68,15 @@ radiales ni los aros. Spec:
 | `muted` | `#242929` | Superficie atenuada |
 | `muted-foreground` | `#AEB6B0` | Texto secundario |
 | `accent` | `#DBB975` | Selección / foco editorial |
-| `destructive` | `#F19A8D` | Error / entrega irrevocable |
+| `destructive` | `#F19A8D` | Error / entrega irrevocable · **fallo** del recon (✗) |
+| `success` | `#A8C6B2` | **Acierto** del recon (✓) / confirmación — mismo valor que `--loyal`, token aparte |
 | `border` | `#46504D` | Separadores no interactivos |
 | `input` | `#68766F` | Contorno de controles |
 | `ring` | `#F1D59B` | Foco visible de 2 px |
+
+> **Feedback del recon (2026-10-27):** ✓ acierto = `success` (verde salvia, mismo valor que `--loyal`) · ✗ fallo
+> = `destructive` (coral). **Siempre con el glifo ✓/✗**, no solo color: verde/coral es el par de riesgo para
+> daltónicos, así que el icono manda y el color refuerza.
 
 ### Colores de dominio (bando / visibilidad)
 
@@ -106,9 +114,9 @@ radiales ni los aros. Spec:
 - **Tokens propios de dominio:** `--loot` = `primary` (botín/latón) · `--stash` = `#D6B2CD` (privado) ·
   `--loyal` = `#A8C6B2` (honrado) · `--intel` = `#B7CADA` (público/recon).
 
-> **Nota de convención:** estos tokens propios están en **inglés** (`--loot/--stash/--loyal/--intel`), pero la
-> convención del repo es **dominio en español** en código (`botin`, `alijo`, `honrado`, `recon`). A reconciliar
-> al implementar (p. ej. mapear a `--botin/--alijo/--honrado/--recon`). *(Ver `tecnico/Convenciones-Desarrollo.md`.)*
+> **Nota de convención:** estos tokens propios (`--loot/--stash/--loyal/--intel`) están en **inglés** — y ahora
+> **coinciden con la convención del repo** (el código va en inglés desde 2026-10-27; ver `PENDIENTES §1` y
+> `../CLAUDE.md`). Ya no hace falta reconciliarlos.
 
 ### Ritmo, relieve y accesibilidad
 
@@ -118,3 +126,25 @@ radiales ni los aros. Spec:
 - **Accesibilidad (objetivo AA):** texto ≥ 4,5:1, controles ≥ 3:1. Referencias: hueso/tinta 15,7:1, texto
   secundario/card 8,1:1. Táctil ≥ 48×48 px, margen móvil 24 px. **Siempre rótulo + icono además del color**;
   **sin texto sobre trama**. Validar al sol, con lector de pantalla, al 200 % y **sin color** antes de aprobar.
+
+---
+
+## Iconografía de mecánicas y roles (entregada 2026-10-27)
+
+Set de iconos nombrados con el **glosario EN de código** (ver `../CLAUDE.md`). En `diseno/assets/`:
+
+| Icono (fichero) | Dominio (ES) | Icono (fichero) | Dominio (ES) |
+|---|---|---|---|
+| `loot.png` | botín | `tipoff.png` | delación |
+| `stash.png` | alijo | `reckoning.png` | ajuste de cuentas |
+| `skim.png` | tajada / picotear | `informant.png` | confidente |
+| `vault.png` | bóveda | `lookout.png` | vigía |
+| `recon.png` | recon / El Plano | `crew.png` | cuadrilla |
+| `alibi.png` | coartada | `recruitment.png` | reclutamiento |
+| `file.png` | expediente *(código: `dossier`; copy: "The File")* | | |
+
+**Logo / marca:** `logo-v1.png` (isotipo + mira + aros) · `Emblema del golpe.png` (emblema completo) ·
+`Icono de aplicación.ico`/`.png` (app icon) · `Sello de caja abierta_{16,32,64}.png` (favicon por tamaño).
+
+**Spec de icono** (del sistema de diseño): **24 px**, trazo **1,7 px**; siempre **rótulo + icono además del
+color**, nunca solo color. *(Faltaría, si se quiere: iconos de bando `vulture`/`loyal` y de `conclave`/`heat`.)*
