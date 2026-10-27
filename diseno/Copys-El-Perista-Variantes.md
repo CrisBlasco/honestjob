@@ -65,6 +65,13 @@
 4. "Compartes nido con {aliados}. Cada pico que meten sale también de tu parte."
 5. "{aliados} pican contigo. Coordinaos… o repartíos las sospechas."
 
+**`rol-buitre-solo`** 🔒 *(2.º beat cuando el buitre es el único; "de momento" porque podría reclutar)*
+1. "Esta vez vuelas solo. Nadie más mete el pico contigo… de momento."
+2. "Eres el único buitre. Nadie sabe lo que tramas — ni tienes con quién repartir culpas."
+3. "Sin cómplices, de momento. Tú contra todos: si te ves perdido, quizá puedas tentar a alguien."
+4. "Vas solo al nido. Por ahora. Un día podrías buscarte compañía."
+5. "Único buitre en la mesa. Toda la carroña es tuya… y todo el riesgo también."
+
 **`rol-vigia`** 🔒
 1. "Además eres el vigía. Cada noche miras a uno y sabrás si picoteó."
 2. "Eres el vigía. Un par de ojos honrados. Úsalos y calla."
@@ -174,6 +181,20 @@
 3. "Un pico te hace sitio en el nido. Acepta y repartís; rechaza y ya veremos."
 4. "Hay una mano tendida desde la sombra. Tómala… o mañana podrías faltar tú en la mesa."
 5. "Puerta abierta al nido. Dentro se pica; fuera, esta noche, se cae. Elige."
+
+**`reclutamiento-aceptado`** 🔒 *(privado al honrado que acepta; revela al otro buitre porque ya comparten conclave)*
+1. "Ahora eres un buitre. Tu compañero es {nick}. A partir de esta noche, se pica en equipo."
+2. "Bienvenido al nido. Tu única compañía aquí es {nick}. Que no se os note."
+3. "Dentro. Ya no hay vuelta: tú y {nick} contra el resto. Repartíos con cabeza."
+4. "Cambiaste de bando. {nick} es tu socio ahora — y el botín, si ganáis, se parte entre dos."
+5. "Eres carroña, como {nick}. Dos picos, un nido. Esta noche ya robáis juntos."
+
+**`reclutamiento-rechazado`** 🔒 *(privado al honrado que rechaza — seco; la delación se resuelve en el amanecer, salvo coartada)*
+1. "Has elegido tu bando. Que sea lo que tenga que ser."
+2. "Dijiste que no. Valiente. Ahora reza por que la noche sea corta."
+3. "Rechazado. Mantienes las manos limpias… y pintan bastos."
+4. "No. Respuesta de honrado. Veremos si te sale cara."
+5. "Cerraste la puerta del nido. Lo que venga esta noche, tú lo elegiste."
 
 ---
 

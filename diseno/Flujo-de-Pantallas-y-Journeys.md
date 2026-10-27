@@ -264,21 +264,31 @@ jugador se va en lobby, libera hueco.
 Transición `ROLE_ASSIGNMENT` (automática). Cada jugador ve **solo su** carta. El reparto es 🙈 en el servidor;
 `serializeFor` solo envía a cada uno su rol.
 
+**Puesta en escena (decidido 2026-10-27):**
+- **Reveal animado, una sola vez:** carta **boca abajo → tap para voltear** (pequeño suspense). **No
+  revisitable:** tras **[Entendido]** tu **rol vive en el HUD (S9)/perfil**; los buitres re-consultan a sus
+  cómplices en el **Conclave (S13)**, no aquí. (El "memoriza" de los copys es sabor, no obligación.)
+- **Reveal en DOS TIEMPOS para el buitre** (ver rama abajo).
+- **El Vigía es UNA sola carta de honrado** con un 2.º beat *"y además… el Vigía"* (no carta aparte): refuerza
+  que su bando es honrado.
+- **No-filtración (crítico):** `serializeFor` envía a cada uno **solo su** carta; la lista de aliados **solo** a
+  buitres; el push es privado y **sin el rol**.
+
 **Rama Honrado (no Vigía):**
 - Carta: *"Eres **HONRADO**. Da el golpe, cobra tu parte… y descubre quién **picotea**."*
 - Objetivo, cómo ganar, recordatorio de que no sabe quién es quién.
 - **[Entendido]** → S9.
 
 **Rama Honrado + Vigía:**
-- Como honrado + sección extra: *"Además eres el **VIGÍA**. Cada noche vigilas a alguien y sabrás si picoteó."*
+- Carta de honrado + **2.º beat** (tap): *"y además eres el **VIGÍA**. Cada noche vigilas a alguien y sabrás si picoteó."*
 - Avisa del timing: *"Elegirás a quién vigilar al inicio de cada reconocimiento."*
 - **[Entendido]** → S9 (habilita S15 al inicio de la fase RECON de cada ronda).
 
-**Rama Buitre:**
-- Carta: *"Eres **BUITRE**. Tajada del botín, delata honrados y no caigas."* ⚡
-- **Revela a sus compañeros buitres** — dos ramas según el nº de buitres:
-  - **≥2 buitres:** *"Tus compañeros buitres son: …"* + lista de aliados (aquí, La Viuda y El Chófer se ven).
-  - **1 buitre (solitario):** *"Eres el **único** buitre. Nadie más sabe lo que tramas."* (sin lista; el Conclave existe pero vacío hasta que recluten).
+**Rama Buitre (reveal en dos tiempos):**
+- **1.er beat** — carta: *"Eres **BUITRE**. Tajada del botín, delata honrados y no caigas."* ⚡ (`rol-buitre`)
+- **2.º beat** (tap):
+  - **≥2 buitres:** *"Tus cómplices: {aliados}"* + lista de aliados (aquí, La Viuda y El Chófer se ven) (`rol-buitre-companeros`).
+  - **1 buitre (solitario):** *"Esta vez estás solo… de momento."* (sin lista; el Conclave existe pero vacío hasta que recluten) (`rol-buitre-solo`).
 - Acceso al **Conclave** (chat secreto) → botón ‹Entrar al conclave›.
 - **[Entendido]** → S9.
 
@@ -427,11 +437,11 @@ Pantalla **privada** que recibe el honrado elegido. Llega por push ("el Perista 
 
 | Elemento | Nota |
 |---|---|
-| La "carta" | *"Alguien de la banda te quiere dentro. Únete a los Buitres… o atente a las consecuencias."* (no revela **quién** ofrece) |
+| La "carta" | *"Alguien de la banda te quiere dentro. Únete a los Buitres… o atente a las consecuencias."* **Solo sabe que le invitan a cambiar de bando**: no revela **quién** ofrece ni **cuántos buitres** quedan |
 | Explicación | si **aceptas**: te vuelves Buitre (conclave, puedes picotear, cobras como buitre); esta noche **no cae nadie**. Si **rechazas**: eres **delatado** (salvo coartada), pero **sigues cobrando** tu parte si ganan los honrados |
-| **[Aceptar — unirme]** | ⚡ |
-| **[Rechazar]** | |
-| ⏱ Sin responder a tiempo | *(auto)* cuenta como **RECHAZO** → delatado |
+| **[Aceptar — unirme]** | ⚡ → mini-reveal privado *"Ahora eres un buitre. Tu compañero es {nick}"* (ve al otro buitre; su HUD pasa a buitre). Copy `reclutamiento-aceptado` |
+| **[Rechazar]** | pantalla seca (copy `reclutamiento-rechazado`); la delación se resuelve en el amanecer, salvo coartada |
+| Ventana de respuesta | **hasta el amanecer de esa ronda** (sin presión de minutos: el resultado de la noche solo puede ser +1 buitre o el tentado delatado). **Sin responder = RECHAZO** → delatado |
 
 **Ramas de resultado:**
 - **Aceptado:** `Reclutamiento = accepted` 🙈. El objetivo pasa a Buitre → en el amanecer **no cae nadie**;
@@ -482,10 +492,11 @@ Es el momento de mayor carga dramática.
 1. **Confidente** — tira primero (por cada buitre contra su `c(s)`); caza **como mucho a 1 buitre por ronda**
    (si aciertan varias tiradas, uno **al azar**; los demás reciben el aviso "por los pelos" 🔒). *(Si caza,
    sustituye al ajuste del día: se salta S17.)*
-2. **Reclutamiento** *(no siempre)* — se habilita si queda **1 solo buitre vivo** y el reclutamiento **no se ha
-   usado ya** (es de un solo uso; ya fuera desde el ajuste,
-   ya porque el confidente **acaba de dejar 1** esta misma noche). Tiene un **límite temporal corto** para
-   que ese buitre decida (reclutar o, si prefiere, delatar).
+2. **Reclutamiento** *(no siempre)* — si el **único buitre vivo** eligió **reclutar** en el conclave (S13) y el
+   reclutamiento **no se había usado** (es de un solo uso), aquí se **resuelve** la oferta: el objetivo tuvo
+   **hasta este amanecer** para responder (sin presión de minutos). *(Caso borde: si es el **confidente** quien
+   deja 1 buitre en el paso 1 de ESTA resolución, el conclave ya pasó → la opción de reclutar se abre en el
+   **conclave de la ronda siguiente**, no con una ventana cramped aquí.)*
 3. **Resultado del reclutamiento** *(no siempre)* — **aceptado** → +1 buitre y no cae nadie; **rechazado /
    sin respuesta** → una baja **sin selección** (cae quien rechazó, salvo coartada).
 4. **Delación** — **solo si no hubo reclutamiento**; cae el honrado elegido (salvo coartada esa noche).

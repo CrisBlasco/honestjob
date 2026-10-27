@@ -44,6 +44,33 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Reveal de rol (S8) — puesta en escena (2026-10-27).**
+  1. **Reveal animado, una sola vez:** carta boca abajo → **tap para voltear**; **no revisitable** (tras
+     [Entendido] el rol vive en el **HUD/perfil**; los buitres re-consultan a sus cómplices en el **Conclave**).
+  2. **Buitre en DOS TIEMPOS:** 1.er beat "Eres BUITRE"; 2.º beat (tap) los **cómplices** (`{aliados}`) o, si es
+     el único, **"esta vez estás solo… de momento"** (copy nuevo `rol-buitre-solo`; el "de momento" porque podría
+     reclutar).
+  3. **El Vigía = una sola carta de honrado** + 2.º beat "y además… el Vigía" (no carta aparte).
+  4. **No-filtración (crítico):** `serializeFor` por carta; lista de aliados solo a buitres; push sin rol.
+  *Afecta:* `diseno/Flujo… S8` (actualizado), `diseno/Wireframes… S8` (a crear), `Copys…` (nuevo `rol-buitre-solo`).
+
+- **Oferta de reclutamiento (S14) — puesta en escena (2026-10-27).**
+  1. **Ventana de respuesta = hasta el amanecer de esa ronda** (sin presión de minutos). Como el buitre ya
+     eligió reclutar en el conclave, el resultado de la noche solo puede ser **+1 buitre** o **el tentado
+     delatado**; no hace falta contador corto. **Sin responder = rechazo → delatado** (sigue cobrando si ganan
+     los honrados). *Reconcilia la "ventana temporal corta" del orden de resolución:* si es el **confidente**
+     quien deja 1 buitre en la resolución (el conclave ya pasó), la opción de reclutar se abre en el **conclave
+     de la ronda siguiente**, no con una ventana cramped esa misma noche.
+  2. **El objetivo solo sabe que le invitan a cambiar de bando:** la oferta **no revela** quién ofrece ni
+     cuántos buitres quedan. Al **aceptar**, entra al conclave y ve al otro buitre (natural).
+  3. **Transiciones:** [Aceptar] → mini-reveal privado *"Ahora eres un buitre. Tu compañero es {nick}"* (HUD
+     pasa a buitre); [Rechazar] → pantalla seca. **Copys nuevos** `reclutamiento-aceptado` y
+     `reclutamiento-rechazado` (en el banco).
+  4. **Coartada:** se acepta que el objetivo pueda **saber que tiene coartada** al decidir (rechazar le sale
+     gratis esa noche) — es un factor legítimo más; posible dial a revisar en playtest, sin cambio ahora.
+  *Afecta:* `diseno/Flujo… S14/S16` (actualizado), `diseno/Wireframes… S14` (a crear), `Copys…` (2 nuevos),
+  `PENDIENTES §5` (tema de playtest de la coartada).
+
 - **Recon / El Plano (S10) — puesta en escena (2026-10-27).** Refinado de cara al wireframe de S10:
   1. **Fase de estudio sin reloj + fase de test:** primero El Plano **visible y completo** para estudiarlo a
      tu ritmo → **[Empezar]**; luego las **5 preguntas seguidas**, ~10 s cada una, **sin pausa** entre ellas.
