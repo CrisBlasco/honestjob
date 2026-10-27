@@ -1,0 +1,18 @@
+{
+  "name": "honor-monorepo",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @repo/web dev",
+    "dev:server": "pnpm --filter @repo/server dev",
+    "build": "pnpm --filter @repo/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "biome check .",
+    "format": "biome format --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,12 +1,14 @@
 # macOS
 .DS_Store
 
-# Dependencias / build (para cuando exista el proyecto Cloudflare)
+# Dependencias / build
 node_modules/
 dist/
 .wrangler/
 .dev.vars
 *.log
+coverage/
+*.tsbuildinfo
 
 # Claude Code: config local/personal de la máquina (no compartir)
 .claude/settings.local.json

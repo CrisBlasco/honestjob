@@ -1,0 +1,32 @@
+# Configuración del backend "El servidor con autoridad" en Cloudflare Workers.
+# Un Durable Object (GameRoom) = una sala de partida.
+
+name = "honor-server"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# --- Durable Object: la sala ---
+[[durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"
+
+# La primera migración declara que GameRoom usa almacenamiento SQLite (recomendado).
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
+
+# --- Entornos ---
+# Nota: en Wrangler los *bindings* NO se heredan; hay que repetirlos en cada entorno.
+# Local (`wrangler dev`) usa la config de arriba. staging/production se despliegan con --env.
+
+[env.staging]
+name = "honor-server-staging"
+[[env.staging.durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"
+
+[env.production]
+name = "honor-server-production"
+[[env.production.durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"

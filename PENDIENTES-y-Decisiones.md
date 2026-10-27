@@ -44,6 +44,31 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Andamiaje del monorepo + tooling (2026-10-28).** Se monta el esqueleto del proyecto (rama
+  `scaffold/cloudflare-monorepo`). **Estructura** (estándar, nombres neutros a petición de la dueña —
+  **se descarta "perista" como nombre interno/de carpeta**): `apps/web` (React + Vite + Tailwind, PWA →
+  Pages), `apps/server` (Worker + Durable Object `GameRoom` + D1 → Workers), `packages/rules` (motor puro)
+  y `packages/contract` (tipos compartidos + vistas `serializeFor`). Scope de paquetes **`@repo/*`**
+  (neutro, no compromete la marca; si se quiere guiño temático, `apps/server`→`apps/thevoice` es un
+  renombrado trivial). **Tooling:** **pnpm 9** (workspaces), **TypeScript 5 estricto**
+  (`noUncheckedIndexedAccess`, `verbatimModuleSyntax`…), **Vitest**, **Biome** (lint+formato, una sola
+  herramienta), **Vite 6 + React 18**, **Tailwind 3**, **Wrangler 4** + **`@cloudflare/workers-types` v5**.
+  **CI:** GitHub Actions (`.github/workflows/ci.yml`) corre `install → lint → typecheck → test` en PR y push
+  a `main`. **Entornos** `staging`/`production` esbozados en `wrangler.toml` (bindings repetidos por entorno,
+  que en Wrangler no se heredan). **Verificado local:** typecheck/tests/lint en verde, build del front OK,
+  `wrangler deploy --dry-run` valida el binding `GAME_ROOM → GameRoom`. Sin lógica de juego aún (esqueleto
+  "hola mundo"). *Porqué:* arrancar el build (es el paso 1 de §4) sobre convenciones estándar que la dueña
+  pueda aprender; un solo lenguaje para compartir tipos front↔back (regla de oro de seguridad). *Afecta:*
+  nuevos `package.json`/`tsconfig`/`wrangler.toml`/`biome.json`/CI; `CLAUDE.md §Comandos` (rellenar tras
+  merge), `§4` (paso 1 hecho), `§6.5` (entornos esbozados). *Pendiente:* merge del PR, rellenar comandos en
+  `CLAUDE.md`, congelar el contrato de tipos/API antes del paso 2 (máquina de estados).
+
+- **Doc-tutorial para la dueña no técnica (2026-10-28).** Se crea `tecnico/Tutorial-Conceptos-Para-No-
+  Tecnicos.md` (documento **vivo**): explica en lenguaje llano los conceptos (cliente/servidor, Durable
+  Objects, Wrangler, git/ramas/PR, entornos, CI/CD, monorepo, TypeScript) y mapea curso-Vercel ↔ Cloudflare.
+  *Porqué:* la dueña sigue un curso para no técnicos y quiere entender para decidir/revisar (no operar). Se
+  amplía a demanda; al usar CLIs se narra el comando en contexto. *Afecta:* doc nuevo + `tecnico/CLAUDE.md`.
+
 - **Valores de arranque del motor + recon→bote + números orgánicos (2026-10-27).** (A) Se fijan los **valores de
   arranque** de todos los diales de balance (a calibrar con datos), consolidados en
   `ideation/Diales-Motor-Arranque.md`: escala `lootPerAlivePlayer = 10.000` (**potencial máx. por jugador y
@@ -692,8 +717,20 @@
 ## 2. Decisiones ABIERTAS (pendientes de cerrar)
 
 ### Para el MVP
-> **Ninguna decisión de MVP abierta.** El **reclutamiento** (lo último que quedaba) quedó **cerrado** el
-> 2026-10-25 → ver §1. Siguiente paso: arquitectura/modelo de datos (§4).
+1. **Nombre internacional + metáfora de los traidores (abierta 2026-10-27).** Se busca marca EN fácil para
+   no nativos (ver §6.2/§6.5). Candidatos favoritos con dominio libre: **`ratcrew`** / **`ratheist`**
+   (línea "grupo + traición"). **Decisión acoplada:** esos nombres usan la **rata** como figura del
+   traidor, pero la ambientación actual usa **Buitres** (`vulture`, que *picotean* el botín). Opciones:
+   **(a)** migrar la metáfora de traidor **buitre → rata** en copy/arte (el **código** apenas cambia:
+   `vulture`→`rat`, `skim` "picotear" seguiría valiendo o pasaría a "roer/mordisquear"; afecta `diseno/`
+   copys/voz/identidad, glosario ES↔EN de `CLAUDE.md`, i18n); **(b)** mantener Buitres y elegir un nombre
+   sin rata (p. ej. `thehaul`/`theheist.io`, ver §6.5); **(c)** convivencia: "rata" = **el acto de
+   delatar** (ya existe `ratOut`), Buitre = el **rol/figura** — un nombre con *rat* aludiría a la traición,
+   no al bicho (requiere que copy/arte no choquen). *Recomendación pendiente de la dueña.* *Docs al cerrar:*
+   `CLAUDE.md` (glosario), `diseno/*` (identidad/voz/copys), `diseno/i18n-Strings.md`, §1/§6.2/§6.5.
+
+> El **reclutamiento** (lo último de mecánica que quedaba) quedó **cerrado** el 2026-10-25 → ver §1.
+> Siguiente paso de build: arquitectura/modelo de datos (§4).
 
 ### Post-MVP (se cierran más adelante / con datos)
 2. **Índice de "ventaja de los Buitres" (2ª curva del confidente):** qué señales y con qué peso. *(Mecanica §5.1)*
@@ -770,7 +807,10 @@
 
 > **Diseño conceptual del MVP cerrado** y **stack decidido** (todo Cloudflare — ver §1 y Diseno §6.2). Toca construir.
 
-1. **Scaffolding del proyecto Cloudflare** con Wrangler: Pages (front) + Worker (API) + Durable Object (sala) + D1; deploy git-push.
+1. ~~**Scaffolding del proyecto Cloudflare**~~ ✅ **hecho 2026-10-28** (ver §1 "Andamiaje del monorepo"):
+   monorepo pnpm con `apps/web` + `apps/server` (Worker + DO `GameRoom`) + `packages/{rules,contract}`,
+   Vitest/Biome/CI, verificado en verde. Rama `scaffold/cloudflare-monorepo` (pendiente merge). *Sigue
+   pendiente:* integración git de deploy (Pages/Workers Builds) y D1 real.
 2. **Máquina de estados** de la sala dentro del Durable Object + **modelo de datos** (Room/config, Player,
    Heist/Bóveda con cuadrilla, Vote, Event/Log, Expediente) y **DO Alarms** para las transiciones de fase.
 3. Vistas **filtradas por rol** (`serializeFor`) y la separación **registros visibles** / **expediente**.
@@ -860,6 +900,8 @@
 ### 6.5 Técnicos pendientes 🟡 (→ subagente `backend-cloudflare`)
 - **Dominio** (registrarlo — único coste recurrente; necesario para email DKIM/SPF, marca, ads).
   - **Research de disponibilidad hecho (2026-10-26, vía RDAP; detalle en `diseno/Briefing… §10.1`).** Palabras cortas sueltas en `.com` **agotadas**. Candidatos **libres** (a confirmar precio/marca): `themole.io`, `heistly.io`, `perista.io`, `thefence.io`, `honorthieves.com`+`.io`, `skimorsplit.com`, `loyalorgreedy.com`, `nocleanhands.com`. **Pendiente:** elegir nombre → verificar precio → registrar.
+  - **Candidatos favoritos (línea "grupo + traición", verificado por `whois` 2026-10-27):** **`ratcrew`** (*crew* = grupo · *rat* = traidor; dos palabras globales fáciles para no nativos y coherente con el verbo `ratOut` del glosario) — `.io` **libre**, `.com` ocupado, `.gg`/`.game` sin verificar. **`ratheist`** (traición + golpe) — `.com` **y** `.io` **libres**. Alternativa con `.com` exacto: `crewofrats.com`+`.io` (más largo). *(Nota: RDAP resultó NO fiable para `.io`/`.gg` —devuelve 404 hasta para dominios registrados—; usar `whois` para esos TLDs.)* **Tensión a decidir:** los traidores son **Buitres** (`vulture`), no ratas → ver pregunta abierta en §2 (¿migrar la metáfora a ratas?). **Pendiente:** cerrar nombre → verificar precio/`.gg`/`.game` → registrar.
+  - **Candidato favorito SIN rata (no toca la identidad buitre; verificado por `whois` 2026-10-27):** **`theinsidejob.io`** (libre) — *inside job* = "el golpe lo da alguien de dentro": dice el juego entero (banda con traidores dentro), término heist universal, clarísimo para no nativos y **no mete animal que choque con los Buitres**. Es el favorito del camino "mantener identidad v1" (opción (b) de §2.1). Otros libres de esa veta: `dirtybirds.io` (ave/buitre, tono ligero), `heistandseek.io` (pun deducción), `themole.io` (el topo/infiltrado).
 - ✅ **Git + GitHub resuelto (2026-10-26):** ya es repo git con remoto `git@github.com:CrisBlasco/traidores-online.git` (SSH) y `gh` autenticado (cuenta `CrisBlasco`, scope `repo`).
 - **Auth:** formato de los tokens. **Caducidad decidida (2026-10-27):** **sesión ≈ 2 semanas** (determina
   "entras directo" sin re-verificar); **magic link de un solo uso = 24 h** (generoso para el juego async sin
