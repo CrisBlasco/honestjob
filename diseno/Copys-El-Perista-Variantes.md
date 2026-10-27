@@ -207,6 +207,13 @@
 4. "Amanece sobre la mesa. Contemos las sillas."
 5. "Se hace de día. Hora de mirar quién sigue."
 
+**`amanecer-resumen-perdido`** *(catch-up asíncrono: el jugador vuelve y se perdió fases; NO revela secretos, solo lo apunta al Tablón)*
+1. "Mientras dormías, la banda siguió sin ti. Han pasado cosas — el Tablón te lo cuenta todo."
+2. "Te ausentaste y el golpe no esperó. Pásate por el Tablón: ahí está lo que te perdiste."
+3. "Volviste tarde. La noche dio para mucho sin tu permiso — repásalo en el Tablón."
+4. "Ha corrido mucha agua desde la última vez que asomaste. Todo apuntado en el Tablón; échale un ojo antes de opinar."
+5. "La partida no te esperó. Hay movimiento que no viste — al Tablón, y ponte al día."
+
 **`amanecer-delacion-exito`** *(revela bando — la delación siempre cae en un honrado)*
 1. "Esta mañana falta uno en la mesa. La poli se llevó a {nick}: era honrado. Alguien habló."
 2. "{nick} amaneció en comisaría. Era de los vuestros, honrado. Lo señalaron bien."

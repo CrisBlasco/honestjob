@@ -23,9 +23,14 @@ dirección de arte de las pantallas.
   **reglas duras de no-filtración** en el copy, y un **banco de microcopys** por momento del juego
   (invitación, reparto de rol, recon, bóveda, conclave, amanecer, voto, fin, push, errores) + los
   `objetivoDelGolpe` en voz. Cumple el briefing §7.
-- **`Copys-El-Perista-Variantes.md`** — **banco completo de copys**: **5 variantes por mensaje** (52
+- **`Copys-El-Perista-Variantes.md`** — **banco completo de copys**: **5 variantes por mensaje** (53
   mensajes: onboarding, reparto de rol, recon, bóveda, conclave, amanecer, voto, fin, push, errores).
   **Fuente de verdad de los strings**; el frontend las rota. Depende de la guía de voz.
+- **`i18n-Strings.md`** — **inventario completo de cadenas de cara al usuario** (ES↔EN), cada texto como
+  **key** con su traducción. Cubre el banco de copys de El Perista (5 variantes), los tooltips `ayuda-*` y los
+  textos de interfaz (`ui.<area>.<elemento>`). Incluye la **regla de locale** (bilingüe por `navigator.language`,
+  sin selector) y el **glosario EN** de dominio. Directamente convertible a `es.json`/`en.json`. Depende del
+  banco de copys y de los docs de pantallas/wireframes.
 - **`Wireframes-Pantallas-Clave.md`** — detalle de interfaz (layout, componentes, estados, qué datos se
   muestran y cuáles no) de las pantallas densas; un nivel por debajo del guion de `Flujo…`. Hechas: **el
   Tablón del detective (§A)**, **la Bóveda del buitre (§B)**, **el Expediente final (§C)** — reutiliza el

@@ -67,7 +67,7 @@ Enmarcan toda decisión; si algo las rompe, hay que replantearlo:
 
 ## Glosario de dominio (términos canónicos)
 
-Usar estos términos tal cual (en español) en código y docs — ancla de la convención de nombres:
+Los **docs y el diseño van en español** (estos términos canónicos); el **código va en inglés** con el equivalente EN de la tabla de abajo. Ancla de la convención de nombres:
 
 - **Botín** — caja común; se reparte al final al bando ganador. · **Alijo** — mordida privada del buitre.
 - **Tajada** — lo que un buitre se queda del golpe (verbo: **picotear**). · **Bóveda** — el golpe de la noche.
@@ -77,6 +77,23 @@ Usar estos términos tal cual (en español) en código y docs — ancla de la co
 - **Cuadrilla** — subgrupo del golpe `{esperado, aportado, integrantes}`; en MVP una sola = toda la banda.
 - **Reclutamiento** — con 1 buitre vivo, ofrecer a un honrado unirse. · **Expediente** — informe completo al terminar.
 - **El Perista** — el sistema/servidor autoritativo. · **Buitre / Honrado** — los dos bandos.
+
+**Equivalente en código (inglés) — el código va en inglés (decidido 2026-10-27):**
+
+| ES (docs/diseño) | Código (EN) | ES (docs/diseño) | Código (EN) |
+|---|---|---|---|
+| botín | `loot` | ajuste de cuentas | `reckoning` |
+| alijo | `stash` | confidente | `informant` |
+| tajada (cantidad) | `cut` | vigía | `lookout` |
+| picotear (acto) | `skim` | cuadrilla | `crew` |
+| bóveda | `vault` | reclutamiento | `recruitment` |
+| recon / El Plano | `recon` | expediente | `dossier` *(no `file`)* |
+| coartada | `alibi` | conclave | `conclave` |
+| delación / delatar | `tipOff` / `ratOut` | buitre | `vulture` |
+| calor (del confidente) | `heat` | honrado | `loyal` |
+| banda | `band` | El Perista | `perista` (servidor autoritativo) |
+
+El **copy/UI** puede usar sinónimos con sabor (*The Haul, The Reckoning, The Roost*…); el glosario EN completo y las traducciones están en `diseno/i18n-Strings.md`.
 
 Glosario ampliado en `ideation/Guia-Rapida-Como-Se-Juega.md §10` y `ideation/Tematica-Honor-Entre-Ladrones.md`.
 
@@ -88,14 +105,16 @@ Glosario ampliado en `ideation/Guia-Rapida-Como-Se-Juega.md §10` y `ideation/Te
 > y cómo operan los subagentes) en **`tecnico/Convenciones-Desarrollo.md`** — **lectura obligatoria antes de
 > tocar código**. Resumen de las reglas destacadas:
 
-- **Idioma de los nombres:** **dominio en español** (del glosario: `tajada`, `alijo`, `botin`, `boveda`,
-  `coartada`, `buitre`, `honrado`, `reclutamiento`, `cuadrilla`, `recon`, `confidente`, `vigia`, `calor`…)
-  y **lo técnico/genérico en inglés** (`score`, `total`, `status`, `deadline`, `threshold`…), camelCase.
-  Composición dominio+calificador: `alijoTotal`, `tajadaByPlayer`, `bovedaBlind`, `reconTeamScore`.
-  La **tajada** es la **cantidad** que un buitre se queda del golpe; **picotear** es el **acto** (p. ej. `picoteoByNight`).
+- **Idioma de los nombres: TODO en inglés** (dominio y técnico), camelCase (decidido 2026-10-27). El dominio
+  usa el **glosario EN** de arriba (`loot`, `stash`, `cut`/`skim`, `vault`, `alibi`, `vulture`, `loyal`,
+  `recruitment`, `crew`, `recon`, `informant`, `lookout`, `heat`, `tipOff`, `reckoning`, `dossier`,
+  `conclave`…) + genérico (`score`, `total`, `status`, `deadline`, `threshold`…). Composición: `stashTotal`,
+  `skimByPlayer`, `vaultBlind`, `reconTeamScore`. La **`cut`** es la **cantidad** que se queda un buitre;
+  **`skim`** es el **acto** (p. ej. `skimByNight`). *(Diseño y docs en español; el glosario ES↔EN de arriba y
+  `diseno/i18n-Strings.md` son el puente.)*
 - **NUNCA abreviaturas ni símbolos como nombre** (`R`, `U=m·T/N`, `c(s)`, `V_ronda`). Traducir:
-  `R → reconTeamScore` · `U=m·T/N → tajadaVisibilityThreshold` · `f → confiscatedFraction` ·
-  `μ → meritFraction` · `V_ronda = c·N_vivos → botinPerRound = botinPerAlivePlayer * alivePlayers`.
+  `R → reconTeamScore` · `U=m·T/N → skimVisibilityThreshold` · `f → confiscatedFraction` ·
+  `μ → meritFraction` · `V_ronda = c·N_vivos → lootPerRound = lootPerAlivePlayer * alivePlayers`.
   Las fórmulas de `ideation/` pueden usar símbolos; en código se traducen dejando el símbolo en un comentario.
 - **Seguridad (regla de oro):** los secretos nunca cruzan la red (`serializeFor`); tipos separados verdad/vista.
 - **Testing (pragmático equilibrado):** reglas puras ~100 %, **filtrado de secretos obligatorio**, ≥90 % en

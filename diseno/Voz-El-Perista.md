@@ -152,7 +152,7 @@ con esta voz:
 
 ## 6. Pendiente
 
-- ✅ **5 variantes por mensaje** hechas en `Copys-El-Perista-Variantes.md` (52 mensajes). Ampliar a más si
+- ✅ **5 variantes por mensaje** hechas en `Copys-El-Perista-Variantes.md` (53 mensajes). Ampliar a más si
   algún momento canta por repetición en playtest.
 - Redactar el `objetivoDelGolpe` de los **22 packs** con esta voz (`contenido`).
 - **i18n:** la voz viaja; al traducir, recrear el tono (no traducir literal los modismos).

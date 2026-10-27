@@ -44,6 +44,30 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Idioma del código → INGLÉS (2026-10-27) — cambia la convención.** El código (identificadores de dominio y
+  técnicos) va **todo en inglés**; los **docs y el diseño siguen en español**. El puente es el **glosario ES↔EN**
+  (en `CLAUDE.md` y completo en `diseno/i18n-Strings.md`). Dominio: botín=`loot`, alijo=`stash`, tajada=`cut`/
+  picotear=`skim`, bóveda=`vault`, coartada=`alibi`, buitre=`vulture`, **honrado=`loyal`**, recon=`recon`,
+  delación=`tipOff`/`ratOut`, ajuste=`reckoning`, confidente=`informant`, vigía=`lookout`, cuadrilla=`crew`,
+  reclutamiento=`recruitment`, expediente=`dossier` (no `file`), conclave=`conclave`, calor=`heat`. *Porqué:*
+  estándar de la industria, coherencia con los **tokens de diseño** (ya en inglés) y con la **UI que enviamos en
+  EN**; coste ~0 ahora (sin código aún). *En copy/UI* se permiten sinónimos con sabor (The Haul, The Reckoning,
+  The Roost). *Glosario de copy EN finalizado:* Honrado→**Loyal** (se descarta "Straight"), Conclave→**The Roost**,
+  delatar→**tip-off/rat out** (en `diseno/i18n-Strings.md`). *Afecta:* `CLAUDE.md` (glosario+convención),
+  `tecnico/Convenciones-Desarrollo.md`, `tecnico/Traidores-Online-Diseno.md` (modelo de datos → EN),
+  `diseno/i18n-Strings.md`. *(Los identificadores de ejemplo en `ideation/` quedan como notación de diseño; se
+  traducen al escribir código.)*
+
+- **i18n — bilingüe ES/EN por locale, sin selector (2026-10-27).** El MVP sale en **dos idiomas**: **español** e
+  **inglés**. Selección **automática por el locale del navegador**: `navigator.language` que empiece por **`es`**
+  → español; **cualquier otro** → inglés. **Sin selector manual** en el MVP (se podrá añadir luego). Arquitectura:
+  **cada texto de interfaz/copy es un `key`** con su traducción por idioma; las variantes rotables (p. ej. 5 por
+  mensaje de El Perista) se mantienen en **ambos** idiomas. *Porqué:* abrir a mercado internacional desde el día 1
+  con coste bajo y sin UI de preferencias. *Resuelve* la pregunta i18n que estaba abierta en `Briefing/§6.2`.
+  *Docs:* `diseno/i18n-Strings.md` (nuevo, lo crea `contenido`), `PENDIENTES §6.2`. *Pendiente:* el frontend
+  implementa la detección de locale + fallback (y SEO/hreflang si aplica); reconciliar los tokens de dominio con
+  el glosario EN que fije `contenido`.
+
 - **Identidad de marca v1 — APROBADA (2026-10-27).** Se aprueban como **versión 1**: el **logo** (isotipo de
   bóveda/cerradura dentro de una mira de reconocimiento, **oro cálido sobre carbón**), su **favicon/app-icon**
   (glifo núcleo; a 16 px alinear a píxel + corte a 3 px, sin wordmark; firma horizontal ≥120 px) y el **sistema
@@ -792,7 +816,8 @@
 - **Guía de tono** (voz de "El Perista"; jerga heist).
 - **Wireframes/flujo** por pantalla (lobby, recon, bóveda, amanecer, voto, tablón, chat, expediente) + home "¿qué me toca AHORA?".
 - Sistema de diseño (tokens Tailwind/shadcn); **accesibilidad**; mobile-first.
-- **Assets y licencias** (ilustraciones/iconos). · **i18n**: ¿solo ES en MVP o arquitectura lista para traducir?
+- **Assets y licencias** (ilustraciones/iconos). · ✅ **i18n decidido (2026-10-27):** **ES + EN** en el MVP por
+  **locale del navegador** (`es*`→ES, resto→EN), **sin selector** (ver §1); strings en `diseno/i18n-Strings.md`.
 - **Siguiente:** ejecutar el briefing (equipo externo o subagente `diseno-marca`); elegir nombre comercial internacional.
 
 ### 6.3 Reglas y números concretos 🔴 (→ subagente `motor-reglas`)

@@ -116,7 +116,7 @@ picoteando."*).
 | Principal | **[Crear partida]** · **[Unirme con código]** |
 | Si hay sesión activa | **[Mis partidas]** (lista de salas activas con "te toca a ti" destacado) · avatar/nick |
 | Si NO hay sesión | ‹Ya tengo cuenta — entrar› (abre S6 modo login por email) |
-| Pie | ‹Cómo se juega› (tutorial) · ‹Términos› · ‹Privacidad› (RGPD) · selector idioma (ES en MVP) |
+| Pie | ‹Cómo se juega› (tutorial) · ‹Términos› · ‹Privacidad› (RGPD) · **sin selector de idioma** (auto por locale del navegador: `es*`→ES, resto→EN) |
 
 **Ramas:** logeado → ve "Mis partidas"; no logeado → solo crear/unirse/entrar. Abrir un **enlace de sala**
 directamente salta a **S5/S6** (no pasa por S0).

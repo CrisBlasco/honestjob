@@ -253,9 +253,9 @@ el servidor** (el Durable Object): o se cumple la condición (todos han actuado)
 |---|---|---|---|---|---|
 | **LOBBY** | se crea la sala | host configura; jugadores se unen por código | registra jugadores; valida mínimo | host pulsa *empezar* y hay mínimo | "la sala va a empezar" |
 | **ROLE_ASSIGNMENT** | empieza la partida | — (automático) | asigna 🙈 roles (buitres, vigía); fija `displayNickname` = nick del usuario; buitres se ven | instantáneo | privado: "eres Honrado/Buitre"; a buitres, acceso al conclave |
-| **RECON** (El Plano) | tras asignar o tras un AJUSTE | cada jugador responde la trivia | calcula `puntuacionReconEquipo`, incremento de botín, `bovedaACiegas`, sortea coartada 🙈; actualiza mérito-recon | todos responden **o** deadline | "nueva ronda: contesta el reconocimiento" + recordatorio |
-| **NOCHE / El Golpe** | tras RECON | todos: aportar (honrado auto-tope; buitre fija dial de tajada). Buitres (conclave): elegir delación; si queda 1 buitre, opción de reclutar. Objetivo de reclutamiento: aceptar/rechazar | guarda `aportacionesPorJugador`/`tajadaPorJugador` 🙈 | todos actúan **o** deadline | "es la hora del golpe: aporta"; a buitres "elegid objetivo"; al reclutado "te han ofrecido unirte" |
-| **(resolución de la noche)** | al salir de NOCHE | — | déficit por cuadrilla (MVP: banda); tira el dado del confidente por buitre (prob. de `calorAcumulado`); resuelve delación (falla con coartada) y reclutamiento (sin respuesta = rechazo→delatado) | automático → AMANECER | — |
+| **RECON** (El Plano) | tras asignar o tras un AJUSTE | cada jugador responde la trivia | calcula `reconTeamScore`, incremento de botín, `vaultBlind`, sortea coartada 🙈; actualiza mérito-recon | todos responden **o** deadline | "nueva ronda: contesta el reconocimiento" + recordatorio |
+| **NOCHE / El Golpe** | tras RECON | todos: aportar (honrado auto-tope; buitre fija dial de tajada). Buitres (conclave): elegir delación; si queda 1 buitre, opción de reclutar. Objetivo de reclutamiento: aceptar/rechazar | guarda `contributionsByPlayer`/`cutByPlayer` 🙈 | todos actúan **o** deadline | "es la hora del golpe: aporta"; a buitres "elegid objetivo"; al reclutado "te han ofrecido unirte" |
+| **(resolución de la noche)** | al salir de NOCHE | — | déficit por cuadrilla (MVP: banda); tira el dado del confidente por buitre (prob. de `heatTotal`); resuelve delación (falla con coartada) y reclutamiento (sin respuesta = rechazo→delatado) | automático → AMANECER | — |
 | **AMANECER** (Resultado) | tras resolver la noche | (lectura) | publica 🌐 botín + déficit (magnitud), quién cayó y **el bando del caído** (regla uniforme: confidente→buitre, delación→honrado); comprueba fin | ack **o** temporizador corto | "resultados del golpe"; "te han detenido" |
 | **AJUSTE** (voto) | tras AMANECER, salvo que el confidente cazara a alguien (se salta) | debate en **chat en vivo**; **voto secreto durante la fase, público al cerrar** | expulsa al más votado + revela rol 🌐; actualiza mérito-voto; comprueba fin | todos votan **o** deadline | "hora de votar" + recordatorio; "expulsado: era X" |
 | **FIN → EXPEDIENTE** | no quedan buitres (ganan honrados) · todos los vivos son buitres (ganan buitres) · quedan 2 vivos (ganan buitres) | — | calcula pagos (reparto base+mérito, alijos, confiscación); revela todo; vuelca el **Expediente** a D1 | automático | "partida terminada — abre el expediente" |
@@ -284,39 +284,39 @@ técnico en inglés**, sin abreviaturas (ver `Convenciones-Desarrollo.md §1`).
   `status` (lobby/active/finished), `createdAt` — fila ligera para encontrar/listar salas.
 - **`ReconQuestion` (banco de trivia):** `id`, `text`, `options[]`, `correctAnswer` 🙈,
   `category`, `difficulty` — contenido reskineable.
-- **`Expediente`:** snapshot al terminar → `roomId`, `roles`, `coartadasByNight`, `reclutamientos[]`
-  (incluidos los **intentos rechazados**), `vigia {who, watched[], picoteoByNight}`, `payoutsAndRanking[]`,
+- **`Dossier`** (expediente): snapshot al terminar → `roomId`, `roles`, `alibisByNight`, `recruitments[]`
+  (incluidos los **intentos rechazados**), `lookout {who, watched[], skimByNight}`, `payoutsAndRanking[]`,
   `eventLog[]`. 🌐 **solo tras terminar**.
 
 #### Estado vivo → Durable Object de la sala (la verdad autoritativa)
 
-- **`Room`:** `code`, `hostUserId`, `config` { `buitresCount`, `phaseDuration`, `cuadrillasEnabled`
-  (MVP: false), `vigiaEnabled`, y los diales de balance con nombre descriptivo — `botinPerAlivePlayer`,
-  `reconBotinFraction`, `tajadaVisibilityThresholdMultiplier`, `confiscatedFraction`, `meritFraction`,
+- **`Room`:** `code`, `hostUserId`, `config` { `vulturesCount`, `phaseDuration`, `crewsEnabled`
+  (MVP: false), `lookoutEnabled`, y los diales de balance con nombre descriptivo — `lootPerAlivePlayer`,
+  `reconLootFraction`, `skimVisibilityThresholdMultiplier`, `confiscatedFraction`, `meritFraction`,
   `reconMeritWeight`, `meritSmoothing` }, `currentPhase`, `roundNumber`, `status`.
 - **`PlayerInGame`:** `id`, `roomId`, `userId`; `displayNickname` 🌐 (copia del `nickname` del `User` al
   unirse, por si luego lo cambia; **no** hay alias de ladrón);
-  `role` (honrado/buitre) 🙈; `isVigia` 🙈; `status` (alive/detained/expelled/abandoned) 🌐;
-  `alijoTotal` 🔒 (nunca decae); `calorTotal` 🔒 (**decae −50 % por noche sin robar**, separado del alijo → `Mecanica §2.3`); `confidenteProbability` 🔒 (ves la tuya; `c(calorTotal)`);
-  `hasCoartadaTonight` 🙈; `lastActiveRound`, `connected`;
-  `reconMerit {hits, asked}` 🔒; `voteMerit {onBuitre, cast}` 🔒 (se cierra al final).
+  `role` (loyal/vulture) 🙈; `isLookout` 🙈; `status` (alive/detained/expelled/abandoned) 🌐;
+  `stashTotal` 🔒 (nunca decae); `heatTotal` 🔒 (**decae −50 % por noche sin robar**, separado del alijo → `Mecanica §2.3`); `informantProbability` 🔒 (ves la tuya; `heat(heatTotal)`);
+  `hasAlibiTonight` 🙈; `lastActiveRound`, `connected`;
+  `reconMerit {hits, asked}` 🔒; `voteMerit {onVulture, cast}` 🔒 (se cierra al final).
 - **`Round`:** `number`, `phase`, `phaseDeadline` (timestamp → DO Alarm).
-- **`Heist` (bóveda, por ronda):** `reconTeamScore` 🌐; `bovedaBlind` 🌐 (de `tajadaVisibilityThreshold`);
-  `potentialBotin` 🌐; `contributionsByPlayer` 🙈; `tajadaByPlayer` 🙈 (interno — alimenta
-  vigía/confidente/expediente); **`cuadrillas[]` = `{expected, contributed, members[]}`** 🌐 (**MVP: una
+- **`Heist` (bóveda, por ronda):** `reconTeamScore` 🌐; `vaultBlind` 🌐 (de `skimVisibilityThreshold`);
+  `potentialLoot` 🌐; `contributionsByPlayer` 🙈; `cutByPlayer` 🙈 (interno — alimenta
+  vigía/confidente/expediente); **`crews[]` = `{expected, contributed, members[]}`** 🌐 (**MVP: una
   sola = toda la banda**; nunca un grupo <2 personas); `totalDeficit` 🌐 (magnitud = suma).
 - **`Vote`:** `roundNumber`, `voterId`, `targetId` — **🔒 durante la fase de ajuste (secreto), 🌐 al cerrar**
   (`serializeFor` no revela `targetId` ajeno hasta que vence el plazo; entonces se destapan todos a la vez).
-- **Delación / Confidente:** `DelacionEvent` { `roundNumber`, `targetId`, `blockedByCoartada`, `result` }
-  (objetivo/resultado 🌐 en amanecer; autores 🙈); `ConfidenteCatch` { `roundNumber`, `caughtId` } 🌐
+- **Delación / Confidente:** `TipOffEvent` { `roundNumber`, `targetId`, `blockedByAlibi`, `result` }
+  (objetivo/resultado 🌐 en amanecer; autores 🙈); `InformantCatch` { `roundNumber`, `caughtId` } 🌐
   (revela buitre). **El confidente no es un jugador**: es la tirada que hace el servidor.
-- **`Reclutamiento`:** `roundNumber`, `targetPlayerId`, `status` (offered/accepted/rejected/noResponse)
-  🙈 → 🌐 en el Expediente. **De un solo uso:** un flag de sala `reclutamientoUsado` (bool) se activa al pasar a
-  `offered` → no se crea otro `Reclutamiento` en toda la partida (`reclutamientoDisponible` lo exige).
+- **`Recruitment`:** `roundNumber`, `targetPlayerId`, `status` (offered/accepted/rejected/noResponse)
+  🙈 → 🌐 en el Expediente. **De un solo uso:** un flag de sala `recruitmentUsed` (bool) se activa al pasar a
+  `offered` → no se crea otro `Recruitment` en toda la partida (`recruitmentAvailable` lo exige).
 - **`ChatMessage`:** `channel` (general / conclave-secret), `senderId`, `text`, `timestamp`. General 🌐;
   conclave 🙈 (solo buitres vivos).
-- **`EventLog`:** `roundNumber`, `phase`, `type` (tajada, delacion, confidente, vote, expulsion,
-  reclutamiento, coartada, abandono…), `payload`, `timestamp`, `visibility` — base del **tablón** (solo lo
+- **`EventLog`:** `roundNumber`, `phase`, `type` (skim, tipOff, informant, vote, expulsion,
+  recruitment, alibi, abandon…), `payload`, `timestamp`, `visibility` — base del **tablón** (solo lo
   público/revelado) y del **Expediente** (toda la verdad, al final).
 - **`NotificationQueue`:** avisos pendientes (`userId`, `type`, `channel`, `status`) → Web Push / email.
 

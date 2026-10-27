@@ -24,23 +24,23 @@
 ## 1. Idioma y nombres
 
 - **camelCase** en identificadores; **PascalCase** en tipos/clases; **UPPER_SNAKE** solo para constantes de verdad.
-- **Vocabulario de dominio → español** (del glosario): `tajada`, `alijo`, `botin`, `boveda`, `coartada`,
-  `buitre`, `honrado`, `reclutamiento`, `cuadrilla`, `recon`, `confidente`, `vigia`, `expediente`,
-  `delacion`, `ajuste`, `calor`, `banda`, `perista`. *(El jugador se identifica con su `nickname`; no hay
-  `alias` de ladrón — ver `PENDIENTES §1` "Identidad: solo NICK".)*
-- **Todo lo demás (técnico/genérico) → inglés**: `score`, `total`, `count`, `status`, `deadline`,
-  `threshold`, `weight`, `handler`, `repository`, `service`, `isX`, `hasX`, `byX`, `current`, `number`…
-- **Composición natural:** dominio (ES) + calificador (EN). Ej.: `alijoTotal`, `tajadaByPlayer`,
-  `bovedaBlind`, `reconTeamScore`, `confidenteProbability`, `hasCoartadaTonight`, `reclutamientoStatus`.
+- **TODO en inglés** (dominio y técnico), decidido 2026-10-27. **Dominio** (glosario EN, ver `../CLAUDE.md`):
+  `cut`/`skim`, `stash`, `loot`, `vault`, `alibi`, `vulture`, `loyal`, `recruitment`, `crew`, `recon`,
+  `informant`, `lookout`, `dossier`, `tipOff`, `reckoning`, `heat`, `band`, `perista`. *(El jugador se
+  identifica con su `nickname`; no hay `alias` de ladrón — ver `PENDIENTES §1` "Identidad: solo NICK".)*
+- **Genérico → inglés**: `score`, `total`, `count`, `status`, `deadline`, `threshold`, `weight`, `handler`,
+  `repository`, `service`, `isX`, `hasX`, `byX`, `current`, `number`…
+- **Composición natural:** dominio + calificador, ambos en inglés. Ej.: `stashTotal`, `skimByPlayer`,
+  `cutByPlayer`, `vaultBlind`, `reconTeamScore`, `informantProbability`, `hasAlibiTonight`, `recruitmentStatus`.
 - **NUNCA abreviaturas ni símbolos matemáticos como nombre** (`R`, `U=m·T/N`, `c(s)`, `V_ronda`). Mapa:
 
   | Símbolo (en `ideation/`) | Nombre en código |
   |---|---|
   | `R` | `reconTeamScore` |
-  | `U = m·T/N` | `tajadaVisibilityThreshold` |
+  | `U = m·T/N` | `skimVisibilityThreshold` |
   | `f` | `confiscatedFraction` |
   | `μ` | `meritFraction` · `β` → `reconMeritWeight` · `k` → `meritSmoothing` |
-  | `V_ronda = c·N_vivos` | `botinPerRound = botinPerAlivePlayer * alivePlayers` |
+  | `V_ronda = c·N_vivos` | `lootPerRound = lootPerAlivePlayer * alivePlayers` |
 
   Las fórmulas de balance usan símbolos en `ideation/` por brevedad; al pasar a código se traducen y se deja
   el símbolo en un comentario que enlace al doc de balance. **Un concepto = un nombre** en todo el repo.
