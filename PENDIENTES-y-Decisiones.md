@@ -44,6 +44,25 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Recon / El Plano (S10) — puesta en escena (2026-10-27).** Refinado de cara al wireframe de S10:
+  1. **Fase de estudio sin reloj + fase de test:** primero El Plano **visible y completo** para estudiarlo a
+     tu ritmo → **[Empezar]**; luego las **5 preguntas seguidas**, ~10 s cada una, **sin pausa** entre ellas.
+  2. **Durante el test, El Plano es un CAJÓN** (pull-up) sobre la pregunta a pantalla completa (no split
+     permanente): se consulta sin salir de la pregunta. (Alternativa split-vertical descartada por el poco
+     espacio útil en móvil; el estudio previo cubre la lectura.)
+  3. **Feedback por pregunta = solo COLOR** (✓ verde / ✗ rojo), **sin copy** y **sin revelar la respuesta
+     correcta**; no frena el flujo. *(Resuelve la incoherencia: no hacen falta copys de feedback.)*
+  4. La tanda **se autoenvía** al contestar/agotar la 5ª o al vencer el deadline; **sin botón de envío manual**.
+  5. El buitre usa **la misma UI** (su dilema acertar/fallar es decisión suya, sin indicadores); la pregunta
+     especial **no se marca** en cliente; la tarjeta **[Elegir a quién vigilar]** del Vigía aparece **antes**
+     de [Empezar].
+  *Porqué:* el estudio previo respeta "comprensión, no memoria"; el cajón + preguntas seguidas con 10 s
+  mantienen el **suelo de ruido** (si consultaras con calma entre preguntas, los honrados no fallarían y el
+  sabotaje del buitre quedaría siempre expuesto); el feedback-color evita regalar la respuesta. **El layout
+  afecta a la tasa de fallo** → se co-calibra con el cronómetro (`§3`/`Recon §9`). *Incoherencia corregida:*
+  **timer unificado a ~10 s** en todos los docs (`Recon §8` decía 20). *Afecta:* `diseno/Flujo… S10`
+  (actualizado), `diseno/Wireframes… S10` (a crear), `ideation/Recon-El-Plano-Generacion.md §8`, `PENDIENTES §3`.
+
 - **Reclutamiento = de un solo uso (2026-10-27) — afina la mecánica.** El reclutamiento es **una sola carta por
   partida**: una vez el buitre solitario **envía la oferta** (se acepte, se rechace o no haya respuesta), **no
   puede volver a ofrecerlo** el resto de la partida. Si tras aceptarlo el aliado cae y vuelve a quedar 1 buitre,
@@ -328,7 +347,7 @@
   en asíncrono con chat evita que se copien las respuestas (compartir datos del plano es lícito; copiar
   respuestas no, porque las preguntas difieren). *Consecuencia:* la **"pregunta especial" de la coartada**
   pasa a ser un **slot por jugador** (quien acierte su especial entra en el sorteo), no una pregunta
-  compartida. **Cronómetro:** punto de partida **20 s/pregunta** (≈1:40 la tanda; dial, métrica en §3).
+  compartida. **Cronómetro:** punto de partida **10 s/pregunta** (≈0:50 la tanda; dial, métrica en §3).
   Se añade a `Recon-El-Plano-Generacion.md` §8 el **algoritmo de generación** como contrato para
   `motor-reglas`/`backend` (dossier → tandas por usuario → especial → `serializeFor` sin secretos →
   corrección; con guardas por operador y **tests obligatorios** de guarda/distractores/no-fuga). Y se rellena

@@ -310,12 +310,22 @@ CTA pasa a "esperando" + acceso al Tablón para seguir deduciendo.
 
 Fase `RECON`. Todos (honrados y buitres) contestan la misma tanda de preguntas sobre el golpe.
 
+**Puesta en escena (decidido 2026-10-27):**
+- **Fase de estudio (sin reloj):** El Plano se abre **visible y completo**; estudias el dossier a tu ritmo y
+  pulsas **[Empezar]** cuando quieras. (El *cuándo* sigue siendo asíncrono: hay un deadline en horas para
+  empezar; el reloj por pregunta solo corre dentro del test.)
+- **Fase de test:** las **5 preguntas van seguidas**, cada una con **~10 s** (sin pausa entre ellas; si
+  pudieras parar, buscarías datos con calma y se rompe el suelo de ruido). La pregunta ocupa la pantalla y
+  **El Plano queda como cajón** (se tira hacia arriba para consultarlo sin salir de la pregunta).
+- **Feedback por pregunta = solo COLOR** (✓ verde / ✗ rojo): **sin texto** y **sin revelar la correcta** (el
+  dato está en el plano; revelarla regalaría aprendizaje y se filtraría por chat en async). No frena el flujo.
+
 | Elemento | Nota |
 |---|---|
-| Progreso | "Pregunta 3/5" |
+| Progreso | "Pregunta 3/5" + cuenta atrás ~10 s |
 | Pregunta + opciones | respuesta única; una de ellas es la **pregunta especial** de la coartada — **🙈 nadie sabe cuál es** (no se marca en el cliente) |
-| Feedback | **inmediato**: acierto/fallo pregunta a pregunta, ahí mismo (decidido 2026-10-27). El resumen de aciertos por jugador va además al Tablón/amanecer |
-| **[Enviar respuestas]** | confirma la tanda |
+| Selección | tocar una opción la **bloquea** (feedback de color) y **auto-avanza**; el resumen de aciertos por jugador va al Tablón/amanecer |
+| Envío | **automático** al contestar/agotar la 5ª (o al vencer el deadline) — sin botón de envío manual |
 | Si no entra a tiempo | *(auto)* cuenta como fallos esa ronda (afecta a su mérito-recon y al umbral de visibilidad) |
 
 **Tensión de rol (no es UI distinta, es decisión del jugador):**

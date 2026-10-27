@@ -174,7 +174,7 @@ sin cambios:
 `plantaRange`, `poolSalas[]`, `poolsTematicos[]`, `objetivoDelGolpe`}; `poolsUniversales` (nombres,
 apellidos, horasEntrada/Salida, tallas, vehículos, colores, matrículas, niveles, antigüedad, `codePatterns`,
 tiposRelacion); `config` {`numEmpleados = 8`, `preguntasPorJugador = 5`, `opcionesPorPregunta = 4`
-(comparar = 2), `timerPorPreguntaSeg = 20`, `esqueleto[]`, `seed`}; `jugadores[]`; `historialReciente`
+(comparar = 2), `timerPorPreguntaSeg = 10`, `esqueleto[]`, `seed`}; `jugadores[]`; `historialReciente`
 (pares `(operador, atributo)` de rondas previas).
 
 **Paso 1 — Dossier (verdad de la ronda, ÚNICO y compartido por toda la sala) 🙈**
