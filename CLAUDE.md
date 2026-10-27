@@ -153,12 +153,12 @@ Detalle y alternativas descartadas en `tecnico/Traidores-Online-Diseno.md §6.2`
 
 ## Comandos
 
-> *(Placeholder — se rellenan en el scaffolding del proyecto Cloudflare.)*
-> - Instalar dependencias: `…`
-> - Desarrollo local: `…` (p. ej. `wrangler dev` / `vite`)
-> - Tests: `…` (`vitest`) · Cobertura: `…`
-> - Typecheck / lint: `…`
-> - Desplegar: `…` (git push / `wrangler deploy`)
+Monorepo **pnpm** (requiere Node 20+ y pnpm 9+; `corepack enable`). Desde la raíz:
+- Instalar dependencias: `pnpm install`
+- Desarrollo local: `pnpm dev:web` (cliente, Vite) · `pnpm dev:server` (backend, `wrangler dev`)
+- Tests: `pnpm test` (Vitest, recursivo) · Build del front: `pnpm build`
+- Typecheck: `pnpm typecheck` · Lint/formato: `pnpm lint` (Biome) · `pnpm format`
+- Desplegar: `pnpm --filter @repo/server deploy` (`--env staging|production`); front por git-push a Pages.
 
 ---
 
