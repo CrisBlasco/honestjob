@@ -72,6 +72,9 @@ esperado es, por definición, la tajada**. De ahí salen dos tipos de rastro:
     **bóveda clara** (tajada visible); `≥ U` → **bóveda a ciegas** (tajada invisible esa noche). El
     multiplicador `m` es **calibrable** (subirlo da más margen al despiste honrado).
     *Ej.: 12 jug., 2 buitres → `T/N = 16,7 %` → `U = 25 %` → 15 de 60 fallos.*
+  - **El rendimiento esperado es ORGÁNICO y solo lo conoce el servidor** (jitter sembrado por ronda, números no
+    redondos): así nadie caza la tajada restando un `c·N` limpio → el **único** canal que revela la magnitud es
+    esta revelación gated por el recon. *(Ver `Diales-Motor-Arranque.md §1.2`.)*
 
 > **Las dos capas son independientes — y esto es lo que salva el equilibrio:** el umbral de
 > visibilidad solo afecta a la huella **blanda** (la deducción social). Una **tajada invisible** (por

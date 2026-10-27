@@ -109,14 +109,14 @@ menor impacto), un paso cada vez:
     "difficultyDials": ["buitreCount", "vigiaActive", "coartadaFrequency", "blankNights", "ajusteTimer"]
   },
   "balancing": {
-    "target": "winRate(Honrados) ≈ 0.50",
+    "target": "winRate(Buitres) ≈ 0.40  (= winRate(Honrados) ≈ 0.60)",
     "method": "registrar bando ganador por configuración y recalibrar presets con datos reales"
   }
 }
 ```
 
-> *(La `balancing.target` sigue diciendo ≈0,50; la **diana real** es ~40 % victoria Buitre según
-> `PENDIENTES §3`/Balance — **alineación pendiente**, no se toca ahora por decisión del 2026-10-27.)*
+> *(Alineado 2026-10-27: la diana es **~40 % victoria Buitre** (= ~60 % Honrado), por la tajada garantizada —
+> ver `Balance §3`, `Diales-Motor-Arranque.md`, `PENDIENTES §1/§3`. Antes decía ≈0,50.)*
 
 ---
 

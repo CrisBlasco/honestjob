@@ -44,6 +44,22 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Valores de arranque del motor + recon→bote + números orgánicos (2026-10-27).** (A) Se fijan los **valores de
+  arranque** de todos los diales de balance (a calibrar con datos), consolidados en
+  `ideation/Diales-Motor-Arranque.md`: escala `lootPerAlivePlayer = 10.000` (**potencial máx. por jugador y
+  noche, incluido el quinto del recon** → N=8 ⇒ bote potencial 80.000; gran golpe + premia grupos grandes);
+  `reconLootFraction=0.20`; tope `cutMaxPerNight = c` (o 0.9·c); curva `c(s)=s/(w·W+f·s)` con `w=0.5`, `W=c`,
+  `f=0.5`; enfriamiento 50 %/noche; recon 10 s, `m=1.5`; reparto `μ=0.5`/`β=0.5`/`k=3`; `primaFuga=0.30`; **fase
+  por defecto 8 h**; buitres por la tabla 5–20. Diana **40 % victoria Buitre**; arranque **pro-Honrado** (se
+  afloja con datos; curva `c(s)` = primer candidato a suavizar). (B) **Recon → bote, explícito (dos efectos):**
+  `R=aciertos_equipo/preguntas_equipo` → **botín** `roundLoot=(1−ρ)·V+ρ·V·R` (continuo) y **detección**
+  `failRate≥U=m·T/N` → bóveda a ciegas (binario); independientes. (C) **Números ORGÁNICOS (no redondos):** jitter
+  determinista sembrado por ronda (~±5 %, resolución fina) sobre el potencial, **solo exacto en el servidor** →
+  realismo y, sobre todo, **cierra el hueco** de cazar la tajada restando un `c·N` redondo; el único canal de
+  magnitud sigue siendo la revelación gated por recon. No toca el balance (media cero). *Afecta:*
+  `ideation/Diales-Motor-Arranque.md` (nuevo), `ideation/Mecanica-Huella-Confidente.md §2.1` (nota),
+  `ideation/Configuracion-Equilibrio-MVP.md` (`balancing.target`→0.40 Buitre), `PENDIENTES §3/§6.3`.
+
 - **Idioma del código → INGLÉS (2026-10-27) — cambia la convención.** El código (identificadores de dominio y
   técnicos) va **todo en inglés**; los **docs y el diseño siguen en español**. El puente es el **glosario ES↔EN**
   (en `CLAUDE.md` y completo en `diseno/i18n-Strings.md`). Dominio: botín=`loot`, alijo=`stash`, tajada=`cut`/
@@ -697,6 +713,9 @@
 ## 3. Parámetros a CALIBRAR con datos (no decidir a ojo)
 
 > El Perista (servidor) registra cada partida; estos valores se afinan con el histórico.
+>
+> **Valores de arranque consolidados** (puntos de partida, fijados 2026-10-27) en
+> `ideation/Diales-Motor-Arranque.md`; este §3 es la referencia de **qué** se calibra y **por qué**.
 
 - **`a` = ratio de tajada** (alijo medio / botín). Punto de partida: **≈ 0,2** → objetivo de
   victoria de los Buitres ≈ **40 %**. *(Balance §3, §5)*
@@ -821,9 +840,10 @@
 - **Siguiente:** ejecutar el briefing (equipo externo o subagente `diseno-marca`); elegir nombre comercial internacional.
 
 ### 6.3 Reglas y números concretos 🔴 (→ subagente `motor-reglas`)
-- Valores de arranque de TODOS los diales: `botinPerAlivePlayer`, `a`, `f`, `ρ`, `m`, `μ`, `β`, `k` (ver §3).
+- ✅ **Valores de arranque fijados (2026-10-27)** — todos los diales en `ideation/Diales-Motor-Arranque.md`
+  (`lootPerAlivePlayer=10.000`, `a`, `f`, `ρ`, `m`, `μ`, `β`, `k`, `primaFuga`, curva `c(s)`, fase 8 h; ver §1/§3). A calibrar con datos.
 - ~~Tabla de nº de buitres por tamaño de sala; mín./máx. jugadores~~ ✅ **resuelto 2026-10-27** (ver §1: tabla
-  5–20 conservadora, Vigía desde N≥8). Pendiente: **duraciones de fase por defecto**.
+  5–20 conservadora, Vigía desde N≥8). ✅ **Duración de fase por defecto: 8 h** (configurable 15 min–48 h), fijado 2026-10-27.
 - ~~Empates en el voto~~ ✅ **resuelto 2026-10-27** (ver §1: segunda vuelta + azar). ~~¿El host juega?~~ ✅ **resuelto 2026-10-27** (siempre juega, sin modo árbitro). Sigue abierto: comportamiento en **salas muy pequeñas** (3–4); **poderes de host** si el host abandona (traspaso); reconexión/sustituciones; experiencia del **eliminado** (sigue viendo la partida — ¿chat de fantasmas en MVP?).
 
 ### 6.4 Contenido 🟡 (→ subagente `contenido`)
