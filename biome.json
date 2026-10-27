@@ -3,7 +3,12 @@
   "organizeImports": { "enabled": true },
   "linter": {
     "enabled": true,
-    "rules": { "recommended": true }
+    "rules": {
+      "recommended": true,
+      "suspicious": {
+        "noExplicitAny": "error"
+      }
+    }
   },
   "formatter": {
     "enabled": true,
@@ -11,7 +16,21 @@
     "indentWidth": 2,
     "lineWidth": 100
   },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all"
+    }
+  },
   "files": {
-    "ignore": ["dist", ".wrangler", "node_modules", ".claude", "**/worker-configuration.d.ts"]
+    "ignore": [
+      "dist",
+      ".wrangler",
+      "node_modules",
+      ".claude",
+      "coverage",
+      "**/worker-configuration.d.ts"
+    ]
   }
 }

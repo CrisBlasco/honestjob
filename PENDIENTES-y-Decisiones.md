@@ -44,6 +44,20 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Enforcement de lint y cobertura (2026-10-28) — refina el andamiaje.** Se hace que las convenciones de
+  `Convenciones-Desarrollo §5/§7` se **cumplan solas**: (a) **Lint/formato** explícito y documentado en
+  `biome.json` (fuente única: 2 espacios, ancho 100, comillas dobles, `;` siempre, comas finales,
+  `recommended` + `noExplicitAny`); **no** se activa el linter de *nombres* (choca con los bindings
+  `MAYÚSCULAS` de Cloudflare → ruido falso) → la convención §1 se cuida en revisión. (b) **Cobertura con
+  gate real**: `packages/rules/vitest.config.ts` con umbral **90 %** (falla la CI si baja; hoy 100 %). (c)
+  **Tests del servidor en workerd real** con `@cloudflare/vitest-pool-workers` (`apps/server/vitest.config.ts`
+  + `nodejs_compat` en `wrangler.toml`) → ya se puede testear el DO/alarms/storage; primer test del Worker+
+  sala añadido. (d) CI a **Node 22** (Node 20 deprecado en runners). (e) Corregida incoherencia en
+  `Convenciones §8` ("dominio ES / técnico EN" → **todo en inglés**). *Gate de serializadores:* se añadirá a
+  `apps/server` cuando exista `serializeFor`. *Verificado:* typecheck/lint verdes, rules 100 %, 3 tests de
+  servidor en workerd. *Afecta:* `biome.json`, `*/vitest.config.ts`, `apps/server/{wrangler.toml,test/}`,
+  `.github/workflows/ci.yml`, `tecnico/Convenciones-Desarrollo.md §5/§7/§8`.
+
 - **Andamiaje del monorepo + tooling (2026-10-28).** Se monta el esqueleto del proyecto (rama
   `scaffold/cloudflare-monorepo`). **Estructura** (estándar, nombres neutros a petición de la dueña —
   **se descarta "perista" como nombre interno/de carpeta**): `apps/web` (React + Vite + Tailwind, PWA →
@@ -901,7 +915,7 @@
 - **Dominio** (registrarlo — único coste recurrente; necesario para email DKIM/SPF, marca, ads).
   - **Research de disponibilidad hecho (2026-10-26, vía RDAP; detalle en `diseno/Briefing… §10.1`).** Palabras cortas sueltas en `.com` **agotadas**. Candidatos **libres** (a confirmar precio/marca): `themole.io`, `heistly.io`, `perista.io`, `thefence.io`, `honorthieves.com`+`.io`, `skimorsplit.com`, `loyalorgreedy.com`, `nocleanhands.com`. **Pendiente:** elegir nombre → verificar precio → registrar.
   - **Candidatos favoritos (línea "grupo + traición", verificado por `whois` 2026-10-27):** **`ratcrew`** (*crew* = grupo · *rat* = traidor; dos palabras globales fáciles para no nativos y coherente con el verbo `ratOut` del glosario) — `.io` **libre**, `.com` ocupado, `.gg`/`.game` sin verificar. **`ratheist`** (traición + golpe) — `.com` **y** `.io` **libres**. Alternativa con `.com` exacto: `crewofrats.com`+`.io` (más largo). *(Nota: RDAP resultó NO fiable para `.io`/`.gg` —devuelve 404 hasta para dominios registrados—; usar `whois` para esos TLDs.)* **Tensión a decidir:** los traidores son **Buitres** (`vulture`), no ratas → ver pregunta abierta en §2 (¿migrar la metáfora a ratas?). **Pendiente:** cerrar nombre → verificar precio/`.gg`/`.game` → registrar.
-  - **Candidato favorito SIN rata (no toca la identidad buitre; verificado por `whois` 2026-10-27):** **`theinsidejob.io`** (libre) — *inside job* = "el golpe lo da alguien de dentro": dice el juego entero (banda con traidores dentro), término heist universal, clarísimo para no nativos y **no mete animal que choque con los Buitres**. Es el favorito del camino "mantener identidad v1" (opción (b) de §2.1). Otros libres de esa veta: `dirtybirds.io` (ave/buitre, tono ligero), `heistandseek.io` (pun deducción), `themole.io` (el topo/infiltrado).
+  - **Candidato favorito SIN rata (no toca la identidad buitre; verificado por `whois` 2026-10-27):** **`theinsidejob.io`** (libre) — *inside job* = "el golpe lo da alguien de dentro": dice el juego entero (banda con traidores dentro), término heist universal, clarísimo para no nativos y **no mete animal que choque con los Buitres**. Es el favorito del camino "mantener identidad v1" (opción (b) de §2.1). Otros libres de esa veta: `dirtybirds.io` (ave/buitre, tono ligero), `heistandseek.io` (pun deducción), `themole.io` (el topo/infiltrado), **`getinside.io`** (corto, *"get inside"* = infiltrarse; `getinside.gg`/`getinsidejob.io` también libres; `.com` ocupado; `.app` sin verificar). *(El repo de GitHub se renombró a **`insidejob`** el 2026-10-28; la dueña aún NO ha cerrado el nombre al 100 % — §2.1 sigue abierta.)*
 - ✅ **Git + GitHub resuelto (2026-10-26):** ya es repo git con remoto `git@github.com:CrisBlasco/traidores-online.git` (SSH) y `gh` autenticado (cuenta `CrisBlasco`, scope `repo`).
 - **Auth:** formato de los tokens. **Caducidad decidida (2026-10-27):** **sesión ≈ 2 semanas** (determina
   "entras directo" sin re-verificar); **magic link de un solo uso = 24 h** (generoso para el juego async sin
