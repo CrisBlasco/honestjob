@@ -17,7 +17,7 @@ Cada partida tiene un **ganador de bando**, y eso decide quién cobra el botín.
 | Bando | ¿Cómo gana la partida? | ¿De dónde saca el dinero? |
 |---|---|---|
 | **Honrado** (la mayoría) | **Expulsa o detiene a todos los Buitres.** | **Solo de una forma:** repartirse el botín final entre todos los honrados, menos los que abandonaron la banda. |
-| **Buitre** (minoría oculta) | **Sigue en la banda cuando quedan dos jugadores**, sin haber sido detenido ni expulsado. Basta con que quede uno. | **De dos formas:** el botín final (si gana) y/o el **alijo** (lo que picotea por el camino). |
+| **Buitre** (minoría oculta) | **Sobrevive hasta que caen todos los honrados** o **hasta que solo quedan dos jugadores** (basta que quede un buitre), sin ser detenido ni expulsado. *(La partida no se corta por ser mayoría: mientras quede un honrado y haya más de dos vivos, seguís picoteando.)* | **De dos formas:** el botín final (si gana) y/o el **alijo** (lo que picotea por el camino). |
 
 El Honrado juega a una sola carta: ganar. El Buitre puede ganar o asegurarse un pellizco sin ganar.
 
@@ -86,9 +86,9 @@ Hay que fijarse en dos cosas:
 - **Buitre:** además eliges cuánto robar con el dial de tajada. Lo que picoteas va a tu alijo.
 - La caja **siempre se abre**. No hay fracaso posible. Todo lo que falte respecto a lo esperado es exactamente lo que alguien ha picoteado.
 
-**La delación.** Los Buitres eligen a un honrado y lo entregan a la policía. Cae detenido y queda fuera de la partida. Si tenía coartada, la delación falla, esa noche no cae nadie, y el objetivo se entera de que alguien lo intentó (sin saber quién). La coartada no protege del Confidente ni de la votación del día siguiente.
+**La delación.** Los Buitres eligen a un honrado y lo entregan a la policía. Cae detenido y queda fuera de la partida; en el amanecer **se revela su bando** (como en cualquier caída: siempre será "honrado", porque los Buitres solo delatan honrados). Si tenía coartada, la delación falla, esa noche no cae nadie, y el objetivo se entera de que alguien lo intentó (sin saber quién). La coartada no protege del Confidente ni de la votación del día siguiente.
 
-**El reclutamiento (solo cuando queda UN Buitre).** Si solo queda un Buitre vivo, esa noche puede, en vez de delatar, **ofrecer a un honrado unirse a la banda**. Es opcional. Si el honrado **acepta**, se vuelve Buitre y esa noche no cae nadie. Si **rechaza**, es delatado (salvo que tenga coartada esa noche, que también le protege; no responder cuenta como rechazo); aun detenido, cobra su parte si ganan los honrados. **El precio:** ahora sois dos Buitres, así que **si ganáis, el botín se parte entre los dos**. Un aliado para sobrevivir a cambio de medio pastel.
+**El reclutamiento (remontada: al QUEDAR un solo Buitre).** Si la partida empezó con dos o más Buitres y cae a uno solo vivo, esa noche el superviviente puede, en vez de delatar, **ofrecer a un honrado unirse a la banda**. *(En partidas que empiezan con un único Buitre —grupos pequeños— no está disponible.)* Es opcional. Si el honrado **acepta**, se vuelve Buitre y esa noche no cae nadie. Si **rechaza**, es delatado (salvo que tenga coartada esa noche, que también le protege; no responder cuenta como rechazo); aun detenido, cobra su parte si ganan los honrados. **El precio:** ahora sois dos Buitres, así que **si ganáis, el botín se parte entre los dos**. Un aliado para sobrevivir a cambio de medio pastel. **Es de un solo uso:** una vez lo intentas, se acabó; si vuelves a quedarte solo, solo te queda delatar.
 
 **El dado del Confidente.** Cuanto más has picoteado en total, más fácil es que alguien te pille, aunque nadie se haya dado cuenta de tus tajadas. Tras cada golpe se tira un dado para cada Buitre. Cuanto más grande es su alijo acumulado, más probabilidades tiene de que el dado lo señale. Verás tu propia probabilidad, que sube con cada tajada. Si te toca, te detienen y todo el mundo se entera.
 
@@ -102,7 +102,9 @@ El Perista cuenta:
 
 ### 4.4 El ajuste de cuentas (la votación)
 
-Se debate y se vota a quién entregar. **El voto es público**: todos ven quién ha votado a quién. El más votado queda fuera y se revela si era honrado o buitre.
+Se debate y se vota a quién entregar. **Mientras se decide, tu voto es secreto**; cuando se acaba el tiempo **se revelan todos a la vez** y veis a quién votó cada uno **de verdad** (más allá de lo que dijera en el debate). El más votado queda fuera y se revela si era honrado o buitre.
+
+Si hay **empate**, El Perista da **una segunda vuelta solo entre los empatados**; si aun así no os ponéis de acuerdo, **la policía elige al azar** entre ellos. Siempre cae alguien.
 
 El déficit dice que *alguien* robó y *cuánto*, pero no quién (en el golpe estáis todos). Para señalar, mira:
 
@@ -163,7 +165,7 @@ Es decir: **pájaro en mano o dos volando**.
   - Si eras Buitre, **pierdes todo**, incluido tu alijo.
   - Con menos manos, los golpes siguientes rinden menos.
   - Esa ronda **sí se vota**, para que un abandono no castigue doblemente a los honrados.
-- **Alias:** juegas con un alias de ladrón. Tu identidad real solo se revela al final.
+- **Tu nombre:** juegas con el **nick** que elegiste al registrarte, visible para todos desde el inicio. (No hay alias de ladrón aparte.)
 
 ---
 
@@ -173,7 +175,7 @@ Es decir: **pájaro en mano o dos volando**.
 Más adelante el golpe podrá hacerse **por cuadrillas** de 2–3 jugadores. El Perista sabría cuánto debe traer cada una, y siguiendo **dónde falta dinero** noche tras noche sería más fácil identificar al culpable. Con pocos jugadores dejan de tener sentido, porque el grupo es demasiado pequeño para cruzar datos. *(En la versión actual no hay cuadrillas: dais el golpe toda la banda junta y el déficit solo dice **cuánto** se picoteó, no quién.)*
 
 ### El Vigía
-Uno de vosotros tiene el rol secreto de **Vigía** (es honrado). **Tras el ajuste de cuentas** elige a una persona a la que vigilar (la primera ronda, durante el reconocimiento), y **tras el golpe de esa noche se entera, en privado, de si picoteó**. Puede repetir persona.
+Uno de vosotros tiene el rol secreto de **Vigía** (es honrado). **Al inicio del reconocimiento de cada ronda** elige a una persona a la que vigilar, y **tras el golpe de esa noche se entera, en privado, de si picoteó**. Puede repetir persona.
 
 - Si dice "picoteó", es culpable.
 - Si dice "no picoteó", puede ser un Buitre que esa noche no robó.
@@ -199,7 +201,7 @@ Uno de vosotros tiene el rol secreto de **Vigía** (es honrado). **Tras el ajust
 | **El Plano / reconocimiento** | La trivia que prepara el golpe. |
 | **La Bóveda / el golpe** | El golpe de la noche. |
 | **Delatar** | Entregar a un honrado a la policía; queda detenido. |
-| **Ajuste de cuentas** | La votación del día (pública: todos ven quién vota a quién). |
+| **Ajuste de cuentas** | La votación del día (secreta mientras se decide; **al cerrar** se revela a quién votó cada uno). |
 | **Coartada** | Protege de la delación de los Buitres esa noche. |
 | **Reclutamiento** | Con un solo Buitre vivo, ofrecer a un honrado unirse a la banda en vez de delatarlo. |
 | **El Confidente** | El chivato que, tras cada golpe, tira un dado contra quien más ha picoteado; si sale, te delata. |
@@ -212,5 +214,5 @@ Uno de vosotros tiene el rol secreto de **Vigía** (es honrado). **Tras el ajust
 
 ## 11. Durante la partida vs. al final
 
-- **Mientras jugáis** solo podéis consultar lo **público**: el historial de votos, las delaciones, cuánto faltó en cada golpe, cómo le fue a cada uno en el reconocimiento y quién cayó (y si fue el Confidente, que era Buitre). Nunca la verdad oculta.
+- **Mientras jugáis** solo podéis consultar lo **público**: el historial de votos, las delaciones, cuánto faltó en cada golpe, cómo le fue a cada uno en el reconocimiento y **quién cayó y de qué bando era** (toda caída revela el bando: delación→honrado, confidente→buitre, voto→el que sea). Nunca la verdad oculta de quien sigue vivo (ni quién es el Vigía).
 - **Al terminar** se abre el **expediente** con todo: quiénes eran los Buitres, quién tuvo coartada cada noche, si hubo reclutamiento (o un intento rechazado), quién era el Vigía y a quién vigiló, y **cuánto se llevó cada uno** (el ranking).

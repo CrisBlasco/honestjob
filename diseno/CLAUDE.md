@@ -16,6 +16,19 @@ dirección de arte de las pantallas.
   opciones de cada una, journeys de onboarding (host sin cuenta, invitado con/sin cuenta) y **todas las
   bifurcaciones** del ciclo (con/sin Vigía, delación, coartada, confidente, reclutamiento aceptado/fallado,
   recon bueno/malo), con una partida de ejemplo de 8 jugadores de principio a fin. Base para los wireframes.
+- **`Voz-El-Perista.md`** — guía de **tono y voz** del narrador (El Perista): quién es, principios de voz,
+  **reglas duras de no-filtración** en el copy, y un **banco de microcopys** por momento del juego
+  (invitación, reparto de rol, recon, bóveda, conclave, amanecer, voto, fin, push, errores) + los
+  `objetivoDelGolpe` en voz. Cumple el briefing §7.
+- **`Copys-El-Perista-Variantes.md`** — **banco completo de copys**: **5 variantes por mensaje** (52
+  mensajes: onboarding, reparto de rol, recon, bóveda, conclave, amanecer, voto, fin, push, errores).
+  **Fuente de verdad de los strings**; el frontend las rota. Depende de la guía de voz.
+- **`Wireframes-Pantallas-Clave.md`** — detalle de interfaz (layout, componentes, estados, qué datos se
+  muestran y cuáles no) de las pantallas densas; un nivel por debajo del guion de `Flujo…`. Hechas: **el
+  Tablón del detective (§A)**, **la Bóveda del buitre (§B)**, **el Expediente final (§C)** — reutiliza el
+  Tablón desclasificado (🙈→🌐) + 3 pestañas nuevas (Reparto, La verdad, Tu partida)— y la **Sala de
+  deliberación (§D)**: un esqueleto compartido (chat en vivo + votación contrarreloj) con dos pieles, el
+  **Conclave** (S13, 🙈) y el **Ajuste de cuentas** (S17, 🌐 voto público).
 
 ## Reglas locales
 

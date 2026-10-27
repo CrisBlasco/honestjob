@@ -14,39 +14,48 @@
 
 ## 1. Principio de cálculo
 
-El nº base de traidores sigue la regla **√N** (redondeada), que es el punto de equilibrio
-teórico *sin* roles de investigación. Al activar un **Vidente**, se permite **+1 traidor**
-sobre el base, porque el rol investigador desplaza el equilibrio a favor de los Fieles.
+Los preajustes son una **tabla a mano** (sección 2), **más conservadora** que `round(√N)`: en estos juegos
+asíncronos los ladrones ganan de más sin ayuda (~65 %), así que arrancamos con **pocos Buitres** y empujamos
+hacia la diana con el **confidente** y el **Vigía**. La tabla —no la fórmula— es la **fuente de verdad**;
+`round(√N)` queda solo como referencia histórica.
+
+Reglas que generan la tabla (rango MVP **5–20**):
 
 ```
-traidores_base   = round(sqrt(N))
-traidores_max    = traidores_base + (vidente_activo ? 1 : 0)
+// base: +1 Buitre cada ~4 jugadores
+buitresBase = 1 (N 5–8) · 2 (9–12) · 3 (13–16) · 4 (17–20)
+
+// el Vigía solo existe desde N≥8 y, donde se permite, añade +1 Buitre
+vigiaPermitido      = (N >= 8)
+buitresConVigia     = vigiaPermitido ? buitresBase + 1 : (no aplica)
 ```
 
-Regla de seguridad: **1 solo traidor hasta 8 jugadores** (el salto 1→2 en grupos pequeños
-desploma a la mayoría: 70% → 37% de victoria).
+- **Regla de seguridad (grupos pequeños):** **1 solo Buitre hasta 8 jugadores** (el salto 1→2 en grupos
+  pequeños desploma a la mayoría: 70 % → 37 % de victoria).
+- **El Vigía NO se permite en 5–7** (con 1 solo Buitre, un investigador fiable lo destroza): el selector del
+  wizard queda **desactivado** por debajo de 8.
 
 ---
 
 ## 2. Tabla de preajustes
 
-| Jugadores (N) | Traidores (base) | Fieles | Vidente recomendado | Traidores si hay Vidente | Equilibrio estimado |
-|:-:|:-:|:-:|:-:|:-:|:--|
-| 5 | 1 | 4 | No | 1 | Fieles ligeramente favorecidos |
-| 6 | 1 | 5 | No | 1 | Equilibrado |
-| 7 | 1 | 6 | No | 1 | Equilibrado |
-| 8 | 1 | 7 | Opcional | 2 | Equilibrado |
-| 9 | 2 | 7 | Opcional | 2–3 | Equilibrado |
-| 10 | 2 | 8 | Opcional | 2–3 | Equilibrado |
-| 12 | 2 | 10 | Sí | 3 | Equilibrado |
-| 15 | 3 | 12 | Sí | 3–4 | Equilibrado |
-| 16 | 3 | 13 | Sí | 4 | Equilibrado |
-| 18 | 3 | 15 | Sí | 4 | Equilibrado |
-| 20 | 3 | 17 | Sí | 4 | Equilibrado |
-| 24 | 4 | 20 | Sí | 5 | Equilibrado |
+Rango **MVP: 5–20 jugadores**. Los Honrados son el resto (`N − Buitres`); si el Vigía está activo, **uno de
+los Honrados** es el Vigía.
 
-> Nota: a partir de ~12 jugadores conviene activar el Vidente; si no, la mayoría se diluye
-> y tiende a repartir votos (la coordinación cae con el tamaño del grupo).
+| Jugadores (N) | Buitres (sin Vigía) | Buitres (con Vigía) | Vigía |
+|:-:|:-:|:-:|:--|
+| 5 | 1 | — | **no permitido** |
+| 6–7 | 1 | — | **no permitido** |
+| 8 | 1 | 2 | opcional |
+| 9–11 | 2 | 3 | opcional |
+| 12 | 2 | 3 | recomendado |
+| 13–16 | 3 | 4 | recomendado |
+| 17–20 | 4 | 5 | recomendado |
+
+> **Lectura:** base de Buitres **+1 cada ~4 jugadores** (1 → 2 → 3 → 4). El **Vigía** solo se permite
+> **desde N=8** y, donde se permite, **añade +1 Buitre** (compensa la ventaja que da a los Honrados). En
+> **5–7 el Vigía está prohibido**: con un solo Buitre, un investigador fiable desnivela demasiado.
+> A partir de ~12 se **recomienda** activarlo: la mayoría se diluye y tiende a repartir votos.
 
 ---
 
@@ -56,7 +65,7 @@ desploma a la mayoría: 70% → 37% de victoria).
 |-----|:-----:|:-------------:|--------|
 | **Traidor** | Traidores | Sí | Conoce a los demás traidores; vota el asesinato nocturno. |
 | **Fiel** | Fieles | Sí | Sin información; debe deducir y coordinar el voto. |
-| **Vidente / El Vigía** | Honrados | Sí (opcional por sala) | Vigila a **1** jugador y ve **si picoteó esa noche** (picotear es exclusivo de buitre → "picoteó" = culpa fiable; "no picoteó" no descarta). **Elige objetivo tras el ajuste de cuentas** (ronda 1: en el recon); **recibe el resultado en privado tras la Bóveda**. Palanca principal de equilibrio. |
+| **Vidente / El Vigía** | Honrados | Sí (opcional por sala) | Vigila a **1** jugador y ve **si picoteó esa noche** (picotear es exclusivo de buitre → "picoteó" = culpa fiable; "no picoteó" no descarta). **Elige objetivo al inicio del RECON de cada ronda**; **recibe el resultado en privado tras la Bóveda**. Palanca principal de equilibrio. |
 | **Coartada** (ítem, no rol) | — | Sí | Se **sortea** entre quienes aciertan una **pregunta especial** (secreta) del recon. **Inmunidad a la DELACIÓN** de esa noche (no al Confidente ni a la expulsión del día). Si te delatan con coartada, falla y **no cae nadie**; el objetivo se entera del intento. Coartadas e intentos **no son públicos**. |
 
 Roles para iteraciones posteriores (no MVP): Médico/Protector, Cazador, Reclutamiento de
@@ -82,27 +91,32 @@ menor impacto), un paso cada vez:
 
 ```json
 {
+  "minPlayers": 5,
+  "maxPlayers": 20,
   "roomSizePresets": [
-    { "min": 5,  "max": 5,  "traitors": 1, "seerRecommended": false, "traitorsWithSeer": 1 },
-    { "min": 6,  "max": 7,  "traitors": 1, "seerRecommended": false, "traitorsWithSeer": 1 },
-    { "min": 8,  "max": 8,  "traitors": 1, "seerRecommended": "optional", "traitorsWithSeer": 2 },
-    { "min": 9,  "max": 11, "traitors": 2, "seerRecommended": "optional", "traitorsWithSeer": 3 },
-    { "min": 12, "max": 14, "traitors": 2, "seerRecommended": true, "traitorsWithSeer": 3 },
-    { "min": 15, "max": 17, "traitors": 3, "seerRecommended": true, "traitorsWithSeer": 4 },
-    { "min": 18, "max": 20, "traitors": 3, "seerRecommended": true, "traitorsWithSeer": 4 },
-    { "min": 21, "max": 24, "traitors": 4, "seerRecommended": true, "traitorsWithSeer": 5 }
+    { "min": 5,  "max": 7,  "buitres": 1, "vigia": "forbidden",   "buitresConVigia": null },
+    { "min": 8,  "max": 8,  "buitres": 1, "vigia": "optional",    "buitresConVigia": 2 },
+    { "min": 9,  "max": 11, "buitres": 2, "vigia": "optional",    "buitresConVigia": 3 },
+    { "min": 12, "max": 12, "buitres": 2, "vigia": "recommended", "buitresConVigia": 3 },
+    { "min": 13, "max": 16, "buitres": 3, "vigia": "recommended", "buitresConVigia": 4 },
+    { "min": 17, "max": 20, "buitres": 4, "vigia": "recommended", "buitresConVigia": 5 }
   ],
   "rules": {
-    "soloTraitorMaxPlayers": 8,
-    "formula": "traitorsBase = round(sqrt(N)); traitorsMax = base + (seerActive ? 1 : 0)",
-    "difficultyDials": ["traitorCount", "seerActive", "shieldsPerGame", "blankNights", "roundtableTimer"]
+    "soloBuitreMaxPlayers": 8,
+    "vigiaMinPlayers": 8,
+    "vigiaAddsBuitreFromPlayers": 8,
+    "note": "presets a mano (más conservadores que round(sqrt(N))): la TABLA es la fuente de verdad, no la fórmula. El Vigía solo se permite y añade +1 buitre desde N=8.",
+    "difficultyDials": ["buitreCount", "vigiaActive", "coartadaFrequency", "blankNights", "ajusteTimer"]
   },
   "balancing": {
-    "target": "winRate(Faithful) ≈ 0.50",
+    "target": "winRate(Honrados) ≈ 0.50",
     "method": "registrar bando ganador por configuración y recalibrar presets con datos reales"
   }
 }
 ```
+
+> *(La `balancing.target` sigue diciendo ≈0,50; la **diana real** es ~40 % victoria Buitre según
+> `PENDIENTES §3`/Balance — **alineación pendiente**, no se toca ahora por decisión del 2026-10-27.)*
 
 ---
 

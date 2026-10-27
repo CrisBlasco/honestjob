@@ -23,6 +23,8 @@
 | `ideation/Mecanica-Huella-Confidente.md` | La Bóveda, tajada, huellas, confidente, coartada (núcleo mecánico). |
 | `ideation/Balance-Economia-Recompensa.md` | Matemática del balance: economía por ronda, alijo, reparto base+mérito. |
 | `ideation/Configuracion-Equilibrio-MVP.md` | Nº de buitres/roles por tamaño de sala + spec JSON. |
+| `ideation/Recon-El-Plano-Generacion.md` | Recon = **briefing procedural** (dossier ficticio + preguntas por operadores): esquema de datos, operadores MVP/post-MVP, anti-repetición, coste ~0. |
+| `ideation/Contenido-Recon-Packs.md` | **Contenido del recon:** 22 contextos del golpe, pools (universales + temáticos) y plantillas de pregunta por operador; pack #1 completo. |
 | `ideation/Deduccion-Sabotaje-Minijuegos-Ideacion.md` | Ideación: fuentes de deducción, tablón, motores de minijuego. |
 
 **Decisiones técnicas** (`tecnico/`):
@@ -42,6 +44,342 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Reclutamiento = de un solo uso (2026-10-27) — afina la mecánica.** El reclutamiento es **una sola carta por
+  partida**: una vez el buitre solitario **envía la oferta** (se acepte, se rechace o no haya respuesta), **no
+  puede volver a ofrecerlo** el resto de la partida. Si tras aceptarlo el aliado cae y vuelve a quedar 1 buitre,
+  el reclutamiento **ya está gastado** → solo le queda delatar. Implementación: flag de sala `reclutamientoUsado`
+  que se activa al enviar la oferta →
+  `reclutamientoDisponible = (buitresVivos == 1) && (buitresEliminados ≥ 1) && !reclutamientoUsado`. *Porqué:*
+  evita que un buitre solitario acose a los honrados con ofertas noche tras noche; la remontada es **un** golpe
+  de efecto, no un recurso recurrente. *(No cambia el bono de golpe limpio: `huboReclutamiento` ya captura si se
+  usó.)* *Afecta:* `ideation/Reglas §6.3`, `ideation/Guia-Rapida`, `diseno/Flujo… S13/S14/S16` (rama B + orden de
+  resolución), `tecnico` (entidad `Reclutamiento` + flag de sala), `motor-reglas`; copy `ayuda-conclave-buitre`
+  3ª variante (1 buitre, reclutamiento gastado).
+
+- **Amanecer (S16) — puesta en escena (2026-10-27).** Refinado de cara al wireframe de S16:
+  1. **Narración híbrida:** la **primera vez** que ves un amanecer se reproduce como **reveal por fases**
+     (tap para avanzar: "Amanece…" → botín/déficit → ⚡ quién cayó y su bando → tus beats privados 🔒); en
+     **revisitas** del mismo amanecer, **parte estático** (sin animación) para consultar rápido.
+  2. **Catch-up asíncrono:** el amanecer **en vivo es siempre el de la ronda actual**; los anteriores **no se
+     re-dramatizan** — se consultan ya en el **Tablón (§A, Línea del tiempo)**. Si el jugador se saltó rondas,
+     el amanecer vivo lleva un **copy de "te perdiste cosas, revisa el Tablón"** (string nuevo pendiente en
+     `Copys`, p. ej. `amanecer-resumen-perdido`).
+  3. **Beats privados 🔒 intercalados** en el relato del amanecer (no en tarjeta aparte): "te detienen",
+     "por los pelos" y el acceso al informe del Vigía se abren **al cierre del relato**, como sobre lacrado
+     que solo tú ves — refuerza la asimetría por rol y el máximo golpe dramático (el público lee "no cayó
+     nadie" mientras tú lees "casi te cantan").
+  4. **Déficit "a ciegas" (recon malo) = hueco EMBORRONADO, no un número.** El Bloque 1 muestra el botín
+     pero el déficit aparece **difuminado / con interrogante** ("falta **¿?**"), copy `amanecer-deficit-a-ciegas`
+     — visualmente se *ve* que la bóveda guardó el secreto. La versión **nítida** (recon bueno) sí da la
+     **magnitud exacta** ("faltan {n}", `amanecer-deficit-visible`). **Nunca** por persona, en ninguno de los
+     dos casos (línea roja).
+  5. **El buitre NO recibe beat privado extra en el amanecer** (más allá del "por los pelos" que ya existe). Ve
+     el **mismo** Bloque 1 público que todos (magnitud, nunca por persona); el riesgo lo lee en su **medidor de
+     calor** (S12/S9), no en un susurro cada amanecer (sobre-informaría y cansaría). Que ate el cabo él solo.
+  *Porqué:* es el momento de mayor carga dramática y conviene exprimirlo sin penalizar las revisitas (juego
+  async); el déficit emborronado comunica el "a ciegas" sin filtrar, y no duplicar el aviso al buitre evita
+  sobre-información. *Afecta:* `diseno/Flujo… S16` (actualizado), `diseno/Wireframes… S16` (a crear hoy),
+  `Copys…` (nuevo `amanecer-resumen-perdido`; `amanecer-deficit-a-ciegas`/`-visible` ya existen).
+
+- **Vigía — ajustes de flujo (2026-10-27).** (a) **El informe del Vigía deja de ser pantalla independiente
+  (S18 ELIMINADA):** se integra como **beat privado 🔒 del amanecer (S16, Bloque 3)**, coherente con "beats
+  privados intercalados" (ver la decisión del amanecer arriba). Contenido/reglas sin cambio (PICOTEÓ / no
+  picoteó / n/a; el Vigía decide si y cómo usarlo en el ajuste S17, asumiendo el riesgo; va al Expediente).
+  (b) **S15 (elegir a quién vigilar) usa un DESPLEGABLE** para seleccionar objetivo (en vez de lista + botón
+  suelto). *Porqué:* una pantalla menos y menos fricción; el informe funciona mejor como sobre lacrado del
+  amanecer. *Afecta:* `diseno/Flujo… S15/S16/S18` y el mapa de pantallas (actualizados); `diseno/Wireframes…
+  S16` lo incluirá; el tooltip `ayuda-informe-vigia` se reubica dentro del beat del amanecer (pendiente de la
+  validación del tooltip).
+
+- **Revisión del flujo de pantallas — tanda de decisiones (2026-10-27).** Repaso línea a línea de
+  `diseno/Flujo-de-Pantallas-y-Journeys.md`; se cierran:
+  1. **Duración de fase:** presets **15 min · 30 min · 1 h · 4 h · 8 h · 24 h · 48 h** (mín. 15 min; sin
+     selector libre).
+  2. **El host siempre juega** — se elimina el modo "árbitro/no juego" (menos casos de borde). *Afecta:*
+     Flujo S1/S7/S22/§9, `tecnico §10` (el "árbitro neutral" ahí es el **servidor**, no el host).
+  3. **No hay "alias de ladrón":** el nombre público en partida es el **nickname** de la cuenta (🌐 desde el
+     principio; ya no hay reveal 🔒→🌐 de identidad — lo que se oculta es el **rol**). Avatares por jugador:
+     futuro. *Pendiente de barrido:* `diseno/Copys…`, `diseno/Voz…`, `diseno/Wireframes…`, `ideation/*`,
+     `.claude/agents/contenido.md` (eliminar el "pool de alias").
+  4. **Nick global**, no editable por partida (se cambia en el perfil S21) → unirse de **un toque**.
+  5. **Consentimiento RGPD ligado a la cuenta:** se pide **una sola vez en el alta** (términos obligatorios,
+     bloquean el alta; avisos email opcionales); quien ya tiene cuenta no vuelve a verlo. Age gate: lo define
+     `legal-privacidad`, también en el alta.
+  6. **Botón de alta "[Crear cuenta]"** (menos temático que "Crear mi banda").
+  7. **Errores al unirse secos** ("sala llena" · "la partida ya empezó" · "código no existe"): **sin** lista
+     de espera, sustituciones ni espectador externo en el MVP.
+  8. **Mínimo para empezar = 5** (rango MVP 5–20, ya registrado).
+  9. **Reparto del reveal de rol en S8:** rama **≥2 buitres** (lista de aliados) vs **1 buitre solitario**
+     ("eres el único… de momento").
+  10. **El Vigía elige a quién vigilar al INICIO del RECON de cada ronda** (misma mecánica todas las rondas;
+      se elimina el caso especial "tras el ajuste / R1 en recon"). *Afecta:* Flujo S8/S10/S15/S17/§7,
+      `ideation/Reglas §11-roles`, `ideation/Guia-Rapida`, `ideation/Configuracion-Equilibrio-MVP §3`.
+  11. **Voto del ajuste = SECRETO durante la fase, PÚBLICO al cerrar:** mientras se debate nadie ve los votos
+      ajenos (solo el recuento); al vencer el plazo se revelan todos a la vez (a quién votó cada uno **de
+      verdad**). *Reemplaza* el "voto público y en vivo". *Afecta:* Flujo S17, `Wireframes §C`,
+      `ideation/Reglas §5.2`, `ideation/Guia-Rapida`, `tecnico` (Mesa Redonda + entidad `Vote`: 🔒→🌐).
+  12. **No existe "espectador":** quien queda fuera (detenido/expulsado/abandono) **sigue viendo** la partida
+      hasta el final, sin influir; no se usa el término "espectador".
+  13. **Chat en el MVP sin "citar tablón" ni "reportar mensaje"** (no hay moderación humana; un reporte no
+      llevaría a acción). Solo enviar + **rate-limit** + **filtro de toxicidad** automático. El Tablón se
+      consulta aparte (S19).
+  14. **Delación en el conclave:** **mayoría** entre buitres vivos; empate o sin acuerdo al cerrar → el
+      servidor toma la mayoritaria y, si hay empate, **azar entre las más votadas** (siempre sale una delación).
+  15. **Fin de partida (ampliado):** además de (a) *no queda ningún buitre* → Honrados y (c) *quedan 2 vivos*
+      → Buitres, se añade (b) **todos los vivos son buitres** → Buitres. **No** se termina por **paridad** a
+      propósito (mientras quede un honrado y haya >2 vivos la partida sigue: los buitres engordan alijo/ranking).
+      *Afecta:* Flujo S23/diagrama, `tecnico §3.4` + máquina de estados, `ideation/Reglas §11`, `Guia-Rapida`.
+
+  *Porqué (global):* simplificar casos de borde del MVP, quitar fricción de onboarding y dejar el guion de
+  flujo sin contradicciones antes de los wireframes de arte. *(Desempate del ajuste y rango 5–20: ya
+  registrados arriba/abajo en esta misma §1.)*
+
+- **Cierre de las 6 decisiones abiertas del flujo (§9) — 2026-10-27:**
+  1. **Magic link: verificación ANTES de entrar, unificada host/invitado.** Token válido → entra directo;
+     token caducado o sin cuenta → **verifica primero** (recibe el mail → accede). **Se descarta la
+     verificación diferible** (dejaba jugadores sin validar dentro de una partida en curso — el riesgo que
+     motivó el cambio). *Afecta:* Flujo S2–S4, S6, §7, matriz.
+  2. **El detenido por delación SÍ revela bando** → regla uniforme "toda eliminación revela bando" (ya
+     reflejada arriba en "Toda eliminación revela el bando").
+  3. **No se muestra el nº de buitres en el lobby** (S7): mantiene la intriga y no simplifica la deducción.
+  4. **Orden de resolución de la noche (precedencia fija):** 1) **confidente** (puede reducir buitres y, si
+     caza, salta el ajuste) · 2) **reclutamiento** si queda 1 buitre (desde el ajuste o recién dejado por el
+     confidente; **ventana temporal corta** para decidir) · 3) **resultado del reclutamiento** (+1 buitre o
+     baja sin selección) · 4) **delación** solo si no hubo reclutamiento (salvo coartada). *Afecta:* Flujo
+     S16; motor-reglas.
+  5. **Feedback del recon inmediato** (S10): acierto/fallo pregunta a pregunta.
+  6. **Host empezada la partida:** no puede editar config ni expulsar, **solo cerrar sala**; si abandona, ese
+     poder pasa al **jugador con más pasta** en ese momento (más "invested" en terminar). **Autocierre** de
+     la sala si pasa **una ronda entera sin ninguna acción de nadie** (todos muertos/ausentes). *Afecta:*
+     Flujo S22; `tecnico` (máquina de estados / DO Alarms).
+
+- **Confidente: máximo 1 buitre cazado por ronda (2026-10-27).** Se tira **por cada buitre** contra su
+  `c(s)`, pero el confidente **solo se lleva a uno**. Si **aciertan varias tiradas**, se **elige una al azar**
+  y los demás "acertados" **se salvan por los pelos** → reciben un **aviso privado 🔒** (que además les empuja
+  a enfriarse, §2.3). *Porqué:* acota el ritmo de bajas (≤1 por el confidente, coherente con "el día elimina
+  máx. 1") y evita cascadas de capturas. *Docs:* `ideation/Mecanica-Huella-Confidente §2.2`, Flujo S16.
+  *(Pendiente de contenido: variante de copy "confidente-por-los-pelos" para el banco de `Copys`.)*
+
+- **Mini "cómo se juega" por rol en TODA pantalla (2026-10-27).** Componente transversal: cada pantalla lleva
+  un ayudante breve **"¿Cómo se juega?"** que explica, **según el rol de quien mira** (honrado / buitre /
+  vigía), **qué es esta pantalla y qué busca su bando aquí**. Requisitos: **role-aware** vía `serializeFor`
+  (la ayuda del buitre puede hablar de picotear/alijo; la del honrado **nunca** insinúa info de buitres — no
+  es que se oculte, es que no se le serializa); **en voz de El Perista**, corto; **no intrusivo** (chip/drawer
+  **plegado por defecto**, recordando si lo cerraste); sitio **consistente** en todas las pantallas. *Porqué:*
+  juego asíncrono + roles ocultos → el jugador entra en cualquier fase sin recordar qué toca; un recordatorio
+  por rol baja la fricción sin re-explicar el manual. *Docs:* `diseno/Wireframes-Pantallas-Clave.md`
+  (componente transversal nuevo), `diseno/Flujo… §0` (convención), copys por rol en `diseno/Copys…`.
+  **Textos redactados y validados (2026-10-27):** 30 strings `ayuda-<pantalla>-<rol>` publicados en
+  `diseno/Copys-El-Perista-Variantes.md` (sección "Mini ¿Cómo se juega? por rol"). Onboarding S0–S6 fuera;
+  Tablón variante única; S18 integrada en el beat del amanecer. **Pendiente:** aplicarlos en los wireframes
+  (§A–§D ya hechos + los nuevos).
+- **Tabla de Buitres por tamaño de sala — 5–20, conservadora, Vigía desde N≥8 (2026-10-27).** Se fija la
+  tabla (sustituye a la vieja regla √N, que queda solo de referencia): base de Buitres **+1 cada ~4
+  jugadores** — **1** (5–8) · **2** (9–12) · **3** (13–16) · **4** (17–20). El **Vigía**: **prohibido en
+  5–7** (con 1 solo Buitre un investigador fiable desnivela demasiado), **opcional** 8–11, **recomendado**
+  12–20; donde se permite **añade +1 Buitre** (8→2, 9–12→3, 13–16→4, 17–20→5). **Rango MVP: 5–20** (el wizard
+  sube de 5–12 a **5–20**). Se mantiene "1 solo Buitre hasta 8". *Porqué:* los ladrones ganan de más sin
+  ayuda (~65 %), así que se arranca conservador y se empuja con confidente/Vigía. *Pendiente (aplazado hoy):*
+  alinear la `balancing.target` del doc de config (dice ≈0,50) con la diana real **~40 % victoria Buitre**
+  (`§3`/Balance). *Docs:* `ideation/Configuracion-Equilibrio-MVP.md §1/§2/§5`, `diseno/Flujo… S1`.
+- **Reclutamiento = comeback-only, y su efecto en el bono de fuga (2026-10-27) — afina decisión de 2026-10-25.**
+  Con la tabla de buitres conservadora, muchas configuraciones **empiezan con 1 buitre** (5–8 sin Vigía; 5–7
+  con Vigía), donde el viejo trigger *"queda 1 buitre vivo"* se cumpliría desde la noche 1. Se afina: el
+  reclutamiento se **desbloquea solo si queda 1 buitre vivo Y se ha eliminado al menos un buitre** (la partida
+  empezó con **≥2**), es decir, es **estrictamente una jugada de remontada**. Implementación:
+  `reclutamientoDisponible = (buitresVivos == 1) && (buitresEliminados ≥ 1) && !reclutamientoUsado` (el flag
+`reclutamientoUsado` lo fija la decisión "Reclutamiento = de un solo uso", arriba). En partidas que **empiezan con 1
+  buitre**, el reclutamiento está **desactivado toda la partida**. El resto del mecanismo no cambia (opcional,
+  sustituye la delación, coartada protege, etc.). **Efecto en el `bonoGolpeLimpio` (Balance §7):** la **ronda
+  extra** que el bono añade "si cazaron sin reclutar" **solo cuenta si el reclutamiento era posible**
+  (`buitresIniciales ≥ 2`); en partidas de **1 buitre** no se añade (esa noche-sin-baja nunca pudo existir) →
+  el bono usa la proyección base. *Docs:* `ideation/Balance-Economia-Recompensa.md §7/§8`, `§3` (dial),
+  `ideation/Reglas-del-Juego.md §6.3`, `ideation/Configuracion-Equilibrio-MVP.md`; pendiente propagar a
+  `tecnico` y a la UI del conclave (S13) cuando se cierre la tabla.
+- **Identidad: solo NICK, sin alias de ladrón (2026-10-27) — CAMBIA una decisión previa.** Se **elimina** el
+  "alias de ladrón por partida" (el set de nombres tipo *El Fontanero, La Viuda*) y el modelo de "identidad
+  real oculta que se revela al final". **Cada usuario elige un `nickname` al registrarse** que es su nombre
+  **público (🌐) desde el inicio** en todas las salas; el email sigue 🔒 (no es identidad de juego). *Porqué:*
+  simplicidad; no aporta esconder la cuenta en un juego de amigos. *Consecuencias:* no hay reveal de identidad
+  en el Expediente (el nick ya es público); el modelo de datos usa `nickname` (en `User`), **sin** campo
+  `alias` en `PlayerInGame`; el contenido ya **no** necesita "pool de alias"; el token de copys pasa de
+  `{alias}` a `{nick}`. Los nombres temáticos de los ejemplos (La Viuda, El Cerebro…) quedan como **nicks de
+  ejemplo**, no como un set del sistema. *Docs:* `tecnico §6.3/§6.4`, `Convenciones §idioma`, `ideation/Reglas`
+  §4, `Guia-Rapida`, `ideation/Tematica`, `diseno/Briefing §3`, `diseno/Flujo` S2/S6/§7, `diseno/Voz` y
+  `diseno/Copys` (`{alias}`→`{nick}`), `diseno/Wireframes`, agente `contenido`.
+- **Toda eliminación revela el bando (2026-10-27) — CAMBIA una decisión previa.** Regla uniforme: cuando un
+  jugador **cae por cualquier vía**, el amanecer/ajuste revela públicamente 🌐 si era **honrado o buitre**.
+  Aplica a las **tres** vías: **ajuste** (voto, ya lo hacía), **confidente** (ya lo hacía, revela buitre) y
+  **delación/reclutamiento-rechazado** (**NUEVO**: antes el detenido por delación NO revelaba bando). *Porqué:*
+  consistencia y legibilidad del Tablón (cada baja enseña algo); lo pide producto. *Consecuencia asumida:* como
+  la delación siempre golpea a un honrado, revelará **"era HONRADO"** cada vez (el amanecer deja ver
+  implícitamente la vía: honrado = delación, buitre = confidente). *Límite:* se revela **bando** (honrado/
+  buitre), **no** el sub-rol **Vigía**, que sigue 🙈 hasta el Expediente (revelar "honrado" no lo destapa).
+  Coartada que bloquea la delación → no cae nadie → nada que revelar. *Docs:* `ideation/Reglas-del-Juego.md`
+  §6.2, `Guia-Rapida` §4.3/§8, `tecnico §6.3` (fila AMANECER), `diseno/Flujo…` S16/§9, `diseno/Voz-El-Perista.md`
+  §3, `diseno/Copys…` (`amanecer-delacion-exito` ahora revela honrado), `diseno/Wireframes… §A/§D`.
+- **Desempate del ajuste de cuentas — segunda vuelta + azar (2026-10-27).** Ante un **empate** al máximo de
+  votos, El Perista concede **una segunda vuelta**: ventana corta (DO Alarm), **runoff solo entre los
+  empatados** (debate relámpago + voto). Si **persiste el empate**, **la policía elige al azar** — uniforme
+  **entre los empatados** (no entre todos) — y expulsa/revela rol. *Garantía:* en el ajuste **siempre cae
+  alguien** (el bloqueo no salva). *Decisiones de detalle:* runoff **restringido** a los empatados (no revote
+  abierto, evita bucles); se **descarta** "empate = nadie sale" para MVP (quita presión; queda como variante
+  post-MVP). *Docs:* `ideation/Reglas-del-Juego.md §5.2`, `Guia-Rapida §4.4`, `Flujo… S17`, copys nuevos
+  `ajuste-empate-segunda-vuelta` y `ajuste-empate-azar` (sustituyen a `ajuste-empate`); §5 (tema cerrado).
+- **Sala de deliberación — un esqueleto para Conclave (S13) y Ajuste (S17) (2026-10-27).** Ambas son
+  "chat en vivo + votación contrarreloj", así que comparten **layout, componentes y gestos** (cabecera con
+  countdown, tira de aforo + recuento, río de chat WebSocket, panel de decisión acoplado, compositor, citar
+  Tablón, reportar) y se distinguen por **dos skins**: **Conclave** (🙈 solo buitres, clima clandestino, voto
+  **privado al conclave**, decisión = delatar / delatar-o-reclutar) y **Ajuste** (🌐 todos los vivos,
+  **voto secreto durante la fase y público al cerrar** (se revela a quién votó cada uno de verdad),
+  decisión = expulsar + reveal de rol ⚡, desempate 2ª vuelta+azar). **Ambas
+  ocurren en la MISMA guarida de la banda:** de noche los buitres cuchichean en un rincón a oscuras
+  (conclave); de día, toda la banda se sienta a la mesa a ajustar cuentas (el 🌐 del ajuste marca que el
+  *voto* es público, no el lugar). *Reveal de rol:* en el ajuste el expulsado revela bando ⚡ y puede ser de
+  cualquier bando (ahí está el riesgo); en el conclave el señalado es **siempre un honrado** (los buitres se
+  conocen) y, por la regla de reveal uniforme, el detenido por delación **también revela bando** en el amanecer
+  (siempre "honrado").
+  *Porqué el esqueleto único:* abarata front y el jugador no reaprende la pantalla; el contraste rincón/mesa y
+  secreto/público es además temático. *No-filtración:* el servidor filtra por conexión — el chat y el voto del
+  conclave **no se serializan** a honrados. *Docs:* `Wireframes-Pantallas-Clave.md §D` + punteros en `Flujo…`
+  S13/S17 y `diseno/CLAUDE.md`.
+- **Dos medallas en el ranking del Expediente — ⭐ mejor detective y 🪶 mejor buitre (2026-10-27).** Los
+  buitres **también entran en el ranking** (por alijo+botín), gane quien gane. En paralelo a la ⭐ **mejor
+  detective** (honrado con mayor nota de mérito `mᵢ`), se añade la 🪶 **mejor buitre** = el que **más picoteó**
+  (mayor alijo acumulado; empate → quien aguantó más noches sin ser cazado). *Porqué:* cada bando tiene a
+  quién aspirar → gancho de rejugar también para el buitre. *Nota de iconos:* 🪶 queda reservada a esta
+  medalla; la cabecera del bloque "honrados a cero" en la variante buitre-win pasa a 💸. *Docs:*
+  `Wireframes-Pantallas-Clave.md §C.4`.
+- **Reparto cuando ganan los buitres — remate, no ranking triste (2026-10-27).** Si pierde el bando honrado,
+  la pestaña **El reparto** (§C.4) se da la vuelta y se **aprovecha narrativamente**: dos bloques — "🦅 se lo
+  llevan todo" (buitres rankeados por alijo+botín, remate triunfal) y "🪶 os quedáis a cero" (honrados, a cero,
+  con copy mordaz de El Perista: *"os desplumaron… la próxima, andad más listos"*). El bloque honrado **no se
+  oculta** a los perdedores y conserva la ⭐ mejor detective como premio simbólico (orgullo + gancho de
+  revancha). *Tono:* pique que invita a rejugar, nunca humillación a un jugador concreto (El Perista se mete
+  con "los honrados" como grupo). *Docs:* `Wireframes-Pantallas-Clave.md §C.4` + copys nuevos
+  `reparto-buitres-desplumados` y `reparto-buitres-botin` en `Copys-El-Perista-Variantes.md`.
+- **Wireframe del Expediente final — el Tablón desclasificado (2026-10-27).** El Expediente (S24) **reutiliza
+  el Tablón del detective (§A)** en vez de ser pantalla nueva: las **4 lentes se desclasifican** (🙈→🌐 —
+  déficit real por persona, roles completos, tajada por noche, Vigía/coartadas/reclutamientos) y el timeline
+  se enriquece con la capa oculta como sub-eventos 🔓. Se suman **3 pestañas nuevas** que solo existen al
+  final: **El reparto** (ranking individual + desglose base 50 % / mérito 50 % + bono de golpe limpio + "mejor
+  detective"; abre por defecto), **La verdad** (hoja de revelaciones de corrido: quiénes eran buitres, el
+  Vigía y qué vio, coartadas, reclutamientos consumados y rechazados, delaciones) y **Tu partida** (recap
+  personal + Compartir/Revancha). *Porqué:* el reveal se lee sobre el **mismo mapa mental** con el que se
+  dedujo la partida (máximo golpe emocional) y se evita diseñar/implementar una pantalla aparte. Sigue sin
+  filtrar identidad real más allá del nickname ya expuesto, datos de otras salas ni la semilla del recon.
+  *Docs:* `diseno/Wireframes-Pantallas-Clave.md §C` (nuevo) + puntero en `Flujo…` S24 y en `diseno/CLAUDE.md`.
+- **Wireframes detallados — Tablón del detective y Bóveda del buitre (2026-10-27).** Se crea
+  `diseno/Wireframes-Pantallas-Clave.md` (detalle de interfaz, por debajo del guion de `Flujo…`): **(A) el
+  Tablón** con 4 lentes —Línea del tiempo, **Votos** (matriz por ronda/por jugador, con marcador de "votó a
+  quien resultó honrado/buitre" solo sobre roles revelados), La banda (roster+dossier, recon por jugador) y
+  La caja (déficit por ronda con su nitidez)— y su lista explícita de lo que **nunca** muestra (🙈); **(B) la
+  Bóveda del buitre**, centrada en el dial de tajada y en los **dos canales de riesgo reactivos al dial**
+  (blando = déficit visible/a ciegas; duro = olfato del confidente con pronóstico de enfriamiento y rastro de
+  iconos), con sus estados (agazaparse, a ciegas, 1 buitre→reclutar, confirmado, timeout) y las reglas de
+  no-filtración. *Docs:* doc nuevo + punteros en `Flujo…` S12/S19 y en `diseno/CLAUDE.md`.
+- **Enfriamiento del calor del confidente — agencia para el buitre (2026-10-27).** El `calor` que alimenta
+  la tirada del confidente deja de ser acumulación de por vida y pasa a ser **calor RECIENTE**: variable
+  propia, **separada del `alijoTotal`** (el dinero sisado no baja), que **se enfría −50 % por cada noche sin
+  robar** (con suelo → 0). La tirada usa el calor **actual** (`c(calorTotal)`). *Porqué:* da al buitre
+  **contrajugada con coste** frente al dado (agazaparse = renunciar a tajada), reduce el *feel-bad* de la
+  pura suerte y añade decisión/*timing*. **No** baja la caza total: **redistribuye** el riesgo hacia quien
+  picotea mucho y sostenido; la diana ~40 % se mantiene **recalibrando** la curva (`w`, `W`, `f` + la nueva
+  velocidad de enfriamiento). **Sigue sin haber tajada segura:** cada golpe te deja caliente la noche que
+  robas y 1–2 más (ventana), y un pelotazo huele más noches. **Descartado:** bajar la probabilidad "si nadie
+  te vota" (blindaba al buitre socialmente invisible —justo al que el confidente debe cazar— y era un buff
+  gratis; una palanca de seguridad debe costar algo). **UI (solo buitre 🔒):** medidor con (1) probabilidad
+  que sube con el dial, (2) pronóstico *"si no robas → mañana X %"*, (3) rastro con iconos (🪙 tajada / ·
+  tranquila). *Docs:* `Mecanica-Huella-Confidente.md` (§2.3 nueva, §2.1–2.2 coherencia),
+  `diseno/Flujo-de-Pantallas-y-Journeys.md` S12, `tecnico §6.4` (`calorTotal` decae), `PENDIENTES §3`.
+- **Banco de copys de El Perista — 5 variantes por mensaje (2026-10-27).** Se crea
+  `diseno/Copys-El-Perista-Variantes.md` con **52 mensajes × 5 variantes** (onboarding/sala, reparto de rol,
+  recon, bóveda, conclave, amanecer —todos los casos—, voto, fin/expediente, push y errores/bordes),
+  respetando las reglas de no-filtración (push sin secretos; nunca el rol de quien sigue vivo; reparto de rol
+  solo en vista privada). *(Nota 2026-10-27: `amanecer-delacion-exito` revela ahora el bando — honrado.)*
+  Es la **fuente de verdad de los strings**; el frontend **rota** las variantes para que la voz no canse.
+  La guía `Voz-El-Perista.md` queda como principios + ejemplos y apunta a este banco. *Docs:* doc nuevo +
+  `diseno/CLAUDE.md`; `Voz-El-Perista.md` §4/§6 actualizados.
+- **Voz de El Perista — guía de tono + banco de microcopys (2026-10-27).** Se crea `diseno/Voz-El-Perista.md`
+  (cumple briefing §7): quién es El Perista (narrador imparcial, cómplice, noir, de tú), **principios de voz**
+  (corto/noir, retranca seca, claridad primero, imaginería de carroña para los Buitres solo en pullas
+  genéricas), **reglas DURAS de no-filtración en el copy** (ningún texto revela rol/tajada; push sin
+  secretos; toda eliminación revela el bando del caído, nunca el rol de quien sigue vivo; reparto de rol solo
+  en vista privada) y un **banco de microcopys**
+  por momento (invitación, sala, reparto de rol, recon, bóveda, conclave, amanecer, voto, fin, push,
+  errores), más los `objetivoDelGolpe` en voz para los packs ya definidos. Los momentos repetidos llevan
+  **variantes rotables** (anti-cansancio). *Porqué:* arrancar el tono del frente 6.2 y dar copy usable a
+  `frontend-pwa`/`contenido`. *Pendiente:* ampliar variantes y redactar el objetivo de los 22 packs. *Docs:*
+  doc nuevo + `diseno/CLAUDE.md` (índice).
+- **Recon — el cronómetro se calibra a un objetivo de FALLO, no de comodidad (2026-10-27).** El recon debe
+  generar un **suelo de ruido**: una tasa de fallo/incompletado de los honrados **≈ 20–30 %** (ventana
+  ~17–37 % para N=8/T=2) para que un Buitre pueda **sabotear el recon a cubierto** y **pasar desapercibido**
+  en el tablón (recon por jugador). Por debajo, los Buitres nunca logran la bóveda *a ciegas*; por encima,
+  está ciega por defecto (injusto para los honrados). → **se baja el timer a ~10 s/pregunta** (desde 20) y se
+  sesga el esqueleto hacia inferenciales, **calibrando timer+dificultad a esa ventana** (medir la tasa de
+  fallo real, no el reloj). Co-calibra con `m` (umbral recon). **La pregunta especial de la
+  coartada se elige totalmente al azar** (uniforme, sin sesgo de dificultad): la ventana de fallo (tope
+  ~37 %) deja el acierto en ~70–80 %, así que el sorteo de coartada sigue teniendo candidatos de sobra.
+  *Porqué:* sin fallo honrado, el subsistema bóveda a
+  ciegas / sabotaje / coartada no se activa y los Buitres quedan siempre expuestos. *Docs:*
+  `Recon-El-Plano-Generacion.md` (§1, §9, §9.1 con la derivación); `PENDIENTES §3`.
+- **Recon — parámetros, algoritmo de generación y 3 packs más (2026-10-27).** Fijado: **8 empleados/dossier**
+  y **5 preguntas POR JUGADOR** por recon. Las tandas son **por usuario** sobre un **dossier compartido** →
+  en asíncrono con chat evita que se copien las respuestas (compartir datos del plano es lícito; copiar
+  respuestas no, porque las preguntas difieren). *Consecuencia:* la **"pregunta especial" de la coartada**
+  pasa a ser un **slot por jugador** (quien acierte su especial entra en el sorteo), no una pregunta
+  compartida. **Cronómetro:** punto de partida **20 s/pregunta** (≈1:40 la tanda; dial, métrica en §3).
+  Se añade a `Recon-El-Plano-Generacion.md` §8 el **algoritmo de generación** como contrato para
+  `motor-reglas`/`backend` (dossier → tandas por usuario → especial → `serializeFor` sin secretos →
+  corrección; con guardas por operador y **tests obligatorios** de guarda/distractores/no-fuga). Y se rellena
+  la **capa temática** de los packs **Museo (3), Casino (6) y Gala de premios (16)** en
+  `Contenido-Recon-Packs.md §5` (cada uno con un atributo temático propio —`salaAsignada`/`mesaAsignada`/
+  `zonaAsignada`— y la gala con una **entidad secundaria** "estrellas"). *Docs:* `Recon-El-Plano-Generacion.md`
+  (§1, §8 nuevo, §9), `Contenido-Recon-Packs.md` (§5), `PENDIENTES §3`.
+- **Recon — 6 packs más rellenos con entidades + voz (2026-10-27).** Se completa la capa temática de
+  **Banco Arístides, Yate Serena IV, Joyería Castellane, Gran Hotel Lumière, Tren Expreso del Norte y
+  Laboratorio NovaGen** en `Contenido-Recon-Packs.md §5.4–5.9`: roles (con los únicos marcados), etiqueta de
+  "planta", **atributo temático propio** cada uno (`llaveDe`, `turnoGuardia`/`camarote`, `vitrinaACargo`,
+  `pisoACargo`/`llaveMaestra`, `vagonACargo`, `proyectoACargo`/`nivelBioseguridad`), pools de zonas/objetivo,
+  preguntas de ejemplo y el **`objetivoDelGolpe` en voz de El Perista con 3 variantes** cada uno. Demuestra
+  la **flexibilidad del modelo**: el yate **quita** `vehículo` y añade `turnoGuardia`; biotech reemplaza
+  `nivelTarjeta` por `nivelBioseguridad`; el yate añade entidad secundaria `armador`. **Packs con capa
+  temática hechos: 1, 2, 3, 4, 5, 6, 8, 9, 10, 16** (faltan 7, 11–15, 17–22). *Docs:*
+  `Contenido-Recon-Packs.md` (§5.4–5.9, §6), `diseno/Voz-El-Perista.md` §5 (puntero).
+- **Contenido del recon — catálogo de 22 contextos + pools + plantillas (2026-10-27).** Se crea
+  `ideation/Contenido-Recon-Packs.md` con: (a) **22 contextos del golpe** (torre corporativa, banco, museo,
+  yate, joyería, casino, subastas, hotel, tren, biotech, estudio de cine, mansión, estadio, terminal de
+  carga, casa de la moneda, gala de premios, crucero, bodega, startup, catedral, centro de datos,
+  penthouse); (b) el principio de **pools universales compartidos + capa temática por pack** (un contexto
+  nuevo = roles + etiqueta de "planta" + un pool temático propio → barato); (c) **plantillas de texto por
+  operador** (MVP y post-MVP); (d) el **pack #1 completo** (pools universales + capa temática + dossier de
+  ejemplo + tanda de 5 preguntas con una marcada como especial de la coartada). *Porqué:* arrancar el frente
+  de contenido (6.4) y dar a `contenido`/`motor-reglas` material directamente usable. *Pendiente:* rellenar
+  la capa temática de los packs 2–22 y ampliar pools universales. *Docs:* doc nuevo + índices
+  (`ideation/CLAUDE.md`, `PENDIENTES §0`).
+- **Recon "El Plano" = briefing generado por procedimiento (2026-10-27).** El reconocimiento **no** es
+  trivia de cultura general: es un **dossier del golpe ficticio y único por partida** (plantilla,
+  horarios, claves, tallas, coches, relaciones…) **generado por el servidor**, y las **preguntas se
+  derivan de esos datos**. *Porqué:* temático ("El Plano"), **justo** (todos leen lo mismo; gana quien lo
+  procesa, no quien sabe cultura general), **no googleable** (datos inventados → clave en asíncrono) y
+  **coste ~0 en partida** (generación procedural, **sin LLM por ronda**; el LLM solo como autoría offline
+  de los pools). **La variedad NO sale de un banco enorme de preguntas, sino de pocos *operadores*
+  genéricos × muchos atributos × entidades** (O(operadores) a autorar, O(operadores×atributos×entidades)
+  de preguntas); la impredecibilidad la da **exponer muchos datos y preguntar un subconjunto aleatorio**
+  (ratio exponer≫preguntar) + penalizar pares `(operador,atributo)` recientes. **Formato MVP:** un dossier
+  **nuevo por ronda**, **El Plano visible** mientras se responde (comprensión, no memoria) + preguntas
+  inferenciales + cronómetro suave *(la variante "memoria" queda como dial calibrable)*. **Operadores
+  MVP:** lookup, lookup inverso, comparar, salto relacional (con guardas de respuesta única). **El set de
+  operadores es EXTENSIBLE post-MVP** (superlativo/recuento, filtro/conjunción, excepción/negación,
+  multi-salto, derivado/temporal, espacial): añadir uno es una función pura más con su guarda, **sin tocar
+  contenido ni preguntas** — además sirve de palanca anti-repetición futura. Es un **reskin del motor de
+  trivia** ya decidido (no un motor nuevo); alimenta `reconTeamScore`, el quinto del botín (`ρ`), la
+  **pregunta especial** de la coartada (marcar una), el mérito-recon `R` y el `correctAnswer` 🙈 (el
+  servidor lo sabe porque generó el dato). **Primer pack:** "Oficinas corporativas" (reskineable).
+  *Docs:* `ideation/Recon-El-Plano-Generacion.md` (nueva, con esquema del pack #1 y operadores);
+  `ideation/CLAUDE.md` y `PENDIENTES §0` (índices). *Consumen:* subagentes `contenido` (pools/packs) y
+  `motor-reglas`/`backend-cloudflare` (generador + operadores). *(A calibrar en §3/playtest: nº de
+  empleados/atributos/preguntas, mezcla del esqueleto, cronómetro, confirmar formato visible vs. memoria.)*
 - **Bono de golpe limpio — incentivo a cazar pronto (2026-10-27):** cuando los honrados ganan
   **eliminando a todos los buitres**, se suma al botín `B` (antes del reparto base+mérito) un
   **`bonoGolpeLimpio`** = botín **proyectado** de las rondas que la partida se ahorró, más una **prima
@@ -79,9 +417,10 @@
   jugadores** de principio a fin. *Porqué:* dar a `diseno-marca`/`frontend-pwa` el guion de UX previo a los
   wireframes de arte (cumple briefing §8) y dejar por escrito el comportamiento esperado de cada estado.
   *Docs:* `diseno/Flujo-de-Pantallas-y-Journeys.md` nuevo; `diseno/CLAUDE.md` (índice) actualizado.
-  **Deja 6 decisiones de flujo abiertas** (ver §9 del propio doc): asimetría host/invitado en el magic link,
-  si el detenido por delación revela bando, mostrar nº de buitres en lobby, precedencia de resolución de la
-  noche, feedback del recon, y traspaso de arbitraje si el host abandona. *(Config del ejemplo: 8 jugadores con
+  **Deja decisiones de flujo abiertas** (ver §9 del propio doc): asimetría host/invitado en el magic link,
+  mostrar nº de buitres en lobby, precedencia de resolución de la noche, feedback del recon, y traspaso de
+  los **poderes de host** si el host abandona. *(La de "si el detenido por delación revela bando" quedó resuelta: **sí** —
+  ver arriba "Toda eliminación revela el bando".)* *(Config del ejemplo: 8 jugadores con
   Vigía → 2 Buitres, según `ideation/Configuracion-Equilibrio-MVP.md`.)*
 - **Frente de marca arrancado — briefing de diseño (2026-10-26):** se crea la carpeta **`diseno/`** (sin
   acento, igual que `tecnico/`, por seguridad en CLI/git) con su `CLAUDE.md` y el documento
@@ -123,21 +462,25 @@
 - **La caza del confidente sustituye al ajuste de cuentas de ese día:** si el confidente delata a
   alguien (público) en el amanecer, no hay votación esa jornada → el día elimina como mucho a 1
   (confidente *o* voto). Acota el ritmo de bajas → rondas ≈ N. *(Mecanica §2.2, Tematica §3)*
-- **El voto del ajuste de cuentas es PÚBLICO:** todos ven quién votó a quién y el historial queda
-  consultable en el tablón. En el modo asíncrono por días es el registro social **más rico y barato**
+- **El voto del ajuste de cuentas es PÚBLICO al cerrar:** durante la fase el voto es **secreto** (nadie ve
+  los votos ajenos mientras se debate); **al vencer el plazo se revelan todos a la vez** → se ve a quién votó
+  cada uno **de verdad** (más allá de lo que dijera en el debate), y el historial queda consultable en el tablón. En el modo asíncrono por días es el registro social **más rico y barato**
   (coaliciones: quién salva siempre al mismo, quién ataca a quien acaba siendo honrado) → fuente de
   deducción de primer nivel. *(Resuelve una contradicción interna: Deduccion §P0 ya lo marcaba como
   "la señal más rica y consultable que hace jugable la deducción por días", pero Reglas §5.2 y Diseno
   §6 decían "voto secreto"; se unifica en PÚBLICO. Decidido 2026-10-25.)*
-- **Fin de la partida:** termina cuando **no queda ningún Buitre** (ganan Honrados) o cuando
-  **solo quedan 2 jugadores** (se revelan roles y se aplica §2 → normalmente gana algún Buitre
-  superviviente; los Honrados deben cazarlos a todos *antes* de llegar a dos). Simplifica el "voto de
-  terminar/seguir" del formato original. *(Reglas §11, Diseno §3.4)*
+- **Fin de la partida (actualizado 2026-10-27):** termina cuando (a) **no queda ningún Buitre** → ganan
+  Honrados; (b) **todos los vivos son Buitres** (no queda ningún honrado) → ganan Buitres; o (c) **solo quedan
+  2 vivos** → ganan Buitres (si (a) no saltó antes, **al menos uno de los 2 es buitre**). **No termina por
+  paridad a propósito:** mientras quede algún honrado y haya **>2 vivos**, la partida sigue — es la
+  oportunidad de los buitres de **picotear más y engordar su ranking**. Los Honrados deben cazarlos a todos
+  *antes* de llegar a dos. Simplifica el "voto de terminar/seguir" del formato original. *(Reglas §11,
+  Diseno §3.4, Flujo S23)*
 - **Eliminación nocturna = DELATAR** (cae preso), no "silenciar". *(cierra abierta #1; Tematica §9)*
 - **El Vigía ve si la persona elegida PICOTEÓ esa noche.** Como picotear es acción **exclusiva de
   buitre**, un "picoteó" lo señala como buitre *esa noche* (señal fiable de culpa); un buitre
   que no picoteó esa noche da "no picoteó" → sin falsos positivos, posibles falsos negativos. **Momento (MVP):**
-  el Vigía **elige a quién vigilar tras el ajuste de cuentas** (en la ronda 1, durante el reconocimiento) y
+  el Vigía **elige a quién vigilar al inicio del RECON de cada ronda** (misma mecánica en todas) y
   **recibe el resultado en privado tras la Bóveda** (en el amanecer siguiente); puede **repetir** objetivo;
   si el objetivo cae o abandona antes de esa noche, "n/a". Va al **expediente**. *(cierra abierta #2; timing
   decidido 2026-10-25)*
@@ -222,8 +565,9 @@
   iteración posterior. *(Mecanica §5)*
 - **Motores de minijuego del MVP:** ① La Bóveda (contribución oculta) + ② Trivia; reskins sobre
   el mismo motor. *(Deduccion §4)*
-- **A incorporar (de competidores):** identidades/alias por partida; onboarding sin cuenta
-  (código de sala); plan anti-abandono. *(Competidores §7)*
+- **A incorporar (de competidores):** onboarding sin cuenta (código de sala); plan anti-abandono.
+  *(Competidores §7)* *(Nota 2026-10-27: lo de "identidades/alias por partida" se descartó → nick público
+  único; ver §1 "Identidad: solo NICK".)*
 - **Tablón del detective (MVP):** el Perista agrega el historial de **pistas públicas** (votos,
   delaciones, déficit por ronda/cuadrilla, recon, estado de la banda) en una vista consultable —
   imprescindible para la deducción en asíncrono. **Muestra solo huellas reveladas, con la nitidez que
@@ -280,6 +624,10 @@
 - **Nº de buitres por tamaño de sala** (tabla ≈ √N): *(Configuracion-Equilibrio-MVP.md)*
 - **Pendiente de la curva de captura** (cuánto sube `c(s)` por unidad de tajada) y nitidez de las
   pistas blandas por nivel de calor.
+- **Velocidad de enfriamiento del calor** (confidente). Punto de partida: **−50 % por noche sin robar**
+  (vida media ~1 noche → una tajada normal "fría" en ~2 noches; un pelotazo tarda más). Enfriar más lento
+  endurece; más rápido, más indulgente. Se recalibra junto con `c(s)` para sostener la diana ~40 %.
+  *(Mecanica §2.3)*
 - **Índice de ventaja de los Buitres (2ª curva)** y su umbral de disparo del soplo: señales y pesos
   (honrados delatados, tajada total, buitres detenidos, rondas). *(Mecanica §5.1)*
 - **Frecuencia máx. y ambigüedad del soplo de rebalanceo** (acotar a 2/3, con/sin motivo). *(Mecanica §5.2)*
@@ -287,10 +635,19 @@
 - **`ρ` = fracción del botín de ronda que aporta el recon** (`ρ = 1/5` de partida). *(Balance §3)*
 - **`m` = multiplicador del umbral de recon** (`U = m·T/N`). Punto de partida: `m = 1,5`; subirlo da
   más margen al despiste honrado en trivia difícil. *(Mecanica §2.1)*
+- **Cronómetro + dificultad del recon = suelo de ruido.** El objetivo **no** es la comodidad sino una
+  **tasa de fallo/incompletado de los honrados ≈ 20–30 %** (ventana ~17–37 % para N=8/T=2 que hace la bóveda
+  *a ciegas* **alcanzable con sabotaje pero no por defecto**; derivación en Recon §9.1). Punto de partida
+  **~10 s/pregunta** (bajado desde 20) + esqueleto con más inferenciales; **medir la tasa de fallo real** y
+  ajustar timer/dificultad hasta la ventana. Co-calibra con `m` (umbral recon). La **pregunta
+  especial de la coartada se elige TOTALMENTE AL AZAR** (uniforme, sin sesgo de dificultad): con el acierto
+  en ~70–80 % quedan candidatos de sobra para el sorteo. Fijar también el **nº de atributos activos** por
+  dossier (≫5). *(Recon §8–§9.1)*
 - **`primaFuga` = prima del bono de golpe limpio.** Punto de partida: **0,30 (30 %)**. Además, dos
   supuestos de la proyección a validar con datos: **1 eliminación/ronda** (define cuántas rondas se
   "ahorran") y si la **ronda extra por no-reclutamiento** se valora al roster actual (elegido) o al más
-  bajo. Como el bono sube `E_hon`, afinar junto con `a`/`p_T`. *(§1, Balance §7)*
+  bajo. **La ronda extra solo aplica si el reclutamiento era posible** (partida de ≥2 buitres); en partidas
+  de 1 buitre no se añade (ver §1 "Reclutamiento = comeback-only"). Como el bono sube `E_hon`, afinar junto con `a`/`p_T`. *(§1, Balance §7)*
 - **Reparto honrados base/mérito.** Puntos de partida: **50 % base / 50 % mérito**; dentro del mérito,
   **50 % recon / 50 % voto**; **suavizado** `k ≈ 3` pseudo-cuentas hacia la media. Afinar con datos para que
   premie al buen detective sin frustrar a quien cayó pronto ni permitir inflar la tasa jugando poco. *(§1, Balance §6)*
@@ -302,6 +659,11 @@
 ---
 
 ## 4. Próximos pasos sugeridos
+
+> **⭐ PRIORIDAD MAÑANA (2026-10-28) — cerrar los wireframes que faltan** en `diseno/Wireframes-Pantallas-Clave.md`:
+> **(1) Amanecer (S16)** ⚡ · **(2) Recon / El Plano (S10)** · **(3) Oferta de reclutamiento (S14)** ⚡ ·
+> **(4) Reveal de rol (S8)** ⚡. Con ellas el frente `diseno/` queda prácticamente completo.
+> **En TODAS** (y retro-aplicado a las ya hechas §A–§D) incluir el **mini "cómo se juega" por rol** (ver §1).
 
 > **Diseño conceptual del MVP cerrado** y **stack decidido** (todo Cloudflare — ver §1 y Diseno §6.2). Toca construir.
 
@@ -371,19 +733,29 @@
 
 ### 6.3 Reglas y números concretos 🔴 (→ subagente `motor-reglas`)
 - Valores de arranque de TODOS los diales: `botinPerAlivePlayer`, `a`, `f`, `ρ`, `m`, `μ`, `β`, `k` (ver §3).
-- **Tabla de nº de buitres por tamaño de sala** (≈√N); **mín./máx. jugadores**; duraciones de fase por defecto.
-- Empates en el voto; comportamiento en **salas muy pequeñas** (3–4); rol de **host** (¿juega?, config, si se va); reconexión/sustituciones; experiencia del **eliminado** (espectador — ¿MVP?).
+- ~~Tabla de nº de buitres por tamaño de sala; mín./máx. jugadores~~ ✅ **resuelto 2026-10-27** (ver §1: tabla
+  5–20 conservadora, Vigía desde N≥8). Pendiente: **duraciones de fase por defecto**.
+- ~~Empates en el voto~~ ✅ **resuelto 2026-10-27** (ver §1: segunda vuelta + azar). ~~¿El host juega?~~ ✅ **resuelto 2026-10-27** (siempre juega, sin modo árbitro). Sigue abierto: comportamiento en **salas muy pequeñas** (3–4); **poderes de host** si el host abandona (traspaso); reconexión/sustituciones; experiencia del **eliminado** (sigue viendo la partida — ¿chat de fantasmas en MVP?).
 
 ### 6.4 Contenido 🟡 (→ subagente `contenido`)
-- **Banco de trivia (El Plano):** preguntas, categorías, dificultad, lógica de "pregunta especial" de la coartada.
-- **Pool de alias** de ladrón. · **Copys** del juego (con el tono de 6.2).
+- **Packs de recon (El Plano) — NO un banco de preguntas.** El recon es **briefing generado por procedimiento**
+  (ver §1 "Recon 'El Plano' = briefing generado por procedimiento", 2026-10-27), así que `contenido` **no** autora
+  preguntas sueltas sino **packs**: contextos del golpe, roles, pools (universales + capa temática) y **plantillas
+  de texto por operador**, en `ideation/Contenido-Recon-Packs.md`. *(Capa temática hecha: packs 1, 2, 3, 4, 5, 6,
+  8, 9, 10, 16; faltan 7, 11–15, 17–22.)* La lógica de la **"pregunta especial" de la coartada** la marca el
+  **generador**, no el contenido. → **El generador del recon (operadores, guardas, anti-repetición, `serializeFor`
+  sin `correctAnswer`) es trabajo de `motor-reglas`/`backend-cloudflare`, NO de `contenido`** (contrato en
+  `ideation/Recon-El-Plano-Generacion.md §8`). *(Esto reemplaza la antigua idea de "banco de trivia": no hay banco.)*
+- **Copys** del juego (con el tono de 6.2). *(El "pool de alias" se eliminó: identidad = nick del usuario; ver §1.)*
 
 ### 6.5 Técnicos pendientes 🟡 (→ subagente `backend-cloudflare`)
 - **Dominio** (registrarlo — único coste recurrente; necesario para email DKIM/SPF, marca, ads).
   - **Research de disponibilidad hecho (2026-10-26, vía RDAP; detalle en `diseno/Briefing… §10.1`).** Palabras cortas sueltas en `.com` **agotadas**. Candidatos **libres** (a confirmar precio/marca): `themole.io`, `heistly.io`, `perista.io`, `thefence.io`, `honorthieves.com`+`.io`, `skimorsplit.com`, `loyalorgreedy.com`, `nocleanhands.com`. **Pendiente:** elegir nombre → verificar precio → registrar.
 - ✅ **Git + GitHub resuelto (2026-10-26):** ya es repo git con remoto `git@github.com:CrisBlasco/traidores-online.git` (SSH) y `gh` autenticado (cuenta `CrisBlasco`, scope `repo`).
-- **Auth:** formato y caducidad del magic link y del token de sesión.
-- **Antiabuso/moderación:** spam de salas, bots, **toxicidad en chat** y contenido de usuario (nicks/alias) → ¿moderación/reporte en MVP?
+- **Auth:** formato de los tokens. **Caducidad decidida (2026-10-27):** **sesión ≈ 2 semanas** (determina
+  "entras directo" sin re-verificar); **magic link de un solo uso = 24 h** (generoso para el juego async sin
+  ser un riesgo de seguridad). Flujo: **verificación antes de entrar** (sin diferible — ver §1).
+- **Antiabuso/moderación:** spam de salas, bots, **toxicidad en chat** y contenido de usuario (nicks) → ¿moderación/reporte en MVP?
 - **Entornos** (dev/preview/prod) + secretos; **Sentry**; backup/restore.
 
 ### 6.6 Orden recomendado

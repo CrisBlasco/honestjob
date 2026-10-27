@@ -16,6 +16,8 @@ documentos desarrollan el detalle de cada tema.
 | `Mecanica-Huella-Confidente.md` | Núcleo mecánico: La Bóveda, la tajada, las dos capas de huella, el confidente (el dado) y la coartada. |
 | `Balance-Economia-Recompensa.md` | Matemática del balance: economía por ronda, alijo garantizado, reparto base+mérito, diana de victoria. |
 | `Configuracion-Equilibrio-MVP.md` | Nº de buitres/roles por tamaño de sala (≈√N) + spec de configuración. |
+| `Recon-El-Plano-Generacion.md` | El recon como **briefing generado por procedimiento** (dossier ficticio + preguntas derivadas por operadores): esquema de datos del pack #1, set de operadores (MVP + post-MVP), anti-repetición y coste. |
+| `Contenido-Recon-Packs.md` | **Contenido del recon:** catálogo de **22 contextos del golpe** (banco, museo, yate…), pools de datos (universales + capa temática) y **plantillas de texto por operador**; pack #1 completo. Lo autora/amplía el subagente `contenido`. |
 | `Deduccion-Sabotaje-Minijuegos-Ideacion.md` | Ideación temprana: fuentes de deducción, tablón del detective, motores de minijuego. **Parcialmente superado** (ver banners internos). |
 
 ### `investigacion/` (archivada — fundamenta pero no cambia)

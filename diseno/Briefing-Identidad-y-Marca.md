@@ -30,7 +30,8 @@ El equipo debe proponer un **sistema de marca**, no solo un logo:
 2. **Identidad visual** — paleta, tipografías, iconografía, texturas/tramas, tratamiento de imagen/ilustración.
 3. **Sistema de diseño** — tokens compatibles con **Tailwind + shadcn/ui** (colores, tipografía, espaciado,
    radios, sombras), pensados para **modo oscuro primero**.
-4. **Avatares de ladrón** — set de "máscaras"/personajes asignables (alias tipo *El Fontanero*, *La Viuda*…).
+4. **Avatares de ladrón** *(post-MVP / futuro)* — set de "máscaras" visuales para acompañar al nick. **No hay
+   alias de ladrón:** cada jugador se identifica con su **nick**; ver `PENDIENTES §1` "Identidad: solo NICK".
 5. **Iconografía de mecánicas y roles** — botín, alijo, tajada, bóveda, coartada, delación, confidente, vigía,
    recon/El Plano, reclutamiento (ver glosario §9).
 6. **Wireframes + dirección de arte de pantallas clave** (ver §8) y de **notificaciones push**.

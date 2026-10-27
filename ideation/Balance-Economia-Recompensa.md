@@ -244,9 +244,12 @@ a **no** cazar para engordar el bote — una estrategia anti-juego.
 // desde jugadoresVivos quedaban rondas con roster jugadoresVivos, jugadoresVivos−1, …, 3
 botinProyectadoRestante = botinPorJugadorYRonda × (jugadoresVivos + (jugadoresVivos−1) + … + 3)
 
-// si los buitres fueron cazados SIN haber reclutado, les birlaste una noche-sin-baja
-// (el reclutamiento no elimina a nadie → alarga la partida una ronda): se añade una ronda extra
-if (!huboReclutamiento)
+// la ronda extra SOLO cuenta si el reclutamiento era POSIBLE (partida con ≥2 buitres de inicio):
+// al cazar limpio les birlaste la noche-sin-baja que da el reclutamiento → +1 ronda.
+// si la partida EMPEZÓ con 1 buitre, el reclutamiento está desactivado (comeback-only) → esa
+// noche-sin-baja nunca existió → NO se añade ronda extra.
+reclutamientoPosible = (buitresIniciales >= 2)
+if (reclutamientoPosible && !huboReclutamiento)
     botinProyectadoRestante += botinPorJugadorYRonda × jugadoresVivos   // ronda extra al roster actual
 
 bonoGolpeLimpio = botinProyectadoRestante × (1 + primaFuga)             // primaFuga = 0,30 de arranque
@@ -260,7 +263,8 @@ nombres completos, nada de símbolos — ver convención en `../CLAUDE.md`.)
 | Caso | Rondas (rosters) | Suma | `botinProyectadoRestante` | **`bonoGolpeLimpio`** |
 |---|---|:-:|:-:|:-:|
 | **Ya reclutaron** (la ronda extra ya se jugó) | 5, 4, 3 | 12 | 60 | **78** |
-| **No reclutaron** (+1 ronda sin baja) | 5, 5, 4, 3 | 17 | 85 | **110,5** |
+| **No reclutaron** pudiendo (+1 ronda sin baja) | 5, 5, 4, 3 | 17 | 85 | **110,5** |
+| **Empezó con 1 buitre** (reclutamiento imposible → sin ronda extra) | 5, 4, 3 | 12 | 60 | **78** |
 
 **Por qué basta (y por qué premia la prontitud):**
 
@@ -278,7 +282,9 @@ buitre vivo, **no hay bono**.
 
 **Diales a calibrar:** `primaFuga` (**0,30** de arranque); el supuesto de **1 eliminación/ronda** de la
 proyección; y que la ronda extra del reclutamiento se valore al **roster actual** (elegido) o al más
-bajo. Como el bono **sube `E_hon`** en las victorias, entra en la calibración de `p_T` (§3–§4): **no
+bajo. **Ojo:** la ronda extra solo aplica si el reclutamiento **era posible** (partida de **≥2 buitres**
+de inicio); en partidas de **1 buitre** el reclutamiento está desactivado (comeback-only) y el bono **no**
+la añade. Como el bono **sube `E_hon`** en las victorias, entra en la calibración de `p_T` (§3–§4): **no
 rompe** el balance, **corrige** el sesgo oculto del modelo por ronda (que infravaloraba la victoria
 rápida). *(PENDIENTES §1, §3.)*
 
@@ -299,5 +305,6 @@ rápida). *(PENDIENTES §1, §3.)*
    así que el **confidente y el Vigía empujan** el resultado hasta la diana — y se **calibra por
    nivel de juego**.
 6. El **bono de golpe limpio** paga las rondas que la caza rápida ahorra (proyectado en bruto +
-   `primaFuga`), con una ronda extra si los buitres cayeron **sin reclutar**: así cazar pronto deja de
-   castigar y pasa a ser el mejor resultado — **cuanto antes os organizáis, mayor la fuga**.
+   `primaFuga`), con una ronda extra si los buitres cayeron **sin reclutar pudiendo** (partida de ≥2
+   buitres; en partidas de 1 buitre el reclutamiento no existe y no hay ronda extra): así cazar pronto deja
+   de castigar y pasa a ser el mejor resultado — **cuanto antes os organizáis, mayor la fuga**.

@@ -78,7 +78,7 @@ esperado es, por definición, la tajada**. De ahí salen dos tipos de rastro:
 > debajo del suelo de ruido) **sigue sumando calor** y **sube igual tu `c(s)`** → la tirada del
 > confidente (§2.2) te puede pillar de todas formas. **No hay tajada "perfectamente segura":** puedes
 > esquivar a tus compañeros una noche con un recon flojo, pero no a la matemática — y las tajadas
-> invisibles **se acumulan**. Aunque el recon vaya fatal toda la partida, los buitres **no** se
+> invisibles **se acumulan** (aunque ese calor se **enfría** si te agazapas — §2.3). Aunque el recon vaya fatal toda la partida, los buitres **no** se
 > vuelven impunes.
 
 ### 2.2 Huella dura — la tirada del confidente (automática y pública)
@@ -89,6 +89,12 @@ esperado es, por definición, la tajada**. De ahí salen dos tipos de rastro:
 - Si la tirada acierta, la delación es **automática y pública**: **te pillan y todo el mundo se
   entera** al amanecer. Para la delación por codicia no hay matices ni "soplo a uno" — la claridad
   es la gracia: el castigo a la avaricia es **visible y ejemplar**.
+- **Máximo UN buitre cazado por ronda (decidido 2026-10-27).** Se tira **por cada buitre** (cada uno contra
+  su `c(s)`), pero el confidente **solo se lleva a uno por ronda**. Si **varias tiradas aciertan**, se
+  **elige una al azar** (uniforme entre las que salieron); los demás "acertados" **se salvan por los pelos**
+  y reciben un **aviso privado 🔒** (*"El confidente estuvo a punto de cantar tu nombre…"*) — que, de paso,
+  les empuja a **enfriarse** la próxima noche (§2.3). Mantiene el ritmo de bajas acotado (≤1 por el
+  confidente) y coherente con "el día elimina máx. 1".
 - Delatado = **detenido** al amanecer → pierdes toda opción al botín final **y la policía te
   confisca una parte del alijo** (no todo — ver §4).
 - **Pacing — la caza del confidente sustituye al ajuste de cuentas de ese día:** si el confidente
@@ -98,7 +104,7 @@ esperado es, por definición, la tajada**. De ahí salen dos tipos de rastro:
   desplaza la votación deliberada; se asume porque los honrados se llevan un buitre confirmado
   gratis.* *(Ver [`Tematica-Honor-Entre-Ladrones.md`](./Tematica-Honor-Entre-Ladrones.md) §3.)*
 - **Visualización para el jugador:** el buitre ve **en todo momento su probabilidad actual de
-  que le pillen** (un medidor que sube con cada tajada). Es deliberado: convierte el dilema en una
+  que le pillen** (un medidor que sube con cada tajada **y baja si te agazapas**, §2.3). Es deliberado: convierte el dilema en una
   decisión legible y tensa — *"voy al 18 %… si picoteo esta noche subo al 35 %, ¿me arriesgo?"*.
   > Nota: esto **reemplaza** la propuesta anterior de "aviso difuso, sin número". Mostrar la
   > probabilidad hace el riesgo táctil, como un manómetro de presión; siempre se puede volver a
@@ -107,6 +113,40 @@ esperado es, por definición, la tajada**. De ahí salen dos tipos de rastro:
 > La huella blanda mantiene vivo el juego de detectives (lo divertido). La huella dura (la tirada)
 > es la **red de seguridad que garantiza el equilibrio**: por mucho que engañes socialmente, **no
 > puedes picotear a lo grande y quedar impune**.
+
+### 2.3 El calor se enfría si te agazapas (decaimiento — decidido 2026-10-27)
+
+El `calor` que alimenta la tirada **no es una cuenta de por vida: es calor RECIENTE.** Es una variable
+**propia, separada del `alijoTotal`** (el dinero sisado **nunca** baja — te lo quedas; lo que se enfría es
+el *rastro*). Cada noche, antes de la tirada:
+
+- **Picoteas** → el calor **sube** (proporcional a la tajada de esa noche).
+- **No tocas nada (agazaparse)** → el calor **se enfría −50 %** (con un suelo que lo manda a 0).
+
+La tirada usa el **calor actual**, no el histórico. Así un 20 % de la noche robada baja a ~10 % si te
+agazapas una noche, y a ~5 % a la segunda.
+
+**Por qué (agencia con coste):** da al buitre **contrajugada** frente al dado —hoy pura suerte creciente—:
+puede "enfriarse" renunciando a tajada. El coste está **incorporado** (noches sin robar = sin alijo), así
+que **no rompe el equilibrio**: **redistribuye** el riesgo hacia quien picotea **mucho y sostenido**,
+premiando la contención y el *timing*. La tasa global de caza se mantiene en la diana (~40 %) **recalibrando**
+la curva (`w`, `W`, `f` + la **velocidad de enfriamiento**, nuevo dial — §3).
+
+**Sigue sin haber tajada "perfectamente segura":** cada golpe te deja **caliente la noche que robas y 1–2
+más** mientras se enfría; durante esa **ventana** el dado tira contra ti. Un **pelotazo grande huele más
+tiempo** (al partirse a la mitad, tarda más noches en bajar del umbral relevante). Lo que cambia respecto al
+modelo anterior: el calor ya **no se arrastra de por vida**, es la exposición **reciente**.
+
+> **Descartado:** bajar la probabilidad "si nadie te vota". Blindaba al buitre **socialmente invisible**
+> —justo al que el confidente debe cazar— y era un buff **gratis**. Regla: una palanca de seguridad debe
+> **costar** algo; el enfriamiento cuesta tajada.
+
+**UI (medidor del olfato del confidente, solo buitre 🔒)** — tres piezas, sin capas:
+1. **La probabilidad de esta noche sube en vivo con el dial de tajada** (*"si te llevas X → Y %"*).
+2. **Línea de pronóstico del enfriamiento:** *"si no robas → mañana baja al Z %"* — enseña la bajada *entre
+   días* en el momento de decidir (resuelve que la subida es interactiva pero la bajada ocurre entre sesiones).
+3. **Rastro con iconos** de las últimas noches: 🪙 = noche de tajada · · = noche tranquila (el buitre lee su
+   propio patrón). *Fallback si el juego se vuelve mecánico: mostrar solo zonas frío/caliente, sin número.*
 
 ---
 

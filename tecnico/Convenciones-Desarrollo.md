@@ -26,7 +26,8 @@
 - **camelCase** en identificadores; **PascalCase** en tipos/clases; **UPPER_SNAKE** solo para constantes de verdad.
 - **Vocabulario de dominio → español** (del glosario): `tajada`, `alijo`, `botin`, `boveda`, `coartada`,
   `buitre`, `honrado`, `reclutamiento`, `cuadrilla`, `recon`, `confidente`, `vigia`, `expediente`,
-  `delacion`, `ajuste`, `calor`, `banda`, `perista`, `alias`.
+  `delacion`, `ajuste`, `calor`, `banda`, `perista`. *(El jugador se identifica con su `nickname`; no hay
+  `alias` de ladrón — ver `PENDIENTES §1` "Identidad: solo NICK".)*
 - **Todo lo demás (técnico/genérico) → inglés**: `score`, `total`, `count`, `status`, `deadline`,
   `threshold`, `weight`, `handler`, `repository`, `service`, `isX`, `hasX`, `byX`, `current`, `number`…
 - **Composición natural:** dominio (ES) + calificador (EN). Ej.: `alijoTotal`, `tajadaByPlayer`,

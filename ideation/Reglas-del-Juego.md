@@ -1,6 +1,6 @@
 # Honor entre Ladrones — Reglas del juego
 
-> *Un juego de robos, deducción y traición para 5 a 24 ladrones.*
+> *Un juego de robos, deducción y traición para 5 a 20 ladrones.*
 >
 > Manual para jugadores. (Para el detalle de diseño y las matemáticas internas, ver el resto de
 > documentos del proyecto; este manual solo explica **cómo se juega**.)
@@ -48,8 +48,8 @@ Y recuerda el otro marcador: **el dinero**. Aunque tu bando pierda, **lo que hay
   hace cumplir las reglas. Es imparcial y lo ve todo. **Nunca** filtra lo que no debe.
 - **Roles opcionales** (si el anfitrión los activa): el **Vigía** y **El Confidente** — ver §9.
 
-> **Nadie usa su nombre real en este negocio.** Cada partida juegas con un **alias** de ladrón; tu
-> identidad real solo se revela al final.
+> **Juegas con tu nick.** Cada jugador se identifica con el **nickname** que eligió al registrarse, visible
+> para toda la banda desde el principio. (No hay un "alias de ladrón" aparte.)
 
 ---
 
@@ -87,10 +87,15 @@ El Perista te pone al corriente:
   pista.
 
 ### 5.2 El ajuste de cuentas (la votación)
-La cuadrilla debate y **vota en público** (todos ven quién votó a quién) a quién expulsar. El más
+La cuadrilla debate y vota a quién expulsar. **Mientras se decide, el voto es secreto**; al cerrarse el plazo
+**se revelan todos a la vez** y se ve a quién votó cada uno **de verdad** (más allá de lo dicho en el debate). El más
 votado **queda fuera** y se revela si era **honrado** o **buitre**. El historial de votos queda
 consultable: con quién vota cada cual ronda tras ronda es de las mejores pistas. Es vuestra principal arma: expulsad a los Buitres
 antes de que os vendan.
+
+> **Si hay empate:** El Perista os da **una segunda vuelta** — un último cruce de acusaciones y otro
+> voto, pero **solo entre los empatados**. Si aun así seguís sin decidiros, **la policía se lleva a uno
+> al azar** de entre ellos. En el ajuste de cuentas **siempre cae alguien**: el bloqueo no os salva.
 
 > Se vota **en caliente**, con la información del golpe de anoche recién revelada. El déficit te dice
 > que *alguien* robó y *cuánto* — pero no *quién* (en el golpe estáis todos). Para señalar, fíjate en
@@ -132,9 +137,18 @@ Los Buitres se reúnen en su **canal secreto** y eligen a un **honrado** para **
 policía**. Esa persona **cae detenida** y queda fuera (lo sabréis en el amanecer). Es la forma que
 tienen los Buitres de ir reduciendo a los leales.
 
-### 6.3 El reclutamiento (solo cuando queda **un** Buitre)
-Si **solo queda un Buitre vivo**, esa noche puede, en vez de delatar, **intentar reclutar** a un
-honrado ("comprar su silencio"). Es **opcional** y una jugada de **remontada**:
+> **Toda caída revela el bando.** Igual que el expulsado por voto o el cazado por el confidente, el
+> detenido por delación **revela si era honrado o buitre** en el amanecer. Como la delación siempre cae en
+> un honrado, el amanecer dirá **"era honrado"**. (Lo que **no** se destapa hasta el final es quién era el
+> **Vigía**: un Vigía delatado se revela solo como "honrado".)
+
+### 6.3 El reclutamiento (jugada de remontada: al **quedar** un solo Buitre)
+Si la partida **empezó con dos o más Buitres** y cae a **uno solo vivo**, esa noche el superviviente puede,
+en vez de delatar, **intentar reclutar** a un honrado ("comprar su silencio"). Es **opcional** y una jugada
+de **remontada**. *(Si la partida **empezó con un único Buitre** —grupos pequeños— el reclutamiento está
+**desactivado**: es una remontada, no una ventaja de salida.)* **Es de un solo uso:** una vez enviada la oferta
+(se acepte o no), el reclutamiento queda **gastado** para el resto de la partida; si el Buitre vuelve a quedarse
+solo, solo podrá delatar.
 
 - Si el honrado **acepta**, se convierte en Buitre (entra al canal secreto y puede picotear). **Esa
   noche no cae nadie.**
@@ -212,9 +226,8 @@ El anfitrión puede activarlos para dar más chicha (recomendados en bandas medi
   ser incriminado"* y **el objetivo se entera de que alguien lo intentó** (sin saber quién). **Nada de
   esto se hace público** —las coartadas y los intentos de soplo son privados—: puedes contarlo, pero
   los demás deciden si te creen.
-- **El Vigía (rol honrado):** **tras el ajuste de cuentas** elige a **un** miembro al que vigilar (la
-  primera ronda, durante el reconocimiento); **tras la Bóveda** descubre **en privado si esa noche
-  picoteó**. Puede repetir objetivo. Es información de oro… si consigue usarla **sin delatarse** (si habla
+- **El Vigía (rol honrado):** **al inicio del reconocimiento de cada ronda** elige a **un** miembro al que
+  vigilar; **tras la Bóveda** descubre **en privado si esa noche picoteó**. Puede repetir objetivo. Es información de oro… si consigue usarla **sin delatarse** (si habla
   de más, los Buitres lo delatan).
 - **El soplo del Confidente *(ampliación futura)*:** si a los Buitres les va *demasiado* bien, el
   Confidente puede pasar **en secreto** una pista **ambigua** a un leal (*"uno de estos dos no es de
@@ -235,14 +248,18 @@ Esto es un negocio de compromiso. Si **no participas durante toda una ronda**, s
 
 ## 11. El final y el reparto
 
-La partida termina en cuanto ocurre **una** de estas dos cosas:
+La partida termina en cuanto ocurre **una** de estas cosas:
 
 1. **No queda ningún Buitre** en la banda (los habéis detenido o expulsado a todos) → **ganan los
    Honrados**.
-2. **Solo quedan dos jugadores** → se acabó el golpe. El Perista revela los roles y se aplica el §2.
-   (A estas alturas casi siempre sobrevive un Buitre, así que **suelen ganar los Buitres** — por
-   eso, para ganar, los Honrados tienen que **cazarlos a todos antes de que la banda se reduzca a
-   dos**.)
+2. **Todos los que siguen vivos son Buitres** (no queda ningún honrado) → **ganan los Buitres**.
+3. **Solo quedan dos jugadores** → se acabó el golpe y **ganan los Buitres**: si la partida no terminó antes
+   por la condición 1, es que **al menos uno de los dos es Buitre**. (Por eso, para ganar, los Honrados tienen
+   que **cazarlos a todos antes de que la banda se reduzca a dos**.)
+
+> **Ojo:** mientras quede algún honrado y haya **más de dos** vivos, la partida **sigue** aunque los Buitres
+> ya sean mayoría — no se corta por empate de números. Es deliberado: le da a los Buitres más noches para
+> **picotear y engordar su parte** (y su puesto en el ranking final).
 
 Entonces el Perista **revela todos los roles** y reparte:
 

@@ -26,6 +26,9 @@
 - **Async:** el juego es por fases (30 min–1 día cada una). Casi todas las pantallas se alcanzan desde el
   **Hub "¿Qué me toca AHORA?"** y por **notificación** (push/email). Cada fase se cierra cuando **todos
   actúan** o **vence la DO Alarm**.
+- **Mini "cómo se juega" por rol (en TODAS las pantallas):** un ayudante breve y plegable, **role-aware**
+  (`serializeFor`), que recuerda qué es la pantalla y qué busca tu bando aquí. Spec en
+  `Wireframes-Pantallas-Clave.md §0`; decisión en `PENDIENTES §1`.
 
 ### Configuración del ejemplo (partida de 8 jugadores)
 
@@ -45,7 +48,7 @@ Para poder mostrar **todos** los casos, la partida de ejemplo usa:
 ONBOARDING
   S0  Landing / Entrada (El Perista)
   S1  Crear partida — configuración (wizard)
-  S2  Identidad del host (email + nick + alias)
+  S2  Identidad del host (email + nick)
   S3  "Revisa tu correo" (magic link enviado)
   S4  Verificación del magic link (al abrir el enlace)
   S5  Unirse por enlace/código (invitado)
@@ -63,15 +66,15 @@ NÚCLEO (se repite cada ronda)
   S13 Conclave: elegir delación / reclutar
   S14 Oferta de reclutamiento (al honrado objetivo)  ⚡
   S15 Vigía: elegir a quién vigilar
-  S16 Amanecer / Resultado                 ⚡
+  S16 Amanecer / Resultado  ⚡  (incluye el informe privado del Vigía 🔒)
   S17 Ajuste de cuentas (debate en vivo + voto público)  ⚡
-  S18 Vigía: informe privado
+      (S18 eliminada: el informe del Vigía es ahora un beat privado de S16)
 
 TRANSVERSALES
   S19 Tablón del detective
   S20 Chat (general / conclave)
   S21 Perfil / ajustes / notificaciones
-  S22 Estados de borde (detenido, expulsado, abandono, espectador, reconexión)
+  S22 Estados de borde (detenido, expulsado, abandono, reconexión)
 
 CIERRE
   S23 Fin de partida  ⚡
@@ -94,7 +97,7 @@ S7 Lobby ──[host: Empezar]──> S8 Reveal de rol ──> ciclo:
    │           └── si no ───────────────────> S17 AJUSTE ──────┘
    └───────────────────────── (bucle) ──────────────────────────┘
                               │
-            fin (no quedan buitres  ó  quedan 2 jugadores)
+       fin (no quedan buitres · todos vivos buitres · quedan 2 vivos)
                               ▼
                         S23 Fin ─> S24 Expediente
 ```
@@ -111,7 +114,7 @@ picoteando."*).
 | Zona | Elementos / botones |
 |---|---|
 | Principal | **[Crear partida]** · **[Unirme con código]** |
-| Si hay sesión activa | **[Mis partidas]** (lista de salas activas con "te toca a ti" destacado) · avatar/alias |
+| Si hay sesión activa | **[Mis partidas]** (lista de salas activas con "te toca a ti" destacado) · avatar/nick |
 | Si NO hay sesión | ‹Ya tengo cuenta — entrar› (abre S6 modo login por email) |
 | Pie | ‹Cómo se juega› (tutorial) · ‹Términos› · ‹Privacidad› (RGPD) · selector idioma (ES en MVP) |
 
@@ -127,12 +130,11 @@ Wizard corto, móvil. El host configura la sala **antes** de identificarse.
 | Campo / control | Opciones | Nota |
 |---|---|---|
 | Nombre de la sala | texto (p. ej. "El golpe del jueves") | opcional; default generado |
-| Nº de jugadores | rango **5–12** (slider o selector) | el ejemplo usa 8 |
-| Duración de fase ⏱ | **30 min · 1 h · 4 h · 8 h · 24 h** | define la cadencia async |
-| **Vigía** | **On / Off** (con recomendación "Opcional" para N=8) | al activarlo, el panel de buitres se actualiza (ver abajo) |
-| Buitres | **(auto, solo lectura)** — se deriva de N y del Vigía | N=8 sin Vigía → 1; con Vigía → 2 |
-| ¿El host juega? | **Sí / No** | si "No", es solo árbitro (no recibe rol) |
-| Avanzado ‹desplegable› | reglas de empate (repetir voto / azar / nadie sale), diales de balance (ocultos por defecto) | valores por defecto del motor-reglas |
+| Nº de jugadores | rango **5–20** (slider o selector) | el ejemplo usa 8 |
+| Duración de fase ⏱ | **15 min · 30 min · 1 h · 4 h · 8 h · 24 h · 48 h** | define la cadencia async; mín. 15 min (presets, no selector libre) |
+| **Vigía** | **On / Off**, **solo desde N≥8** (en 5–7 el control sale **desactivado**: "no disponible en bandas pequeñas"). Etiqueta por tramo: opcional (8–11) · recomendado (12–20) | al activarlo, el panel de buitres se actualiza (ver abajo) |
+| Buitres | **(auto, solo lectura)** — de la tabla (`Configuracion-Equilibrio-MVP §2`) por N y Vigía | p. ej. N=8 sin Vigía → 1, con Vigía → 2; N=12 → 2 / 3; N=20 → 4 / 5 |
+| Avanzado ‹desplegable› | diales de balance (ocultos por defecto) | valores por defecto del motor-reglas; el **desempate es regla fija** (2ª vuelta + azar), no configurable |
 
 Botones: **[Crear sala]** · ‹Cancelar›. Nota informativa: *"Te pediremos un correo para guardarte la sala
 y poder avisarte cuando te toque."*
@@ -149,16 +151,14 @@ Tras **[Crear sala]**, si el host **no tiene sesión**:
 | Campo | Nota |
 |---|---|
 | **Email** 🔒 | login sin contraseña (magic link) + avisos de respaldo |
-| **Nickname** 🔒→🌐 | identidad real; se revela al final (Expediente) |
-| **Alias de ladrón** 🌐 | elige de un set (El Fontanero, La Viuda…) o aleatorio; visible en partida |
-| Casillas | ☑ Acepto términos y privacidad (RGPD) · ☑ (opcional) avísame por email |
+| **Nickname** 🌐 | **nombre público en partida** (elegido al registrarse); no hay alias aparte. *(Avatar por jugador: futuro.)* |
+| Casillas (**solo en el alta**) | ☑ Acepto términos y privacidad (RGPD) — **obligatoria**, bloquea **[Crear cuenta]** · ☑ (opcional) avísame por email. Se guardan en la **cuenta** (versión + fecha); quien ya tiene cuenta no las ve. *(Age gate / edad mínima: lo define `legal-privacidad`, también una sola vez en el alta.)* |
 
-Botones: **[Crear mi banda]** · ‹Ya tengo cuenta› (si reconoce email → S4 login).
+Botones: **[Crear cuenta]** · ‹Ya tengo cuenta› (si reconoce email → S4 login).
 
-> **Decisión de flujo del host (a petición del producto):** al host se le **envía el magic link ANTES de
-> entregarle el enlace de la sala para compartir** → va a **S3**. *(Nota: difiere del flujo de invitado, que
-> es de verificación **diferible**; ver abierta en §9. Alternativa a validar: permitir compartir ya y verificar
-> en diferido también para el host.)*
+> **Verificación antes de entrar (unificada host/invitado, 2026-10-27):** al host se le **envía el magic link
+> ANTES de** entregarle el enlace de la sala para compartir → va a **S3** y vuelve verificado (S4). Es el
+> **mismo** principio que para los invitados: **nadie accede sin verificar** (ya no hay verificación diferible).
 
 ---
 
@@ -199,9 +199,9 @@ Dos entradas: abrir el **enlace de sala** (trae el código embebido) o **[Unirme
 | Elemento | Nota |
 |---|---|
 | Campo **código de sala** | 6 caracteres; si vino por enlace, precargado y validado |
-| Tarjeta de sala | nombre, nº jugadores actuales/esperados, duración de fase, Vigía sí/no, host (alias) |
+| Tarjeta de sala | nombre, nº jugadores actuales/esperados, duración de fase, Vigía sí/no, host (nick) |
 | **[Entrar a la sala]** | valida que esté en `lobby` y no llena |
-| Errores | "sala llena" · "la partida ya empezó" (ofrece ‹avísame si hay hueco›/espectador si aplica) · "código no existe" |
+| Errores | "sala llena" · "la partida ya empezó" · "código no existe" (errores secos; sin lista de espera, sustituciones ni acceso de mirones externos en el MVP) |
 
 Tras validar → **S6**.
 
@@ -211,30 +211,29 @@ Tras validar → **S6**.
 
 Se adapta a si **ya tiene cuenta** o no. El servidor detecta por sesión activa o por email introducido.
 
-**Rama B — invitado CON cuenta (sesión activa en el dispositivo):**
-- Reconocido: muestra su nickname/alias guardados.
-- Solo pide (opcional) **cambiar alias** para esta partida.
-- **[Unirme como ‹Alias›]** → **S7** en **un toque**. Sin fricción.
+**Rama B — invitado CON cuenta y TOKEN VÁLIDO (sesión activa):**
+- Reconocido: muestra su nickname guardado (**global**, el de su cuenta; no se cambia por partida).
+- **[Unirme como ‹Nick›]** → **S7** en **un toque**. Sin fricción.
 
-**Rama B' — tiene cuenta pero SIN sesión aquí (otro móvil):**
-- Introduce **email** → magic link → **S4** → vuelve a **S7** de la sala.
-- Variante rápida: *"¿reconoces este correo?"* permite entrar en diferido y verificar luego.
+**Rama B' — tiene cuenta pero el TOKEN CADUCÓ / sin sesión aquí (otro móvil):**
+- Introduce **email** → **magic link** → **S4** (verifica) → entra a **S7**. **Verifica antes de entrar**
+  (no hay acceso en diferido).
 
-**Rama C — invitado SIN cuenta:**
+**Rama C — invitado SIN cuenta (alta nueva):**
 
 | Campo | Nota |
 |---|---|
-| **Nickname** 🔒→🌐 | obligatorio |
-| **Alias de ladrón** 🌐 | elegir del set o aleatorio |
-| **Email** 🔒 | pedido pero con **verificación DIFERIBLE** (juega ya, confirma luego) |
-| Casillas | ☑ términos/privacidad · ☑ (opc.) avisos email |
+| **Nickname** 🌐 | obligatorio; es el **nombre público en partida** |
+| **Email** 🔒 | obligatorio; **se verifica ANTES de entrar** (magic link → S4) |
+| Casillas (**solo en el alta**) | ☑ términos/privacidad (**obligatoria**) · ☑ (opc.) avisos email. Ligadas a la **cuenta**, no a la partida. |
 
-Botones: **[Entrar a la banda]** → **S7 inmediatamente** (no espera al correo). En segundo plano se envía el
-magic link (al verificarlo, desbloquea Web Push y multi-dispositivo). Banner persistente suave:
-*"Verifica tu correo para que no se te escape ningún golpe (y recuperar la sala en otro móvil)."*
+Botón: **[Crear cuenta y verificar]** → se envía el magic link → **S3 "revisa tu correo"** → al abrirlo
+(**S4**) entra a **S7**. **Nadie juega sin verificar.**
 
-> **Diferencia clave host vs invitado:** el host **espera** al magic link (S3) antes de ver el enlace de
-> compartir; el invitado **entra en diferido** y verifica después. Es una asimetría a validar (§9).
+> **Flujo unificado host/invitado (decidido 2026-10-27):** **todos verifican el correo ANTES de entrar** al
+> juego (primero reciben el mail, luego acceden). Quien ya tiene **token válido** entra directo; quien lo
+> tiene **caducado** (o no tiene cuenta) verifica primero. **Se descarta la verificación diferible**
+> ("jugar ya, confirmar luego"): dejaba jugadores sin validar dentro de una partida en curso.
 
 ---
 
@@ -247,16 +246,16 @@ El punto de reunión. Se refresca por polling (y push cuando entra gente).
 | Zona | Elementos |
 |---|---|
 | Cabecera | Nombre de la sala · **código grande** · **[Compartir enlace]** (copia/na­tivo share) · estado "Esperando banda (5/8)" |
-| Lista de jugadores | avatar + alias de cada uno; marca **(host)**; "conectado/esperando"; placeholders para huecos libres |
-| Resumen de reglas | duración de fase, Vigía sí/no, nº buitres oculto solo como "la banda tendrá topos" (no revela cuántos si se quisiera ocultar; en MVP se puede mostrar el nº) |
-| **Acciones del host** | **[Empezar partida]** (habilitado solo al llegar al **mínimo**; aviso si faltan) · ‹Editar configuración› (mientras sea lobby) · ‹Expulsar jugador› · ‹Cerrar sala› |
-| Acciones del jugador | ‹Cambiar mi alias› · ‹Salir de la sala› |
+| Lista de jugadores | avatar + nick de cada uno; marca **(host)**; "conectado/esperando"; placeholders para huecos libres |
+| Resumen de reglas | duración de fase, Vigía sí/no. **El nº de buitres NO se muestra** (MVP): solo "la banda tendrá topos" — mantiene la intriga y no simplifica la deducción |
+| **Acciones del host** | **[Empezar partida]** (habilitado desde **5 jugadores**; aviso si faltan) · ‹Editar configuración› (solo en lobby; el nº de jugadores solo puede **subir**, nunca por debajo de los ya unidos) · ‹Expulsar jugador› · ‹Cerrar sala› |
+| Acciones del jugador | ‹Salir de la sala› *(el nick se edita en el perfil S21, es global)* |
 | Pie | ‹Cómo se juega› |
 
 **Notificación** al pulsar Empezar: a todos *"La sala va a empezar"*.
 
-**Ramas:** host vs jugador (botonera distinta). Si el host configuró "no juego", no aparece en la lista de
-jugadores pero sí manda. Si un jugador se va en lobby, libera hueco.
+**Ramas:** host vs jugador (botonera distinta). El host **siempre juega** (no hay modo árbitro). Si un
+jugador se va en lobby, libera hueco.
 
 ---
 
@@ -266,18 +265,20 @@ Transición `ROLE_ASSIGNMENT` (automática). Cada jugador ve **solo su** carta. 
 `serializeFor` solo envía a cada uno su rol.
 
 **Rama Honrado (no Vigía):**
-- Carta: *"Eres **HONRADO**. Da el golpe, cobra tu parte… y descubre quién tajada."*
+- Carta: *"Eres **HONRADO**. Da el golpe, cobra tu parte… y descubre quién **picotea**."*
 - Objetivo, cómo ganar, recordatorio de que no sabe quién es quién.
 - **[Entendido]** → S9.
 
 **Rama Honrado + Vigía:**
 - Como honrado + sección extra: *"Además eres el **VIGÍA**. Cada noche vigilas a alguien y sabrás si picoteó."*
-- Avisa del timing: *"Elegirás a tu primer objetivo durante el reconocimiento."*
-- **[Entendido]** → S9 (y en R1 habilita S15 en la fase RECON).
+- Avisa del timing: *"Elegirás a quién vigilar al inicio de cada reconocimiento."*
+- **[Entendido]** → S9 (habilita S15 al inicio de la fase RECON de cada ronda).
 
 **Rama Buitre:**
 - Carta: *"Eres **BUITRE**. Tajada del botín, delata honrados y no caigas."* ⚡
-- **Revela a sus compañeros buitres** (aquí, La Viuda y El Chófer se ven): lista de aliados.
+- **Revela a sus compañeros buitres** — dos ramas según el nº de buitres:
+  - **≥2 buitres:** *"Tus compañeros buitres son: …"* + lista de aliados (aquí, La Viuda y El Chófer se ven).
+  - **1 buitre (solitario):** *"Eres el **único** buitre. Nadie más sabe lo que tramas."* (sin lista; el Conclave existe pero vacío hasta que recluten).
 - Acceso al **Conclave** (chat secreto) → botón ‹Entrar al conclave›.
 - **[Entendido]** → S9.
 
@@ -296,8 +297,8 @@ Responde de un vistazo: en qué fase estamos, qué se espera de mí, cuánto que
 |---|---|
 | Cabecera de ronda | "Ronda 2 · **La Bóveda**" · ⏱ cuenta atrás de la fase · estado banda (vivos/detenidos) |
 | **Llamada a la acción** | tarjeta grande según fase y rol: **[Contestar el reconocimiento]** / **[Aportar al golpe]** / **[Votar]** / "Ya has actuado ✓ — esperando a la banda (4/7)" |
-| Accesos | **Tablón del detective** (S19) · **Chat** (S20) · tu **alijo/mérito** (si buitre ves alijo 🔒; honrado ve su mérito) · tu **probabilidad del confidente** 🔒 (solo buitre) |
-| Estado personal | "Vivo" / "Detenido" / "Expulsado" / "Espectador" |
+| Accesos | **Tablón del detective** (S19) — **acceso para todos** (honrados y buitres) · **Chat** (S20) · tu **alijo/mérito** (si buitre ves alijo 🔒; honrado ve su mérito) · tu **probabilidad del confidente** 🔒 (solo buitre) |
+| Estado personal | **Vivo** · **Fuera** — con el motivo: *Detenido* (delación/confidente) / *Expulsado* (voto) / *Abandono*. Quien está fuera **sigue viendo la partida** hasta el final (no se le llama "espectador") |
 | Pie | perfil/ajustes (S21) |
 
 **Clave de diseño:** el Hub cambia su CTA según el estado de la máquina. Si ya actuaste en esta fase, el
@@ -313,7 +314,7 @@ Fase `RECON`. Todos (honrados y buitres) contestan la misma tanda de preguntas s
 |---|---|
 | Progreso | "Pregunta 3/5" |
 | Pregunta + opciones | respuesta única; una de ellas es la **pregunta especial** de la coartada — **🙈 nadie sabe cuál es** (no se marca en el cliente) |
-| Feedback | configurable: inmediato (acierto/fallo) o al cerrar la fase; el MVP puede revelar aciertos en el amanecer/tablón |
+| Feedback | **inmediato**: acierto/fallo pregunta a pregunta, ahí mismo (decidido 2026-10-27). El resumen de aciertos por jugador va además al Tablón/amanecer |
 | **[Enviar respuestas]** | confirma la tanda |
 | Si no entra a tiempo | *(auto)* cuenta como fallos esa ronda (afecta a su mérito-recon y al umbral de visibilidad) |
 
@@ -322,8 +323,8 @@ Fase `RECON`. Todos (honrados y buitres) contestan la misma tanda de preguntas s
 - **Buitre:** dilema — acertar da botín/coartada pero **nitidez** delata su tajada; fallar esconde pero
   deja rastro en el tablón si se pasa. El dial de ese dilema lo vive en S12, no aquí.
 
-**Vigía en R1:** como el Vigía elige objetivo *tras el ajuste* y en R1 no hubo ajuste previo, en la **ronda 1
-elige durante el RECON** → aquí aparece además la tarjeta **[Elegir a quién vigilar]** (abre S15).
+**Vigía:** el Vigía **elige a quién vigilar al inicio del RECON de cada ronda** (misma mecánica en todas las
+rondas, sin caso especial) → aquí aparece la tarjeta **[Elegir a quién vigilar]** (abre S15).
 
 **Resolución (auto):** el servidor calcula `reconTeamScore` 🌐, el incremento de botín, si la **bóveda queda
 a ciegas** (`bovedaBlind` según `umbral = m·T/N`) y **sortea la coartada** 🙈 entre quienes acertaron la
@@ -360,8 +361,9 @@ Fase `NOCHE`, vista de buitre. Reúne tres acciones.
 
 | Elemento | Nota |
 |---|---|
-| **Dial de tajada** 🔒 | control 0 → **tope** (el tope sale de la matemática del balance). Muestra tu **alijo acumulado** y tu **probabilidad del confidente** 🔒, que **sube** según mueves el dial (feedback en vivo) |
-| Aviso de huella | recordatorio: "a más tajada, más fácil que el confidente te pille — y más déficit visible si la bóveda quedó nítida" |
+| **Dial de tajada** 🔒 | control 0 → **tope** (el tope sale de la matemática del balance). Muestra tu **alijo acumulado** y el **medidor del olfato del confidente** 🔒 (detalle en `Wireframes §B`) |
+| **Medidor del confidente** 🔒 | tres piezas (`Mecanica-Huella-Confidente §2.3`): (1) **la probabilidad de esta noche sube en vivo con el dial** (*"si te llevas X → Y %"*); (2) **línea de pronóstico del enfriamiento** (*"si no robas → mañana baja al Z %"*) — el **calor se enfría −50 % por noche** sin picotear; (3) **rastro de iconos** de las últimas noches (🪙 tajada · · tranquila). **Clave:** picotear **sube** el riesgo, agazaparse lo **baja** (el alijo ya cobrado nunca baja) |
+| Aviso de huella | recordatorio: "a más tajada, más fácil que el confidente te pille — y más déficit visible si la bóveda quedó nítida; **ninguna tajada es 100 % segura**, pero enfriándote reduces el riesgo" |
 | **[Confirmar aportación y tajada]** | guarda `aportacion` + `tajada` 🙈 |
 | **Conclave** | botón ‹Abrir conclave› → S13 (chat secreto + elegir objetivo) |
 | Estado del golpe | ve el déficit que su tajada va generando **solo si la bóveda es nítida** (si está a ciegas, ni él sabe cómo se verá) |
@@ -384,8 +386,8 @@ Dentro de la noche, **solo buitres vivos** (autorización por rol en el servidor
 | Elemento | Nota |
 |---|---|
 | Chat del conclave | mensajes 🙈 solo entre buitres vivos |
-| **Selector de objetivo** | lista de honrados vivos; se vota/acuerda a quién delatar (acuerdo o mayoría entre buitres) |
-| **[Delatar a ‹Alias›]** | registra `DelacionEvent` 🙈 (objetivo se revelará en el amanecer) |
+| **Selector de objetivo** | lista de honrados vivos; **mayoría** entre buitres vivos (votos visibles dentro del conclave). **Empate o sin acuerdo al cerrar:** el Perista toma la opción mayoritaria y, si hay empate, **elige al azar entre las más votadas** (sin ceremonia) → siempre sale una delación. *(Detalle en `Wireframes §C`.)* |
+| **[Delatar a ‹Nick›]** | registra `DelacionEvent` 🙈 (objetivo se revelará en el amanecer) |
 | Aviso | "si tiene **coartada** esta noche, la delación falla y no cae nadie (os enteraréis en el amanecer)" |
 
 **Rama B — queda EXACTAMENTE 1 Buitre vivo → se DESBLOQUEA RECLUTAMIENTO (opcional):**
@@ -395,9 +397,17 @@ Dentro de la noche, **solo buitres vivos** (autorización por rol en el servidor
 | Elección | **[Delatar a un honrado]** · **[Reclutar a un honrado]** (nuevo) · ‹No hacer nada esta noche› |
 | Si elige **Reclutar** | selector de honrado objetivo → envía **oferta** (S14 al objetivo). Sustituye a la delación de esa noche |
 | Dilema mostrado | *"Si acepta, sois dos y el botín se parte. Si rechaza, cae delatado (salvo coartada)."* |
-| **[Enviar oferta a ‹Alias›]** | registra `Reclutamiento` status `offered` 🙈 |
+| **[Enviar oferta a ‹Nick›]** | registra `Reclutamiento` status `offered` 🙈 |
+
+> **De un solo uso:** enviar la oferta marca `reclutamientoUsado` (flag de sala) → no se puede volver a reclutar
+> en toda la partida; si el buitre se queda solo otra vez, solo le queda delatar. *(Copy: 3ª variante de
+> `ayuda-conclave-buitre`.)*
 
 > En el ejemplo, el reclutamiento se desbloquea en R3 (cuando el confidente ya cazó a un buitre en R2).
+
+> **Wireframe detallado** en `Wireframes-Pantallas-Clave.md §D` (skin A). Comparte **esqueleto** (chat en
+> vivo + votación contrarreloj) con el Ajuste de cuentas (S17); cambian aforo, clima (clandestino) y que el
+> voto es **privado al conclave** 🙈.
 
 ---
 
@@ -427,17 +437,17 @@ Nada de esto es público durante la partida; va al **Expediente** (intentos incl
 
 ### S15 — Vigía: elegir a quién vigilar ⏱
 
-Solo si **Vigía activado** y solo lo ve el Vigía (🙈). Timing: **tras el AJUSTE** (elige para la noche
-siguiente); **en R1, durante el RECON** (no hubo ajuste previo).
+Solo si **Vigía activado** y solo lo ve el Vigía (🙈). Timing: **al inicio del RECON de cada ronda** (misma
+mecánica en todas; el resultado lo recibe **en el amanecer siguiente, como beat privado de S16**).
 
 | Elemento | Nota |
 |---|---|
-| Lista | jugadores vivos (puede **repetir** objetivo de rondas anteriores) |
-| **[Vigilar a ‹Alias›]** | registra objetivo 🙈 |
+| Selector | **desplegable** con los jugadores vivos (puede **repetir** objetivo de rondas anteriores) |
+| **[Vigilar a ‹Nick›]** | confirma el objetivo elegido en el desplegable 🙈 |
 | Aviso | "sabrás **si picoteó** esa noche; 'no picoteó' no descarta que sea buitre. Si hablas de más, te delatan" |
 | Si no elige | *(auto)* repite el último objetivo, o "n/a" si no tenía |
 
-Si el objetivo **cae o abandona** antes de esa noche → el informe (S18) dirá **"n/a"**.
+Si el objetivo **cae o abandona** antes de esa noche → el informe (en el amanecer, S16) dirá **"n/a"**.
 
 ---
 
@@ -446,32 +456,64 @@ Si el objetivo **cae o abandona** antes de esa noche → el informe (S18) dirá 
 Fase `AMANECER`. El Perista cuenta la noche. **Vista pública** (🌐) + mensajes **privados** (🔒) si te toca.
 Es el momento de mayor carga dramática.
 
+**Puesta en escena (decidido 2026-10-27):**
+- **Narración híbrida:** la **1ª vez** que ves este amanecer se reproduce como **reveal por fases** (tap para
+  avanzar): "Amanece…" → **Bloque 1** (botín/déficit) → **⚡ Bloque 2** (quién cayó y su bando) → **Bloque 3**
+  (tus beats privados 🔒). En **revisitas**, se muestra como **parte estático** (sin animación) para consultar
+  rápido.
+- **Catch-up asíncrono:** el amanecer en vivo es **siempre el de la ronda actual**; los anteriores **no se
+  re-dramatizan** → se consultan en el **Tablón (S19, Línea del tiempo)**. Si te saltaste rondas, el amanecer
+  lleva un aviso del tipo *"mientras no estabas pasaron cosas — repásalas en el Tablón"* (copy
+  `amanecer-resumen-perdido`, pendiente en `Copys`).
+- **Beats privados 🔒 intercalados** (Bloque 3), al **cierre del relato**, como sobre lacrado que solo tú ves
+  (no en tarjeta aparte): el público puede leer "no cayó nadie" mientras tú lees "casi te cantan".
+
+**Orden de resolución de la noche (auto, decidido 2026-10-27):** el servidor resuelve en esta precedencia:
+1. **Confidente** — tira primero (por cada buitre contra su `c(s)`); caza **como mucho a 1 buitre por ronda**
+   (si aciertan varias tiradas, uno **al azar**; los demás reciben el aviso "por los pelos" 🔒). *(Si caza,
+   sustituye al ajuste del día: se salta S17.)*
+2. **Reclutamiento** *(no siempre)* — se habilita si queda **1 solo buitre vivo** y el reclutamiento **no se ha
+   usado ya** (es de un solo uso; ya fuera desde el ajuste,
+   ya porque el confidente **acaba de dejar 1** esta misma noche). Tiene un **límite temporal corto** para
+   que ese buitre decida (reclutar o, si prefiere, delatar).
+3. **Resultado del reclutamiento** *(no siempre)* — **aceptado** → +1 buitre y no cae nadie; **rechazado /
+   sin respuesta** → una baja **sin selección** (cae quien rechazó, salvo coartada).
+4. **Delación** — **solo si no hubo reclutamiento**; cae el honrado elegido (salvo coartada esa noche).
+
 **Bloque 1 — El botín y el déficit (🌐):**
 - **Bóveda nítida (recon bueno):** "El golpe rindió **X**. Faltan **Y** → **alguien picoteó Y**." (magnitud
   exacta, nunca por persona).
 - **Bóveda a ciegas (recon malo):** "El plan iba flojo: no sabemos con certeza cuánto falta." (déficit
-  incierto/oculto → la tajada pudo colarse).
+  incierto/oculto → la tajada pudo colarse). **Visual:** el hueco se pinta **emborronado / con interrogante**
+  ("falta **¿?**"), no un número — se *ve* que la bóveda guardó el secreto.
 - Botín acumulado total hasta ahora.
+- **El buitre ve exactamente este mismo Bloque 1 público** (magnitud, **nunca** por persona): no recibe beat
+  privado extra en el amanecer sobre su tajada; su riesgo lo lee en el **medidor de calor** (S12/S9).
 
 **Bloque 2 — ¿Quién cayó? (🌐) — variantes:**
 
 | Caso | Qué se muestra |
 |---|---|
-| **Delación con éxito** | "La poli se llevó a **‹Alias›**. Alguien habló." (objetivo 🌐; **autores 🙈**). Revela si era honrado/buitre **no** — el rol del detenido por delación **no** se revela (solo por voto o confidente). *(Ajuste: el detenido por delación NO revela bando; sí lo hace el expulsado por voto y el cazado por confidente.)* |
+| **Delación con éxito** | "La poli se llevó a **‹Nick›**: era **HONRADO**. Alguien habló." (objetivo + **bando 🌐**; **autores 🙈**). **Toda eliminación revela el bando** → la delación siempre destapa un **honrado** (los buitres solo delatan honrados). Se revela **bando**, no el sub-rol Vigía (sigue 🙈 hasta el Expediente). |
 | **Delación bloqueada por coartada** | "Esta noche no cayó nadie." Y **en privado** al objetivo (🔒): "Intentaron incriminarte, pero tenías coartada." (no sabe quién) |
-| **Confidente caza a un buitre** | ⚡ "El confidente cantó: **‹Alias›** era **BUITRE**." (revela bando 🌐). → **esta jornada se SALTA el AJUSTE (S17)** |
+| **Confidente caza a un buitre** | ⚡ "El confidente cantó: **‹Nick›** era **BUITRE**." (revela bando 🌐). → **esta jornada se SALTA el AJUSTE (S17)**. **Máx. 1 buitre por ronda:** si la tirada acierta a varios, se **caza a uno al azar** y a los demás les llega aviso privado (🔒, ver Bloque 3) |
 | **Reclutamiento aceptado** | "Noche tranquila, no cayó nadie." (nadie sabe que hubo captación) |
 | **Reclutamiento rechazado** | igual que delación con éxito (cae el que rechazó) o bloqueada (si tenía coartada) |
 | **Noche en blanco** | "Nadie cayó esta noche." |
 
 **Bloque 3 — Mensajes privados (🔒):**
-- Al **detenido**: "Te han trincado. Pasas a espectador." → estado en S9/S22. (Si buitre y fue por
+- Al **detenido**: "Te han trincado. Quedas fuera, pero sigues viendo la partida." → estado en S9/S22. (Si buitre y fue por
   **confidente**, pierde fracción del alijo `f`; si fue por delación/voto, conserva alijo íntegro.)
-- Al **Vigía**: aparece el acceso a **S18** (informe de la noche vigilada).
+- Al **buitre que se salvó por los pelos** (🔒, si su tirada acertó pero el confidente cazó a otro):
+  *"El confidente estuvo a punto de cantar tu nombre. Esta vez no… igual deberías enfriarte."*
+- Al **Vigía** (🔒, beat privado — **ya no hay pantalla S18 aparte**): el **informe de la noche vigilada**:
+  **"‹Nick› PICOTEÓ esta noche"** (culpa fiable, picotear es exclusivo de buitre) · **"‹Nick› no picoteó"** (no
+  descarta: pudo ser buitre que no robó) · **"n/a"** (el objetivo cayó/abandonó antes). El Vigía decide **si** y
+  **cómo** usarlo en el ajuste (S17), asumiendo el riesgo de que lo delaten. Va al Expediente.
 
 **Acciones:** **[Ir al tablón]** (S19) · **[Al ajuste]** (si hay) · ⏱ ack o temporizador corto → siguiente fase.
 
-**Comprobación de fin (auto):** tras el amanecer se chequea el fin (no quedan buitres / quedan 2) → puede
+**Comprobación de fin (auto):** tras el amanecer se chequea el fin (no quedan buitres / todos vivos buitres / quedan 2) → puede
 saltar a S23.
 
 ---
@@ -482,29 +524,29 @@ Fase `AJUSTE`. **Se omite** si el confidente cazó a alguien en S16 (el día eli
 
 | Fase interna | Elementos |
 |---|---|
-| **Debate** | **chat en vivo** (WebSocket + Hibernation) ⏱; se puede citar el Tablón |
-| **Voto PÚBLICO** 🌐 | selector de a quién entregar; **todos ven quién vota a quién** en vivo. **[Votar a ‹Alias›]** · ‹Cambiar voto› (hasta cerrar) |
+| **Debate** | **chat en vivo** (WebSocket + Hibernation) ⏱ (el Tablón se consulta aparte, en S19) |
+| **Voto** 🔒→🌐 | selector de a quién entregar. **Durante la fase el voto es secreto** (nadie ve los votos ajenos mientras se debate); **al cerrar se revelan todos a la vez** 🌐 → se ve a quién votó cada uno **de verdad** (más allá de lo que dijera en el debate). **[Votar a ‹Nick›]** · ‹Cambiar voto› (hasta cerrar, sigue siendo secreto) |
 | Si no vota | *(auto)* se cuenta como abstención (no suma a su mérito-voto) |
 | **Resultado** ⚡ | el más votado es **expulsado** y **se revela su rol** (honrado/buitre) 🌐. Animación de reveal |
-| **Empate** | según regla elegida en S1: repetir votación / azar / "nadie sale" |
+| **Empate** | El Perista da **una segunda vuelta** (ventana corta ⏱, *runoff* **solo entre los empatados**, debate relámpago + voto). Si **sigue el empate**, **la policía elige al azar** (uniforme entre los empatados) → expulsa y revela rol. Siempre sale alguien |
 
-Tras el ajuste: se actualiza **mérito-voto** 🔒; se comprueba el **fin**; si sigue, el Vigía elige objetivo
-(S15) para la noche siguiente, y vuelta a S10.
+Tras el ajuste: se actualiza **mérito-voto** 🔒; se comprueba el **fin**; si sigue, **vuelta a S10 (RECON)**,
+donde el Vigía elige a quién vigilar al inicio (S15).
 
-**Notificaciones:** "hora de votar" + recordatorio; al cerrar: "Expulsado: ‹Alias› — era HONRADO/BUITRE".
+**Notificaciones:** "hora de votar" + recordatorio; al cerrar: "Expulsado: ‹Nick› — era HONRADO/BUITRE".
+
+> **Wireframe detallado** en `Wireframes-Pantallas-Clave.md §D` (skin B). Comparte **esqueleto** con el
+> Conclave (S13); aquí el aforo es **todos los vivos**, el clima es la **plaza pública** y el voto es
+> **público y en vivo** 🌐 (eco de la lente *Votos* del Tablón).
 
 ---
 
-### S18 — Vigía: informe privado 🔒
+### S18 — (eliminada: integrada en S16) 🔒
 
-Solo el Vigía, en el amanecer siguiente a su vigilancia.
-
-- **"‹Alias› PICOTEÓ esta noche."** → culpa fiable (picotear es exclusivo de buitre).
-- **"‹Alias› no picoteó."** → no descarta (pudo ser un buitre que no robó esa noche).
-- **"n/a"** → el objetivo cayó/abandonó antes.
-
-Botón **[Entendido]**. El Vigía decide **si** y **cómo** usar esto en el debate (S17) — y asume el riesgo de
-que lo delaten si habla de más. Va al Expediente (quién era el Vigía, a quién vigiló, qué vio).
+El informe privado del Vigía **ya no es una pantalla independiente**: se muestra como **beat privado 🔒 del
+amanecer (S16, Bloque 3)**, en coherencia con "beats privados intercalados" (ver `PENDIENTES §1`, amanecer).
+Contenido y reglas sin cambio (PICOTEÓ / no picoteó / n/a; el Vigía decide si y cómo usarlo en el ajuste S17,
+asumiendo el riesgo; va al Expediente).
 
 ---
 
@@ -535,16 +577,18 @@ ni Vigía.
 |---|---|---|
 | **General** 🌐 | todos los vivos (eliminados → ver S22) | en vivo en el **ajuste**; polling el resto |
 | **Conclave** 🙈 | solo buitres vivos | en vivo en la **noche** |
-| (futuro) Fantasmas | eliminados/espectadores | — |
+| (futuro) Fantasmas | los que están fuera (eliminados) | — |
 
-Controles: enviar, citar tablón, reportar mensaje (antiabuso/moderación básica). Rate limiting + filtro de
-toxicidad (`tecnico §6.5`). El servidor **filtra por conexión**: un honrado **nunca** recibe el conclave.
+Controles: **enviar** (en el MVP **sin** "citar tablón" ni "reportar mensaje" — no hay mecanismo de
+moderación, así que un reporte no llevaría a ninguna acción). **Rate limiting** (anti-spam) + **filtro de
+toxicidad** automático (`tecnico §6.5`). El servidor **filtra por conexión**: un honrado **nunca** recibe el
+conclave.
 
 ---
 
 ### S21 — Perfil / ajustes / notificaciones
 
-- **Identidad:** nickname, alias actual, email (y estado **verificado / sin verificar** con CTA a verificar).
+- **Identidad:** nickname (nombre público), email (y estado **verificado / sin verificar** con CTA a verificar).
 - **Notificaciones:** activar **Web Push** (requiere PWA instalada en iOS — banner "instala la app"),
   preferencias de email de respaldo, por tipo de evento (te toca, resultado, expulsión…).
 - **Instalar PWA:** instrucciones add-to-home-screen.
@@ -557,12 +601,14 @@ toxicidad (`tecnico §6.5`). El servidor **filtra por conexión**: un honrado **
 
 | Estado | Pantalla / comportamiento |
 |---|---|
-| **Detenido** (preso) | Hub en modo "Estás fuera (detenido)". Pasa a **espectador**: puede leer el Tablón y (post-MVP) chat de fantasmas. Si gana su bando y le corresponde, **cobra** (honrado detenido cobra; buitre detenido por confidente pierde fracción `f`). |
+| **Detenido** (preso) | Hub en modo "Estás fuera (detenido)". **Sigue viendo la partida**: puede leer el Tablón y (post-MVP) chat de fantasmas. Si gana su bando y le corresponde, **cobra** (honrado detenido cobra; buitre detenido por confidente pierde fracción `f`). |
 | **Expulsado** (por voto) | Igual que detenido en UI; su rol ya se reveló en S17. Buitre expulsado conserva alijo íntegro. |
 | **Abandono** | inactivo **una ronda entera** → *(auto)* fuera. Aviso previo: "Llevas sin aparecer; si no actúas esta ronda, quedas fuera." Buitre que abandona **pierde todo** (alijo incluido). **Esa ronda SÍ se vota.** |
 | **Reconexión** | al volver, el Hub reconstruye el estado por `serializeFor`; si perdió fases, resumen "qué pasó mientras no estabas" (solo público). |
-| **Host se va** | si el host juega y abandona, el rol de árbitro pasa (o la sala sigue con config fija). *(Detalle a cerrar en `PENDIENTES §6.3`.)* |
-| **Espectador** | ve partida (público) sin influir; mantiene el enganche. |
+| **Poderes del host empezada la partida** | Una vez iniciada, **la config NO se puede modificar** y **no se puede expulsar**; el único poder que queda es **cerrar la sala**. |
+| **Host se va** | el host **siempre juega**; si abandona, el poder de **cerrar la sala** pasa al **jugador con más pasta en ese momento** (cabeza del ranking de botín+alijo), por estar más "invested" en que la partida termine. La partida sigue con la config fija (las DO Alarms avanzan las fases). |
+| **Sala sin nadie activo** | si pasa **una ronda entera sin ninguna acción de nadie** (todos muertos o ausentes) → *(auto)* **la sala se cierra sola**. |
+| **Fuera (sigue mirando)** | todo el que queda fuera (detenido/expulsado/abandono) **ve la partida** hasta el final (público, sin influir); mantiene el enganche. No se le llama "espectador". |
 
 ---
 
@@ -570,8 +616,15 @@ toxicidad (`tecnico §6.5`). El servidor **filtra por conexión**: un honrado **
 
 ### S23 — Fin de partida ⚡
 
-Se dispara (auto) cuando: **no queda ningún Buitre** (ganan Honrados) **o** **quedan 2 jugadores**
-(se revelan roles → gana el bando según queden). Comprobado tras S16 **y** tras S17.
+Se dispara (auto) cuando ocurre una de estas:
+- **No queda ningún Buitre** → ganan los **Honrados**.
+- **Todos los vivos son Buitres** (no queda ningún honrado) → ganan los **Buitres**.
+- **Quedan 2 jugadores vivos** → ganan los **Buitres** (si la condición de los honrados no saltó antes, **al
+  menos uno de los 2 es buitre**).
+
+Comprobado tras S16 **y** tras S17. **No se termina por paridad a propósito:** mientras quede algún honrado y
+haya **más de 2 vivos**, la partida continúa — es la oportunidad de los buitres de **picotear más y engordar
+su ranking**.
 
 - Pantalla de desenlace: *"Se acabó el golpe."* + **bando ganador** ⚡.
 - **[Abrir el Expediente]** → S24.
@@ -593,6 +646,11 @@ Se dispara (auto) cuando: **no queda ningún Buitre** (ganan Honrados) **o** **q
 | **Reparto** | cómo se repartió el botín: 50% base igual + 50% mérito (recon + puntería de voto) |
 | **Timeline** | el `eventLog` completo como narración compartible |
 
+> **Wireframe detallado** (layout, pestañas, estados y qué se desclasifica) en `Wireframes-Pantallas-Clave.md §C`.
+> La pantalla **reutiliza el Tablón del detective (§A)**: las 4 lentes se "desclasifican" (🙈→🌐) y se suman
+> 3 pestañas nuevas — **El reparto** (ranking + dinero), **La verdad** (hoja de revelaciones) y **Tu partida**
+> (recap personal + compartir).
+
 Acciones: **[Compartir resultado]** (viralidad), **[Revancha]** (crea sala con misma config), **[Ir al inicio]**.
 
 ---
@@ -601,16 +659,17 @@ Acciones: **[Compartir resultado]** (viralidad), **[Revancha]** (crea sala con m
 
 Recorre **todos** los casos pedidos. Config: **8 jugadores, Vigía ON → 2 Buitres**, fase 8 h.
 
-**Reparto (🙈 hasta el Expediente):**
+**Reparto (🙈 hasta el Expediente):** *(los nombres son **nicks de ejemplo** elegidos por cada jugador; ya no
+hay "alias de ladrón" del sistema — ver `PENDIENTES §1` "Identidad: solo NICK".)*
 - Buitres: **La Viuda**, **El Chófer**.
 - Honrados: **El Cerebro**, **El Relojero** (*= Vigía*), **La Sombra**, **La Gata**, **El Nene**, **El Fontanero**.
 
 **Onboarding (antes de empezar):**
-- **El Cerebro** crea la sala (no tenía cuenta): S1 config (8 jug., Vigía ON, fase 8 h) → S2 email+nick+alias
+- **El Cerebro** crea la sala (no tenía cuenta): S1 config (8 jug., Vigía ON, fase 8 h) → S2 email+nick
   → **S3 "revisa tu correo"** → abre el **magic link** (S4) → **S7 Lobby con el enlace de compartir**.
 - **La Viuda** ya tenía cuenta → abre el enlace, sesión activa → **S6 rama B** → **S7 en un toque**.
-- **El Nene** no tiene cuenta → abre el enlace → **S6 rama C**: nick + alias + email (diferible) → **entra ya**
-  a S7; el magic link le llega en segundo plano.
+- **El Nene** no tiene cuenta → abre el enlace → **S6 rama C**: nick + email → recibe el **magic link**,
+  lo **verifica** (S4) y **entra a S7** (nadie juega sin verificar).
 - El resto se une igual (B o C). Al llegar a 8, El Cerebro pulsa **[Empezar]** → **S8 reveal**: cada honrado
   ve su carta; El Relojero ve además que es **Vigía**; La Viuda y El Chófer se ven mutuamente y entran al
   **Conclave**.
@@ -619,13 +678,13 @@ Recorre **todos** los casos pedidos. Config: **8 jugadores, Vigía ON → 2 Buit
 
 | Fase | Qué pasa | Pantallas / casos |
 |---|---|---|
-| **RECON** (S10) | La banda acierta mucho → **bóveda NÍTIDA**. Se sortea **coartada** entre quienes aciertan la especial → le toca a **La Gata** (🙈, ella solo sabe que "tiene coartada"). **El Relojero (Vigía)**, al ser R1, elige durante el recon: **vigila a La Viuda** (S15). | recon OK; coartada otorgada; Vigía R1 |
+| **RECON** (S10) | La banda acierta mucho → **bóveda NÍTIDA**. Se sortea **coartada** entre quienes aciertan la especial → le toca a **La Gata** (🙈, ella solo sabe que "tiene coartada"). **El Relojero (Vigía)** elige al inicio del recon: **vigila a La Viuda** (S15). | recon OK; coartada otorgada; Vigía R1 |
 | **NOCHE** (S12/S13) | La Viuda y El Chófer picotean (dial). En el **Conclave** acuerdan **delatar a El Fontanero**. El confidente tira el dado por cada buitre → **no caza** a nadie. | tajada; delación elegida |
-| **AMANECER** (S16) | Bóveda nítida → "faltan Y → alguien picoteó Y" (magnitud). **El Fontanero cae detenido** (delación con éxito; no revela bando). **El Relojero** recibe informe (S18): **"La Viuda PICOTEÓ"** → sabe que es Buitre. | déficit visible; **delación OK** |
+| **AMANECER** (S16) | Bóveda nítida → "faltan Y → alguien picoteó Y" (magnitud). **El Fontanero cae detenido** (delación con éxito; **revela bando: era HONRADO**). **El Relojero** recibe informe (S18): **"La Viuda PICOTEÓ"** → sabe que es Buitre. | déficit visible; **delación OK** |
 | **AJUSTE** (S17) | Debate en vivo. El Relojero insinúa sin quemarse. Voto público → la banda se equivoca y **expulsa a El Nene (HONRADO)**. Reveal: honrado. | **voto fallido** |
 
-Vivos: El Cerebro, El Relojero, La Sombra, La Gata, La Viuda, El Chófer (6). El Relojero elige nuevo objetivo
-(S15): **vigila a El Chófer**.
+Vivos: El Cerebro, El Relojero, La Sombra, La Gata, La Viuda, El Chófer (6). *(En el recon de R2, El Relojero
+elegirá nuevo objetivo en S15.)*
 
 ### Ronda 2 — recon MALO · coartada bloquea delación · confidente CAZA · se salta el ajuste
 
@@ -647,7 +706,7 @@ Vivos: El Cerebro, El Relojero, La Sombra, La Gata, El Chófer (5).
 
 | Fase | Qué pasa | Pantallas / casos |
 |---|---|---|
-| **RECON** (S10) | Recon normal. El Relojero (S15, elegido tras… no hubo ajuste en R2, así que mantiene/renueva objetivo): **vigila a El Chófer**. | — |
+| **RECON** (S10) | Recon normal. El Relojero elige al inicio del recon (S15): **vigila a El Chófer**. | — |
 | **NOCHE** (S13 rama B) | El Chófer, **único buitre**, elige **RECLUTAR** en vez de delatar. Envía **oferta a La Sombra** (S14). | **reclutamiento ofrecido** |
 | **S14** ⚡ | La Sombra recibe la carta. **[Aceptar]** → se vuelve Buitre. Esta noche **no cae nadie**. Ahora hay **2 buitres** otra vez (El Chófer + La Sombra). | **reclutamiento ACEPTADO** |
 | **AMANECER** (S16) | "Noche tranquila, nadie cayó." (nadie sabe que hubo captación). Confidente: no caza. | noche en blanco |
@@ -684,7 +743,7 @@ se alarga (cada reclutamiento aceptado = noche sin baja).
 | No logeado crea sala | S1–S4, S7 | El Cerebro |
 | Magic link **antes** del enlace de compartir | S2→S3→S4→S7 | El Cerebro |
 | Invitado **con cuenta** | S5–S6 (rama B) | La Viuda |
-| Invitado **sin cuenta** (diferible) | S5–S6 (rama C) | El Nene |
+| Invitado **sin cuenta** (verifica antes de entrar) | S5–S6 (rama C) → S3/S4 | El Nene |
 | Con Vigía / sin Vigía | S8, S15, S18 | con Vigía (variante sin Vigía anotada) |
 | Recon bueno / malo | S10, S16 | R1 bueno · R2 malo |
 | Coartada otorgada / ninguna | S10, S14, S16 | R1 La Gata · R2 ninguna |
@@ -703,18 +762,23 @@ se alarga (cada reclutamiento aceptado = noche sin baja).
 
 ---
 
-## 9. Decisiones de flujo a confirmar (antes de wireframes de arte)
+## 9. Decisiones de flujo — RESUELTAS (2026-10-27)
 
-1. **Asimetría host/invitado en el magic link:** el host **espera** la verificación (S3) antes de ver el
-   enlace de compartir; el invitado entra en **diferido**. ¿Se mantiene (a petición actual) o se unifica a
-   diferible también para el host? *(Afecta a S2–S4, S7.)*
-2. **¿El detenido por delación revela bando en el amanecer?** Propuesta aquí: **no** (solo el expulsado por
-   voto y el cazado por confidente revelan rol). Validar contra `Guia-Rapida` / `Reglas`.
-3. **Mostrar el nº de buitres en el lobby** (S7) sí/no.
-4. **Orden de resolución de la noche** cuando coinciden confidente + delación + coartada + reclutamiento
-   (quién "gasta" la baja del día). Lo arbitra el servidor; conviene fijar la precedencia explícita.
-5. **Feedback del recon** (S10): inmediato por pregunta vs. al amanecer.
-6. **Host que juega y abandona** (S22): traspaso de arbitraje.
+Todas cerradas en esta revisión (ver `PENDIENTES §1`):
 
-> Todo lo que se cierre de aquí se anota en `PENDIENTES-y-Decisiones.md §1` (fecha + porqué + docs) y, si
-> toca mecánica, se refleja en `../ideation/`.
+1. ✅ **Magic link — verificar ANTES de entrar (unificado host/invitado).** Quien tiene **token válido** entra
+   directo; quien lo tiene caducado o no tiene cuenta **verifica primero** (recibe el mail → accede). **Se
+   descarta la verificación diferible** (dejaba jugadores sin validar dentro de la partida). *(S2–S4, S6.)*
+2. ✅ **El detenido por delación SÍ revela bando.** Regla uniforme — **toda eliminación revela el bando**
+   (voto, confidente y delación). La delación siempre destapa un **honrado**. Se revela bando, no el sub-rol
+   Vigía (sigue 🙈 hasta el Expediente).
+3. ✅ **No se muestra el nº de buitres en el lobby** (S7): mantiene la intriga; solo "la banda tendrá topos".
+4. ✅ **Orden de resolución de la noche** (S16): **1)** confidente · **2)** reclutamiento (si queda 1 buitre,
+   ventana corta) · **3)** resultado del reclutamiento · **4)** delación (solo si no hubo reclutamiento).
+5. ✅ **Feedback del recon inmediato** (S10): acierto/fallo pregunta a pregunta.
+6. ✅ **Host abandona** (S22): empezada la partida no se puede editar config ni expulsar, solo cerrar sala; ese
+   poder pasa al **jugador con más pasta**; y si pasa **una ronda entera sin acciones de nadie**, la sala se
+   **cierra sola**.
+
+> Todo lo cerrado aquí queda anotado en `PENDIENTES-y-Decisiones.md §1` (fecha + porqué + docs) y, si toca
+> mecánica, reflejado en `../ideation/`.

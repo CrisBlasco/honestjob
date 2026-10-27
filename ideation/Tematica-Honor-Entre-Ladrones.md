@@ -187,9 +187,9 @@ El eslogan lo resume: *un pájaro en mano… o dos volando*. El detalle fino y l
   con su parte. Y con la de otro."*
 - **Pantalla de resultados:** "parte del golpe" tipo expediente — quién cayó, cuánto se picoteó,
   el reparto final. Muy compartible (viralidad).
-- **Identidades por partida** (lección de werewolv.es): alias de ladrón que oculta la cuenta
-  real hasta el final — encaja perfectísimo con el género (*"nadie usa su nombre real en este
-  negocio"*).
+- **Nick con carácter:** cada jugador se presenta con el **nick** que eligió al registrarse (que puede ser
+  bien temático — *La Viuda*, *El Fontanero*…). *(Se descartó el alias de ladrón por partida y el ocultar la
+  cuenta hasta el final; ver `PENDIENTES §1` "Identidad: solo NICK".)*
 
 ---
 
