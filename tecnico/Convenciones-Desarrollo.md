@@ -106,6 +106,11 @@ wrangler.toml       ← IaC de Cloudflare
 - **Cobertura objetivo:** **≥ 90 %** en `rules/` y en los serializadores; **≥ 80 %** global. Calidad sobre el
   número; **el test de secretos y los de reglas no bajan de ahí**.
 - **Determinismo:** con semilla fija, una partida es reproducible → tests estables.
+- **Config real (lo que *obliga* lo anterior):** los umbrales de cobertura viven en
+  `packages/rules/vitest.config.ts` (**gate 90 %**, falla la CI si baja); el servidor corre en **workerd
+  real** vía `@cloudflare/vitest-pool-workers` (`apps/server/vitest.config.ts`) para poder testear el DO,
+  alarms y storage. El gate de cobertura de **serializadores** se añadirá a `apps/server` cuando exista
+  `serializeFor`. *(Requiere `nodejs_compat` en `wrangler.toml`.)*
 
 ---
 
@@ -116,7 +121,11 @@ wrangler.toml       ← IaC de Cloudflare
 ## 7. Git / CI/CD / operación
 - **Rama por cambio**, PRs pequeños y enfocados; mensajes claros (estilo *Conventional Commits* recomendado).
 - **`git push` → preview deploy**; `main` → producción (Cloudflare Pages/Wrangler). **No se despliega en rojo.**
-- **CI** antes de desplegar: `lint` + `typecheck` + `test` (+ cobertura).
+- **CI** antes de desplegar: `lint` + `typecheck` + `test` (+ cobertura) — en `.github/workflows/ci.yml`
+  (Node 22, pnpm). **Lint/formato = Biome**, config única en `biome.json` (fuente de verdad: 2 espacios,
+  ancho 100, comillas dobles, `;` siempre, comas finales, `recommended` + `noExplicitAny`). *(La convención
+  de **nombres** de §1 no la fuerza el linter —choca con los bindings `MAYÚSCULAS` de Cloudflare—; se cuida
+  en revisión de PR.)*
 - **Migraciones D1 versionadas** por Wrangler; nunca cambios manuales en producción.
 - **Secretos** por `wrangler secret` / variables de entorno; **jamás en el repo** ni en logs.
 - **Observabilidad:** logs estructurados **sin secretos**; errores a Sentry (free); `wrangler tail` para depurar.
@@ -124,7 +133,7 @@ wrangler.toml       ← IaC de Cloudflare
 ---
 
 ## 8. Definición de HECHO (checklist antes de cerrar una tarea)
-- [ ] Nombres según convención (dominio ES / técnico EN; **sin abreviaturas**).
+- [ ] Nombres según convención (**todo el código en inglés** —dominio y técnico—; **sin abreviaturas**).
 - [ ] Lógica de reglas en funciones **puras** con tests (**≥ 90 %**).
 - [ ] **Test de filtrado de secretos** para cualquier dato 🙈 nuevo o modificado.
 - [ ] Entrada **validada en servidor**; acción comprobada contra fase/estado.
