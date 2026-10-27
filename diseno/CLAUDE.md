@@ -12,6 +12,9 @@ dirección de arte de las pantallas.
 - **`Briefing-Identidad-y-Marca.md`** — encargo al equipo de diseño: contexto del producto, posicionamiento,
   personalidad, universo de inspiración (con libertad creativa), tono de *El Perista*, pantallas a dirigir,
   restricciones y naming/dominio. **Punto de partida de este frente.**
+- **`Identidad-Visual.md`** — **assets de marca entregados** (logo, favicon, paleta/tokens, tipografía,
+  accesibilidad) a medida que se cierran; ficheros en **`./assets/`**. Complementa al Briefing (que es el
+  encargo). *(Identidad v1 **aprobada** 2026-10-27; variantes a iterar.)*
 - **`Flujo-de-Pantallas-y-Journeys.md`** — guion de UX previo al arte: mapa de todas las pantallas, botones/
   opciones de cada una, journeys de onboarding (host sin cuenta, invitado con/sin cuenta) y **todas las
   bifurcaciones** del ciclo (con/sin Vigía, delación, coartada, confidente, reclutamiento aceptado/fallado,
@@ -26,9 +29,14 @@ dirección de arte de las pantallas.
 - **`Wireframes-Pantallas-Clave.md`** — detalle de interfaz (layout, componentes, estados, qué datos se
   muestran y cuáles no) de las pantallas densas; un nivel por debajo del guion de `Flujo…`. Hechas: **el
   Tablón del detective (§A)**, **la Bóveda del buitre (§B)**, **el Expediente final (§C)** — reutiliza el
-  Tablón desclasificado (🙈→🌐) + 3 pestañas nuevas (Reparto, La verdad, Tu partida)— y la **Sala de
-  deliberación (§D)**: un esqueleto compartido (chat en vivo + votación contrarreloj) con dos pieles, el
-  **Conclave** (S13, 🙈) y el **Ajuste de cuentas** (S17, 🌐 voto público).
+  Tablón desclasificado (🙈→🌐) + 3 pestañas nuevas (Reparto, La verdad, Tu partida)—, la **Sala de
+  deliberación (§D)** —un esqueleto compartido (chat en vivo + votación contrarreloj) con dos pieles, el
+  **Conclave** (S13, 🙈) y el **Ajuste de cuentas** (S17, 🌐 voto público)—, el **Reveal de rol (§E, S8)**
+  (carta de un solo acto; buitre en dos tiempos; Vigía como 2.º beat), el **Recon / El Plano (§F, S10)**
+  (estudio sin reloj → test de 5 preguntas seguidas con cajón del Plano y feedback solo-color), la **Oferta
+  de reclutamiento (§G, S14)** (dilema privado del honrado objetivo + mini-reveal al aceptar) y el **Amanecer
+  (§H, S16)** (narración híbrida en 3 bloques, déficit emborronado "a ciegas", beats privados 🔒 incl. el
+  informe del Vigía).
 
 ## Reglas locales
 

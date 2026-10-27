@@ -274,6 +274,9 @@ Transición `ROLE_ASSIGNMENT` (automática). Cada jugador ve **solo su** carta. 
 - **No-filtración (crítico):** `serializeFor` envía a cada uno **solo su** carta; la lista de aliados **solo** a
   buitres; el push es privado y **sin el rol**.
 
+> **Wireframe detallado** en `Wireframes-Pantallas-Clave.md §E` (layout del acto, las tres variantes de carta,
+> el reveal en dos tiempos del buitre y la no-filtración por rol).
+
 **Rama Honrado (no Vigía):**
 - Carta: *"Eres **HONRADO**. Da el golpe, cobra tu parte… y descubre quién **picotea**."*
 - Objetivo, cómo ganar, recordatorio de que no sabe quién es quién.
@@ -357,6 +360,9 @@ especial. Nada de esto se muestra aún (va al Amanecer/Tablón).
   → se pudo picotear sin que se note.
 - **Coartada:** o bien **alguien** recibió una coartada para esta noche (🙈, ni el agraciado sabe que "era la
   especial"; solo sabe que **tiene** coartada), o **nadie la acertó → esta noche no hay coartada**.
+
+> **Wireframe detallado** en `Wireframes-Pantallas-Clave.md §F` (fase de estudio sin reloj, test de 5
+> preguntas seguidas con el cajón del Plano, feedback solo-color y autoenvío).
 
 ---
 
@@ -453,6 +459,10 @@ Pantalla **privada** que recibe el honrado elegido. Llega por push ("el Perista 
 
 Nada de esto es público durante la partida; va al **Expediente** (intentos incluidos).
 
+> **Wireframe detallado** en `Wireframes-Pantallas-Clave.md §G` (la carta con sus dos consecuencias, el
+> mini-reveal ⚡ al aceptar, la pantalla seca al rechazar y la no-filtración —no revela quién ofrece ni
+> cuántos buitres—).
+
 ---
 
 ### S15 — Vigía: elegir a quién vigilar ⏱
@@ -536,6 +546,10 @@ Es el momento de mayor carga dramática.
 
 **Comprobación de fin (auto):** tras el amanecer se chequea el fin (no quedan buitres / todos vivos buitres / quedan 2) → puede
 saltar a S23.
+
+> **Wireframe detallado** en `Wireframes-Pantallas-Clave.md §H` (narración híbrida en tres bloques, el déficit
+> emborronado "a ciegas", las variantes de "quién cayó" y los beats privados 🔒 —incluido el informe del
+> Vigía, ex-S18—).
 
 ---
 

@@ -498,3 +498,455 @@ voto** (secreto vs público) le recuerdan **en qué bando está hablando**. El c
 oscuras** (conclave); de día, **toda la banda** se sienta a la mesa de esa misma guarida a ajustar cuentas.
 Y el riesgo es asimétrico: en el rincón solo se señala a honrados (no hay sorpresa de rol); en la mesa, el
 reveal puede destapar a un buitre… o costarte a uno de los tuyos.
+
+---
+
+## E. Reveal de rol (S8) ⚡
+
+### E.1 Propósito y principio rector
+El **primer golpe emocional** de la partida: cada jugador descubre **quién es** justo después de que el host
+pulse *Empezar* (`ROLE_ASSIGNMENT`). Debe sentirse **íntimo, ceremonioso y de un solo acto** — una carta que
+es **solo tuya**. El reparto es 🙈 en el servidor; `serializeFor` **envía a cada cliente únicamente su
+carta** (y, si eres buitre, la lista de aliados). El push que la anuncia **no lleva el rol** (`push-mensaje-rol`).
+
+- **Reveal animado, una sola vez · NO revisitable** (decisión 2026-10-27): carta **boca abajo → tap para
+  voltear**. Tras **[Entendido]** la pantalla se cierra y **no se vuelve**; a partir de ahí tu rol vive en el
+  **HUD (S9)/perfil**, y los buitres reconsultan a sus cómplices en el **Conclave (S13)**, no aquí. El
+  "memoriza" de los copys es **sabor, no obligación** (no hay examen).
+- **Buitre en DOS TIEMPOS** y **Vigía como segundo beat de la carta honrada** (ver variantes).
+- Respeta `prefers-reduced-motion`: con movimiento reducido, la carta aparece **ya volteada** (sin la
+  animación de giro), conservando los dos tiempos como **transición de desvanecido**.
+
+### E.2 Layout — el acto en tres momentos
+Pantalla a pantalla completa, fondo oscuro de "sobre lacrado". Un solo elemento central (la carta) y un CTA.
+
+```
+┌ EL PERISTA reparte ···················· ¿Cómo se juega? ┐
+│                                                          │
+│                   ╔══════════════╗                       │
+│                   ║              ║                        │
+│                   ║   ✶  H·L  ✶   ║   ← carta BOCA ABAJO   │
+│                   ║   (dorso)    ║     (sello del Perista) │
+│                   ║              ║                         │
+│                   ╚══════════════╝                        │
+│                                                           │
+│              « Tu papel en el golpe. »                    │
+│                 ‹ toca para girar ›                       │
+└───────────────────────────────────────────────────────────┘
+```
+
+Al **tap** → la carta gira (flip) y revela la **cara** según rol. CTA final **[Entendido]** abajo.
+
+### E.3 Variante — HONRADO (no Vigía)
+Un solo beat: carta → cara honrada → [Entendido].
+
+```
+┌ TU CARTA ···························· ¿Cómo se juega? ┐
+│                   ╔══════════════╗                    │
+│                   ║   HONRADO    ║  🛡                 │
+│                   ║              ║                     │
+│                   ╚══════════════╝                    │
+│  «Eres honrado. Das el golpe, cobras tu parte…        │
+│   y encuentras al que mete el pico.»   (rol-honrado)  │
+│                                                        │
+│  Tu jugada: dar golpes limpios y cazar carroña.        │
+│                                     [ Entendido ]  →S9 │
+└────────────────────────────────────────────────────────┘
+```
+
+### E.4 Variante — HONRADO + VIGÍA (una sola carta de honrado + 2.º beat)
+**No es carta aparte** (refuerza que su bando es honrado): la carta honrada se revela y, con un **segundo
+tap**, se añade la coletilla del Vigía. Dos taps, una sola carta.
+
+```
+1.er tap → cara HONRADO (idéntica a E.3)   «Eres honrado…» (rol-honrado)
+                          ‹ toca otra vez ›
+2.º tap  → se superpone un sello 🔭 sobre la MISMA carta:
+   «…y además eres el VIGÍA. Cada noche miras a uno y
+     sabrás si picoteó.»                    (rol-vigia)
+   Timing: «Elegirás a quién vigilar al empezar cada
+            reconocimiento.»
+                                     [ Entendido ]  →S9
+```
+- El beat 2 **habilita** la tarjeta *[Elegir a quién vigilar]* al inicio de cada RECON (S15).
+- El sub-rol Vigía es 🔒 **solo del Vigía**; **nunca** se serializa a nadie más (ni siquiera a buitres).
+
+### E.5 Variante — BUITRE (reveal en DOS TIEMPOS)
+El momento más tenso. **1.er beat**: te enteras de que eres buitre. **2.º beat** (segundo tap): descubres
+**con quién** vuelas (o que vas solo).
+
+```
+1.er tap → cara BUITRE  🦅
+   «Eres BUITRE. Picotea del botín, delata, y que
+     no te huelan.»                           (rol-buitre)
+                          ‹ toca otra vez ›
+2.º tap (según nº de buitres):
+  ── ≥2 buitres ──────────────────────────────────────
+   «No estás solo: La Viuda · El Chófer.
+     Fíate lo justo — el botín también es suyo.»
+                                     (rol-buitre-companeros)
+   + lista de aliados (chips tocables → van al Conclave)
+  ── 1 buitre (solitario) ───────────────────────────
+   «Esta vez vuelas solo. Nadie más mete el pico
+     contigo… de momento.»              (rol-buitre-solo)
+   (sin lista; el Conclave existe pero vacío hasta reclutar)
+  ────────────────────────────────────────────────────
+   ‹ Entrar al conclave ›           [ Entendido ]  →S9
+```
+- **No-filtración crítica (🙈→🔒):** la **lista `{aliados}` solo** se serializa a los buitres; ningún
+  honrado recibe nada del segundo beat buitre. El "de momento" del solitario anticipa el reclutamiento
+  (comeback-only) **sin prometerlo**.
+- ‹Entrar al conclave› es un **acceso**, no obligatorio aquí; el chat del conclave vive en S13/S20.
+
+### E.6 Qué muestra / qué NUNCA muestra (por rol)
+| | Honrado | Vigía | Buitre |
+|---|---|---|---|
+| **🌐 público** | — (nada es público en S8) | — | — |
+| **🔒 propio** | su carta "honrado" | carta honrado **+** sello Vigía 🔭 | carta buitre **+** `{aliados}` (si ≥2) |
+| **🙈 nunca al cliente** | el reparto completo, roles ajenos, nº de buitres, sub-rol Vigía ajeno | roles ajenos, quiénes son los buitres | roles de los honrados, **quién es el Vigía**, el reparto global |
+
+> El **nº de buitres no se deduce** del reveal: el buitre ve a sus aliados (sabe cuántos son los suyos) pero
+> **no** el total de la sala; el honrado no ve nada. (Coherente con "no se muestra el nº de buitres en el
+> lobby", S7.)
+
+### E.7 Mini "¿Cómo se juega?" por rol (transversal §0)
+Chip plegado junto al título. Strings por rol: **honrado** `ayuda-reveal-honrado` · **vigía** 🔒
+`ayuda-reveal-vigia` · **buitre** 🔒 `ayuda-reveal-buitre`. El servidor entrega **solo** la variante del rol
+de quien mira (la de buitre/vigía no existe en el cliente de un honrado).
+
+### E.8 Estados, interacciones y accesibilidad
+- **Estados:** carta sin voltear (espera tap) · volteada beat 1 · beat 2 (buitre/vigía) · cerrada tras
+  [Entendido] (ya no revisitable — reentrar en la sala te lleva a S9).
+- **Un solo paso por tap:** cada tap avanza exactamente un beat; [Entendido] solo se habilita en el
+  **último** beat (que el buitre/vigía no cierre antes de ver el 2.º).
+- **Accesibilidad:** la carta es un **botón** con `aria-label` ("Tu carta, toca para girar") y foco; el rol
+  se anuncia por **texto** (no solo por icono/color 🛡/🦅); `prefers-reduced-motion` → sin flip (aparece
+  revelada); objetivo táctil grande; [Entendido] alcanzable por teclado.
+
+### E.9 Por qué así (nota de diseño)
+Un **acto único e irrepetible** hace el reparto solemne y evita que el jugador "repase su carta" como
+chuleta (el rol ya vive en el HUD). El **doble tiempo del buitre** separa dos emociones distintas —"soy el
+malo" y "¿con quién cuento?"— y da al solitario su gancho de remontada sin spoilearlo. Que el **Vigía sea la
+misma carta honrada** comunica de un vistazo que **su bando es el de los buenos**, con un poder extra, en vez
+de sentirse un tercer bando.
+
+---
+
+## F. Recon / El Plano (S10) ⏱
+
+### F.1 Propósito y principio rector
+La fase de **reconocimiento del golpe**: todos (honrados y buitres) leen el **mismo dossier** ("El Plano") y
+responden **5 preguntas por jugador** derivadas de esos datos (`Recon-El-Plano-Generacion.md`). Mide
+**comprensión bajo presión**, no cultura general. Diseño en **dos fases** (decisión 2026-10-27):
+
+1. **Estudio — SIN reloj:** El Plano **visible y completo**; lo estudias a tu ritmo y pulsas **[Empezar]**.
+2. **Test — con reloj por pregunta:** **5 preguntas seguidas, ~10 s cada una, SIN pausa** entre ellas.
+   Durante el test, El Plano pasa a ser un **CAJÓN pull-up** sobre la pregunta a pantalla completa.
+
+El **suelo de ruido** (que honrados fallen ~20–30 %) depende de este ritmo: por eso el test no se pausa y el
+feedback **no revela la respuesta** — si pudieras parar a buscar el dato, el sabotaje del buitre quedaría
+siempre expuesto.
+
+### F.2 Fase de estudio — El Plano a pantalla completa (sin reloj)
+El dossier es **dato estructurado**: 8 empleados con atributos (depto, horarios, planta, talla, clave,
+coche, relaciones…) + algunas salas. Se presenta como **fichas tipo dossier** (no párrafo), navegable.
+
+```
+┌ EL PLANO · Ronda 3 ·················· ¿Cómo se juega? ┐
+│ «El Serena IV. Mar abierto, un magnate dormido y una   │
+│  caja en el camarote de proa.»      (objetivoDelGolpe) │
+│ Estudia el dossier. Cuando lo tengas, empieza.         │
+├─────────────────────────────────────────────────────────┤
+│ 👤 Karen Cuilla     Finanzas · planta 4 · entra 06:00   │
+│    talla L · clave vantor22 · Seat León gris …7KD        │
+│    hija: Lucía · jefa de: Roberto                        │
+│ 👤 Roberto Salas    IT · planta 2 · entra 09:00 · …      │
+│ 👤 (… 8 empleados …)                                     │
+│ 🚪 Salas: Servidores (planta 2) · Archivo (planta 5)     │
+├─────────────────────────────────────────────────────────┤
+│  [ Elegir a quién vigilar ]   ← SOLO Vigía 🔒 (antes de empezar) │
+│  [ Empezar ]  ·  ⏱ deadline para empezar: 5 h 12 m      │
+└─────────────────────────────────────────────────────────┘
+```
+- **[Elegir a quién vigilar]** (tarjeta Vigía 🔒) aparece **antes** de [Empezar] y abre **S15**
+  (desplegable). Si no está activado el Vigía, o no eres tú, **no existe** esta tarjeta.
+- El **deadline en horas** (asíncrono) es para *empezar*; el reloj por pregunta solo corre **dentro del test**.
+- Copy de apertura: `recon-abrir`.
+
+### F.3 Fase de test — pregunta a pantalla completa + cajón del Plano
+Cada pregunta ocupa la pantalla; **El Plano se tira hacia arriba** (cajón) para consultarlo **sin salir** de
+la pregunta. **5 seguidas, ~10 s c/u, sin pausa.**
+
+```
+┌ Pregunta 3/5 · ⏱ 0:07 ·············· ¿Cómo se juega? ┐
+│                                                        │
+│  ¿Quién conduce el Seat León gris?                     │
+│                                                        │
+│   ( A )  Karen Cuilla                                  │
+│   ( B )  Roberto Salas                                 │
+│   ( C )  Marta Venta                                  │
+│   ( D )  Luis Prado                                    │
+│                                                        │
+│  ●●●○○   (progreso de la tanda)                        │
+├─────────────────────────────────────────────────────────┤
+│  ▲▲▲  tirar para ver EL PLANO  ▲▲▲   ← cajón pull-up    │
+└─────────────────────────────────────────────────────────┘
+```
+- **Selección:** tocar una opción la **bloquea** y da **feedback solo de COLOR** — ✓ **verde** / ✗ **rojo**,
+  **sin texto** y **sin revelar la correcta** — y **auto-avanza** a la siguiente (no frena el flujo).
+- **Autoenvío:** al contestar/agotar la **5.ª** (o al vencer el deadline) la tanda **se envía sola** —
+  **sin botón de envío manual**. Si se agota el timer de una pregunta sin responder → cuenta **fallo** y
+  avanza.
+- **Pregunta especial de la coartada:** **🙈 nadie sabe cuál es** — **no se marca** en el cliente (se ve una
+  pregunta normal). El icono 🙈 de este doc es nota interna, **no** UI.
+- Copys: `recon-en-marcha` (al arrancar el test) · `recon-enviar` (al cerrar la tanda).
+
+### F.4 Buitre y Vigía — misma UI, distinto dilema
+- **Misma interfaz para todos.** El buitre **no** tiene indicadores extra: su dilema (acertar da botín/
+  coartada pero **nitidez** que delata su tajada; fallar esconde pero deja rastro en el Tablón) es **decisión
+  suya**, se juega con el dial en S12 — **no aquí**.
+- El **Vigía** usa la misma UI de test; lo único propio es la tarjeta **[Elegir a quién vigilar]** de la fase
+  de estudio (S15).
+
+### F.5 Qué muestra / qué NUNCA muestra (por rol)
+| | Todos (honrado/buitre/vigía) |
+|---|---|
+| **🌐 / compartido** | El Plano (dossier), idéntico para toda la sala; las **preguntas son por jugador** (misma base, tandas distintas → anti-copia) |
+| **🔒 propio** | tu progreso/aciertos de la tanda; (Vigía) la tarjeta de vigilar |
+| **🙈 NUNCA al cliente** | `correctAnswer` de cada pregunta · el flag de **pregunta especial** · `reconTeamScore`/umbral de bóveda · el sorteo de coartada (todo se calcula en el servidor y se ve en S16/S19) |
+
+> **No-filtración:** el cliente recibe solo `texto + opcionesBarajadas + timer` (`Recon §8, Paso 4`). El
+> feedback de color **no** implica conocer la respuesta correcta: marca únicamente *tu* opción como acierto/
+> fallo, y como no revela cuál era la buena, **no se puede filtrar por chat** la solución.
+
+### F.6 Mini "¿Cómo se juega?" por rol (transversal §0)
+**honrado** `ayuda-recon-honrado` · **buitre** 🔒 `ayuda-recon-buitre` (habla del dilema nitidez/rastro) ·
+**vigía** 🔒 `ayuda-recon-vigia` (recuerda elegir a quién vigilar antes de entrar).
+
+### F.7 Estados, interacciones y accesibilidad
+- **Estados:** estudio (sin reloj) · test en curso (pregunta N/5, cajón consultable) · tanda enviada
+  (*(auto)*) · **no entró a tiempo** (deadline) → cuenta como fallos esa ronda (copy `error-timeout-recon`).
+- **Cajón del Plano:** se abre/cierra con gesto o toque; mientras está abierto, el **timer sigue corriendo**
+  (consultar cuesta segundos — por diseño).
+- **Accesibilidad:** feedback **nunca solo color** para el estado de respuesta accesible — se refuerza con
+  **icono ✓/✗** y `aria-live` ("respuesta registrada"); timer con **texto** ("quedan 7 s"), no solo barra;
+  opciones como botones grandes navegables por teclado; el cajón respeta foco y cierra con Esc.
+
+### F.8 Por qué así (nota de diseño)
+Separar **estudio (sin reloj)** de **test (contrarreloj, seguido)** respeta "comprensión, no memoria" y a la
+vez conserva el **suelo de ruido**: el estudio cubre la lectura, pero el test seguido con 10 s impide
+resolver cada pregunta con calma buscando el dato. El **feedback solo-color** da la satisfacción de
+saber si acertaste **sin regalar** la respuesta (que en async se filtraría por chat). El **cajón** evita el
+split vertical (inútil en móvil) manteniendo el Plano a un gesto.
+
+---
+
+## G. Oferta de reclutamiento (S14) ⚡
+
+### G.1 Propósito y principio rector
+La pantalla **privada** que recibe el **honrado objetivo** cuando el **único buitre vivo** decide **reclutar**
+en vez de delatar (S13 rama B, jugada **comeback-only y de un solo uso**). Es un **dilema seco**: cambiar de
+bando o atenerse a las consecuencias. Llega por push (`push-mensaje-rol`, sin revelar nada).
+
+- **Información mínima (crítico):** el objetivo **solo sabe que le invitan a cambiar de bando**. **No**
+  revela **quién** ofrece ni **cuántos buitres** quedan. (Al aceptar, descubre al otro buitre; es natural.)
+- **Ventana = hasta el amanecer** de esa ronda (decisión 2026-10-27), **sin contador de minutos**: el
+  resultado de la noche solo puede ser *+1 buitre* o *el tentado delatado*. **Sin responder = RECHAZO**.
+- Se resuelve en el **amanecer** (S16, paso 2–3 del orden de resolución).
+
+### G.2 Layout — la carta y sus dos consecuencias
+Pantalla íntima (eco del reveal de rol), fondo de "mano tendida desde la sombra". Las **dos salidas** y sus
+consecuencias deben quedar nítidas antes de decidir.
+
+```
+┌ UNA PROPUESTA ····················· ¿Cómo se juega? ┐
+│                                                       │
+│  «Alguien de la banda te quiere dentro. Únete…        │
+│   o atente a lo que venga.»        (reclutamiento-oferta) │
+│                                                        │
+│  ── Si ACEPTAS ───────────────────────────────────    │
+│   · Te vuelves BUITRE (conclave, picoteas, cobras      │
+│     como buitre).                                      │
+│   · Esta noche NO cae nadie.                           │
+│  ── Si RECHAZAS ──────────────────────────────────    │
+│   · Te delatan (salvo que tengas coartada esta noche). │
+│   · Sigues cobrando tu parte si ganan los honrados.    │
+│                                                        │
+│   Tienes hasta el amanecer para decidir.               │
+│   (sin respuesta = rechazas)                           │
+│                                                        │
+│   [ Aceptar — unirme ]        ‹ Rechazar ›             │
+└─────────────────────────────────────────────────────────┘
+```
+- **No hay reloj de minutos**; solo la nota "hasta el amanecer". **[Aceptar]** es la acción primaria;
+  ‹Rechazar› secundaria (seca, sin dramatismo).
+
+### G.3 Transición al ACEPTAR — mini-reveal ⚡
+Al pulsar **[Aceptar — unirme]** se reproduce un **mini-reveal privado** (eco del reveal de rol): el HUD pasa
+a **buitre** y se te muestra tu nuevo compañero.
+
+```
+┌ AHORA ERES… ·········································· ┐
+│                   ╔══════════════╗                    │
+│                   ║   BUITRE     ║  🦅                 │
+│                   ╚══════════════╝                    │
+│  «Ahora eres un buitre. Tu compañero es El Chófer.     │
+│   A partir de esta noche, se pica en equipo.»          │
+│                                   (reclutamiento-aceptado) │
+│   ‹ Entrar al conclave ›           [ Entendido ] →S9   │
+└─────────────────────────────────────────────────────────┘
+```
+- Revela **al otro buitre** (`{nick}`) porque ya comparten conclave. El HUD queda en modo buitre; en
+  próximas noches ve S12/S13.
+
+### G.4 Transición al RECHAZAR — pantalla seca
+```
+┌ HAS ELEGIDO ··········································· ┐
+│  «Has elegido tu bando. Que sea lo que tenga que ser.» │
+│                                   (reclutamiento-rechazado) │
+│   La delación se resuelve en el amanecer                │
+│   (salvo coartada).                     [ Entendido ]  │
+└─────────────────────────────────────────────────────────┘
+```
+- **Sin spoiler de resultado:** no se le dice si tiene o no coartada; lo sabrá (o no) en el amanecer
+  (si la coartada bloquea, le llega el beat privado "intentaron incriminarte", S16).
+
+### G.5 Qué muestra / qué NUNCA muestra
+| | El honrado objetivo (🔒 — solo él ve esta pantalla) |
+|---|---|
+| **🔒 propio** | la oferta, las dos consecuencias, el CTA; al aceptar, el `{nick}` del compañero |
+| **🙈 NUNCA al cliente** | **quién** ofrece · **cuántos buitres** quedan · si tiene **coartada** esta noche · que es una jugada de "último buitre" · el estado `Reclutamiento` (offered/accepted/rejected) de cara a terceros |
+
+> La pantalla **no existe** en el cliente de nadie más (ni del buitre que ofrece: él ve su propio conclave).
+> Nada de esto es público durante la partida; **todo** (incluidos los **intentos rechazados**) va al
+> Expediente (§C.5 "La verdad").
+
+### G.6 Mini "¿Cómo se juega?" (transversal §0)
+Variante única del objetivo: **`ayuda-reclutamiento-honrado`** (explica las dos salidas y que cobra igual si
+los honrados ganan). No hay variante buitre/vigía aquí: solo el honrado objetivo ve S14.
+
+### G.7 Estados, interacciones y accesibilidad
+- **Estados:** oferta pendiente (abierta) · aceptada (→ mini-reveal → HUD buitre) · rechazada (pantalla
+  seca) · **sin respuesta al amanecer** → se trata como rechazo (*(auto)*; el jugador puede no haber abierto
+  la pantalla — el resultado le llega en S16).
+- **Decisión irreversible:** una vez aceptas o rechazas, no hay vuelta (coherente con "un solo uso" y con la
+  resolución de la noche).
+- **Accesibilidad:** las dos consecuencias etiquetadas con **texto** (no solo color); CTA primario/secundario
+  con jerarquía clara; el mini-reveal respeta `prefers-reduced-motion`; bando por **icono + texto** (🦅
+  "buitre").
+
+### G.8 Por qué así (nota de diseño)
+Dar **solo la elección y sus consecuencias**, sin decir quién ofrece ni cuántos quedan, mantiene la paranoia
+intacta (el objetivo no puede deducir el estado de la partida desde la oferta). La **ventana hasta el
+amanecer** quita el estrés de un cronómetro que no aporta (el resultado no cambia por llegar antes) y encaja
+con el ritmo asíncrono. El **mini-reveal al aceptar** reusa el lenguaje visual del S8 para que el cambio de
+bando **se sienta** tan ceremonioso como el reparto original.
+
+---
+
+## H. Amanecer / Resultado (S16) ⚡
+
+### H.1 Propósito y principio rector
+El **momento de mayor carga dramática**: El Perista cuenta la noche. Mezcla **verdad pública (🌐)** con
+**beats privados (🔒)** si te tocan. Diseño de **narración híbrida** (decisión 2026-10-27):
+
+- **Reveal por fases la 1.ª vez** (tap para avanzar): "Amanece…" → **Bloque 1** (botín/déficit) → **⚡ Bloque
+  2** (quién cayó y su bando) → **Bloque 3** (tus beats privados 🔒, al cierre). En **revisitas** del mismo
+  amanecer, **parte estático** (sin animación) para consultar rápido.
+- **Catch-up asíncrono:** el amanecer en vivo es **siempre el de la ronda actual**; los anteriores **no se
+  re-dramatizan** → se consultan en el **Tablón (§A, Línea del tiempo)**. Si te saltaste rondas, aviso
+  `amanecer-resumen-perdido`.
+- **El servidor resuelve la noche en precedencia fija** (confidente → reclutamiento → resultado del
+  reclutamiento → delación) antes de componer el relato; el jugador solo ve el **resultado narrado**.
+
+### H.2 Estructura — tres bloques en secuencia
+```
+┌ AMANECE · Ronda 3 ················· ¿Cómo se juega? ┐
+│  «Amanece. Recuento.»            (amanecer-abrir)      │
+│                              ‹ toca para seguir ›      │
+├─────────────────────────────────────────────────────────┤
+│ ▌ BLOQUE 1 — EL BOTÍN  (🌐 igual para TODOS)           │
+│   nítida:  «Faltan 240 del botín. Alguien metió        │
+│            el pico — y con este plano, se nota.»        │
+│            (amanecer-deficit-visible)                   │
+│   a ciegas: «Falta ▓¿?▓. Con ese plano, cualquiera     │
+│            sabe cuánto.»    (amanecer-deficit-a-ciegas) │
+│   Botín acumulado: ~3.300                               │
+│                              ‹ toca para seguir ›  ⚡    │
+├─────────────────────────────────────────────────────────┤
+│ ▌ BLOQUE 2 — ¿QUIÉN CAYÓ?  (🌐)   ⚡ reveal de bando    │
+│   (una de las variantes de la tabla H.4)                │
+│                              ‹ toca para seguir ›       │
+├─────────────────────────────────────────────────────────┤
+│ ▌ BLOQUE 3 — SOLO PARA TI  🔒  (sobre lacrado)         │
+│   (0, 1 o varios beats privados según te toque — H.5)   │
+├─────────────────────────────────────────────────────────┤
+│  [ Ir al tablón ]   [ Al ajuste ]  (si hay)   ⏱ ack     │
+└─────────────────────────────────────────────────────────┘
+```
+
+### H.3 Bloque 1 — El botín y el déficit (🌐, idéntico para todos)
+- **Bóveda nítida (recon bueno):** magnitud **exacta** — "faltan {n}" (`amanecer-deficit-visible`).
+- **Bóveda a ciegas (recon malo):** el hueco se pinta **EMBORRONADO / con interrogante** — "falta **▓¿?▓**",
+  no un número (`amanecer-deficit-a-ciegas`). Se *ve* que la bóveda guardó el secreto.
+- **Nunca por persona**, en ninguno de los dos casos (línea roja).
+- **El buitre ve exactamente este mismo Bloque 1** (magnitud, nunca por persona): **no** recibe beat privado
+  extra sobre su tajada — su riesgo lo lee en el **medidor de calor** (S12/S9), no aquí.
+
+### H.4 Bloque 2 — ¿Quién cayó? (🌐) — variantes
+Toda eliminación **revela el bando** del caído (regla uniforme); **nunca** el sub-rol Vigía (sigue 🙈 hasta
+el Expediente) ni los **autores** de la delación.
+
+| Caso | Qué se muestra (🌐) | Copy |
+|---|---|---|
+| **Delación con éxito** | "La poli se llevó a {nick}: era **HONRADO**. Alguien habló." (siempre honrado) | `amanecer-delacion-exito` |
+| **Delación bloqueada por coartada** | "Hoy no cae nadie." (+ beat privado al objetivo en Bloque 3) | `amanecer-coartada-bloquea-publico` |
+| **Confidente caza a un buitre** ⚡ | "El confidente cantó: {nick} era **BUITRE**." → **se SALTA el AJUSTE (S17)** | `amanecer-confidente-caza-buitre` |
+| **Reclutamiento aceptado** | "Noche tranquila, no cayó nadie." (nadie sabe que hubo captación) | `amanecer-nadie-cae` |
+| **Reclutamiento rechazado** | igual que delación con éxito (cae quien rechazó) o bloqueada (si tenía coartada) | `amanecer-delacion-exito` / `-coartada-bloquea-*` |
+| **Noche en blanco** | "Nadie cayó esta noche." | `amanecer-nadie-cae` |
+
+### H.5 Bloque 3 — Beats privados 🔒 (intercalados al cierre)
+Se abren **al cierre del relato**, como **sobre lacrado que solo tú ves** (no en tarjeta aparte). El público
+puede leer "no cayó nadie" mientras tú lees "casi te cantan". Pueden aparecer **0, 1 o varios** según te toque:
+
+| Beat | Para quién | Copy |
+|---|---|---|
+| **Te detienen** | el detenido (honrado o buitre) → estado "fuera" en S9/S22. Si buitre cazado por **confidente**, pierde fracción `f` del alijo; por delación/voto conserva alijo íntegro | `amanecer-te-detienen` |
+| **Por los pelos** | buitre cuya tirada del confidente acertó **pero se cazó a otro** (máx. 1/ronda); empuja a enfriarse | `amanecer-confidente-por-los-pelos` |
+| **Coartada te salvó** | objetivo de una delación bloqueada por coartada ("intentaron incriminarte, no sabes quién") | `amanecer-coartada-bloquea-privado` |
+| **Informe del Vigía** (ex-S18) | el Vigía 🔒: **"{nick} PICOTEÓ"** (culpa fiable) · **"{nick} no picoteó"** (no descarta) · **"n/a"** (el objetivo cayó/abandonó antes) | `vigia-informe-picoteo` / `vigia-informe-limpio` / (n/a) |
+
+> **S18 eliminada:** el informe del Vigía **es** este beat, ya no una pantalla aparte. El Vigía decide **si**
+> y **cómo** usarlo en el ajuste (S17), asumiendo el riesgo de que lo delaten. Todo va al Expediente.
+
+### H.6 Qué muestra / qué NUNCA muestra (por rol)
+| | Honrado | Vigía | Buitre |
+|---|---|---|---|
+| **🌐 público** | Bloque 1 (magnitud) + Bloque 2 (quién cayó + bando) | igual | **mismo** Bloque 1 y 2 que todos |
+| **🔒 propio** | beats que le tocan (detenido, coartada) | + **informe de vigilancia** | beats que le tocan (detenido, **por los pelos**) |
+| **🙈 NUNCA al cliente** | déficit **por persona**, tajada de nadie, roles de vivos, sub-rol Vigía ajeno, autores de delación, el conclave | ídem (su informe es solo del suyo) | ídem; y **no** recibe su tajada "cantada" ni déficit por persona |
+
+### H.7 Mini "¿Cómo se juega?" por rol (transversal §0)
+**honrado** `ayuda-amanecer-honrado` · **buitre** 🔒 `ayuda-amanecer-buitre` · **vigía** 🔒
+`ayuda-amanecer-vigia` (**incluye** la pista de revisar el informe de vigilancia; es el anclaje del antiguo
+`ayuda-informe-vigia`).
+
+### H.8 Estados, interacciones y accesibilidad
+- **Estados:** 1.ª vista = **reveal por fases** (tap avanza bloque a bloque) · revisita = **estático** ·
+  catch-up = aviso `amanecer-resumen-perdido` + enlace al Tablón · tras el amanecer, **comprobación de fin**
+  (auto) → puede saltar a S23.
+- **Acciones:** **[Ir al tablón]** (S19) · **[Al ajuste]** (solo si hay S17 esta jornada — **no** aparece si
+  el confidente cazó) · ⏱ ack / temporizador corto → siguiente fase.
+- **Accesibilidad:** el déficit "a ciegas" **no** se comunica solo por el emborronado visual — lleva el
+  **texto "falta ¿?"** (`aria`); bando por **icono + texto** (🦅/🛡); el reveal por fases respeta
+  `prefers-reduced-motion` (aparecen los tres bloques sin animación de transición); los beats privados son
+  región `aria-live` al abrirse.
+
+### H.9 Por qué así (nota de diseño)
+La **narración híbrida** exprime el golpe dramático la primera vez sin castigar las revisitas (juego async: se
+vuelve mucho al amanecer). El **déficit emborronado** comunica "a ciegas" *mostrándolo*, sin filtrar magnitud.
+Los **beats privados intercalados** crean la asimetría que define el juego —todos leen lo mismo en público,
+pero cada uno guarda su sobre— y meter ahí el **informe del Vigía** (en vez de una pantalla aparte) refuerza
+que es información **tuya y arriesgada**, no un parte oficial. Que el **buitre no reciba susurro extra** evita
+sobre-informar: que ate el cabo él solo con su medidor de calor.

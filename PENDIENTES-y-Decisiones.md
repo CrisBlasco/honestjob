@@ -44,6 +44,18 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Identidad de marca v1 — APROBADA (2026-10-27).** Se aprueban como **versión 1**: el **logo** (isotipo de
+  bóveda/cerradura dentro de una mira de reconocimiento, **oro cálido sobre carbón**), su **favicon/app-icon**
+  (glifo núcleo; a 16 px alinear a píxel + corte a 3 px, sin wordmark; firma horizontal ≥120 px) y el **sistema
+  de diseño "oscuro primero"** (paleta de 13 tokens hex + colores de dominio honrado/privado/público/delación,
+  tipografía **Big Shoulders Display / Inter / IBM Plex Mono**, contrato CSS Tailwind+shadcn y reglas AA).
+  *Porqué:* fija la base de identidad del frente 6.2 para que el frontend arranque sobre algo estable.
+  *Correcciones al aprobar:* terminología obsoleta de la lámina (*Codicioso/Sisa* → **Buitre/Tajada**); los
+  tokens propios en inglés (`--loot/--stash/--loyal/--intel`) quedan **a reconciliar** con la convención de
+  nombres en español al implementar. *Pendiente (no bloquea v1):* variantes de logo y **nombre internacional**
+  (`Briefing §10`). *Docs:* `diseno/Identidad-Visual.md` (nuevo), `diseno/assets/` (`logo-v1.png`; favicon y
+  lámina de tokens pendientes de copiar), `diseno/CLAUDE.md`, `PENDIENTES §6.2`.
+
 - **Reveal de rol (S8) — puesta en escena (2026-10-27).**
   1. **Reveal animado, una sola vez:** carta boca abajo → **tap para voltear**; **no revisitable** (tras
      [Entendido] el rol vive en el **HUD/perfil**; los buitres re-consultan a sus cómplices en el **Conclave**).
@@ -52,7 +64,7 @@
      reclutar).
   3. **El Vigía = una sola carta de honrado** + 2.º beat "y además… el Vigía" (no carta aparte).
   4. **No-filtración (crítico):** `serializeFor` por carta; lista de aliados solo a buitres; push sin rol.
-  *Afecta:* `diseno/Flujo… S8` (actualizado), `diseno/Wireframes… S8` (a crear), `Copys…` (nuevo `rol-buitre-solo`).
+  *Afecta:* `diseno/Flujo… S8` (actualizado), `diseno/Wireframes… §E` (hecho 2026-10-27), `Copys…` (nuevo `rol-buitre-solo`).
 
 - **Oferta de reclutamiento (S14) — puesta en escena (2026-10-27).**
   1. **Ventana de respuesta = hasta el amanecer de esa ronda** (sin presión de minutos). Como el buitre ya
@@ -68,7 +80,7 @@
      `reclutamiento-rechazado` (en el banco).
   4. **Coartada:** se acepta que el objetivo pueda **saber que tiene coartada** al decidir (rechazar le sale
      gratis esa noche) — es un factor legítimo más; posible dial a revisar en playtest, sin cambio ahora.
-  *Afecta:* `diseno/Flujo… S14/S16` (actualizado), `diseno/Wireframes… S14` (a crear), `Copys…` (2 nuevos),
+  *Afecta:* `diseno/Flujo… S14/S16` (actualizado), `diseno/Wireframes… §G` (hecho 2026-10-27), `Copys…` (2 nuevos),
   `PENDIENTES §5` (tema de playtest de la coartada).
 
 - **Recon / El Plano (S10) — puesta en escena (2026-10-27).** Refinado de cara al wireframe de S10:
@@ -88,7 +100,7 @@
   sabotaje del buitre quedaría siempre expuesto); el feedback-color evita regalar la respuesta. **El layout
   afecta a la tasa de fallo** → se co-calibra con el cronómetro (`§3`/`Recon §9`). *Incoherencia corregida:*
   **timer unificado a ~10 s** en todos los docs (`Recon §8` decía 20). *Afecta:* `diseno/Flujo… S10`
-  (actualizado), `diseno/Wireframes… S10` (a crear), `ideation/Recon-El-Plano-Generacion.md §8`, `PENDIENTES §3`.
+  (actualizado), `diseno/Wireframes… §F` (hecho 2026-10-27), `ideation/Recon-El-Plano-Generacion.md §8`, `PENDIENTES §3`.
 
 - **Reclutamiento = de un solo uso (2026-10-27) — afina la mecánica.** El reclutamiento es **una sola carta por
   partida**: una vez el buitre solitario **envía la oferta** (se acepte, se rechace o no haya respuesta), **no
@@ -124,7 +136,7 @@
      calor** (S12/S9), no en un susurro cada amanecer (sobre-informaría y cansaría). Que ate el cabo él solo.
   *Porqué:* es el momento de mayor carga dramática y conviene exprimirlo sin penalizar las revisitas (juego
   async); el déficit emborronado comunica el "a ciegas" sin filtrar, y no duplicar el aviso al buitre evita
-  sobre-información. *Afecta:* `diseno/Flujo… S16` (actualizado), `diseno/Wireframes… S16` (a crear hoy),
+  sobre-información. *Afecta:* `diseno/Flujo… S16` (actualizado), `diseno/Wireframes… §H` (hecho 2026-10-27),
   `Copys…` (nuevo `amanecer-resumen-perdido`; `amanecer-deficit-a-ciegas`/`-visible` ya existen).
 
 - **Vigía — ajustes de flujo (2026-10-27).** (a) **El informe del Vigía deja de ser pantalla independiente
@@ -134,8 +146,8 @@
   (b) **S15 (elegir a quién vigilar) usa un DESPLEGABLE** para seleccionar objetivo (en vez de lista + botón
   suelto). *Porqué:* una pantalla menos y menos fricción; el informe funciona mejor como sobre lacrado del
   amanecer. *Afecta:* `diseno/Flujo… S15/S16/S18` y el mapa de pantallas (actualizados); `diseno/Wireframes…
-  S16` lo incluirá; el tooltip `ayuda-informe-vigia` se reubica dentro del beat del amanecer (pendiente de la
-  validación del tooltip).
+  §H` lo incluye (Bloque 3, hecho 2026-10-27); el tooltip `ayuda-informe-vigia` se reubica dentro del beat del
+  amanecer (anclado en `ayuda-amanecer-vigia`).
 
 - **Revisión del flujo de pantallas — tanda de decisiones (2026-10-27).** Repaso línea a línea de
   `diseno/Flujo-de-Pantallas-y-Journeys.md`; se cierran:
@@ -706,10 +718,12 @@
 
 ## 4. Próximos pasos sugeridos
 
-> **⭐ PRIORIDAD MAÑANA (2026-10-28) — cerrar los wireframes que faltan** en `diseno/Wireframes-Pantallas-Clave.md`:
-> **(1) Amanecer (S16)** ⚡ · **(2) Recon / El Plano (S10)** · **(3) Oferta de reclutamiento (S14)** ⚡ ·
-> **(4) Reveal de rol (S8)** ⚡. Con ellas el frente `diseno/` queda prácticamente completo.
-> **En TODAS** (y retro-aplicado a las ya hechas §A–§D) incluir el **mini "cómo se juega" por rol** (ver §1).
+> **✅ HECHO (2026-10-27) — wireframes de detalle que faltaban** en `diseno/Wireframes-Pantallas-Clave.md`:
+> **Reveal de rol (S8, §E)** ⚡ · **Recon / El Plano (S10, §F)** · **Oferta de reclutamiento (S14, §G)** ⚡ ·
+> **Amanecer (S16, §H)** ⚡. Todas con el **mini "cómo se juega" por rol** y la tabla de 🌐/🔒/🙈 por rol.
+> Con ellas el frente `diseno/` de wireframes queda cubierto para las pantallas densas (§A–§H).
+> *Pendiente menor:* retro-aplicar el dibujo del chip "¿Cómo se juega?" en las §A–§D ya hechas (hoy va
+> referenciado por string, no dibujado en su ASCII).
 
 > **Diseño conceptual del MVP cerrado** y **stack decidido** (todo Cloudflare — ver §1 y Diseno §6.2). Toca construir.
 
@@ -770,6 +784,10 @@
 
 ### 6.2 Marca, tono y diseño (UX) 🔴 (→ subagentes `diseno-marca` y luego `frontend-pwa`)
 - ✅ **Briefing de encargo redactado (2026-10-26):** `diseno/Briefing-Identidad-y-Marca.md` — contexto, posicionamiento, personalidad, universo de inspiración (Heist / Ocean's Eleven / Ahora me ves / El Golpe / neo-noir), tono de "El Perista", pantallas a dirigir, restricciones y naming/dominio. Carpeta **`diseno/`** (sin acento, como `tecnico/`) creada con su `CLAUDE.md`.
+- ✅ **Identidad v1 APROBADA (2026-10-27)** (ver §1): **logo** + **favicon/app-icon** y **sistema de diseño**
+  (paleta/tokens hex para Tailwind+shadcn, tipografía Big Shoulders Display / Inter / IBM Plex Mono, AA).
+  Detalle en **`diseno/Identidad-Visual.md`**; assets en `diseno/assets/`. **Pendiente (no bloquea v1):**
+  variantes de logo (horizontal/monocromo) y **nombre internacional**.
 - Identidad: nombre en pantalla, **logo, paleta, tipografía**, iconos, avatares de ladrón.
 - **Guía de tono** (voz de "El Perista"; jerga heist).
 - **Wireframes/flujo** por pantalla (lobby, recon, bóveda, amanecer, voto, tablón, chat, expediente) + home "¿qué me toca AHORA?".
