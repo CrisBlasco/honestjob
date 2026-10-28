@@ -82,7 +82,7 @@ export function createRng(seed: number): () => number {
 }
 
 /** Baraja (Fisher–Yates) una copia de `items` con el RNG dado. Puro respecto a la semilla. */
-function shuffle<T>(items: readonly T[], rng: () => number): T[] {
+export function shuffle<T>(items: readonly T[], rng: () => number): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));

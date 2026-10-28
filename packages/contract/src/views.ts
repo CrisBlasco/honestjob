@@ -19,6 +19,22 @@ export interface LookoutReport {
   skimmed: boolean;
 }
 
+/** 🌐 Una pregunta del recon tal como la ve el cliente: SIN la respuesta correcta ni el flag especial. */
+export interface ReconQuestionView {
+  id: string;
+  text: string;
+  /** Opciones ya barajadas; `submitRecon` referencia la posición elegida (`optionIndex`). */
+  options: string[];
+}
+
+/** 🔒 La tanda de recon del propio jugador (por usuario; defensa anti-copia). */
+export interface ReconSelfView {
+  questions: ReconQuestionView[];
+  timerSeconds: number;
+  /** `true` cuando este jugador ya envió sus respuestas esta ronda. */
+  submitted: boolean;
+}
+
 /** 🔒 La verdad privada SOLO de quien mira (nunca la de los demás). */
 export interface SelfView {
   id: string;
@@ -32,6 +48,8 @@ export interface SelfView {
   watchingPlayerId?: string | null;
   /** El informe del Vigía en el amanecer; `null` si no aplica / aún no hay. */
   lookoutReport?: LookoutReport | null;
+  /** Tu tanda de recon; presente SOLO en el paso `recon` de la noche. */
+  recon?: ReconSelfView;
 }
 
 /** 🌐 Una cuadrilla del golpe. MVP: una sola = toda la banda. Nunca se expone un grupo < 2 personas. */

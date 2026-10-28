@@ -44,6 +44,35 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Noche · Capa 3 · PR1 — Recon ("El Plano"): generación procedural + corrección (2026-10-28).** Primer PR de
+  la Capa 3 (la Noche se trocea en ~5 PRs; se empezó por el recon, el paso 1 cronológico). Decisiones e
+  implementación:
+  (1) **Generador del dossier** como **funciones puras reproducibles por `seed`** (reusa `createRng`
+  mulberry32), siguiendo el contrato de `ideation/Recon-El-Plano-Generacion.md §8`: dossier de 8 empleados
+  (verdad compartida 🙈) + **tanda de 5 preguntas POR jugador** (defensa anti-copia), **4 operadores MVP**
+  (`lookup`, `lookupInverse`, `compare`, `relational`) **cada uno con su guarda de validez** (respuesta
+  única) y distractores del mismo atributo. **1 pregunta especial** por tanda (coartada) marcada al azar
+  uniforme. **Corrección** (`gradeRecon`): `reconMerit{hits,asked}`, `reconTeamScore` (R) y elegibles a
+  coartada; **bóveda clara/a ciegas** con `U = m·(buitres/vivos)` (`m = 1.5`). Diales en `dials.ts`
+  (fuente única: `c=10000`, timer 10 s, 5 preguntas, 4 opciones, 8 empleados, `m=1.5`).
+  (2) **Contenido:** un solo **pack semilla #1 "Vantor"** en código (`content/pack-vantor.ts`); los 22 packs
+  completos quedan como workstream del subagente `contenido`.
+  (3) **GAP de contrato** (como el de `isHost`): se añadió `ReconQuestionView` + `SelfView.recon`
+  (`{questions, timerSeconds, submitted}`) — el cliente recibe SOLO `{id, text, options}`; `correctIndex`
+  y `especial` **nunca** se serializan (test de no-fuga obligatorio, verde).
+  (4) **Canal de acciones de juego:** nuevo `op:"action"` en el DO con el `action` validado por el zod
+  `clientAction` del contrato; el DO despacha por `type` y aplica las reglas (fase/paso/rol/vivo). PR1
+  implementa `submitRecon` y `chooseWatchTarget`; el resto (`setCut`, `proposeTipOff`, `castVote`…) devuelve
+  400 "no disponible todavía" hasta su PR.
+  (5) **Espina de la noche:** el `step` ahora es **verdad guardada** en `RoomState` (antes se derivaba);
+  `RoomState.heist: HeistState | null` guarda el golpe en curso; el DO **abre el recon** al empezar (dossier
+  con semilla propia, auditable), avanza `recon → (resolveRecon) → vault` cuando todos envían, y el **DO
+  Alarm** fuerza la corrección (no responder = fallo) al vencer la ventana. `vault`/`conclave` son
+  pass-through (PR2–PR4). *Verificado:* typecheck + lint + **tests verdes** (reglas 68, server 25; cobertura
+  reglas 95 %). *Afecta:* `packages/contract/views.ts`, `packages/rules/{dials,recon,night,state,machine,
+  serialize,roles,content/pack-vantor}.ts` (+ tests), `apps/server/src/index.ts` (+ `test/recon-flow`), `§4`
+  Capa 3.
+
 - **Frontend — vertical slice "login + lobby" (arranque) (2026-10-28).** Primer frente del cliente (`apps/web`),
   elegido **para hacer un test vertical de punta a punta de la cadena de identidad + sala** aprovechando que el
   auth (capa 5) se adelantó. Decisiones:
@@ -961,6 +990,13 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   `chooseWatchTarget`, `setCut`, `proposeTipOff`, `offerRecruitment`, `respondRecruitment`; resolución **en
   orden** (déficit → confidente → reclutamiento → delación → `heat`/`stash` → observación del vigía). Recon con
   cronómetro interno; generación del dossier (contrato en `ideation/Recon-El-Plano-Generacion §8`).
+  Troceada en sub-PRs:
+  - ~~**PR1 — Recon**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR1"): generación del dossier +
+    `gradeRecon` + espina de la noche (`step` guardado, `HeistState`, canal `op:"action"`, `alarm`).
+  - **PR2 — Bóveda económica:** `setCut`, déficit, `stash`, `heat`, `informantProbability`.
+  - **PR3 — Confidente + orden de resolución** (déficit → confidente → … → heat/stash).
+  - **PR4 — Conclave:** delación + coartada (usa los elegibles del recon) + reclutamiento.
+  - **PR5 — Vigía:** observación nocturna + informe del amanecer (se entrega ya en Capa 4).
 - **Capa 4 — Día (mecánicas + `resolveDay`) + fin de partida:** `amanecer` (incl. informe del vigía 🔒) +
   `reckoning` (voto **cambiable hasta cerrar** → veredicto); comprobación de **fin** tras `resolveNight` y
   `resolveDay`; cálculo del Expediente (reparto base+mérito, alijos, confiscación, bono).
