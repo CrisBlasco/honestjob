@@ -3,5 +3,6 @@
 
 export * from "./loot";
 export * from "./state";
+export * from "./roles";
 export * from "./machine";
 export * from "./serialize";

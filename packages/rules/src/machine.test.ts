@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  MIN_PLAYERS,
-  addPlayer,
-  advance,
-  canStart,
-  createRoom,
-  startGame,
-  stepFor,
-} from "./machine";
+import { addPlayer, advance, canStart, createRoom, startGame, stepFor } from "./machine";
+import { MIN_PLAYERS } from "./roles";
 import type { RoomConfig, RoomState } from "./state";
 
 const config: RoomConfig = {
@@ -61,6 +54,18 @@ describe("canStart / startGame", () => {
     const s = startGame(roomWith(MIN_PLAYERS));
     expect(s).toMatchObject({ phase: "roleAssignment", deadline: null });
   });
+
+  it("rechaza empezar si el Vigía está activo con 5–7 jugadores (prohibido por la tabla)", () => {
+    let s = createRoom({
+      code: "ABCD",
+      hostUserId: "u0",
+      config: { ...config, lookoutEnabled: true },
+    });
+    for (let i = 0; i < 6; i++) {
+      s = addPlayer(s, { id: `p${i}`, userId: `u${i}`, nickname: `nick${i}` });
+    }
+    expect(() => startGame(s)).toThrow();
+  });
 });
 
 describe("advance", () => {
@@ -88,9 +93,14 @@ describe("advance", () => {
 
 describe("stepFor", () => {
   it("mapea ventana → paso inicial", () => {
-    expect(stepFor("night")).toBe("recon");
-    expect(stepFor("day")).toBe("amanecer");
-    expect(stepFor("lobby")).toBeNull();
-    expect(stepFor("finished")).toBeNull();
+    expect(stepFor("night", 2)).toBe("recon");
+    expect(stepFor("day", 1)).toBe("amanecer");
+    expect(stepFor("lobby", 0)).toBeNull();
+    expect(stepFor("finished", 3)).toBeNull();
+  });
+
+  it("la 1ª noche abre en `reveal` (reparto de rol); las siguientes en `recon`", () => {
+    expect(stepFor("night", 1)).toBe("reveal");
+    expect(stepFor("night", 2)).toBe("recon");
   });
 });

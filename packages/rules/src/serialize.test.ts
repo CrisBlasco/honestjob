@@ -22,7 +22,8 @@ const state: RoomState = {
   round: 2,
   deadline: 123,
   loot: 500,
-  config: { vulturesCount: 1, lookoutEnabled: true, crewsEnabled: false, phaseDurationMinutes: 60 },
+  seed: 777,
+  config: { vulturesCount: 2, lookoutEnabled: true, crewsEnabled: false, phaseDurationMinutes: 60 },
   players: [
     player({ id: "p1", role: "vulture", heatTotal: 30, stashTotal: 80 }),
     player({ id: "p2", role: "vulture" }),
@@ -70,6 +71,27 @@ describe("serializeFor — la vista del buitre vivo recibe sus aliados", () => {
     expect(view.phase).toBe("night");
     expect(view.step).toBe("recon");
     expect(view.round).toBe(2);
+  });
+});
+
+describe("serializeFor — reveal de rol (1ª noche)", () => {
+  const night1: RoomState = { ...state, round: 1 };
+
+  it("la 1ª noche abre en el paso `reveal`", () => {
+    expect(serializeFor(night1, "p3").step).toBe("reveal");
+  });
+
+  it("en el reveal el honrado ve su rol pero NO el de los demás vivos", () => {
+    const view = serializeFor(night1, "p3");
+    expect(view.self.role).toBe("loyal");
+    expect(view.vulture).toBeUndefined();
+    for (const p of view.players.filter((p) => p.status === "alive")) {
+      expect(p.revealedRole).toBeUndefined();
+    }
+  });
+
+  it("en el reveal el buitre ya ve a sus aliados", () => {
+    expect(serializeFor(night1, "p1").vulture?.allyIds).toEqual(["p2"]);
   });
 });
 

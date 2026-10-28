@@ -2,6 +2,7 @@ import {
   type RoomState,
   addPlayer,
   advance,
+  assignRoles,
   createRoom,
   serializeFor,
   startGame,
@@ -31,7 +32,13 @@ export default {
 // Protocolo mínimo de la capa 1 (sin auth real todavía: el DO confía en `userId` del cuerpo;
 // la verificación por magic link llega en una capa posterior).
 type DoRequest =
-  | { op: "create"; userId: string; nickname: string; phaseDurationMinutes?: number }
+  | {
+      op: "create";
+      userId: string;
+      nickname: string;
+      phaseDurationMinutes?: number;
+      lookoutEnabled?: boolean;
+    }
   | { op: "join"; userId: string; nickname: string }
   | { op: "start"; userId: string }
   | { op: "view"; userId: string };
@@ -61,8 +68,9 @@ export class GameRoom {
             code,
             hostUserId: body.userId,
             config: {
-              vulturesCount: 1,
-              lookoutEnabled: false,
+              // El host solo elige duración + Vigía; vulturesCount lo DERIVA `assignRoles` de la tabla.
+              vulturesCount: 0,
+              lookoutEnabled: body.lookoutEnabled ?? false,
               crewsEnabled: false,
               phaseDurationMinutes: body.phaseDurationMinutes ?? 480,
             },
@@ -85,7 +93,10 @@ export class GameRoom {
         }
         case "start": {
           if (!state) return json({ error: "la sala no existe" }, 404);
-          state = advance(startGame(state), Date.now()); // roleAssignment (instantánea) → night
+          // El DO aporta la aleatoriedad (impura); `assignRoles` es puro con esa semilla.
+          const seed = crypto.getRandomValues(new Uint32Array(1))[0] as number;
+          // startGame (valida+roleAssignment) → assignRoles → advance → night (ronda 1, paso `reveal`).
+          state = advance(assignRoles(startGame(state), { seed }), Date.now());
           await this.scheduleAlarm(state);
           break;
         }

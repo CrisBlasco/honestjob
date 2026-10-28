@@ -35,6 +35,12 @@ buitresConVigia     = vigiaPermitido ? buitresBase + 1 : (no aplica)
 - **El Vigía NO se permite en 5–7** (con 1 solo Buitre, un investigador fiable lo destroza): el selector del
   wizard queda **desactivado** por debajo de 8.
 
+> **El host NO elige el nº de Buitres (decidido 2026-10-28).** En el MVP **asíncrono**, la única elección de
+> balance del host es el **Vigía On/Off**; el **nº de Buitres se DERIVA de esta tabla** (N + Vigía) y se
+> muestra **solo lectura**. El host también fija la **duración de fase** (presets). Los demás diales usan los
+> defaults del motor (`Diales-Motor-Arranque.md`), ocultos. Una futura versión **síncrona** podrá permitir
+> afinar más en función de la gente del lobby. *(Ver `PENDIENTES §1` "Asignación de roles (capa 2)".)*
+
 ---
 
 ## 2. Tabla de preajustes
