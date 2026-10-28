@@ -63,6 +63,10 @@ export interface Employee {
 
 export interface Dossier {
   pack: string;
+  /** Etiqueta del "puesto/departamento" según el pack (museo = "departamento", casino = "puesto"…). */
+  roleLabel: string;
+  /** Etiqueta del eje vertical según el pack (oficina = "planta", banco = "nivel", hotel = "piso"…). */
+  floorLabel: string;
   employees: Employee[];
   rooms: Array<{ name: string; floor: number }>;
 }
@@ -202,7 +206,13 @@ function buildDossier(
       floor: floorMin + Math.floor(rng() * (floorMax - floorMin + 1)),
     }));
 
-  return { pack: pack.id, employees, rooms };
+  return {
+    pack: pack.id,
+    roleLabel: pack.roleLabel,
+    floorLabel: pack.floorLabel,
+    employees,
+    rooms,
+  };
 }
 
 // ----------------------------------------------------------------------------
@@ -212,7 +222,8 @@ function buildDossier(
 interface LookupAttr {
   key: string;
   display: (e: Employee) => string;
-  text: (name: string) => string;
+  /** El texto puede usar las etiquetas del pack (roleLabel/floorLabel) del dossier. */
+  text: (name: string, d: Dossier) => string;
 }
 
 const LOOKUP_ATTRS: LookupAttr[] = [
@@ -228,10 +239,14 @@ const LOOKUP_ATTRS: LookupAttr[] = [
   {
     key: "department",
     display: (e) => e.department,
-    text: (n) => `¿En qué departamento trabaja ${n}?`,
+    text: (n, d) => `¿En qué ${d.roleLabel} trabaja ${n}?`,
   },
   { key: "size", display: (e) => e.size, text: (n) => `¿Qué talla de uniforme usa ${n}?` },
-  { key: "floor", display: (e) => String(e.floor), text: (n) => `¿En qué planta está ${n}?` },
+  {
+    key: "floor",
+    display: (e) => String(e.floor),
+    text: (n, d) => `¿En qué ${d.floorLabel} está ${n}?`,
+  },
   {
     key: "seniority",
     display: (e) => String(e.seniority),
@@ -280,7 +295,7 @@ const COMPARE_ATTRS: CompareAttr[] = [
     key: "floor",
     rank: (e) => e.floor,
     higherWins: true,
-    text: (a, b) => `¿Quién está en una planta más alta, ${a} o ${b}?`,
+    text: (a, b) => `¿Quién está más arriba, ${a} o ${b}?`,
   },
   {
     key: "seniority",
@@ -327,7 +342,15 @@ const genLookup: Producer = (dossier, cfg, rng, used, id) => {
       const answer = ad.display(target);
       const distractors = distractorsFrom(pool, answer, need, rng);
       if (!distractors) continue;
-      return assemble(id, "lookup", ad.key, ad.text(target.name), answer, distractors, rng);
+      return assemble(
+        id,
+        "lookup",
+        ad.key,
+        ad.text(target.name, dossier),
+        answer,
+        distractors,
+        rng,
+      );
     }
   }
   return null;
