@@ -486,7 +486,10 @@ describe("ciclo completo del turno (noche → día → noche)", () => {
     expect(s.step).toBe("reckoning");
 
     const alive = s.players.filter((p) => p.status === "alive").map((p) => p.id);
-    for (const id of alive) s = recordVote(s, id, alive[0] as string);
+    // Votamos a un HONRADO (expulsar al buitre terminaría la partida, no habría ronda 2).
+    const loyalTarget = s.players.find((p) => p.role === "loyal" && p.status === "alive")
+      ?.id as string;
+    for (const id of alive) s = recordVote(s, id, loyalTarget);
     s = driveAll(s); // ajuste cerrado → noche siguiente
     expect(s.phase).toBe("night");
     expect(s.round).toBe(2);

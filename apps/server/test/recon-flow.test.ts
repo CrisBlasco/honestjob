@@ -338,9 +338,11 @@ describe("flujo del día (Capa 4 · PR6)", () => {
     }
     expect((await view(code, alive1[0] as string)).step).toBe("reckoning");
 
-    // Votar con todos los vivos a un mismo objetivo vivo → cierra el día y abre la noche 2.
-    const voterView = await view(code, alive1[0] as string);
-    const voteTarget = voterView.players.find((p) => p.status === "alive")?.id as string;
+    // Votar a un HONRADO vivo (expulsar al buitre terminaría la partida, no habría ronda 2).
+    const loyal = (
+      await Promise.all(alive1.map(async (c) => ({ c, v: await view(code, c) })))
+    ).find((x) => x.v.self.role === "loyal");
+    const voteTarget = loyal?.v.self.id as string;
     for (const c of alive1) {
       await post(
         `/room/${code}`,
@@ -352,6 +354,35 @@ describe("flujo del día (Capa 4 · PR6)", () => {
     expect(after.phase).toBe("night");
     expect(after.round).toBe(2);
     expect(after.step).toBe("recon");
+  });
+
+  it("expulsar al único buitre termina la partida con Expediente (ganan los honrados)", async () => {
+    const { code, cookies } = await reachDawn();
+    const alive = await aliveCookies(code, cookies);
+    for (const c of alive) {
+      await post(`/room/${code}`, { op: "action", action: { type: "acknowledgeDawn" } }, c);
+    }
+    // Identificar al buitre (por su propia vista) y votarlo entre todos.
+    const vulture = (
+      await Promise.all(alive.map(async (c) => ({ c, v: await view(code, c) })))
+    ).find((x) => x.v.self.role === "vulture");
+    const vultureId = vulture?.v.self.id as string;
+    for (const c of alive) {
+      await post(
+        `/room/${code}`,
+        { op: "action", action: { type: "castVote", targetPlayerId: vultureId } },
+        c,
+      );
+    }
+    const end = (await (
+      await post(`/room/${code}`, { op: "view" }, alive[0] as string)
+    ).json()) as {
+      phase: string;
+      dossier: { winner: string; payouts: unknown[] } | null;
+    };
+    expect(end.phase).toBe("finished");
+    expect(end.dossier?.winner).toBe("loyals");
+    expect(end.dossier?.payouts).toHaveLength(5); // todos en el reparto
   });
 
   it("un jugador caído no puede votar en el ajuste → 400", async () => {

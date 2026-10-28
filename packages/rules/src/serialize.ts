@@ -23,6 +23,7 @@ import {
   VULTURE_BASE_WIN_PROB,
   WINNING_SHARE,
 } from "./dials";
+import { computeDossier } from "./dossier";
 import { informantProbability, lootPerRound } from "./loot";
 import type { PlayerState, RoomState } from "./state";
 
@@ -161,6 +162,8 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     players,
     heist: buildHeistView(state),
     votes: buildVotes(state),
+    // El Expediente (reparto) se revela al terminar; se calcula a demanda del estado terminado.
+    dossier: state.phase === "finished" ? computeDossier(state) : null,
   };
 
   // Extras SOLO para buitres vivos (jamás un honrado).

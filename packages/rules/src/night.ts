@@ -20,6 +20,7 @@ import {
   VULTURE_BASE_WIN_PROB,
   WINNING_SHARE,
 } from "./dials";
+import { checkEndgame, finishGame } from "./dossier";
 import { informantProbability, lootPerRound, roundLoot } from "./loot";
 import { advance } from "./machine";
 import { type ReconConfig, generateRecon, gradeRecon, isVaultBlind } from "./recon";
@@ -449,8 +450,9 @@ export function advanceStep(state: RoomState, now: number, seed: number): RoomSt
       if (state.heist?.informantCaughtId) return openRecon(advance(state, now), seed);
       return { ...state, step: "reckoning" }; // mismo reloj de la ventana del día
     }
-    // reckoning → expulsa, registra en el tablón y abre la noche siguiente.
-    return openRecon(advance(recordDayOutcome(resolveReckoning(state, seed), now), now), seed);
+    // reckoning → expulsa, registra en el tablón y abre la noche siguiente (o termina la partida).
+    const resolved = recordDayOutcome(resolveReckoning(state, seed), now);
+    return checkEndgame(resolved) ? finishGame(resolved) : openRecon(advance(resolved, now), seed);
   }
   switch (state.step) {
     case "recon":
@@ -458,9 +460,11 @@ export function advanceStep(state: RoomState, now: number, seed: number): RoomSt
     case "vault":
       // Economía de la bóveda (calor ya actualizado) + tirada del confidente → conclave.
       return resolveInformant(resolveVault(state));
-    case "conclave":
-      // Delación / coartada / reclutamiento → registra en el tablón y abre el día (amanecer).
-      return openDay(advance(recordNightOutcome(resolveConclave(state), now), now));
+    case "conclave": {
+      // Delación / coartada / reclutamiento → registra en el tablón y abre el día (o termina la partida).
+      const resolved = recordNightOutcome(resolveConclave(state), now);
+      return checkEndgame(resolved) ? finishGame(resolved) : openDay(advance(resolved, now));
+    }
     default:
       return advance(state, now);
   }

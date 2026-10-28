@@ -108,6 +108,29 @@ export interface PublicRoomConfig {
   lookoutEnabled: boolean;
 }
 
+/** La parte de un jugador en el Expediente final (reparto del golpe). */
+export interface DossierPayout {
+  playerId: string;
+  nickname: string;
+  role: Role; // al final se revelan todos los bandos
+  status: PlayerStatus;
+  /** Alijo picoteado que se queda (ya cobrado, gane o pierda su bando). */
+  stash: number;
+  /** Su parte del botín común (base + mérito si ganan honrados; a partes iguales si ganan buitres). */
+  payout: number;
+  /** `stash + payout`. */
+  total: number;
+}
+
+/** El EXPEDIENTE: el "parte del golpe" al terminar — roles revelados y reparto (Reglas §11). */
+export interface DossierView {
+  winner: "loyals" | "vultures";
+  /** Botín común repartido (incluye el bono de golpe limpio si ganan los honrados). */
+  loot: number;
+  cleanHeistBonus: number;
+  payouts: DossierPayout[];
+}
+
 /** La respuesta de serializeFor(player): público + tu verdad (+ extras si eres buitre). */
 export interface RoomView {
   code: string;
@@ -127,6 +150,8 @@ export interface RoomView {
   votes: VoteView[];
   /** Presente SOLO si `self.role === "vulture"` y sigue vivo. */
   vulture?: VultureExtras;
+  /** El Expediente final; `null` hasta que la partida termina (`phase === "finished"`). */
+  dossier: DossierView | null;
 }
 
 // --- El TABLÓN (lectura siempre disponible salvo en lobby/roleAssignment) ---

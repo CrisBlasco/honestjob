@@ -44,6 +44,22 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Día · Capa 4 · PR8 — Fin de partida + Expediente (2026-10-29).** Cierra la Capa 4: la partida **termina** y
+  se reparte. `dossier.ts` nuevo:
+  (1) **Fin de partida (`checkEndgame`, Reglas §11):** ganan los **honrados** si no queda ningún buitre; los
+  **buitres** si sobrevive ≥1, si no quedan honrados, o al quedar **2 jugadores**. Se comprueba tras **cada
+  resolución** (noche y día) en `advanceStep`; al terminar → `finishGame` (`phase:"finished"`).
+  (2) **Expediente (`computeDossier`, Balance §6–§7):** los **alijos ya están cobrados**; el botín común lo
+  reparten los honrados ganadores con **base igual + mérito** (`mᵢ=β·R̃ᵢ+(1−β)·Ṽᵢ`, suavizado Laplace `k=3`;
+  `μ=β=0,5`) + **bono de golpe limpio** (`+proyectado×1,30`, con ronda extra si el reclutamiento era posible y
+  no se usó); si ganan los buitres, los supervivientes se reparten el botín a partes iguales. `self.recon`…
+  nada: el reparto va en `view.dossier` (`DossierView` nuevo), presente al terminar.
+  (3) El mérito se acumula durante la partida (`meritByPlayer`: recon en `resolveRecon`, voto en
+  `resolveReckoning`). Diales `μ/β/k/primaFuga` en `dials.ts`.
+  *Verificado:* typecheck + lint + tests (reglas 117, server 34, web 71; cobertura 90 %). *Afecta:*
+  `packages/contract/views.ts`, `packages/rules/src/{dossier,dials,night,serialize}.ts` (+ tests),
+  `apps/server/test/recon-flow.ts`, `apps/web/*.test` (mock de `RoomView`), `§4`.
+
 - **Día · Capa 4 · PR7 — El Tablón (`BoardView`) (2026-10-29).** El historial público de la partida.
   `board.ts` nuevo: al cerrar cada ventana, `advanceStep` registra el desenlace en `state.board`
   (acumulador): **timeline** de eventos redactados en español (caza del confidente, delación, delación
@@ -1119,8 +1135,9 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
     ajuste de cuentas (`castVote` secreto/cambiable → expulsión, empates) + orquestación unificada noche/día.
   - ~~**PR7 — El Tablón (`BoardView`)**~~ ✅ **hecho 2026-10-29** (ver §1 "Día · Capa 4 · PR7"): `timeline` de
     eventos + déficit y votos por ronda + `op:"board"`.
-  - **PR8 — Fin de partida + Expediente:** detección de fin (tras noche y día, §11) + reparto base+mérito +
-    bono de golpe limpio + tipo de vista del Expediente + `phase:"finished"`.
+  - ~~**PR8 — Fin de partida + Expediente**~~ ✅ **hecho 2026-10-29** (ver §1 "Día · Capa 4 · PR8"): fin (§11)
+    + reparto base+mérito + bono de golpe limpio + `DossierView` + `phase:"finished"`.
+  - *Pendiente de la capa:* volcado del Expediente a **D1** (resto de la Capa 5) — ver abajo.
 - **Capa 5 — Persistencia D1 + auth:** **auth adelantado ✅ (2026-10-28, ver §1 "Auth magic link + capa D1"):**
   D1 + `User`/`RoomIndex`/tokens/sesiones, magic link con verificación antes de entrar, y el DO ya usa el
   `userId` verificado (se eliminó el de confianza del cuerpo). *Falta de esta capa:* volcado del **Expediente**

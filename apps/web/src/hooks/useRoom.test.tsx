@@ -45,6 +45,7 @@ function roomWith(players: PublicPlayer[]): RoomView {
     players,
     heist: null,
     votes: [],
+    dossier: null,
   };
 }
 
