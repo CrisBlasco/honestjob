@@ -7,7 +7,11 @@ import {
   openRecon,
   recordCut,
   recordRecon,
+  recordRecruitmentOffer,
+  recordRecruitmentResponse,
+  recordTipOff,
   recordWatchTarget,
+  resolveConclave,
   resolveInformant,
   resolveRecon,
   resolveVault,
@@ -168,9 +172,166 @@ describe("recordCut / resolveVault — la bóveda económica", () => {
     let s = drive(submitAll(nightRoom(5))); // → vault
     expect(s.step).toBe("vault");
     for (const v of aliveVultures(s)) s = recordCut(s, v.id, 500);
-    s = drive(s); // vault completo → resolveVault → conclave → día
+    s = drive(s); // vault completo → conclave (espera la delación)
+    expect(s.step).toBe("conclave");
+    const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
+    for (const v of aliveVultures(s)) s = recordTipOff(s, v.id, loyal);
+    s = drive(s); // conclave completo → resolveConclave → día
     expect(s.phase).toBe("day");
     expect(s.step).toBe("amanecer");
+  });
+});
+
+describe("resolveConclave — delación, coartada y reclutamiento", () => {
+  /** Lleva una sala hasta el paso `conclave` (recon + bóveda ya resueltos). */
+  function atConclave(n = 5): RoomState {
+    let s = drive(submitAll(nightRoom(n)));
+    for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
+    return drive(s); // → conclave
+  }
+
+  it("la delación por mayoría detiene al honrado elegido", () => {
+    let s = atConclave();
+    s = { ...s, heist: { ...(s.heist as NonNullable<typeof s.heist>), alibiHolderId: null } }; // sin coartada
+    const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
+    for (const v of aliveVultures(s)) s = recordTipOff(s, v.id, loyal);
+    const resolved = resolveConclave(s);
+    expect(resolved.heist?.tipOffDetainedId).toBe(loyal);
+    expect(resolved.players.find((p) => p.id === loyal)?.status).toBe("detained");
+  });
+
+  it("la coartada bloquea la delación (no cae nadie, se avisa al objetivo)", () => {
+    let s = atConclave();
+    const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
+    // Fuerza que el objetivo tenga la coartada esta noche.
+    s = { ...s, heist: { ...(s.heist as NonNullable<typeof s.heist>), alibiHolderId: loyal } };
+    for (const v of aliveVultures(s)) s = recordTipOff(s, v.id, loyal);
+    const resolved = resolveConclave(s);
+    expect(resolved.heist?.tipOffDetainedId).toBeNull();
+    expect(resolved.heist?.tipOffFailedTargetId).toBe(loyal);
+    expect(resolved.players.find((p) => p.id === loyal)?.status).toBe("alive");
+  });
+
+  it("solo se puede delatar a un honrado vivo (no a un buitre)", () => {
+    const s = atConclave();
+    const vulture = aliveVultures(s)[0]?.id as string;
+    expect(() => recordTipOff(s, vulture, vulture)).toThrow();
+  });
+
+  /** Sala en `conclave` con 1 buitre vivo pero `vulturesCount=2` (como si uno hubiera caído). */
+  function recruitRoom(): RoomState {
+    const mk = (id: string, role: "vulture" | "loyal"): PlayerState => ({
+      id,
+      userId: id,
+      nickname: id,
+      role,
+      isLookout: false,
+      status: "alive",
+      stashTotal: 0,
+      heatTotal: 0,
+    });
+    return {
+      code: "X",
+      hostUserId: "h",
+      phase: "night",
+      step: "conclave",
+      round: 3,
+      deadline: 1,
+      loot: 0,
+      seed: 5,
+      recruitmentSpent: false,
+      config: {
+        vulturesCount: 2,
+        lookoutEnabled: false,
+        crewsEnabled: false,
+        phaseDurationMinutes: 60,
+      },
+      players: [mk("V", "vulture"), mk("L1", "loyal"), mk("L2", "loyal")],
+      heist: {
+        seed: 5,
+        dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
+        questionsByPlayer: {},
+        reconAnswers: {},
+        reconSubmitted: [],
+        watchTargetByLookout: {},
+        reconTeamScore: 0.5,
+        vaultBlind: false,
+        reconMeritByPlayer: {},
+        alibiEligibleIds: [],
+        cutByVulture: {},
+        skimmedTotal: 0,
+        informantCaughtId: null,
+        informantWarnedIds: [],
+        tipOffByVulture: {},
+        recruitment: null,
+        alibiHolderId: null,
+        tipOffDetainedId: null,
+        tipOffFailedTargetId: null,
+        recruitedId: null,
+      },
+    };
+  }
+
+  it("con 1 buitre vivo (de ≥2 iniciales) el reclutamiento está disponible y es de un solo uso", () => {
+    const s = recruitRoom();
+    const offered = recordRecruitmentOffer(s, "V", "L1");
+    expect(offered.recruitmentSpent).toBe(true); // gastado al ofrecer
+    expect(offered.heist?.recruitment).toEqual({ targetId: "L1", response: "pending" });
+  });
+
+  it("si el honrado ACEPTA, pasa a buitre y no cae nadie", () => {
+    let s = recordRecruitmentOffer(recruitRoom(), "V", "L1");
+    s = recordRecruitmentResponse(s, "L1", true);
+    const resolved = resolveConclave(s);
+    expect(resolved.heist?.recruitedId).toBe("L1");
+    expect(resolved.players.find((p) => p.id === "L1")?.role).toBe("vulture");
+    expect(resolved.players.find((p) => p.id === "L1")?.status).toBe("alive");
+    expect(resolved.heist?.tipOffDetainedId).toBeNull();
+  });
+
+  it("si RECHAZA, es delatado (detenido)", () => {
+    let s = recordRecruitmentOffer(recruitRoom(), "V", "L1");
+    s = recordRecruitmentResponse(s, "L1", false);
+    const resolved = resolveConclave(s);
+    expect(resolved.heist?.tipOffDetainedId).toBe("L1");
+    expect(resolved.players.find((p) => p.id === "L1")?.status).toBe("detained");
+  });
+
+  it("un honrado no puede delatar (solo buitres)", () => {
+    const s = recruitRoom();
+    expect(() => recordTipOff(s, "L1", "L2")).toThrow();
+  });
+
+  it("el reclutamiento NO está disponible con 2 buitres vivos", () => {
+    let s = drive(submitAll(nightRoom(9))); // 9 jugadores → 2 buitres
+    for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
+    s = drive(s); // → conclave, 2 buitres vivos
+    const vulture = aliveVultures(s)[0]?.id as string;
+    const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
+    expect(() => recordRecruitmentOffer(s, vulture, loyal)).toThrow();
+  });
+
+  it("responder un reclutamiento inexistente lanza", () => {
+    expect(() => recordRecruitmentResponse(recruitRoom(), "L1", true)).toThrow();
+  });
+
+  it("el honrado ofrecido ve la oferta; el portador de la coartada la ve en su vista", () => {
+    const offered = recordRecruitmentOffer(recruitRoom(), "V", "L1");
+    expect(serializeFor(offered, "L1").self.recruitmentOffer).toBe(true);
+    const withAlibi = {
+      ...offered,
+      heist: { ...(offered.heist as NonNullable<typeof offered.heist>), alibiHolderId: "L2" },
+    };
+    expect(serializeFor(withAlibi, "L2").self.hasAlibiTonight).toBe(true);
+  });
+
+  it("tras una delación bloqueada por coartada, el objetivo ve el aviso (tipOffSurvived)", () => {
+    let s = atConclave();
+    const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
+    s = { ...s, heist: { ...(s.heist as NonNullable<typeof s.heist>), alibiHolderId: loyal } };
+    for (const v of aliveVultures(s)) s = recordTipOff(s, v.id, loyal);
+    const resolved = resolveConclave(s);
+    expect(serializeFor(resolved, loyal).self.tipOffSurvived).toBe(true);
   });
 });
 
@@ -218,6 +379,7 @@ describe("resolveInformant — la tirada del confidente", () => {
         phaseDurationMinutes: 60,
       },
       players,
+      recruitmentSpent: false,
       heist: {
         seed,
         dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
@@ -233,6 +395,12 @@ describe("resolveInformant — la tirada del confidente", () => {
         skimmedTotal: 0,
         informantCaughtId: null,
         informantWarnedIds: [],
+        tipOffByVulture: {},
+        recruitment: null,
+        alibiHolderId: null,
+        tipOffDetainedId: null,
+        tipOffFailedTargetId: null,
+        recruitedId: null,
       },
     };
   }

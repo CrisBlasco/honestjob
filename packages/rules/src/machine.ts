@@ -28,6 +28,7 @@ export function createRoom(args: {
     config: args.config,
     players: [],
     heist: null,
+    recruitmentSpent: false,
   };
 }
 

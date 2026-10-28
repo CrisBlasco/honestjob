@@ -31,12 +31,15 @@ async function authenticate(nickname: string): Promise<string> {
 interface ReconView {
   phase: string;
   step: string | null;
+  players: Array<{ id: string; status: string }>;
   self: {
+    id: string;
     role: "loyal" | "vulture";
     informantProbability: number;
     recon?: { questions: Array<{ id: string; options: string[] }>; submitted: boolean };
     vault?: { cutMax: number; cut: number | null };
   };
+  vulture?: { allyIds: string[]; canRecruit: boolean };
 }
 
 /** Crea una sala con `n` jugadores autenticados y la arranca. Devuelve code + cookies. */
@@ -182,7 +185,7 @@ describe("flujo de la bóveda (Capa 3 · PR2)", () => {
     expect(res.status).toBe(400);
   });
 
-  it("cuando los buitres fijan su tajada, la noche se resuelve y pasa al día", async () => {
+  it("cuando los buitres fijan su tajada, la noche avanza al paso `conclave`", async () => {
     const { code, cookies } = await reachVault();
     for (const cookie of cookies) {
       const v = await view(code, cookie);
@@ -194,6 +197,75 @@ describe("flujo de la bóveda (Capa 3 · PR2)", () => {
         );
       }
     }
-    expect((await view(code, cookies[0] as string)).phase).toBe("day");
+    const after = await view(code, cookies[0] as string);
+    expect(after.phase).toBe("night");
+    expect(after.step).toBe("conclave"); // espera la delación de los buitres
+  });
+});
+
+describe("flujo del conclave (Capa 3 · PR4)", () => {
+  async function reachVault(): Promise<{ code: string; cookies: string[] }> {
+    const { code, cookies } = await startedRoom(5);
+    for (const cookie of cookies) {
+      const v = await view(code, cookie);
+      const answers = (v.self.recon?.questions ?? []).map((q) => ({
+        questionId: q.id,
+        optionIndex: 0,
+      }));
+      await post(
+        `/room/${code}`,
+        { op: "action", action: { type: "submitRecon", answers } },
+        cookie,
+      );
+    }
+    return { code, cookies };
+  }
+
+  /** Bóveda: cada buitre fija tajada 0. Devuelve las cookies de los buitres. */
+  async function passVault(code: string, cookies: string[]): Promise<string[]> {
+    const vultureCookies: string[] = [];
+    for (const cookie of cookies) {
+      const v = await view(code, cookie);
+      if (v.self.role === "vulture") {
+        vultureCookies.push(cookie);
+        await post(
+          `/room/${code}`,
+          { op: "action", action: { type: "setCut", amount: 0 } },
+          cookie,
+        );
+      }
+    }
+    return vultureCookies;
+  }
+
+  it("tras la bóveda, los buitres delatan a un honrado y la noche pasa al día", async () => {
+    const { code, cookies } = await reachVault();
+    const vultureCookies = await passVault(code, cookies);
+    const vv = await view(code, vultureCookies[0] as string);
+    const notLoyal = new Set([vv.self.id, ...(vv.vulture?.allyIds ?? [])]);
+    const target = vv.players.find((p) => !notLoyal.has(p.id) && p.status === "alive")
+      ?.id as string;
+    for (const cookie of vultureCookies) {
+      await post(
+        `/room/${code}`,
+        { op: "action", action: { type: "proposeTipOff", targetPlayerId: target } },
+        cookie,
+      );
+    }
+    expect((await view(code, vultureCookies[0] as string)).phase).toBe("day");
+  });
+
+  it("un honrado no puede delatar (proposeTipOff) → 400", async () => {
+    const { code, cookies } = await reachVault();
+    await passVault(code, cookies);
+    const loyal = (
+      await Promise.all(cookies.map(async (c) => ({ c, v: await view(code, c) })))
+    ).find((x) => x.v.self.role === "loyal");
+    const res = await post(
+      `/room/${code}`,
+      { op: "action", action: { type: "proposeTipOff", targetPlayerId: loyal?.v.self.id } },
+      loyal?.c as string,
+    );
+    expect(res.status).toBe(400);
   });
 });

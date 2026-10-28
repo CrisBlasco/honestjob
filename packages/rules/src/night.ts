@@ -66,6 +66,12 @@ export function openRecon(state: RoomState, seed: number): RoomState {
     skimmedTotal: null,
     informantCaughtId: null,
     informantWarnedIds: [],
+    tipOffByVulture: {},
+    recruitment: null,
+    alibiHolderId: null,
+    tipOffDetainedId: null,
+    tipOffFailedTargetId: null,
+    recruitedId: null,
   };
   return { ...state, step: "recon", heist };
 }
@@ -162,10 +168,23 @@ export function resolveRecon(state: RoomState): RoomState {
     alivePlayers(state).length,
     SKIM_VISIBILITY_MULTIPLIER,
   );
+  // Sorteo de la coartada entre los elegibles (quien acertó su especial), para esta noche (Reglas §9).
+  const rng = createRng((heist.seed ^ 0x1234_5678) >>> 0);
+  const alibiHolderId =
+    alibiEligibleIds.length > 0
+      ? (alibiEligibleIds[Math.floor(rng() * alibiEligibleIds.length)] as string)
+      : null;
   return {
     ...state,
     step: "vault",
-    heist: { ...heist, reconTeamScore, vaultBlind, reconMeritByPlayer, alibiEligibleIds },
+    heist: {
+      ...heist,
+      reconTeamScore,
+      vaultBlind,
+      reconMeritByPlayer,
+      alibiEligibleIds,
+      alibiHolderId,
+    },
   };
 }
 
@@ -244,6 +263,144 @@ export function resolveInformant(state: RoomState): RoomState {
   return { ...state, players, heist: { ...heist, informantCaughtId, informantWarnedIds } };
 }
 
+function requireConclave(state: RoomState): HeistState {
+  if (state.phase !== "night" || state.step !== "conclave" || !state.heist) {
+    throw new Error("no es el momento del conclave");
+  }
+  return state.heist;
+}
+
+/** El reclutamiento está disponible si la partida empezó con ≥2 buitres, queda 1 vivo y no se ha gastado. */
+export function recruitmentAvailable(state: RoomState): boolean {
+  return (
+    state.config.vulturesCount >= 2 && aliveVultures(state).length === 1 && !state.recruitmentSpent
+  );
+}
+
+/** Un buitre vivo propone a qué honrado vivo delatar (se resuelve por mayoría). */
+export function recordTipOff(state: RoomState, vultureId: string, targetId: string): RoomState {
+  const heist = requireConclave(state);
+  const vulture = state.players.find((p) => p.id === vultureId);
+  if (!vulture || vulture.status !== "alive" || vulture.role !== "vulture") {
+    throw new Error("solo un buitre vivo puede delatar");
+  }
+  const target = state.players.find((p) => p.id === targetId);
+  if (!target || target.status !== "alive" || target.role !== "loyal") {
+    throw new Error("solo se puede delatar a un honrado vivo");
+  }
+  return {
+    ...state,
+    heist: { ...heist, tipOffByVulture: { ...heist.tipOffByVulture, [vultureId]: targetId } },
+  };
+}
+
+/** El único buitre vivo ofrece a un honrado unirse (reclutamiento; de un solo uso, gastado al ofrecer). */
+export function recordRecruitmentOffer(
+  state: RoomState,
+  vultureId: string,
+  targetId: string,
+): RoomState {
+  const heist = requireConclave(state);
+  if (!recruitmentAvailable(state)) throw new Error("el reclutamiento no está disponible");
+  const vulture = state.players.find((p) => p.id === vultureId);
+  if (!vulture || vulture.status !== "alive" || vulture.role !== "vulture") {
+    throw new Error("solo el buitre vivo puede reclutar");
+  }
+  const target = state.players.find((p) => p.id === targetId);
+  if (!target || target.status !== "alive" || target.role !== "loyal") {
+    throw new Error("solo se puede reclutar a un honrado vivo");
+  }
+  return {
+    ...state,
+    recruitmentSpent: true,
+    heist: { ...heist, recruitment: { targetId, response: "pending" } },
+  };
+}
+
+/** El honrado ofrecido acepta o rechaza el reclutamiento. */
+export function recordRecruitmentResponse(
+  state: RoomState,
+  targetId: string,
+  accept: boolean,
+): RoomState {
+  const heist = requireConclave(state);
+  if (
+    !heist.recruitment ||
+    heist.recruitment.targetId !== targetId ||
+    heist.recruitment.response !== "pending"
+  ) {
+    throw new Error("no tienes una oferta de reclutamiento pendiente");
+  }
+  return {
+    ...state,
+    heist: {
+      ...heist,
+      recruitment: { ...heist.recruitment, response: accept ? "accepted" : "rejected" },
+    },
+  };
+}
+
+/** Objetivo de delación por mayoría entre los buitres (desempate estable por id); `null` si no hay votos. */
+function majorityTipOff(tipOffByVulture: Record<string, string>): string | null {
+  const counts = new Map<string, number>();
+  for (const target of Object.values(tipOffByVulture)) {
+    counts.set(target, (counts.get(target) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  let bestCount = 0;
+  for (const [target, count] of [...counts.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    if (count > bestCount) {
+      best = target;
+      bestCount = count;
+    }
+  }
+  return best;
+}
+
+/**
+ * Resuelve el conclave (Reglas §6.2–6.3): sortea la coartada entre los elegibles; si hubo reclutamiento
+ * aceptado, el honrado pasa a buitre y no cae nadie; si no, se delata al objetivo (mayoría, o el rechazado
+ * del reclutamiento), salvo que tenga coartada (la delación falla y se le avisa). PURA (RNG de `heist.seed`).
+ */
+export function resolveConclave(state: RoomState): RoomState {
+  const heist = state.heist;
+  if (!heist) return state;
+  const alibiHolderId = heist.alibiHolderId; // ya sorteado en resolveRecon
+
+  let recruitedId: string | null = null;
+  let tipOffDetainedId: string | null = null;
+  let tipOffFailedTargetId: string | null = null;
+  let delationTarget: string | null = null;
+
+  if (heist.recruitment?.response === "accepted") {
+    recruitedId = heist.recruitment.targetId; // se une a la banda; nadie cae
+  } else if (heist.recruitment) {
+    delationTarget = heist.recruitment.targetId; // rechazo / sin respuesta → se le delata
+  } else {
+    delationTarget = majorityTipOff(heist.tipOffByVulture);
+  }
+
+  if (delationTarget) {
+    if (delationTarget === alibiHolderId) {
+      tipOffFailedTargetId = delationTarget; // la coartada bloquea → nadie cae, se le avisa
+    } else {
+      tipOffDetainedId = delationTarget;
+    }
+  }
+
+  const players = state.players.map((p) => {
+    if (p.id === recruitedId) return { ...p, role: "vulture" as const };
+    if (p.id === tipOffDetainedId) return { ...p, status: "detained" as const };
+    return p;
+  });
+
+  return {
+    ...state,
+    players,
+    heist: { ...heist, alibiHolderId, recruitedId, tipOffDetainedId, tipOffFailedTargetId },
+  };
+}
+
 /** `true` cuando el paso ACTUAL de la noche tiene a todos sus participantes listos (o no requiere ninguno). */
 export function stepComplete(state: RoomState): boolean {
   if (state.phase !== "night" || !state.heist) return false;
@@ -256,7 +413,9 @@ export function stepComplete(state: RoomState): boolean {
     case "vault":
       return aliveVultures(state).every((p) => heist.cutByVulture[p.id] != null);
     case "conclave":
-      return true; // PR2: el conclave aún no pide acciones (lo completa PR4)
+      // Si hay oferta de reclutamiento, se espera la respuesta; si no, que todos los buitres propongan.
+      if (heist.recruitment) return heist.recruitment.response !== "pending";
+      return aliveVultures(state).every((v) => heist.tipOffByVulture[v.id] != null);
     default:
       return false;
   }
@@ -273,8 +432,10 @@ export function advanceNightStep(state: RoomState, now: number): RoomState {
     case "vault":
       // Economía de la bóveda (calor ya actualizado) + tirada del confidente → conclave.
       return resolveInformant(resolveVault(state));
+    case "conclave":
+      // Delación / coartada / reclutamiento → cierra la noche y abre el día (nueva ventana).
+      return advance(resolveConclave(state), now);
     default:
-      // conclave (o cualquier otro): cierra la noche y abre el día (nueva ventana).
       return advance(state, now);
   }
 }

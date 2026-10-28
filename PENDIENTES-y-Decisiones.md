@@ -44,6 +44,25 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Noche · Capa 3 · PR4 — El Conclave (delación + coartada + reclutamiento) (2026-10-28).** Cuarto PR de la
+  Noche: el paso `conclave` deja de ser pass-through. `resolveConclave` (puro) cierra la noche → día tras las
+  acciones de los buitres (Reglas §6.2–6.3, §9):
+  (1) **Delación (`proposeTipOff`):** los buitres vivos eligen un honrado vivo; se resuelve por **mayoría**
+  (desempate estable por id). El objetivo pasa a **`detained`**.
+  (2) **Coartada:** se **sortea** en `resolveRecon` entre los elegibles (quien acertó su especial; buitres
+  incluidos; `null` si nadie); protege SOLO de delación. Si el delatado la tiene, la **delación falla, no cae
+  nadie** y el objetivo recibe aviso privado `self.tipOffSurvived` 🔒. El portador ve `self.hasAlibiTonight`.
+  (3) **Reclutamiento (`offerRecruitment`/`respondRecruitment`):** disponible solo si empezó con **≥2 buitres**,
+  queda **1 vivo** y no se ha gastado (`recruitmentSpent`, de un solo uso; `vulture.canRecruit` y
+  `self.recruitmentOffer` nuevos). Acepta → el honrado pasa a **buitre** y no cae nadie; rechaza/no responde →
+  se le delata (salvo coartada).
+  (4) **Orquestación:** `stepComplete(conclave)` espera a que todos los buitres propongan (o a la respuesta del
+  reclutamiento); `advanceNightStep` resuelve `conclave→día`. **Pendiente Capa 4:** el *amanecer* (revelar las
+  caídas) y el ajuste de cuentas.
+  *Verificado:* typecheck + lint + tests (reglas 95, server 30; cobertura 90 %). *Afecta:*
+  `packages/contract/views.ts`, `packages/rules/src/{night,serialize,state,machine}.ts` (+ tests),
+  `apps/server/src/index.ts` (+ `test/recon-flow`), `§4` Capa 3.
+
 - **Noche · Capa 3 · PR3 — El Confidente (la tirada por codicia) (2026-10-28).** Tercer PR de la Noche.
   `resolveInformant` (puro, se compone con `resolveVault` en el paso `vault`→`conclave`, con el **calor ya
   actualizado**, Mecanica §2.2–2.3):
@@ -1065,7 +1084,8 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
     `stash`, `heat`, `informantProbability` + orquestación por pasos (`recon→vault→conclave`).
   - ~~**PR3 — Confidente**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR3"): `resolveInformant` —
     tirada `c(s)` por buitre, máx. 1 cazado/ronda, confiscación, aviso privado; compuesto con `resolveVault`.
-  - **PR4 — Conclave:** delación + coartada (usa los elegibles del recon) + reclutamiento.
+  - ~~**PR4 — Conclave**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR4"): delación (mayoría) +
+    coartada (sorteo en recon, bloquea delación) + reclutamiento (1 buitre, de un solo uso).
   - **PR5 — Vigía:** observación nocturna + informe del amanecer (se entrega ya en Capa 4).
 - **Capa 4 — Día (mecánicas + `resolveDay`) + fin de partida:** `amanecer` (incl. informe del vigía 🔒) +
   `reckoning` (voto **cambiable hasta cerrar** → veredicto); comprobación de **fin** tras `resolveNight` y

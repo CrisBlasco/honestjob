@@ -25,6 +25,7 @@ const state: RoomState = {
   loot: 500,
   seed: 777,
   heist: null,
+  recruitmentSpent: false,
   config: { vulturesCount: 2, lookoutEnabled: true, crewsEnabled: false, phaseDurationMinutes: 60 },
   players: [
     player({ id: "p1", role: "vulture", heatTotal: 30, stashTotal: 80 }),
@@ -137,6 +138,12 @@ describe("serializeFor — bóveda (vault): dial, confidente y déficit", () => 
         skimmedTotal: 1200,
         informantCaughtId: null,
         informantWarnedIds: [],
+        tipOffByVulture: {},
+        recruitment: null,
+        alibiHolderId: null,
+        tipOffDetainedId: null,
+        tipOffFailedTargetId: null,
+        recruitedId: null,
       },
     };
   }

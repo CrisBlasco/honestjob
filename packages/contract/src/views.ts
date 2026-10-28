@@ -53,7 +53,11 @@ export interface SelfView {
   informantProbability: number; // tu probabilidad de ser cazado esta noche
   /** 🔒 "El confidente estuvo a punto de cantar tu nombre…": saltaste la tirada pero te salvaste. */
   informantWarned?: boolean;
-  hasAlibiTonight?: boolean; // presente solo cuando aplica
+  hasAlibiTonight?: boolean; // presente solo cuando aplica (tienes la coartada esta noche)
+  /** 🔒 Alguien intentó delatarte esta noche pero tu coartada lo bloqueó (no sabes quién). */
+  tipOffSurvived?: boolean;
+  /** 🔒 Te han ofrecido unirte a la banda (reclutamiento); responde con `respondRecruitment`. */
+  recruitmentOffer?: boolean;
   /** A quién estás vigilando esta noche (Vigía); `null` si aún no has elegido. */
   watchingPlayerId?: string | null;
   /** El informe del Vigía en el amanecer; `null` si no aplica / aún no hay. */
