@@ -44,6 +44,23 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Recon — contenido: Yate/Tren/Gala al contrato + 10 packs nuevos → 20 packs en código (2026-10-28).**
+  Cierre de la "tarea viva" del encargo anterior (`Contenido-Recon-Packs.md §7`). El subagente `contenido`
+  autoró el contenido; las ediciones las aplicó el hilo principal (al subagente se le denegaba `Edit`).
+  (a) **Reescritos al contrato §7** los 3 packs que el motor universal no soportaba, pasando su eje categórico
+  a **numérico** y **manteniendo el coche** (se descartan por ahora estrellas/armador y atributos propios, que
+  vuelven con el *PR de contenido temático*): **4 Yate** (`cubierta` [0,5]), **9 Tren** (`vagón` [1,8]),
+  **16 Gala** (`zona` [1,6]).
+  (b) **Autorados 10 packs nuevos** directamente al contrato §7: **7** subastas, **11** estudio, **12** mansion,
+  **13** estadio, **14** terminal, **15** moneda, **17** crucero, **18** bodega, **19** startup, **20** catedral.
+  Con ello `RECON_PACKS` pasa de 7 a **20 packs** (faltan solo 21, 22). Entregable doble por pack: capa temática
+  en `§5` del doc (con `objetivoDelGolpe` en voz de El Perista) + objeto `ReconPack` en `content/packs.ts`.
+  *Verificado:* `packs.test.ts` valida que los 20 generan tandas válidas; suite de reglas 79/79, typecheck y
+  lint limpios en `main`. *(El `packs.ts` con los 20 packs se integró, junto con el PR2, en el commit #15; esta
+  entrada documenta su autoría de contenido. Los 2 fallos de `night.test.ts` que hubo en el árbol a medias
+  quedaron resueltos al cerrar el PR2 —`resolveNight`→`resolveVault`, `reconComplete`→`stepComplete`.)*
+  *Afecta:* `packages/rules/src/content/packs.ts`, `ideation/Contenido-Recon-Packs.md` (§2, §5, §6, estado).
+
 - **Noche · Capa 3 · PR2 — La Bóveda (economía: tajada, déficit, alijo, calor) (2026-10-28).** Segundo PR de
   la Noche. El paso `vault` deja de ser pass-through:
   (1) **Tajada (`setCut`):** cada buitre vivo fija su tajada en `[0, cutMax]` (`cutMax = c = 10000`); el paso

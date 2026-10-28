@@ -7,8 +7,8 @@
 > **Para:** subagente `contenido` (autoría/ampliación de pools y copys) y `motor-reglas`/`backend` (que
 > los consumen). Terminología y mecánica: `../CLAUDE.md`, `Recon-El-Plano-Generacion.md`.
 >
-> **Estado:** catálogo de **22 contextos** + plantillas + **pack #1 completo** (2026-10-27). El resto de
-> packs: autoría incremental siguiendo el pack #1. Fecha: 2026-10-27.
+> **Estado:** catálogo de **22 contextos** + plantillas + **20 packs en código** compatibles con el motor
+> (contrato §7): 1–20. Faltan 21, 22. Fecha: 2026-10-28.
 
 ---
 
@@ -32,8 +32,9 @@ operadores** (`Recon-El-Plano-Generacion.md §3–4`). Para no autorar 22× los 
 
 ## 2. Catálogo de contextos del golpe (22)
 
-> ✅ = pack #1, con pools completos en §4. El resto hereda los pools universales y solo necesita su capa
-> temática (roles + etiqueta de planta + pool propio), que aquí queda esbozada.
+> ✅ = pack #1, con pools completos en §4. Los packs **1–20** están ya en código (`content/packs.ts`,
+> compatibles con el contrato §7); faltan **21, 22**. El resto hereda los pools universales y solo necesita su
+> capa temática (roles + etiqueta de planta + pool propio), que aquí queda esbozada.
 
 | # | Escenario | Objetivo del golpe | Roles (cast) | Eje "planta" | Pool temático propio |
 |---|---|---|---|---|---|
@@ -195,7 +196,9 @@ preguntarse por ella).
 - **Preguntas temáticas:** *¿Qué mesa lleva Carmen?* · *¿Quién tiene la combinación de la jaula?* (único) · *¿A qué hora cierra su turno Diego?*
 
 ### 5.3 Pack 16 — Gala de premios "Noche de los Astros"
+> **Compatible con el motor (contrato §7):** en código (`id: "gala"`) se usa `floorLabel: "zona"` con eje **numérico** `[1, 6]`, se **mantiene el coche** (staff con coche en tierra) y se **prescinde** de las estrellas (entidad secundaria) y de `zonaAsignada`. El sabor pleno (estrellas, joya prestada, estilista↔estrella) vuelve con el *PR de contenido temático*. Lo de abajo es la capa temática de referencia.
 - **`objetivoDelGolpe`:** las **joyas prestadas** de la alfombra roja (del camerino de una estrella). *(alt.: la caja de la recaudación benéfica.)*
+- **En voz de El Perista:** *"La Noche de los Astros. Alfombra roja, flashes… y en los camerinos, joyas prestadas que nadie va a echar de menos hasta mañana."* · *"Toda la ciudad mira a las estrellas; nosotros miramos lo que llevan puesto."* · *"Una gala de gala. Entramos de etiqueta y salimos con el premio gordo."*
 - **Entidad secundaria — `estrellas`** (invitadas): no responden, pero son objetivo de relacionales → muestra que el modelo admite una 2ª entidad.
 - **`roles`** (staff = entidad principal): **Directora de gala (única)**, Estilistas, **Jefe de Seguridad (único)**, Prensa/acreditaciones, Catering, Protocolo/azafatas, Técnicos de backstage.
 - **Etiqueta `planta`:** "zona" (Backstage, Photocall, Salón de gala, Camerinos, Control, Acceso VIP, Sala de prensa).
@@ -217,6 +220,7 @@ preguntarse por ella).
 - **En voz de El Perista** (objetivo, rotar): *"El Arístides. Bajo tierra, lingotes que aún no saben que tienen dueño nuevo."* · *"Tres pisos bajo la calle, una cámara acorazada y nosotros con prisa."* · *"El banco más serio de la ciudad. Esta noche le bajamos los humos… y el oro."*
 
 ### 5.5 Pack 4 — Yate "Serena IV"
+> **Compatible con el motor (contrato §7):** en código (`id: "yate"`) las cubiertas se **numeran** (`floorLabel: "cubierta"`, `floorRange: [0, 5]`: sentina 0 … cubierta de sol 5) y se **mantiene el coche** (la tripulación lo tiene en tierra). Se **descartan** por ahora el `armador` (entidad secundaria), el `turnoGuardia` y el `camarote` como atributos propios; vuelven con el *PR de contenido temático*. Lo de abajo es la capa temática de referencia.
 - **`objetivoDelGolpe`:** la caja fuerte del camarote principal (cubierta puente). *(alt.: un cuadro del salón.)*
 - **`roles`:** **Capitán (único)**, Oficiales, Marineros, **Jefe de escolta (único)**, Chef, Azafatas/servicio, Maquinista.
 - **Entidad secundaria opcional — `armador`** (el magnate dueño): objetivo de relacionales ("¿en qué cubierta está el camarote del armador?").
@@ -251,6 +255,7 @@ preguntarse por ella).
 - **En voz de El Perista:** *"El Lumière. Arriba del todo, la Suite Imperial, y una caja que ha visto cosas."* · *"Diez pisos de lujo y una llave maestra. El Lumière no sabe lo que le espera."* · *"Botones, champán y secretos. En la Suite Imperial hay uno que nos llevamos."*
 
 ### 5.8 Pack 9 — Tren de lujo "Expreso del Norte"
+> **Compatible con el motor (contrato §7):** en código (`id: "tren"`) los vagones se **numeran** (`floorLabel: "vagón"`, `floorRange: [1, 8]`) y se **mantiene el coche**. Se **descartan** por ahora `vagonACargo` y `compartimento` como atributos propios; vuelven con el *PR de contenido temático*. Lo de abajo es la capa temática de referencia.
 - **`objetivoDelGolpe`:** el envío del **furgón blindado** (valores en tránsito). *(alt.: las joyas de un pasajero en su compartimento.)*
 - **`roles`:** **Jefe de tren / revisor (único)**, Maquinista, Camareros de servicio, **Jefe de Seguridad (único)**, Chef, Mozos, Encargado del furgón.
 - **Etiqueta `planta`:** "vagón" (Locomotora, Restaurante, Coche-cama A/B, Salón, Furgón Blindado…).
@@ -272,26 +277,108 @@ preguntarse por ella).
 - **Preguntas temáticas:** *¿En qué proyecto trabaja Elena?* · *¿Quién tiene acceso a la cámara fría?* (único) · *¿Quién trabaja en el BSL-3?*
 - **En voz de El Perista:** *"NovaGen. En la cámara fría, bajo tierra, una muestra que vale más que el edificio entero."* · *"Batas blancas, puertas blindadas y una fórmula que alguien pagaría una fortuna."* · *"El laboratorio más vigilado de la ciudad guarda algo pequeño y carísimo. Vamos a por 'Quimera'."*
 
+### 5.10 Pack 7 — Casa de subastas "Hensley & Roe"
+> Autorado directamente al contrato §7 (`id: "subastas"`). Eje numérico, coche heredado, sin atributos temáticos.
+- **`objetivoDelGolpe`:** el **lote estrella** del depósito (Lote 88). *(alt.: una pieza catalogada de la sala.)*
+- **`roleLabel`:** "puesto". **`floorLabel`:** "planta" (`[-1, 4]`; depósito en el sótano).
+- **`departments`:** Dirección, Tasación, Catalogación, Martillo, Recepción, Seguridad, Logística.
+- **`rooms`:** Sala de Subastas, Depósito, Sala de Tasación, Catalogación, Recepción, Almacén Blindado, Sala de Control.
+- **En voz de El Perista:** *"Hensley & Roe. Esta noche el Lote 88 cambia de dueño sin pasar por el martillo."* · *"Caballeros de guante blanco subastando a precios de locura; nosotros pujamos con ganzúa."* · *"En el depósito duerme la pieza del siglo. Vamos a adjudicárnosla."*
+
+### 5.11 Pack 11 — Estudio de cine "Astoria"
+> Autorado directamente al contrato §7 (`id: "estudio"`). Eje numérico (platós), coche heredado.
+- **`objetivoDelGolpe`:** los **premios y la recaudación** de la gala (caja del plató 1). *(alt.: props de valor del almacén.)*
+- **`roleLabel`:** "departamento". **`floorLabel`:** "plató" (`[1, 6]`).
+- **`departments`:** Producción, Dirección, Técnicos, Vestuario, Catering, Seguridad, Iluminación.
+- **`rooms`:** Nave de Decorados, Sala de Montaje, Vestuario, Almacén de Attrezzo, Camerinos, Control, Caja Fuerte.
+- **En voz de El Perista:** *"Estudios Astoria. Luces, cámara… y una caja en el plató 1 esperando su primer plano."* · *"Aquí se fabrican sueños caros. Nos llevamos el más caro de todos."* · *"Acción: entramos entre focos y salimos antes de los créditos."*
+
+### 5.12 Pack 12 — Mansión "Villa Sforza"
+> Autorado directamente al contrato §7 (`id: "mansion"`). Eje numérico (plantas), coche heredado.
+- **`objetivoDelGolpe`:** la **colección privada** de la biblioteca (caja de la planta −1). *(alt.: las joyas del dormitorio principal.)*
+- **`roleLabel`:** "puesto". **`floorLabel`:** "planta" (`[-1, 3]`; bodega/colección en el sótano).
+- **`departments`:** Mayordomía, Servicio, Cocina, Jardinería, Chófer, Seguridad privada, Mantenimiento.
+- **`rooms`:** Biblioteca, Galería de Arte, Despacho, Bodega, Dormitorio Principal, Cocina, Garaje, Sala de Control.
+- **En voz de El Perista:** *"Villa Sforza. Mármol, servicio de librea y una colección en el sótano que vale más que la casa."* · *"El viejo Sforza colecciona lo que no se puede comprar. Nosotros también."* · *"Entramos por la puerta de servicio y salimos por la de atrás, con la biblioteca más ligera."*
+
+### 5.13 Pack 13 — Estadio "Coliseo Atlántico" (día de final)
+> Autorado directamente al contrato §7 (`id: "estadio"`). Eje numérico (niveles/gradas), coche heredado.
+- **`objetivoDelGolpe`:** la **recaudación** de taquilla y palcos VIP el día de la final. *(alt.: la caja de un palco concreto.)*
+- **`roleLabel`:** "puesto". **`floorLabel`:** "nivel" (`[0, 5]`).
+- **`departments`:** Dirección, Taquilla, Azafatas, Mantenimiento, Seguridad, Limpieza, Megafonía.
+- **`rooms`:** Taquilla Central, Palco VIP, Sala de Prensa, Vestuarios, Sala de Control, Almacén, Caja de Recaudación, Grada Norte.
+- **En voz de El Perista:** *"El Coliseo Atlántico, día de final. Noventa mil gargantas gritando y una caja llena hasta arriba."* · *"Mientras el estadio ruge, nosotros vaciamos la taquilla en el descanso."* · *"Todos miran el marcador. El único resultado que nos importa está en la recaudación."*
+
+### 5.14 Pack 14 — Terminal de carga "Hangar 7"
+> Autorado directamente al contrato §7 (`id: "terminal"`). Eje numérico (naves), coche heredado.
+- **`objetivoDelGolpe`:** el **cargamento de oro y diamantes** en tránsito (Hangar 7). *(alt.: un contenedor sellado concreto.)*
+- **`roleLabel`:** "puesto". **`floorLabel`:** "nave" (`[1, 5]`).
+- **`departments`:** Pista, Aduana, Logística, Seguridad, Pilotaje, Carga, Mantenimiento.
+- **`rooms`:** Pista, Aduana, Almacén Blindado, Torre de Control, Zona de Carga, Oficinas, Hangar 7, Sala de Control.
+- **En voz de El Perista:** *"Hangar 7. Un cargamento que aterrizó hace una hora y no llegará a despegar con su dueño."* · *"Oro en tránsito, aduaneros medio dormidos y una ventana de diez minutos. Vamos."* · *"Entre contenedores y motores a reacción, el nuestro lleva el sello que buscamos."*
+
+### 5.15 Pack 15 — Casa de la Moneda "Real Fábrica"
+> Autorado directamente al contrato §7 (`id: "moneda"`). Eje numérico (niveles), coche heredado.
+- **`objetivoDelGolpe`:** las **planchas y los billetes nuevos** de la cámara. *(alt.: una serie numerada concreta.)*
+- **`roleLabel`:** "puesto". **`floorLabel`:** "nivel" (`[-1, 3]`).
+- **`departments`:** Dirección, Imprenta, Grabado, Control de calidad, Seguridad, Vigilancia, Mantenimiento.
+- **`rooms`:** Nave de Imprenta, Taller de Grabado, Cámara de Planchas, Control de Calidad, Almacén Blindado, Dirección, Sala de Control.
+- **En voz de El Perista:** *"La Real Fábrica. Aquí se imprime el dinero; esta noche nos saltamos la cola del reparto."* · *"Planchas recién grabadas, billetes que aún huelen a tinta. Un clásico, pero irresistible."* · *"El sitio donde nace el dinero. Salimos con la primera tirada."*
+
+### 5.16 Pack 17 — Crucero "Odisea"
+> Autorado directamente al contrato §7 (`id: "crucero"`). Eje numérico (cubiertas), coche heredado.
+- **`objetivoDelGolpe`:** la **caja del casino** de a bordo (cubierta principal). *(alt.: la joyería de a bordo.)*
+- **`roleLabel`:** "puesto". **`floorLabel`:** "cubierta" (`[0, 8]`).
+- **`departments`:** Capitanía, Oficialidad, Animación, Servicio, Seguridad, Cocina, Máquinas.
+- **`rooms`:** Puente, Casino de a Bordo, Joyería, Salón Principal, Camarotes VIP, Cocina, Sala de Máquinas, Sala de Control.
+- **En voz de El Perista:** *"El Odisea. Un hotel flotante de catorce cubiertas y un casino que no cierra… hasta esta noche."* · *"Mar abierto, ni una comisaría en mil millas y la caja del casino hasta los topes."* · *"Buen viaje a todos. Nosotros bajamos en la próxima escala, con la caja."*
+
+### 5.17 Pack 18 — Bodega "Pagos de Lúculo"
+> Autorado directamente al contrato §7 (`id: "bodega"`). Eje numérico (niveles de cava), coche heredado.
+- **`objetivoDelGolpe`:** las **añadas de culto** de la cava (nivel −2). *(alt.: una colección de botellas numeradas.)*
+- **`roleLabel`:** "puesto". **`floorLabel`:** "nivel" (`[-2, 2]`).
+- **`departments`:** Dirección, Enología, Bodegueros, Sumillería, Seguridad, Vigilancia, Mantenimiento.
+- **`rooms`:** Cava de Añadas, Sala de Barricas, Sala de Cata, Embotellado, Despacho de Dirección, Almacén, Sala de Control.
+- **En voz de El Perista:** *"Pagos de Lúculo. Dos pisos bajo tierra, unas añadas que cotizan como lingotes."* · *"Vino que vale una fortuna por botella. Nos llevamos la cava entera, de bajada."* · *"En la penumbra de la cava duermen las mejores cosechas del siglo. Hora de despertarlas."*
+
+### 5.18 Pack 19 — Startup "Quantia"
+> Autorado directamente al contrato §7 (`id: "startup"`). Eje numérico (plantas), coche heredado.
+- **`objetivoDelGolpe`:** el **prototipo y la cartera de criptomonedas** (sala de servidores). *(alt.: el repositorio del proyecto estrella.)*
+- **`roleLabel`:** "departamento". **`floorLabel`:** "planta" (`[0, 6]`).
+- **`departments`:** Dirección, Ingeniería, Soporte, Diseño, Seguridad, Operaciones, Datos.
+- **`rooms`:** Open Space, Sala de Servidores, Sala de Juntas, Laboratorio, Despacho de Dirección, Office, Sala de Control.
+- **En voz de El Perista:** *"Quantia. Futbolines, café de barista y una cartera de cripto que no cabe en ningún bolsillo."* · *"Valen mil millones y guardan la llave en un servidor. Vamos a por la llave."* · *"Disruptores, ellos. Nosotros también: esta noche les disrumpimos la caja fuerte digital."*
+
+### 5.19 Pack 20 — Tesoro de la catedral "San Cristóbal"
+> Autorado directamente al contrato §7 (`id: "catedral"`). Eje numérico (niveles), coche heredado.
+- **`objetivoDelGolpe`:** la **reliquia y la custodia** del tesoro de la cripta. *(alt.: una pieza de orfebrería del tesoro.)*
+- **`roleLabel`:** "puesto". **`floorLabel`:** "nivel" (`[-1, 3]`; cripta en el sótano).
+- **`departments`:** Cabildo, Sacristía, Guías, Restauración, Coro, Seguridad, Mantenimiento.
+- **`rooms`:** Capilla Mayor, Nave Central, Cripta, Tesoro, Sacristía, Claustro, Sala de Control.
+- **En voz de El Perista:** *"San Cristóbal. Bajo el altar, en la cripta, una custodia de oro que lleva siglos sin cambiar de manos."* · *"Silencio, incienso y una reliquia que no reza por su seguridad. Deberían."* · *"Entre santos de piedra guardan un tesoro muy terrenal. Amén, y a por él."*
+
 ---
 
 ## 6. Pendiente / a cerrar con `contenido`
 
-> **En código (2026-10-28):** 7 packs ya viven en `packages/rules/src/content/` a nivel **reskin universal**
-> (atributos universales + eje vertical numérico): **1, 2, 3, 5, 6, 8, 10**. El generador elige uno por ronda
-> con la semilla (`pickPack`). Pendientes de código por su **capa temática** (eje categórico / atributos
-> propios): **4** (yate: cubiertas, sin coche), **9** (tren: vagones), **16** (gala: zonas + estrellas) →
-> necesitan soporte de atributos temáticos en el generador (PR aparte).
+> **En código (2026-10-28):** **20 packs** viven ya en `packages/rules/src/content/` a nivel **reskin
+> universal** (atributos universales + eje vertical numérico): **1–20** del catálogo. El generador elige uno
+> por ronda con la semilla (`pickPack`); `packs.test.ts` valida que los 20 generan tandas válidas. Yate (4),
+> Tren (9) y Gala (16) se **reescribieron al contrato §7** (eje categórico → numérico, coche mantenido, sin
+> estrellas/atributos temáticos). **Faltan en código:** 21, 22. El **sabor temático pleno** (cubiertas/vagones
+> reales, estrellas de la gala, atributos propios como `llaveMaestra`/`salaAsignada`) sigue esperando al *PR
+> de contenido temático* (soporte de atributos temáticos en el generador).
 
 - **Ampliar pools universales** (más nombres, horas, vehículos…) para que un dossier de 8 no "roce" repetición.
 - **Rellenar la capa temática** de los packs restantes, uno a uno. **Hechos:** 1 (§4), 3·6·16 (§5.1–5.3),
-  2·4·5·8·9·10 (§5.4–5.9). **Faltan:** 7, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22.
-- **`objetivoDelGolpe` en voz de El Perista:** hecho para los packs ya rellenos (va con cada pack en §4–§5);
-  pendiente para los que faltan. *(Voz y reglas en `../diseno/Voz-El-Perista.md`.)*
+  2·4·5·8·9·10 (§5.4–5.9), **7·11·12·13·14·15·17·18·19·20 (§5.10–5.19)**. **Faltan:** 21, 22.
+- **`objetivoDelGolpe` en voz de El Perista:** hecho para todos los packs rellenos (va con cada pack en §4–§5);
+  pendiente solo 21, 22. *(Voz y reglas en `../diseno/Voz-El-Perista.md`.)*
 - Fijar, con `Recon-El-Plano-Generacion.md §8`, **nº de empleados/atributos/preguntas por ronda** (el ratio
   que garantiza que hay que leerlo todo).
-- **Tarea viva para `contenido` (ver §7 — contrato de pack):** (a) **reescribir** los 3 packs que el motor aún
-  no soporta — **4 Yate, 9 Tren, 16 Gala** — ciñéndolos al contrato de §7, y (b) **autorar los que faltan**
-  (7, 11–15, 17–22) directamente a §7. Entregable doble: capa temática en §5 **y** el objeto `ReconPack` en
+- **Tarea viva para `contenido` (ver §7 — contrato de pack):** ✅ **hecho (2026-10-28):** reescritos **4 Yate,
+  9 Tren, 16 Gala** al contrato §7 y autorados **10 nuevos** (7, 11–15, 17–20). Pendiente: autorar **21, 22** al
+  contrato §7. Entregable doble en cada caso: capa temática en §5 **y** el objeto `ReconPack` en
   `packages/rules/src/content/packs.ts`, añadido a `RECON_PACKS`.
 
 ---
