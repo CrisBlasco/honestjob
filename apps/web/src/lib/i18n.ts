@@ -1,0 +1,281 @@
+// i18n minimo (MVP): bilingue ES/EN por `navigator.language`, SIN selector manual.
+// Regla de locale (diseno/i18n-Strings.md §0): `es*` -> espanol; cualquier otro -> ingles (fallback).
+// Las keys y textos se copian literalmente de i18n-Strings.md (fuente de verdad de los strings).
+// Contenido como DATOS, nunca hardcodeado en los componentes (Convenciones-Desarrollo §4).
+
+export type Locale = "es" | "en";
+
+export function resolveLocale(language?: string): Locale {
+  const lang = (language ?? "").toLowerCase();
+  return lang.startsWith("es") ? "es" : "en";
+}
+
+/** Diccionario de UI: un string por key (no rotable). */
+type UiDict = Record<string, { es: string; en: string }>;
+
+const ui: UiDict = {
+  // ui.common.*
+  "ui.common.btnVolver": { es: "Volver", en: "Back" },
+  "ui.common.btnCerrar": { es: "Cerrar", en: "Close" },
+  "ui.common.comoSeJuega": { es: "¿Cómo se juega?", en: "How to play" },
+  "ui.common.terminos": { es: "Términos", en: "Terms" },
+  "ui.common.privacidad": { es: "Privacidad", en: "Privacy" },
+  "ui.common.cargando": { es: "Cargando…", en: "Loading…" },
+  "ui.common.reintentar": { es: "Reintentar", en: "Retry" },
+  "ui.common.host": { es: "(anfitrión)", en: "(host)" },
+  "ui.common.cerrarSesion": { es: "Cerrar sesión", en: "Sign out" },
+
+  // ui.landing.*
+  "ui.landing.promesa": {
+    es: "Una banda. Un botín. Alguien está picoteando.",
+    en: "One crew. One haul. Someone's skimming.",
+  },
+  "ui.landing.btnCrear": { es: "Crear partida", en: "Create game" },
+  "ui.landing.btnUnirme": { es: "Unirme con código", en: "Join with code" },
+  "ui.landing.yaTengoCuenta": {
+    es: "Ya tengo cuenta — entrar",
+    en: "I already have an account — sign in",
+  },
+  "ui.landing.saludo": { es: "De vuelta, {nick}.", en: "Back again, {nick}." },
+
+  // ui.onboarding.*
+  "ui.onboarding.tituloCrear": { es: "Crear partida", en: "Create game" },
+  "ui.onboarding.tituloEntrar": { es: "Entrar", en: "Sign in" },
+  "ui.onboarding.campoDuracionFase": { es: "Duración de fase", en: "Phase duration" },
+  "ui.onboarding.campoVigia": { es: "Vigía", en: "Lookout" },
+  "ui.onboarding.vigiaNoDisponible": {
+    es: "No disponible en bandas pequeñas",
+    en: "Not available in small crews",
+  },
+  "ui.onboarding.vigiaOpcional": { es: "opcional", en: "optional" },
+  "ui.onboarding.vigiaRecomendado": { es: "recomendado", en: "recommended" },
+  "ui.onboarding.notaCorreo": {
+    es: "Te pediremos un correo para guardarte la sala y poder avisarte cuando te toque.",
+    en: "We'll ask for an email to save your room and ping you when it's your turn.",
+  },
+  "ui.onboarding.campoEmail": { es: "Email", en: "Email" },
+  "ui.onboarding.campoNick": { es: "Nickname", en: "Nickname" },
+  "ui.onboarding.aceptoTerminos": {
+    es: "Acepto los términos y la privacidad",
+    en: "I accept the terms and privacy policy",
+  },
+  "ui.onboarding.avisosEmail": { es: "Avísame por email", en: "Notify me by email" },
+  "ui.onboarding.btnCrearCuentaVerificar": {
+    es: "Crear cuenta y verificar",
+    en: "Create account and verify",
+  },
+  "ui.onboarding.btnEntrar": { es: "Enviar enlace de acceso", en: "Send sign-in link" },
+  "ui.onboarding.correoEnviado": {
+    es: "Enlace enviado a {email}. Ábrelo para activar tu sala.",
+    en: "Link sent to {email}. Open it to activate your room.",
+  },
+  "ui.onboarding.btnAbrirCorreo": { es: "Abrir mi correo", en: "Open my email" },
+  "ui.onboarding.reenviarEnlace": { es: "Reenviar enlace", en: "Resend link" },
+  "ui.onboarding.reenviarEn": { es: "Reenviar en {n} s", en: "Resend in {n} s" },
+  "ui.onboarding.cambiarCorreo": { es: "Cambiar de correo", en: "Change email" },
+  "ui.onboarding.enlaceDev": {
+    es: "Enlace de desarrollo (sin correo real): continuar",
+    en: "Dev link (no real email): continue",
+  },
+  "ui.onboarding.verificando": { es: "Verificando tu pase…", en: "Verifying your pass…" },
+  "ui.onboarding.btnEnviarNuevo": { es: "Enviar uno nuevo", en: "Send a new one" },
+
+  // ui.join.*
+  "ui.join.titulo": { es: "Unirse a una sala", en: "Join a room" },
+  "ui.join.campoCodigo": { es: "Código de sala", en: "Room code" },
+  "ui.join.btnEntrar": { es: "Entrar a la sala", en: "Enter room" },
+  "ui.join.errorSalaLlena": { es: "Sala llena", en: "Room is full" },
+  "ui.join.errorYaEmpezo": { es: "La partida ya empezó", en: "The game already started" },
+  "ui.join.errorCodigoNoExiste": { es: "El código no existe", en: "That code doesn't exist" },
+
+  // ui.lobby.*
+  "ui.lobby.titulo": { es: "Sala de espera", en: "Waiting room" },
+  "ui.lobby.esperando": {
+    es: "Esperando banda ({n}/{total})",
+    en: "Waiting for crew ({n}/{total})",
+  },
+  "ui.lobby.btnCompartir": { es: "Compartir enlace", en: "Share link" },
+  "ui.lobby.copiado": { es: "Código copiado", en: "Code copied" },
+  "ui.lobby.reglasDuracion": { es: "Duración de fase: {dur}", en: "Phase duration: {dur}" },
+  "ui.lobby.reglasVigiaOn": { es: "Vigía: sí", en: "Lookout: yes" },
+  "ui.lobby.reglasVigiaOff": { es: "Vigía: no", en: "Lookout: no" },
+  "ui.lobby.reglasTopos": { es: "La banda tendrá topos.", en: "The crew will have moles." },
+  "ui.lobby.btnEmpezar": { es: "Empezar partida", en: "Start game" },
+  "ui.lobby.avisoFaltan": {
+    es: "Faltan jugadores para empezar (mínimo {min}).",
+    en: "Not enough players to start yet (minimum {min}).",
+  },
+  "ui.lobby.soloHostEmpieza": {
+    es: "Solo el anfitrión puede empezar la partida.",
+    en: "Only the host can start the game.",
+  },
+  "ui.lobby.vaEmpezar": { es: "La sala va a empezar.", en: "The room is about to start." },
+  "ui.lobby.tuMarca": { es: "(tú)", en: "(you)" },
+
+  // ui.fase.* (duracion presets + nombres)
+  "ui.fase.lobby": { es: "Sala de espera", en: "Waiting room" },
+
+  // Pantalla puente post-start
+  "ui.started.titulo": { es: "La partida ha empezado", en: "The game has begun" },
+  "ui.started.cuerpo": {
+    es: "El Perista reparte los papeles. En breve sabrás quién eres.",
+    en: "The Fence is dealing the roles. You'll know who you are soon.",
+  },
+  "ui.started.btnVolver": { es: "Ir al inicio", en: "Go to start" },
+
+  // Errores de sesion / genericos de red
+  "ui.error.red": {
+    es: "No se pudo contactar con El Perista. Reintenta.",
+    en: "Couldn't reach the Fence. Try again.",
+  },
+  "ui.error.sesionCaducada": {
+    es: "Tu sesión caducó. Vuelve a entrar.",
+    en: "Your session expired. Sign in again.",
+  },
+};
+
+/** Banco de copys de El Perista (rotables: 5 variantes por key). diseno/i18n-Strings.md. */
+type CopyDict = Record<string, { es: string[]; en: string[] }>;
+
+const copys: CopyDict = {
+  "sala-esperando": {
+    es: [
+      "Faltan manos — {n}/{total}. La paciencia también es del oficio.",
+      "Aún no estáis todos. Un buen golpe no se improvisa.",
+      "{n} de {total}. La caja no se va a ninguna parte; los que faltan sí deberían llegar.",
+      "Esperando a la banda. Ve calentando la sonrisa falsa.",
+      "Todavía no. Cuando estéis todos, apago las luces.",
+    ],
+    en: [
+      "Short a few hands — {n}/{total}. Patience is part of the trade too.",
+      "Not everyone's here yet. A good heist isn't improvised.",
+      "{n} of {total}. The haul isn't going anywhere; the stragglers should be.",
+      "Waiting on the crew. Start warming up that fake smile.",
+      "Not yet. Once you're all here, I kill the lights.",
+    ],
+  },
+  "sala-completa-host": {
+    es: [
+      "Ya sois banda. Cuando digas, empieza el baile.",
+      "Están todos. Tú mandas: ¿abrimos el telón?",
+      "Completo. Una palabra tuya y repartimos papeles.",
+      "La mesa está llena. ¿Damos el primer golpe?",
+      "Listos. A partir de aquí, nadie es quien dice ser.",
+    ],
+    en: [
+      "You're a crew now. Say the word and the dance begins.",
+      "Everyone's in. Your call: shall we raise the curtain?",
+      "Full house. One word from you and I deal out the roles.",
+      "The table's full. Ready for the first job?",
+      "All set. From here on, nobody is who they say they are.",
+    ],
+  },
+  "compartir-enlace": {
+    es: [
+      "Pásales esto a los tuyos. Cuantos más seáis, más hay que repartir… y más de quién no fiarse.",
+      "Reparte el pase. La banda se hace sola; la desconfianza, también.",
+      "Llama a tu gente. Un golpe sin testigos no es un golpe.",
+      "Manda el enlace. Trae a quien quieras… sabiendo que alguno te va a fallar.",
+      "Comparte esto. Entre más caras, más fácil esconderse. Para todos.",
+    ],
+    en: [
+      "Pass this to your people. More hands, more to split… and more faces not to trust.",
+      "Hand out the pass. The crew builds itself — so does the suspicion.",
+      "Call your people. A heist with no witnesses isn't a heist.",
+      "Send the link. Bring whoever you want… knowing one of them will sell you out.",
+      "Share this. More faces, easier to hide. For everyone.",
+    ],
+  },
+  invitacion: {
+    es: [
+      "Tengo un trabajo. Un botín, unas cuantas manos y alguien que va a picotear. ¿Entras?",
+      "Se monta un golpe. Faltas tú. Trae cara de póker.",
+      "Hay caja esta noche. ¿Te sientas a la mesa o te quedas mirando?",
+      "Una banda, un botín, cero confianza. Justo como te gusta. ¿Dentro?",
+      "El plan ya corre. Si quieres parte, es ahora.",
+    ],
+    en: [
+      "I've got a job. One haul, a few hands, and someone who's going to skim. You in?",
+      "A heist's coming together. You're the missing piece. Bring your poker face.",
+      "There's a haul tonight. Sit at the table, or watch from the curb?",
+      "A crew, a haul, zero trust. Just how you like it. In?",
+      "The plan's already moving. Want a cut? It's now or never.",
+    ],
+  },
+  "error-enlace-caducado": {
+    es: [
+      "Este pase ya no vale. Pide otro.",
+      "Enlace caducado. El golpe no espera eternamente.",
+      "Ese pase está frío. Que te manden uno nuevo.",
+      "Caducó. Pide otra invitación.",
+      "Nada que hacer con este enlace. Consigue uno fresco.",
+    ],
+    en: [
+      "This pass is no good anymore. Get another.",
+      "Link expired. The job doesn't wait forever.",
+      "That pass has gone cold. Get them to send a fresh one.",
+      "Expired. Ask for another invite.",
+      "Nothing to do with this link. Get a fresh one.",
+    ],
+  },
+  "ayuda-lobby-todos": {
+    es: [
+      "La banda se reúne antes del golpe. Aquí solo esperas: cuando estéis todos, se reparten los papeles y empieza lo serio. Comparte el código para llenar la mesa.",
+    ],
+    en: [
+      "The crew gathers before the job. Here you just wait: once everyone's in, roles are dealt and things get real. Share the code to fill the table.",
+    ],
+  },
+};
+
+let currentLocale: Locale = resolveLocale(
+  typeof navigator !== "undefined" ? navigator.language : "en",
+);
+
+/** Fija el locale (se resuelve una vez al arrancar; expuesto para tests). */
+export function setLocale(locale: Locale): void {
+  currentLocale = locale;
+}
+
+export function getLocale(): Locale {
+  return currentLocale;
+}
+
+function interpolate(text: string, params?: Record<string, string | number>): string {
+  if (!params) return text;
+  return text.replace(/\{(\w+)\}/g, (match, key) => (key in params ? String(params[key]) : match));
+}
+
+/** Traduce una key de UI; devuelve la key si no existe (fallo visible, no silencioso). */
+export function t(key: string, params?: Record<string, string | number>): string {
+  const entry = ui[key];
+  if (!entry) return key;
+  return interpolate(entry[currentLocale], params);
+}
+
+/**
+ * Devuelve una variante del banco de copys de El Perista.
+ * Determinista si se pasa `seed` (para tests); aleatoria si no.
+ */
+export function copy(key: string, params?: Record<string, string | number>, seed?: number): string {
+  const entry = copys[key];
+  if (!entry) return key;
+  const variants = entry[currentLocale];
+  if (variants.length === 0) return key;
+  const index =
+    seed === undefined
+      ? Math.floor(Math.random() * variants.length)
+      : ((seed % variants.length) + variants.length) % variants.length;
+  return interpolate(variants[index] ?? variants[0] ?? key, params);
+}
+
+/** Etiqueta legible de un preset de duracion de fase (minutos). */
+export function formatPhaseDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = minutes / 60;
+  if (hours < 24) return `${hours} h`;
+  const days = hours / 24;
+  return currentLocale === "es"
+    ? `${days} ${days === 1 ? "día" : "días"}`
+    : `${days} ${days === 1 ? "day" : "days"}`;
+}

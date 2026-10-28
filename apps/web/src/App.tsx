@@ -1,15 +1,50 @@
-import type { Phase } from "@repo/contract";
+import { RequireAuth } from "@/providers/RequireAuth";
+import { CheckEmail } from "@/screens/CheckEmail";
+import { GameStarted } from "@/screens/GameStarted";
+import { JoinRoom } from "@/screens/JoinRoom";
+import { Landing } from "@/screens/Landing";
+import { Lobby } from "@/screens/Lobby";
+import { Signup } from "@/screens/Signup";
+import { Verify } from "@/screens/Verify";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 export function App() {
-  // Importa un tipo del paquete compartido: así el front y el back hablan el mismo idioma.
-  const phase: Phase = "lobby";
-
   return (
-    <main className="grid min-h-dvh place-items-center bg-neutral-950 text-amber-400">
-      <div className="space-y-2 text-center">
-        <h1 className="text-3xl font-bold">Honor entre Ladrones</h1>
-        <p className="text-neutral-400">Andamiaje listo · fase: {phase}</p>
-      </div>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+
+        {/* Onboarding */}
+        <Route path="/signup" element={<Signup mode="create" />} />
+        <Route path="/signup/join" element={<Signup mode="join" />} />
+        <Route path="/login" element={<Signup mode="login" />} />
+        <Route path="/check-email" element={<CheckEmail />} />
+        <Route path="/auth/verify" element={<Verify />} />
+
+        {/* Unirse por codigo */}
+        <Route path="/join" element={<JoinRoom />} />
+        <Route path="/join/:code" element={<JoinRoom />} />
+
+        {/* Sala (requieren sesion) */}
+        <Route
+          path="/room/:code"
+          element={
+            <RequireAuth>
+              <Lobby />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/room/:code/started"
+          element={
+            <RequireAuth>
+              <GameStarted />
+            </RequireAuth>
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

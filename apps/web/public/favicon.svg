@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="8" fill="#101313"/>
+  <!-- Glifo nucleo: marco cuadrado abierto por abajo + cuadrado interior (sello de caja abierta) -->
+  <path d="M18 18 H46 V46" fill="none" stroke="#DBB975" stroke-width="4"/>
+  <path d="M18 18 V46 H30" fill="none" stroke="#DBB975" stroke-width="4"/>
+  <rect x="27" y="27" width="10" height="10" fill="#DBB975"/>
+</svg>

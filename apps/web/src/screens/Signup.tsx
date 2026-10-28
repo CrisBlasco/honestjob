@@ -1,0 +1,239 @@
+import { Screen } from "@/components/Screen";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { ApiError, api, devVerifyHref } from "@/lib/api";
+import { LOOKOUT_MIN_PLAYERS } from "@/lib/constants";
+import { formatPhaseDuration, t } from "@/lib/i18n";
+import { type PendingRoom, savePendingRoom } from "@/lib/pendingRoom";
+import { generateRoomCode } from "@/lib/roomCode";
+import { PHASE_DURATION_PRESETS, loginInput, registerInput } from "@repo/contract";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+
+type Mode = "create" | "join" | "login";
+
+/**
+ * S2 Alta/Identidad (host e invitado) + variante login (solo email).
+ * - mode "create": host configura (duracion + Vigia) y se da de alta; la sala se crea al verificar.
+ * - mode "join": invitado se da de alta para una sala existente (roomCode en query).
+ * - mode "login": cuenta existente, solo email.
+ */
+export function Signup({ mode }: { mode: Mode }) {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const roomCodeFromQuery = searchParams.get("code")?.toUpperCase() || undefined;
+
+  const [email, setEmail] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [consentTerms, setConsentTerms] = useState(false);
+  const [emailOptIn, setEmailOptIn] = useState(false);
+  const [phaseDurationMinutes, setPhaseDurationMinutes] = useState<number>(480);
+  const [lookoutEnabled, setLookoutEnabled] = useState(false);
+
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [devLink, setDevLink] = useState<string | null>(null);
+
+  const isLogin = mode === "login";
+  const isCreate = mode === "create";
+
+  const title = isLogin ? t("ui.onboarding.tituloEntrar") : t("ui.onboarding.tituloCrear");
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (isLogin) {
+      const parsed = loginInput.safeParse({ email, roomCode: roomCodeFromQuery });
+      if (!parsed.success) {
+        setError(parsed.error.issues[0]?.message ?? "entrada inválida");
+        return;
+      }
+      await send(() => api.login(parsed.data));
+      return;
+    }
+
+    // create / join -> alta de cuenta
+    let pendingRoomCode = roomCodeFromQuery;
+    if (isCreate) {
+      // Pre-generamos el codigo del host; la sala se crea al volver verificado (S4).
+      const code = generateRoomCode();
+      pendingRoomCode = code;
+      const pending: PendingRoom = { code, phaseDurationMinutes, lookoutEnabled };
+      savePendingRoom(pending);
+    }
+
+    const parsed = registerInput.safeParse({
+      email,
+      nickname,
+      consentTerms: consentTerms as true,
+      emailOptIn,
+      roomCode: pendingRoomCode,
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "entrada inválida");
+      return;
+    }
+    await send(() => api.register(parsed.data));
+  }
+
+  async function send(fn: () => Promise<{ ok: true; devLink?: string }>) {
+    setSubmitting(true);
+    try {
+      const res = await fn();
+      if (res.devLink) {
+        // Dev (sin Resend): mostramos el enlace para continuar sin correo real.
+        setDevLink(res.devLink);
+      }
+      navigate("/check-email", {
+        state: { email, devLink: res.devLink ?? null },
+      });
+    } catch (err) {
+      setError(err instanceof ApiError && err.status !== 0 ? err.message : t("ui.error.red"));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Screen>
+      <Button variant="ghost" size="sm" className="self-start" onClick={() => navigate("/")}>
+        {t("ui.common.btnVolver")}
+      </Button>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{title}</CardTitle>
+          {!isLogin && <CardDescription>{t("ui.onboarding.notaCorreo")}</CardDescription>}
+        </CardHeader>
+        <CardContent>
+          <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
+            {isCreate && (
+              <fieldset className="flex flex-col gap-4 rounded-md border border-border p-4">
+                <legend className="px-1 font-display text-sm uppercase tracking-wide text-muted-foreground">
+                  {t("ui.onboarding.tituloCrear")}
+                </legend>
+
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="phaseDuration">{t("ui.onboarding.campoDuracionFase")}</Label>
+                  <Select
+                    value={String(phaseDurationMinutes)}
+                    onValueChange={(v) => setPhaseDurationMinutes(Number(v))}
+                  >
+                    <SelectTrigger id="phaseDuration">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PHASE_DURATION_PRESETS.map((m) => (
+                        <SelectItem key={m} value={String(m)}>
+                          {formatPhaseDuration(m)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-col">
+                    <Label htmlFor="lookout">{t("ui.onboarding.campoVigia")}</Label>
+                    <span className="text-xs text-muted-foreground">
+                      {t("ui.onboarding.vigiaNoDisponible")} ({LOOKOUT_MIN_PLAYERS}+)
+                    </span>
+                  </div>
+                  <Switch
+                    id="lookout"
+                    checked={lookoutEnabled}
+                    onCheckedChange={setLookoutEnabled}
+                    aria-label={t("ui.onboarding.campoVigia")}
+                  />
+                </div>
+              </fieldset>
+            )}
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email">{t("ui.onboarding.campoEmail")}</Label>
+              <Input
+                id="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            {!isLogin && (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="nickname">{t("ui.onboarding.campoNick")}</Label>
+                <Input
+                  id="nickname"
+                  type="text"
+                  autoComplete="nickname"
+                  required
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                />
+              </div>
+            )}
+
+            {!isLogin && (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id="consentTerms"
+                    checked={consentTerms}
+                    onCheckedChange={(v) => setConsentTerms(v === true)}
+                  />
+                  <Label htmlFor="consentTerms" className="leading-snug">
+                    {t("ui.onboarding.aceptoTerminos")}
+                  </Label>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id="emailOptIn"
+                    checked={emailOptIn}
+                    onCheckedChange={(v) => setEmailOptIn(v === true)}
+                  />
+                  <Label htmlFor="emailOptIn" className="leading-snug">
+                    {t("ui.onboarding.avisosEmail")}
+                  </Label>
+                </div>
+              </div>
+            )}
+
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+
+            <Button type="submit" size="lg" disabled={submitting}>
+              {isLogin ? t("ui.onboarding.btnEntrar") : t("ui.onboarding.btnCrearCuentaVerificar")}
+            </Button>
+
+            {devLink && (
+              <a
+                className="text-center text-sm text-primary underline underline-offset-4"
+                href={devVerifyHref(devLink)}
+              >
+                {t("ui.onboarding.enlaceDev")}
+              </a>
+            )}
+          </form>
+        </CardContent>
+      </Card>
+    </Screen>
+  );
+}

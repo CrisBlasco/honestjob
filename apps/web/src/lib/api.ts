@@ -1,0 +1,136 @@
+// Cliente HTTP del front. El cliente es TONTO: propone acciones (POST) y pinta su vista por rol (GET).
+// - credentials:"include" SIEMPRE: la cookie de sesion `hsid` (HttpOnly) viaja en cada peticion.
+// - base URL por env (VITE_API_URL); por defecto RELATIVA (mismo origen: dev via proxy de Vite, prod Pages+Workers).
+// - manejo uniforme de errores {error} del Worker y del 401 (sesion ausente/caducada).
+
+import type { RegisterInput, RoomView } from "@repo/contract";
+
+const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
+
+/** Error de API que conserva el status y el mensaje seco del Worker ({error}). */
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...init?.headers,
+      },
+    });
+  } catch {
+    throw new ApiError("network", 0);
+  }
+
+  let body: unknown = null;
+  const text = await response.text();
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = null;
+    }
+  }
+
+  if (!response.ok) {
+    const message =
+      body && typeof body === "object" && "error" in body
+        ? String((body as { error: unknown }).error)
+        : response.statusText || "error";
+    throw new ApiError(message, response.status);
+  }
+
+  return body as T;
+}
+
+// --- AUTH ---
+
+export interface AuthOkResponse {
+  ok: true;
+  /** Presente SOLO en dev (sin Resend): permite continuar el flujo sin correo real. */
+  devLink?: string;
+}
+
+export interface MeResponse {
+  userId: string;
+  nickname: string;
+}
+
+export interface VerifyResponse {
+  userId: string;
+  nickname: string;
+  roomCode?: string;
+}
+
+export const api = {
+  register: (input: RegisterInput) =>
+    request<AuthOkResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  login: (input: { email: string; roomCode?: string }) =>
+    request<AuthOkResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  verify: (token: string) =>
+    request<VerifyResponse>(`/auth/verify?token=${encodeURIComponent(token)}`, {
+      method: "GET",
+    }),
+
+  logout: () => request<{ ok: true }>("/auth/logout", { method: "POST" }),
+
+  me: () => request<MeResponse>("/auth/me", { method: "GET" }),
+
+  // --- ROOM --- (POST /room/:code con una `op`)
+  createRoom: (code: string, config: { phaseDurationMinutes?: number; lookoutEnabled?: boolean }) =>
+    request<RoomView>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "create", ...config }),
+    }),
+
+  joinRoom: (code: string) =>
+    request<RoomView>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "join" }),
+    }),
+
+  startGame: (code: string) =>
+    request<RoomView>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "start" }),
+    }),
+
+  viewRoom: (code: string) =>
+    request<RoomView>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "view" }),
+    }),
+};
+
+/**
+ * El `devLink` (solo dev) lo arma el Worker con su propio origen (`APP_URL`, p. ej. :8787).
+ * Para que abra la SPA (pantalla Verify) en el origen de la app —y la cookie quede en el
+ * origen correcto— lo reescribimos a ruta RELATIVA (misma `/auth/verify?token=...`), que
+ * resuelve contra `window.location.origin` y dispara el bypass del proxy de Vite.
+ */
+export function devVerifyHref(devLink: string): string {
+  try {
+    const u = new URL(devLink);
+    return `${u.pathname}${u.search}`;
+  } catch {
+    return devLink;
+  }
+}

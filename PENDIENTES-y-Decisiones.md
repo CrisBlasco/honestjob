@@ -44,6 +44,29 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Frontend — vertical slice "login + lobby" (arranque) (2026-10-28).** Primer frente del cliente (`apps/web`),
+  elegido **para hacer un test vertical de punta a punta de la cadena de identidad + sala** aprovechando que el
+  auth (capa 5) se adelantó. Decisiones:
+  (1) **UI = shadcn/ui (primitivas Radix, copy-in) + Tailwind para lo visual + Framer Motion** para animación.
+  *Porqué:* shadcn aporta comportamiento/accesibilidad (foco, teclado, ARIA) sin imponer aspecto; lo visual
+  (tarjetas, cajones, estilo *heist*) se hace con Tailwind, y las animaciones ricas con Framer Motion —
+  encaja con pantallas muy personalizadas sin quedar atada a un look de librería. Alineado con "tokens
+  Tailwind/shadcn" del briefing.
+  (2) **Nuevas dependencias del front** (registradas aquí por la regla de "no introducir stack sin anotar"):
+  `@tanstack/react-query` (polling, ya anticipado), `react-router-dom` (routing), `shadcn/ui` + Radix +
+  `tailwindcss-animate`, `framer-motion`, `vite-plugin-pwa`; Vitest + Testing Library para los tests del front.
+  (3) **Acciones de sala del lobby limitadas a lo que el DO ya expone: `create / join / start / view`.** Se
+  **retiran del diseño** `‹Editar configuración›`, `‹Expulsar jugador›`, `‹Cerrar sala›`, `‹Salir de la sala›`
+  (S7) y el **slider de "Nº de jugadores"** (S1). *Porqué:* son afordancias de gestión *en vivo* que no encajan
+  en el juego **asíncrono**; la config se fija **solo al crear** (duración + Vigía) y el **N real se deriva** de
+  quién se une. La gestión de **abandonos post-arranque** sigue abierta (ver §5).
+  (4) **Límite del vertical:** termina al pulsar "Empezar" (transición a `roleAssignment`/`night:reveal`) con
+  una pantalla puente; la UI de reveal (S8) y el **aviso real de arranque (Web Push/email)** son posteriores.
+  (5) **Dev sin Resend:** el flujo se prueba con el `devLink` que devuelve el backend; **código de sala generado
+  por el cliente** (`[A-Z0-9]{6}`, reintento ante 409); proxy de Vite `/auth`+`/room` → `wrangler dev` para
+  cookie/same-origin en local. *Afecta:* `apps/web/*`, `diseno/Flujo-de-Pantallas-y-Journeys.md` (S1/S7),
+  `diseno/i18n-Strings.md` (claves de lobby retiradas), `§4` (frontend login+lobby en marcha).
+
 - **Auth magic link + capa D1 (backend) (2026-10-28).** Se adelanta el auth (estaba en la capa 5) para
   desbloquear el frontend. **Sin contraseña, verificación ANTES de entrar** (Flujo S2–S6). **Formato de token
   (cierra §6.5):** token **opaco** aleatorio (32 bytes base64url), guardado **hasheado** (SHA-256) en D1,
@@ -945,6 +968,9 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   D1 + `User`/`RoomIndex`/tokens/sesiones, magic link con verificación antes de entrar, y el DO ya usa el
   `userId` verificado (se eliminó el de confianza del cuerpo). *Falta de esta capa:* volcado del **Expediente**
   a D1 y backups (`d1 export` → R2).
+- **Frontend — vertical "login + lobby" 🔨 en marcha (2026-10-28, ver §1 "Frontend — vertical slice"):** cliente
+  `apps/web` (React+TS+Tailwind+shadcn, PWA) de la cadena identidad → magic link → crear/unirse → lobby (polling)
+  → empezar, contra el backend ya existente. Test vertical de esa parte antes de las capas 3–4.
 - **Transversal (cuando encaje):** **chat en vivo** (WebSocket + Hibernation) en conclave/ajuste; **Web Push +
   email**; **integración git de deploy** (Pages/Workers Builds) y entornos reales.
 

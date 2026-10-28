@@ -1,3 +1,77 @@
+@import url("https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Tokens de diseno — "oscuro primero" (diseno/Identidad-Visual.md, APROBADO v1).
+ * Los hex del doc se expresan en HSL para el contrato hsl(var(--token)) de Tailwind/shadcn.
+ * Modo oscuro por defecto (no hay modo claro en el MVP).
+ */
+:root {
+  /* #101313 */
+  --background: 180 11% 7%;
+  /* #F1EBDD */
+  --foreground: 42 39% 90%;
+  /* #1A1E1E */
+  --card: 180 8% 11%;
+  --card-foreground: 42 39% 90%;
+  /* #242929 */
+  --popover: 180 8% 15%;
+  --popover-foreground: 42 39% 90%;
+  /* #DBB975 (laton / accion principal) */
+  --primary: 39 56% 66%;
+  /* #171913 */
+  --primary-foreground: 50 22% 8%;
+  /* #303737 */
+  --secondary: 180 7% 20%;
+  --secondary-foreground: 42 39% 90%;
+  /* #242929 */
+  --muted: 180 8% 15%;
+  /* #AEB6B0 */
+  --muted-foreground: 140 4% 70%;
+  /* #DBB975 */
+  --accent: 39 56% 66%;
+  --accent-foreground: 50 22% 8%;
+  /* #F19A8D (error / entrega irrevocable) */
+  --destructive: 9 76% 75%;
+  --destructive-foreground: 50 22% 8%;
+  /* #A8C6B2 (acierto / confirmacion) */
+  --success: 141 22% 72%;
+  --success-foreground: 50 22% 8%;
+  /* #46504D */
+  --border: 165 7% 30%;
+  /* #68766F */
+  --input: 156 6% 43%;
+  /* #F1D59B (foco visible 2px) */
+  --ring: 41 75% 78%;
+
+  /* Tokens de dominio */
+  --loot: 39 56% 66%; /* = primary */
+  --stash: 314 35% 77%; /* #D6B2CD privado (buitre/tajada/alijo) */
+  --loyal: 141 22% 72%; /* #A8C6B2 honrado */
+  --intel: 209 36% 79%; /* #B7CADA publico (tablon/recon/voto) */
+
+  --radius: 0.75rem; /* 12px — radio de tarjeta */
+}
+
+* {
+  @apply border-border;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+  /* Margen tactil comodo en movil */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Numeros y metadatos en monospace (diseno/Identidad-Visual.md §Tipografia) */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  @apply font-mono;
+}

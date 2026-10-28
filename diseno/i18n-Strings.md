@@ -858,11 +858,11 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.lobby.reglasTopos` | "La banda tendrá topos." | "The crew will have moles." |
 | `ui.lobby.btnEmpezar` | "Empezar partida" | "Start game" |
 | `ui.lobby.avisoFaltan` | "Faltan jugadores para empezar." | "Not enough players to start yet." |
-| `ui.lobby.editarConfig` | "Editar configuración" | "Edit settings" |
-| `ui.lobby.expulsarJugador` | "Expulsar jugador" | "Remove player" |
-| `ui.lobby.cerrarSala` | "Cerrar sala" | "Close room" |
-| `ui.lobby.salirSala` | "Salir de la sala" | "Leave room" |
 | `ui.lobby.vaEmpezar` | "La sala va a empezar." | "The room is about to start." |
+
+> **Nota (2026-10-28):** retiradas las claves `ui.lobby.editarConfig`, `ui.lobby.expulsarJugador`,
+> `ui.lobby.cerrarSala` y `ui.lobby.salirSala` — afordancias de gestión *en vivo* que no encajan en el juego
+> asíncrono del MVP (ver nota en `Flujo-de-Pantallas-y-Journeys.md` S7).
 
 ### 13.5 Hub "¿Qué me toca AHORA?" (`ui.hub.*`)
 | key | ES | EN |

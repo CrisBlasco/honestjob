@@ -131,7 +131,6 @@ Wizard corto, móvil. El host configura la sala **antes** de identificarse.
 | Campo / control | Opciones | Nota |
 |---|---|---|
 | Nombre de la sala | texto (p. ej. "El golpe del jueves") | opcional; default generado |
-| Nº de jugadores | rango **5–20** (slider o selector) | el ejemplo usa 8 |
 | Duración de fase ⏱ | **15 min · 30 min · 1 h · 4 h · 8 h · 24 h · 48 h** | define la cadencia async; mín. 15 min (presets, no selector libre) |
 | **Vigía** | **On / Off**, **solo desde N≥8** (en 5–7 el control sale **desactivado**: "no disponible en bandas pequeñas"). Etiqueta por tramo: opcional (8–11) · recomendado (12–20) | al activarlo, el panel de buitres se actualiza (ver abajo) |
 | Buitres | **(auto, solo lectura)** — de la tabla (`Configuracion-Equilibrio-MVP §2`) por N y Vigía | p. ej. N=8 sin Vigía → 1, con Vigía → 2; N=12 → 2 / 3; N=20 → 4 / 5 |
@@ -254,14 +253,21 @@ El punto de reunión. Se refresca por polling (y push cuando entra gente).
 | Cabecera | Nombre de la sala · **código grande** · **[Compartir enlace]** (copia/na­tivo share) · estado "Esperando banda (5/8)" |
 | Lista de jugadores | avatar + nick de cada uno; marca **(host)**; "conectado/esperando"; placeholders para huecos libres |
 | Resumen de reglas | duración de fase, Vigía sí/no. **El nº de buitres NO se muestra** (MVP): solo "la banda tendrá topos" — mantiene la intriga y no simplifica la deducción |
-| **Acciones del host** | **[Empezar partida]** (habilitado desde **5 jugadores**; aviso si faltan) · ‹Editar configuración› (solo en lobby; el nº de jugadores solo puede **subir**, nunca por debajo de los ya unidos) · ‹Expulsar jugador› · ‹Cerrar sala› |
-| Acciones del jugador | ‹Salir de la sala› *(el nick se edita en el perfil S21, es global)* |
+| **Acciones del host** | **[Empezar partida]** (habilitado desde **5 jugadores**; aviso si faltan) |
+| Acciones del jugador | — *(ninguna en el lobby; el nick se edita en el perfil S21, es global)* |
 | Pie | ‹Cómo se juega› |
 
-**Notificación** al pulsar Empezar: a todos *"La sala va a empezar"*.
+**Notificación** al pulsar Empezar: a todos *"La sala va a empezar"*. El aviso real (Web Push + email) es la
+capa transversal de notificaciones; **unirse y ser avisado del arranque están desacoplados** (modelo async):
+el invitado se une cuando quiere (aparece en la lista por polling) y recibe el aviso cuando el host empieza.
 
-**Ramas:** host vs jugador (botonera distinta). El host **siempre juega** (no hay modo árbitro). Si un
-jugador se va en lobby, libera hueco.
+**Ramas:** host vs jugador (botonera distinta). El host **siempre juega** (no hay modo árbitro).
+
+> **Nota (2026-10-28):** se retiran del lobby **‹Editar configuración›, ‹Expulsar jugador›, ‹Cerrar sala›** y
+> **‹Salir de la sala›**, y el **slider de "Nº de jugadores"** de S1. Son afordancias de gestión *en vivo* que
+> no encajan en el juego **asíncrono** de este MVP; el backend (DO) solo expone `create/join/start/view`. La
+> config del host se fija **solo al crear** (duración + Vigía) y el **N real se deriva** de quién se une. La
+> gestión de **abandonos post-arranque** sigue abierta (ver `PENDIENTES §5`), aparte de esto.
 
 ---
 
