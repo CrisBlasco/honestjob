@@ -64,7 +64,7 @@
   `clientAction` del contrato; el DO despacha por `type` y aplica las reglas (fase/paso/rol/vivo). PR1
   implementa `submitRecon` y `chooseWatchTarget`; el resto (`setCut`, `proposeTipOff`, `castVote`…) devuelve
   400 "no disponible todavía" hasta su PR.
-  (5) **Espina de la noche:** el `step` ahora es **verdad guardada** en `RoomState` (antes se derivaba);
+  (5) **Armazón de la noche:** el `step` ahora es **verdad guardada** en `RoomState` (antes se derivaba);
   `RoomState.heist: HeistState | null` guarda el golpe en curso; el DO **abre el recon** al empezar (dossier
   con semilla propia, auditable), avanza `recon → (resolveRecon) → vault` cuando todos envían, y el **DO
   Alarm** fuerza la corrección (no responder = fallo) al vencer la ventana. `vault`/`conclave` son
@@ -992,7 +992,7 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   cronómetro interno; generación del dossier (contrato en `ideation/Recon-El-Plano-Generacion §8`).
   Troceada en sub-PRs:
   - ~~**PR1 — Recon**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR1"): generación del dossier +
-    `gradeRecon` + espina de la noche (`step` guardado, `HeistState`, canal `op:"action"`, `alarm`).
+    `gradeRecon` + armazón de la noche (`step` guardado, `HeistState`, canal `op:"action"`, `alarm`).
   - **PR2 — Bóveda económica:** `setCut`, déficit, `stash`, `heat`, `informantProbability`.
   - **PR3 — Confidente + orden de resolución** (déficit → confidente → … → heat/stash).
   - **PR4 — Conclave:** delación + coartada (usa los elegibles del recon) + reclutamiento.
