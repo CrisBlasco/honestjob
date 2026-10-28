@@ -8,6 +8,13 @@ import { VitePWA } from "vite-plugin-pwa";
 // Pages + Workers comparten origen, asi que estas rutas resuelven directas.
 const API_TARGET = process.env.VITE_DEV_API_TARGET ?? "http://localhost:8787";
 
+// Las rutas /auth y /room son A LA VEZ rutas de la SPA (p. ej. /auth/verify, /room/:code) y
+// endpoints del Worker. Una NAVEGACION de pagina (Accept: text/html) debe servir la SPA, que ya
+// hace sus fetch de datos (Accept: */*, json) contra el Worker a traves del proxy. Por eso dejamos
+// pasar a Vite (index.html) las navegaciones y proxyamos solo las llamadas de datos.
+const serveSpaOnNavigation = (req: { headers: { accept?: string } }) =>
+  (req.headers.accept ?? "").includes("text/html") ? "/index.html" : undefined;
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -16,21 +23,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/auth": {
-        target: API_TARGET,
-        changeOrigin: true,
-        // El magic link abre `/auth/verify?token=` como NAVEGACION (Accept: text/html) y debe
-        // servir la SPA (pantalla Verify), que luego hace fetch GET /auth/verify (Accept: json) al Worker.
-        // Dejamos pasar a Vite las navegaciones de pagina; proxyamos solo las llamadas de datos.
-        bypass: (req) => {
-          const accept = req.headers.accept ?? "";
-          if (req.url?.startsWith("/auth/verify") && accept.includes("text/html")) {
-            return "/index.html";
-          }
-          return undefined;
-        },
-      },
-      "/room": { target: API_TARGET, changeOrigin: true },
+      "/auth": { target: API_TARGET, changeOrigin: true, bypass: serveSpaOnNavigation },
+      "/room": { target: API_TARGET, changeOrigin: true, bypass: serveSpaOnNavigation },
     },
   },
   plugins: [
