@@ -238,32 +238,53 @@ género, no esta implementación.)*
 
 ### 6.3 Máquina de estados de la sala — "Honor entre Ladrones"
 
-Orden canónico del ciclo (coincide con `../ideation/Guia-Rapida-Como-Se-Juega.md`):
+Orden canónico del ciclo (coincide con `../ideation/Guia-Rapida-Como-Se-Juega.md`). Hay **dos ventanas con
+reloj por ronda** —**NOCHE** y **DÍA**— y el anfitrión temporiza **cada ventana**. Dentro de cada una, las
+mecánicas ("pasos") se completan **en orden** antes de que venza el reloj (decidido 2026-10-28; ver
+`../PENDIENTES §1` "Modelo de fases: 2 ventanas noche/día").
 
 ```
-LOBBY → ROLE_ASSIGNMENT → ┌─ RECON → NOCHE(golpe) → AMANECER → AJUSTE ─┐ → FIN → EXPEDIENTE
-                          └───────────────── (bucle) ─────────────────┘
+LOBBY → ROLE_ASSIGNMENT → ┌─ NOCHE → DÍA ─┐ → FINISHED
+                          └──── (bucle) ───┘
+
+NOCHE = recon → vault → conclave     (planear el plano → dar el golpe → los buitres conspiran)
+DÍA   = amanecer → reckoning          (resultado de la noche → voto del ajuste)
 ```
 
-La primera ronda arranca en **RECON** (nadie vota sin haber visto una noche). **Cada transición la dispara
-el servidor** (el Durable Object): o se cumple la condición (todos han actuado) o vence la **DO Alarm**
-(deadline de fase configurable). El cliente nunca provoca una transición.
+La **ronda 1 entra directa a la NOCHE** (empieza en `recon`; no hay amanecer previo que mostrar). **Cada
+transición de ventana la dispara el servidor** (el Durable Object): o han actuado todos los vivos, o vence la
+**DO Alarm** (deadline configurable). El cliente nunca provoca una transición. **Un solo reloj por ventana**;
+la única excepción es el `recon`, con **cronómetro interno** (la trivia exige resolverse rápido → suelo de
+ruido). **El tablón (lectura) está disponible siempre** salvo en `lobby`/`roleAssignment` (nada que mostrar).
 
-| Estado | Entra cuando… | Acciones permitidas | Salidas / efectos (servidor) | Sale cuando… | Notificaciones |
-|---|---|---|---|---|---|
-| **LOBBY** | se crea la sala | host configura; jugadores se unen por código | registra jugadores; valida mínimo | host pulsa *empezar* y hay mínimo | "la sala va a empezar" |
-| **ROLE_ASSIGNMENT** | empieza la partida | — (automático) | asigna 🙈 roles (buitres, vigía); fija `displayNickname` = nick del usuario; buitres se ven | instantáneo | privado: "eres Honrado/Buitre"; a buitres, acceso al conclave |
-| **RECON** (El Plano) | tras asignar o tras un AJUSTE | cada jugador responde la trivia | calcula `reconTeamScore`, incremento de botín, `vaultBlind`, sortea coartada 🙈; actualiza mérito-recon | todos responden **o** deadline | "nueva ronda: contesta el reconocimiento" + recordatorio |
-| **NOCHE / El Golpe** | tras RECON | todos: aportar (honrado auto-tope; buitre fija dial de tajada). Buitres (conclave): elegir delación; si queda 1 buitre, opción de reclutar. Objetivo de reclutamiento: aceptar/rechazar | guarda `contributionsByPlayer`/`cutByPlayer` 🙈 | todos actúan **o** deadline | "es la hora del golpe: aporta"; a buitres "elegid objetivo"; al reclutado "te han ofrecido unirte" |
-| **(resolución de la noche)** | al salir de NOCHE | — | déficit por cuadrilla (MVP: banda); tira el dado del confidente por buitre (prob. de `heatTotal`); resuelve delación (falla con coartada) y reclutamiento (sin respuesta = rechazo→delatado) | automático → AMANECER | — |
-| **AMANECER** (Resultado) | tras resolver la noche | (lectura) | publica 🌐 botín + déficit (magnitud), quién cayó y **el bando del caído** (regla uniforme: confidente→buitre, delación→honrado); comprueba fin | ack **o** temporizador corto | "resultados del golpe"; "te han detenido" |
-| **AJUSTE** (voto) | tras AMANECER, salvo que el confidente cazara a alguien (se salta) | debate en **chat en vivo**; **voto secreto durante la fase, público al cerrar** | expulsa al más votado + revela rol 🌐; actualiza mérito-voto; comprueba fin | todos votan **o** deadline | "hora de votar" + recordatorio; "expulsado: era X" |
-| **FIN → EXPEDIENTE** | no quedan buitres (ganan honrados) · todos los vivos son buitres (ganan buitres) · quedan 2 vivos (ganan buitres) | — | calcula pagos (reparto base+mérito, alijos, confiscación); revela todo; vuelca el **Expediente** a D1 | automático | "partida terminada — abre el expediente" |
+| Ventana / fase | Pasos (en orden) | Acciones permitidas | Resolución al cerrar (servidor) | Sale cuando… |
+|---|---|---|---|---|
+| **LOBBY** | — | host configura; jugadores se unen por código | registra jugadores; valida mínimo (5) | host pulsa *empezar* y hay mínimo |
+| **ROLE_ASSIGNMENT** | — (automático) | — | asigna 🙈 roles (buitres por tabla, vigía) con **RNG sembrado**; buitres se ven | instantáneo |
+| **NOCHE** | `recon` → `vault` → `conclave` | `submitRecon` · `chooseWatchTarget` (vigía) · `setCut` (buitre) · `proposeTipOff`/`offerRecruitment`/`respondRecruitment` · `sendChat(conclave)` | **`resolveNight`** (orden abajo) → produce el resultado del amanecer; comprueba fin | todos los vivos actúan **o** deadline |
+| **DÍA** | `amanecer` → `reckoning` | `acknowledgeDawn` · `castVote` (**se puede cambiar hasta cerrar**) · `sendChat(general)` | **`resolveDay`**: destapa votos → expulsa al más votado + revela bando 🌐 → desempate (2ª vuelta+azar) → mérito-voto; comprueba fin | todos los vivos votan **o** deadline |
+| **FINISHED → Expediente** | — | — | pagos (reparto base+mérito, alijos, confiscación, bono); revela todo 🙈→🌐; vuelca Expediente a D1 | automático |
 
-**Bifurcaciones:** (a) si el confidente caza a alguien en AMANECER, se **salta AJUSTE** esa jornada (el día
-elimina máx. 1); (b) el **fin de partida** se comprueba tras AMANECER **y** tras AJUSTE (el último buitre
-puede caer por dado o por voto; llegar a 2 jugadores puede pasar en ambos); (c) **reclutamiento** aceptado =
-sin baja (alarga la partida); (d) **abandono** (inactivo una ronda entera) lo resuelve el servidor en la
+**Orden de resolución `resolveNight`** (precedencia fija, `../PENDIENTES §1`): 1) **déficit** por cuadrilla
+(MVP: banda) · 2) **confidente** (dado por buitre vs prob. de `heatTotal`; caza máx. 1/ronda) · 3)
+**reclutamiento** (si queda 1 buitre y disponible) · 4) **resultado del reclutamiento** · 5) **delación**
+(solo si no hubo reclutamiento; falla con coartada) · 6) actualizar `heatTotal` (−50 % si ese buitre no robó)
+y `stashTotal` · 7) **registra la observación del Vigía** (¿picoteó el vigilado?) para el informe del amanecer.
+
+**El Vigía (misma ronda):** elige objetivo en `recon` (`chooseWatchTarget`) → el vigilado pica o no en
+`vault` → recibe el **informe 🔒** en el `amanecer` siguiente (beat privado del amanecer, no pantalla aparte).
+
+**El veredicto del voto** se revela al cerrar el DÍA (todos votaron o deadline): expulsado + bando, con
+notificación a todos; ocurre **antes** de que empiece el `recon` de la noche siguiente.
+
+**Notificaciones** (sin secretos): "la sala va a empezar" · "eres Honrado/Buitre" (privado) · "es la hora del
+golpe" · "te han ofrecido unirte" · "resultados del golpe" / "te han detenido" · "hora de votar" · "expulsado:
+era X" · "partida terminada".
+
+**Bifurcaciones:** (a) si el confidente caza a alguien en la noche, el paso `reckoning` **se salta** (el día
+solo muestra el amanecer y vuelve a la noche; el día elimina máx. 1); (b) el **fin de partida** se comprueba
+tras `resolveNight` (mostrado en el amanecer) **y** tras `resolveDay`; (c) **reclutamiento** aceptado = sin
+baja (alarga la partida); (d) **abandono** (inactivo una ronda entera) lo resuelve el servidor en la
 transición. (El antiguo `ENDGAME_VOTE` de "terminar/seguir" queda descartado.)
 
 ### 6.4 Entidades y propiedades — "Honor entre Ladrones"

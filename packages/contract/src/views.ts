@@ -2,7 +2,7 @@
 // REGLA DE ORO (Traidores-Online-Diseno §6.6): los campos 🙈 no se serializan — no están en los bytes.
 // Separamos lo público (cualquiera), lo privado (solo su dueño) y los extras de buitre (solo buitres vivos).
 
-import type { Phase, PlayerStatus, Role } from "./phases";
+import type { Phase, PlayerStatus, Role, Step } from "./phases";
 
 /** 🌐 Lo que CUALQUIERA ve de un jugador. */
 export interface PublicPlayer {
@@ -11,6 +11,12 @@ export interface PublicPlayer {
   status: PlayerStatus;
   /** El bando solo se revela cuando el jugador cae (regla "toda eliminación revela el bando"). */
   revealedRole?: Role;
+}
+
+/** 🔒 Informe del Vigía: lo recibe en el amanecer, sobre a quién vigiló esa noche. */
+export interface LookoutReport {
+  watchedPlayerId: string;
+  skimmed: boolean;
 }
 
 /** 🔒 La verdad privada SOLO de quien mira (nunca la de los demás). */
@@ -22,6 +28,10 @@ export interface SelfView {
   heatTotal: number; // calor del confidente (decae -50 % por noche sin robar)
   informantProbability: number; // tu probabilidad de ser cazado esta noche
   hasAlibiTonight?: boolean; // presente solo cuando aplica
+  /** A quién estás vigilando esta noche (Vigía); `null` si aún no has elegido. */
+  watchingPlayerId?: string | null;
+  /** El informe del Vigía en el amanecer; `null` si no aplica / aún no hay. */
+  lookoutReport?: LookoutReport | null;
 }
 
 /** 🌐 Una cuadrilla del golpe. MVP: una sola = toda la banda. Nunca se expone un grupo < 2 personas. */
@@ -41,7 +51,7 @@ export interface HeistView {
   totalDeficit: number | null;
 }
 
-/** Un voto del ajuste. `targetId` está ausente hasta que la fase cierra (voto secreto → público). */
+/** Un voto del ajuste. `targetId` está ausente hasta que la fase DAY cierra (voto secreto → público). */
 export interface VoteView {
   voterId: string;
   targetId?: string;
@@ -54,7 +64,7 @@ export interface VultureExtras {
   canRecruit: boolean;
 }
 
-/** La parte pública de la configuración de sala (los secretos de balance no hace falta exponerlos todos). */
+/** La parte pública de la configuración de sala. */
 export interface PublicRoomConfig {
   vulturesCount: number;
   phaseDurationMinutes: number;
@@ -62,21 +72,49 @@ export interface PublicRoomConfig {
   lookoutEnabled: boolean;
 }
 
-/** La respuesta completa de serializeFor(player): público + tu verdad (+ extras si eres buitre). */
+/** La respuesta de serializeFor(player): público + tu verdad (+ extras si eres buitre). */
 export interface RoomView {
   code: string;
   phase: Phase;
+  /** Paso actual dentro de la ventana (`null` en lobby/roleAssignment/finished). */
+  step: Step | null;
   round: number;
-  /** Fin de la fase actual (timestamp ms); `null` en fases sin reloj. */
+  /** Fin de la ventana actual (timestamp ms); `null` en fases sin reloj. */
   deadline: number | null;
   config: PublicRoomConfig;
   loot: number;
   self: SelfView;
   players: PublicPlayer[];
-  /** `null` mientras no hay golpe en curso (lobby / asignación de roles). */
+  /** `null` mientras no hay golpe en curso. */
   heist: HeistView | null;
-  /** Vacío hasta que el ajuste cierra; entonces se destapan todos los votos. */
+  /** Vacío hasta que el ajuste (DAY) cierra; entonces se destapan todos los votos. */
   votes: VoteView[];
   /** Presente SOLO si `self.role === "vulture"` y sigue vivo. */
   vulture?: VultureExtras;
+}
+
+// --- El TABLÓN (lectura siempre disponible salvo en lobby/roleAssignment) ---
+// Solo contiene lo público/revelado (🌐); serializeFor lo filtra, así que consultarlo de noche
+// no filtra el conclave ni ningún secreto. Se sirve bajo demanda (es una LECTURA, no una acción).
+
+export interface BoardEvent {
+  round: number;
+  phase: Phase;
+  type: string; // "expulsion" | "informantCatch" | "tipOff" | "recruitment" | ...
+  summary: string; // texto público ya redactado
+  timestamp: number;
+}
+
+/** Votos ya destapados de una ronda (matriz votante → objetivo). */
+export interface BoardRoundVotes {
+  round: number;
+  votes: VoteView[];
+}
+
+export interface BoardView {
+  roster: PublicPlayer[];
+  timeline: BoardEvent[];
+  votesByRound: BoardRoundVotes[];
+  /** Déficit (magnitud) por ronda; `null` las rondas a ciegas. */
+  deficitByRound: Array<{ round: number; totalDeficit: number | null }>;
 }

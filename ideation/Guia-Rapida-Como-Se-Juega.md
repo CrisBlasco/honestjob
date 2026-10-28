@@ -50,20 +50,20 @@ Es el sistema (la web). Lleva las cuentas, revela resultados y hace cumplir las 
 
 ## 4. Una ronda, en orden
 
-Se juega **por fases, no en tiempo real**. El anfitrión decide cuánto dura cada fase (de 30 minutos a un día). Entras cuando puedes, haces tu jugada y el Perista pasa a la siguiente fase cuando todos han actuado o se acaba el plazo.
+Se juega **por fases, no en tiempo real**, agrupadas en **dos ventanas por ronda: la NOCHE y el DÍA**. El anfitrión decide cuánto dura **cada ventana** (de 30 minutos a un día). Entras cuando puedes, haces tus jugadas (en orden) y el Perista pasa a la siguiente ventana cuando todos han actuado o se acaba el plazo.
 
-Cada ronda tiene cuatro momentos, siempre en este orden:
+Cada ronda tiene cuatro momentos, siempre en este orden, repartidos en las dos ventanas:
 
 ```
-1. EL RECONOCIMIENTO   (trivia)                      → prepara el golpe
-2. EL GOLPE            (noche: tajada, delación, dado) → se da el golpe
-3. EL RESULTADO        (amanecer)                    → se cuenta qué pasó
-4. EL AJUSTE DE CUENTAS (votación)                   → se expulsa a alguien
-        ↓
-   Vuelta a empezar
+NOCHE ┌ 1. EL RECONOCIMIENTO    (trivia)                → prepara el golpe
+      └ 2. EL GOLPE             (tajada, delación, dado) → se da el golpe
+DÍA   ┌ 3. EL RESULTADO         (amanecer)              → se cuenta qué pasó
+      └ 4. EL AJUSTE DE CUENTAS (votación)              → se expulsa a alguien
+                 ↓
+            Vuelta a empezar
 ```
 
-La primera ronda empieza en el reconocimiento. Así nadie tiene que votar sin haber visto ninguna pista.
+La primera ronda empieza directa en la NOCHE (el reconocimiento): nadie vota sin haber visto antes una noche. El **reconocimiento** lleva su propio cronómetro corto; el resto de jugadas las haces cuando quieras dentro de la ventana. Puedes consultar el **tablón** en cualquier momento, de día o de noche.
 
 ### 4.1 El reconocimiento (la trivia)
 
