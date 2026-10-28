@@ -2,7 +2,8 @@
 // Capa 3 · PR1: solo el paso `recon` está implementado; `vault` y `conclave` son pass-through (los
 // completan PR2–PR4). Orden de la noche (diseño): recon → vault → conclave → (resolveNight) → día.
 
-import { PACK_VANTOR, UNIVERSAL_POOLS } from "./content/pack-vantor";
+import { UNIVERSAL_POOLS } from "./content/pack-vantor";
+import { pickPack } from "./content/packs";
 import {
   DEFAULT_RECON_SKELETON,
   RECON_NUM_EMPLOYEES,
@@ -31,7 +32,7 @@ const alivePlayers = (state: RoomState): PlayerState[] =>
 export function openRecon(state: RoomState, seed: number): RoomState {
   if (state.phase !== "night") throw new Error("el recon solo se abre en la noche");
   const { dossier, questionsByPlayer } = generateRecon({
-    pack: PACK_VANTOR,
+    pack: pickPack(seed), // la semilla de la ronda elige el escenario del golpe (auditable)
     pools: UNIVERSAL_POOLS,
     config: RECON_CONFIG,
     players: alivePlayers(state).map((p) => ({ id: p.id })),

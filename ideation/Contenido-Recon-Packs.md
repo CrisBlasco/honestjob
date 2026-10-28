@@ -276,6 +276,12 @@ preguntarse por ella).
 
 ## 6. Pendiente / a cerrar con `contenido`
 
+> **En código (2026-10-28):** 7 packs ya viven en `packages/rules/src/content/` a nivel **reskin universal**
+> (atributos universales + eje vertical numérico): **1, 2, 3, 5, 6, 8, 10**. El generador elige uno por ronda
+> con la semilla (`pickPack`). Pendientes de código por su **capa temática** (eje categórico / atributos
+> propios): **4** (yate: cubiertas, sin coche), **9** (tren: vagones), **16** (gala: zonas + estrellas) →
+> necesitan soporte de atributos temáticos en el generador (PR aparte).
+
 - **Ampliar pools universales** (más nombres, horas, vehículos…) para que un dossier de 8 no "roce" repetición.
 - **Rellenar la capa temática** de los packs restantes, uno a uno. **Hechos:** 1 (§4), 3·6·16 (§5.1–5.3),
   2·4·5·8·9·10 (§5.4–5.9). **Faltan:** 7, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22.

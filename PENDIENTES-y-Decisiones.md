@@ -44,6 +44,19 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Recon — 7 packs en código + selección por ronda (2026-10-28).** El contenido ya autorado por `contenido`
+  (10 packs en `ideation/Contenido-Recon-Packs.md`) no estaba en código (PR1 traía solo Vantor). Se meten en
+  `packages/rules/src/content/packs.ts` los **7 packs compatibles con el motor universal** (eje vertical
+  **numérico**, atributos universales): **1 Vantor, 2 Banco, 3 Museo, 5 Joyería, 6 Casino, 8 Hotel, 10 Lab**.
+  `openRecon` **elige un pack por ronda** con la semilla (`pickPack`, determinista/auditable). El generador
+  ahora usa las **etiquetas del pack** (`roleLabel`/`floorLabel`) en el texto (p. ej. "¿En qué nivel está…?"
+  en el banco); `compare` de planta pasa a "¿Quién está más arriba?" (neutro, sin problema de género).
+  **Quedan fuera** 4 (yate), 9 (tren) y 16 (gala): tienen eje **categórico** (cubiertas/vagones/zonas) o
+  alteran atributos base (el yate quita `vehículo`) → requieren soporte de **atributos temáticos** en el
+  generador (PR de contenido temático). *Verificado:* typecheck + lint + tests (reglas 71; cobertura 90 %).
+  *Afecta:* `packages/rules/src/{recon,night}.ts` + `content/packs.ts` (+ `packs.test.ts`),
+  `ideation/Contenido-Recon-Packs.md §6`.
+
 - **Noche · Capa 3 · PR1 — Recon ("El Plano"): generación procedural + corrección (2026-10-28).** Primer PR de
   la Capa 3 (la Noche se trocea en ~5 PRs; se empezó por el recon, el paso 1 cronológico). Decisiones e
   implementación:
