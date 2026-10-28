@@ -2,6 +2,7 @@
 // Ciclo: recon → vault → conclave → (día: amanecer → reckoning) → siguiente noche. `advanceStep` resuelve
 // UN paso y avanza; `stepComplete` dice si el paso actual (noche o día) está listo. El día vive en day.ts.
 
+import { recordDayOutcome, recordNightOutcome } from "./board";
 import { UNIVERSAL_POOLS } from "./content/pack-vantor";
 import { pickPack } from "./content/packs";
 import { dawnComplete, openDay, reckoningComplete, resolveReckoning } from "./day";
@@ -448,8 +449,8 @@ export function advanceStep(state: RoomState, now: number, seed: number): RoomSt
       if (state.heist?.informantCaughtId) return openRecon(advance(state, now), seed);
       return { ...state, step: "reckoning" }; // mismo reloj de la ventana del día
     }
-    // reckoning → expulsa y abre la noche siguiente.
-    return openRecon(advance(resolveReckoning(state, seed), now), seed);
+    // reckoning → expulsa, registra en el tablón y abre la noche siguiente.
+    return openRecon(advance(recordDayOutcome(resolveReckoning(state, seed), now), now), seed);
   }
   switch (state.step) {
     case "recon":
@@ -458,8 +459,8 @@ export function advanceStep(state: RoomState, now: number, seed: number): RoomSt
       // Economía de la bóveda (calor ya actualizado) + tirada del confidente → conclave.
       return resolveInformant(resolveVault(state));
     case "conclave":
-      // Delación / coartada / reclutamiento → cierra la noche y abre el día (amanecer).
-      return openDay(advance(resolveConclave(state), now));
+      // Delación / coartada / reclutamiento → registra en el tablón y abre el día (amanecer).
+      return openDay(advance(recordNightOutcome(resolveConclave(state), now), now));
     default:
       return advance(state, now);
   }

@@ -2,7 +2,7 @@
 // al cliente solo va la VISTA filtrada por `serializeFor` (ver serialize.ts).
 // Contiene campos 🙈/🔒 (roles, alijo, calor…) que la vista oculta según rol+fase.
 
-import type { Phase, PlayerStatus, Role, Step } from "@repo/contract";
+import type { BoardEvent, BoardRoundVotes, Phase, PlayerStatus, Role, Step } from "@repo/contract";
 import type { Dossier, ReconMerit, ReconQuestion } from "./recon";
 
 export interface PlayerState {
@@ -91,6 +91,13 @@ export interface MeritTally {
   voteCount: number;
 }
 
+/** El historial público del TABLÓN, acumulado a lo largo de la partida. */
+export interface BoardState {
+  timeline: BoardEvent[];
+  votesByRound: BoardRoundVotes[];
+  deficitByRound: Array<{ round: number; totalDeficit: number | null }>;
+}
+
 export interface RoomState {
   code: string;
   hostUserId: string;
@@ -115,4 +122,6 @@ export interface RoomState {
   recruitmentSpent: boolean;
   /** `true` si en algún momento se aceptó un reclutamiento (afecta al bono de golpe limpio). */
   recruitmentHappened: boolean;
+  /** El tablón: historial público de la partida. */
+  board: BoardState;
 }

@@ -372,4 +372,18 @@ describe("flujo del día (Capa 4 · PR6)", () => {
     );
     expect(res.status).toBe(400);
   });
+
+  it("el tablón (op:board) registra el desenlace de la noche", async () => {
+    const { code, cookies } = await reachDawn();
+    const board = (await (
+      await post(`/room/${code}`, { op: "board" }, cookies[0] as string)
+    ).json()) as {
+      roster: Array<{ id: string }>;
+      timeline: Array<{ type: string; summary: string }>;
+      deficitByRound: Array<{ round: number }>;
+    };
+    expect(board.roster).toHaveLength(5);
+    expect(board.deficitByRound).toHaveLength(1); // una noche jugada
+    expect(board.timeline.length).toBeGreaterThanOrEqual(1); // la delación (o su bloqueo por coartada)
+  });
 });

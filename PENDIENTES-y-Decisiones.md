@@ -44,6 +44,16 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Día · Capa 4 · PR7 — El Tablón (`BoardView`) (2026-10-29).** El historial público de la partida.
+  `board.ts` nuevo: al cerrar cada ventana, `advanceStep` registra el desenlace en `state.board`
+  (acumulador): **timeline** de eventos redactados en español (caza del confidente, delación, delación
+  bloqueada por coartada, reclutamiento, expulsión), **déficit por ronda** (`null` las rondas a ciegas) y
+  **votos por ronda** (ya destapados). Nuevo `op:"board"` → `serializeBoard(state)`: roster público (bando
+  revelado solo de los caídos) + el historial; **no necesita filtrado por rol** (ya es todo público). Estado
+  += `board: BoardState`. *Verificado:* typecheck + lint + tests (reglas 108, server 33; cobertura 90 %).
+  *Afecta:* `packages/rules/src/{board,night,state,machine}.ts` (+ tests), `apps/server/src/index.ts`
+  (+ `test/recon-flow`), `§4`.
+
 - **Día · Capa 4 · PR6 — El Día (amanecer + Vigía + ajuste de cuentas) (2026-10-29).** Primer PR del Día; el
   paso `day` deja de ser pass-through (`day.ts` nuevo + orquestación unificada noche/día en `advanceStep`):
   (1) **Amanecer:** `acknowledgeDawn` (todos los vivos) → ajuste; **informe del Vigía** (`self.lookoutReport`:
@@ -1107,8 +1117,8 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
 - **Capa 4 — El Día + fin de partida.** Troceada en sub-PRs:
   - ~~**PR6 — El Día (mecánicas)**~~ ✅ **hecho 2026-10-29** (ver §1 "Día · Capa 4 · PR6"): amanecer + Vigía +
     ajuste de cuentas (`castVote` secreto/cambiable → expulsión, empates) + orquestación unificada noche/día.
-  - **PR7 — El Tablón (`BoardView`):** registro de eventos (`timeline`) en cada resolución (caza/delación/
-    reclutamiento/expulsión) + déficit y votos por ronda + `op:"board"`.
+  - ~~**PR7 — El Tablón (`BoardView`)**~~ ✅ **hecho 2026-10-29** (ver §1 "Día · Capa 4 · PR7"): `timeline` de
+    eventos + déficit y votos por ronda + `op:"board"`.
   - **PR8 — Fin de partida + Expediente:** detección de fin (tras noche y día, §11) + reparto base+mérito +
     bono de golpe limpio + tipo de vista del Expediente + `phase:"finished"`.
 - **Capa 5 — Persistencia D1 + auth:** **auth adelantado ✅ (2026-10-28, ver §1 "Auth magic link + capa D1"):**
