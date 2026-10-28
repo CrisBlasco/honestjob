@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import {
+  MIN_PLAYERS,
+  addPlayer,
+  advance,
+  canStart,
+  createRoom,
+  startGame,
+  stepFor,
+} from "./machine";
+import type { RoomConfig, RoomState } from "./state";
+
+const config: RoomConfig = {
+  vulturesCount: 1,
+  lookoutEnabled: false,
+  crewsEnabled: false,
+  phaseDurationMinutes: 60,
+};
+
+function roomWith(playerCount: number): RoomState {
+  let state = createRoom({ code: "ABCD", hostUserId: "u0", config });
+  for (let i = 0; i < playerCount; i++) {
+    state = addPlayer(state, { id: `p${i}`, userId: `u${i}`, nickname: `nick${i}` });
+  }
+  return state;
+}
+
+describe("createRoom", () => {
+  it("arranca en lobby, sin ronda, sin reloj y sin jugadores", () => {
+    const s = createRoom({ code: "ABCD", hostUserId: "u0", config });
+    expect(s).toMatchObject({ phase: "lobby", round: 0, deadline: null, loot: 0, players: [] });
+  });
+});
+
+describe("addPlayer", () => {
+  it("añade jugadores vivos y honrados por defecto", () => {
+    const s = roomWith(2);
+    expect(s.players).toHaveLength(2);
+    expect(s.players[0]).toMatchObject({ role: "loyal", status: "alive", stashTotal: 0 });
+  });
+
+  it("es idempotente por userId (no duplica)", () => {
+    let s = roomWith(1);
+    s = addPlayer(s, { id: "x", userId: "u0", nickname: "otro" });
+    expect(s.players).toHaveLength(1);
+  });
+
+  it("rechaza unirse fuera del lobby", () => {
+    const s = advance(startGame(roomWith(MIN_PLAYERS)), 0); // ya en night
+    expect(() => addPlayer(s, { id: "pX", userId: "uX", nickname: "tarde" })).toThrow();
+  });
+});
+
+describe("canStart / startGame", () => {
+  it("no se puede empezar con menos del mínimo", () => {
+    expect(canStart(roomWith(MIN_PLAYERS - 1))).toBe(false);
+    expect(() => startGame(roomWith(MIN_PLAYERS - 1))).toThrow();
+  });
+
+  it("empieza con el mínimo → roleAssignment sin reloj", () => {
+    const s = startGame(roomWith(MIN_PLAYERS));
+    expect(s).toMatchObject({ phase: "roleAssignment", deadline: null });
+  });
+});
+
+describe("advance", () => {
+  const now = 1_000_000;
+  const durationMs = config.phaseDurationMinutes * 60_000;
+
+  it("roleAssignment → night (ronda 1) con reloj", () => {
+    const s = advance(startGame(roomWith(MIN_PLAYERS)), now);
+    expect(s).toMatchObject({ phase: "night", round: 1, deadline: now + durationMs });
+  });
+
+  it("night → day (misma ronda) y day → night (ronda +1)", () => {
+    const night = advance(startGame(roomWith(MIN_PLAYERS)), now);
+    const day = advance(night, now);
+    expect(day).toMatchObject({ phase: "day", round: 1 });
+    const night2 = advance(day, now);
+    expect(night2).toMatchObject({ phase: "night", round: 2 });
+  });
+
+  it("no se puede avanzar desde lobby ni finished", () => {
+    expect(() => advance(roomWith(MIN_PLAYERS), now)).toThrow();
+    expect(() => advance({ ...roomWith(MIN_PLAYERS), phase: "finished" }, now)).toThrow();
+  });
+});
+
+describe("stepFor", () => {
+  it("mapea ventana → paso inicial", () => {
+    expect(stepFor("night")).toBe("recon");
+    expect(stepFor("day")).toBe("amanecer");
+    expect(stepFor("lobby")).toBeNull();
+    expect(stepFor("finished")).toBeNull();
+  });
+});

@@ -6,6 +6,9 @@ export default defineWorkersConfig({
   test: {
     poolOptions: {
       workers: {
+        // Sin storage aislado por test: esta versión del pool no cierra bien el frame cuando el DO
+        // escribe en storage. Cada test usa un CÓDIGO de sala distinto → sin contaminación cruzada.
+        isolatedStorage: false,
         wrangler: { configPath: "./wrangler.toml" },
       },
     },

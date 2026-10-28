@@ -44,6 +44,21 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Máquina de estados — esqueleto (capa 1) (2026-10-28).** Primera capa del backend del juego: **estado-verdad
+  separado de la vista**. En `packages/rules`: `state.ts` (la **verdad** de la sala, solo servidor: roles,
+  `stashTotal`, `heatTotal`, 🙈/🔒), `machine.ts` (transiciones **puras** `createRoom`/`addPlayer`/`startGame`/
+  `advance`/`stepFor`: `lobby → roleAssignment → (night → day)*`, un reloj por ventana) y `serialize.ts`
+  (`serializeFor` real: proyecta verdad→vista por rol — el bando ajeno solo como `revealedRole` al caer, extras
+  de buitre solo a buitres vivos, `isLookout` nunca). El **Durable Object** (`apps/server`) solo orquesta: lee
+  estado → lógica pura → persiste (DO Storage) → serializa, con **DO Alarm** por ventana. *Aún sin:* asignación
+  de roles, mecánicas, `resolveNight/Day`, fin de partida, D1, auth (el DO confía en `userId` del cuerpo de
+  momento). *Testing:* reglas puras **100 %** (21 tests, incl. filtrado de secretos); el DO con
+  `@cloudflare/vitest-pool-workers`. **Nota de tooling:** `apps/server` usa **`isolatedStorage: false`** en
+  Vitest (esta versión del pool no cierra el frame de storage aislado cuando el DO escribe; cada test usa un
+  código de sala distinto → sin contaminación). El camino feliz de `start` (programa alarma) no se prueba en el
+  pool por lo mismo; lo cubren los tests puros de `advance`/`startGame`. *Afecta:* `packages/rules/*`,
+  `apps/server/{src,test,vitest.config}`, `§4` paso 2.
+
 - **Modelo de fases: 2 ventanas noche/día con pasos (2026-10-28) — revisa el contrato v1.** El ciclo se
   reorganiza en **dos ventanas con reloj por ronda**, que es lo que el anfitrión temporiza:
   **NOCHE** = `recon → vault → conclave` (planear → golpe → los buitres conspiran) · **DÍA** =
@@ -864,9 +879,11 @@
    Vitest/Biome/CI, verificado en verde. Rama `scaffold/cloudflare-monorepo` (pendiente merge). *Sigue
    pendiente:* integración git de deploy (Pages/Workers Builds) y D1 real.
 2. **Contrato de tipos/API** ✅ **v1 congelado 2026-10-28** (ver §1): `packages/contract` con fases, vistas
-   `serializeFor` y acciones zod. *Falta:* la **máquina de estados** de la sala dentro del Durable Object +
-   **modelo de datos** (Room/config, Player, Heist/Bóveda con cuadrilla, Vote, Event/Log, Expediente) y
-   **DO Alarms** para las transiciones de fase.
+   `serializeFor` y acciones zod. **Capa 1 de la máquina de estados ✅ hecha 2026-10-28** (ver §1 "Máquina de
+   estados — esqueleto"): estado-verdad + transiciones puras (`lobby→roleAssignment→(night→day)*`) + primer
+   `serializeFor` real + DO Alarms, en `packages/rules` y el Durable Object. *Falta (capas siguientes):*
+   asignación de roles (RNG sembrado), mecánicas (recon/vault/conclave/voto), `resolveNight`/`resolveDay`,
+   fin de partida, **modelo de datos D1** (índice de salas, Expediente) y auth real.
 3. Vistas **filtradas por rol** (`serializeFor`) y la separación **registros visibles** / **expediente**.
 4. **Chat en vivo** (WebSocket + Hibernation) para el ajuste de cuentas y el conclave; **Web Push + email**; polling para el resto.
 5. Primer motor (**La Bóveda**) con su registro de huellas; luego **banco de preguntas** de trivia (El Plano),
