@@ -14,7 +14,7 @@ export function Landing() {
   return (
     <Screen className="justify-center">
       <div className="flex flex-1 flex-col justify-center gap-10">
-        <Logo />
+        <Logo size={260} />
         <p className="text-center text-lg text-muted-foreground">{t("ui.landing.promesa")}</p>
 
         {user && (
