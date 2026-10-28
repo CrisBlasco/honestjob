@@ -6,6 +6,12 @@ main = "src/index.ts"
 compatibility_date = "2024-12-30"
 compatibility_flags = ["nodejs_compat"]
 
+# URL pública del Worker (para construir el enlace del magic link). Se sobrescribe por entorno.
+# RESEND_API_KEY NO va aquí: es un secreto (`wrangler secret put RESEND_API_KEY`). Sin él, el envío
+# de correo cae al stub de consola (dev/test).
+[vars]
+APP_URL = "http://localhost:8787"
+
 # --- Durable Object: la sala ---
 [[durable_objects.bindings]]
 name = "GAME_ROOM"
@@ -16,18 +22,33 @@ class_name = "GameRoom"
 tag = "v1"
 new_sqlite_classes = ["GameRoom"]
 
+# --- D1: cuentas (User), índice de salas (RoomIndex), tokens y sesiones ---
+# `database_id` se rellena con `wrangler d1 create honor-db` (placeholder para local/test).
+# Migraciones versionadas en ./migrations (Convenciones §5); se aplican con `wrangler d1 migrations apply`.
+[[d1_databases]]
+binding = "DB"
+database_name = "honor-db"
+database_id = "local-placeholder"
+
 # --- Entornos ---
 # Nota: en Wrangler los *bindings* NO se heredan; hay que repetirlos en cada entorno.
 # Local (`wrangler dev`) usa la config de arriba. staging/production se despliegan con --env.
+# El binding D1 de staging/production se añadirá al provisionar las bases reales
+# (`wrangler d1 create honor-db-staging|-production`); no se declara aquí con id placeholder porque
+# el pool de tests fusiona los `[[d1_databases]]` de todos los entornos y colisionaría el binding "DB".
 
 [env.staging]
 name = "honor-server-staging"
+[env.staging.vars]
+APP_URL = "https://honor-server-staging.workers.dev"
 [[env.staging.durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
 
 [env.production]
 name = "honor-server-production"
+[env.production.vars]
+APP_URL = "https://honor-server-production.workers.dev"
 [[env.production.durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"

@@ -44,6 +44,24 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Auth magic link + capa D1 (backend) (2026-10-28).** Se adelanta el auth (estaba en la capa 5) para
+  desbloquear el frontend. **Sin contraseña, verificación ANTES de entrar** (Flujo S2–S6). **Formato de token
+  (cierra §6.5):** token **opaco** aleatorio (32 bytes base64url), guardado **hasheado** (SHA-256) en D1,
+  nunca en claro; **magic link de un solo uso = 24 h**, **sesión ≈ 2 semanas**. **Sesión por cookie
+  `HttpOnly`+`Secure`+`SameSite=Lax`** (el JS del cliente no la lee → inmune a XSS). **Email:** interfaz
+  `EmailSender` con **stub de consola** en dev/test (registra el enlace) y adaptador **Resend por `fetch`**
+  (sin SDK, sin dependencias nuevas) activo solo si existe el secreto `RESEND_API_KEY`; en dev el enlace vuelve
+  en la respuesta (`devLink`) para poder testear, nunca con Resend. **D1 añadido** (`apps/server/migrations/
+  0001_init.sql`): tablas `User`, `RoomIndex`, `MagicLinkToken`, `Session`. **El DO deja de confiar en el
+  `userId` del cuerpo**: el Worker resuelve la sesión → inyecta `X-User-Id`/`X-User-Nickname` verificados;
+  `create` inserta en `RoomIndex`, `join` valida contra él (errores secos). **Consentimiento RGPD** se guarda
+  en el alta (`consentedTermsAt`, `emailOptIn`); la política/términos/age-gate reales son del frente
+  `legal-privacidad`. **Nota de tooling:** los tests del servidor pasan a `singleWorker: true` (con
+  `isolatedStorage: false`) porque el pool fusiona los `[[d1_databases]]` de todos los entornos y colisiona el
+  binding `DB` al cargar varios archivos de test; por eso el binding D1 de staging/production se añadirá al
+  provisionar las bases reales. *Afecta:* `apps/server/{src/index.ts,src/auth/*,wrangler.toml,vitest.config.ts,
+  migrations,test/*}`, `packages/contract/auth.ts`, `tecnico/Auth-y-Datos.md` (nuevo), `§4`/`§6.5`.
+
 - **Máquina de estados — esqueleto (capa 1) (2026-10-28).** Primera capa del backend del juego: **estado-verdad
   separado de la vista**. En `packages/rules`: `state.ts` (la **verdad** de la sala, solo servidor: roles,
   `stashTotal`, `heatTotal`, 🙈/🔒), `machine.ts` (transiciones **puras** `createRoom`/`addPlayer`/`startGame`/
@@ -904,8 +922,10 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
 - **Capa 4 — Día (mecánicas + `resolveDay`) + fin de partida:** `amanecer` (incl. informe del vigía 🔒) +
   `reckoning` (voto **cambiable hasta cerrar** → veredicto); comprobación de **fin** tras `resolveNight` y
   `resolveDay`; cálculo del Expediente (reparto base+mérito, alijos, confiscación, bono).
-- **Capa 5 — Persistencia D1 + auth:** `RoomIndex` (índice de salas) y volcado del **Expediente** a D1; **auth
-  real** (magic link, verificación antes de entrar) → sustituye el `userId` de confianza del cuerpo (capa 1).
+- **Capa 5 — Persistencia D1 + auth:** **auth adelantado ✅ (2026-10-28, ver §1 "Auth magic link + capa D1"):**
+  D1 + `User`/`RoomIndex`/tokens/sesiones, magic link con verificación antes de entrar, y el DO ya usa el
+  `userId` verificado (se eliminó el de confianza del cuerpo). *Falta de esta capa:* volcado del **Expediente**
+  a D1 y backups (`d1 export` → R2).
 - **Transversal (cuando encaje):** **chat en vivo** (WebSocket + Hibernation) en conclave/ajuste; **Web Push +
   email**; **integración git de deploy** (Pages/Workers Builds) y entornos reales.
 
@@ -994,9 +1014,10 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   - **Candidatos favoritos (línea "grupo + traición", verificado por `whois` 2026-10-27):** **`ratcrew`** (*crew* = grupo · *rat* = traidor; dos palabras globales fáciles para no nativos y coherente con el verbo `ratOut` del glosario) — `.io` **libre**, `.com` ocupado, `.gg`/`.game` sin verificar. **`ratheist`** (traición + golpe) — `.com` **y** `.io` **libres**. Alternativa con `.com` exacto: `crewofrats.com`+`.io` (más largo). *(Nota: RDAP resultó NO fiable para `.io`/`.gg` —devuelve 404 hasta para dominios registrados—; usar `whois` para esos TLDs.)* **Tensión a decidir:** los traidores son **Buitres** (`vulture`), no ratas → ver pregunta abierta en §2 (¿migrar la metáfora a ratas?). **Pendiente:** cerrar nombre → verificar precio/`.gg`/`.game` → registrar.
   - **Candidato favorito SIN rata (no toca la identidad buitre; verificado por `whois` 2026-10-27):** **`theinsidejob.io`** (libre) — *inside job* = "el golpe lo da alguien de dentro": dice el juego entero (banda con traidores dentro), término heist universal, clarísimo para no nativos y **no mete animal que choque con los Buitres**. Es el favorito del camino "mantener identidad v1" (opción (b) de §2.1). Otros libres de esa veta: `dirtybirds.io` (ave/buitre, tono ligero), `heistandseek.io` (pun deducción), `themole.io` (el topo/infiltrado), **`getinside.io`** (corto, *"get inside"* = infiltrarse; `getinside.gg`/`getinsidejob.io` también libres; `.com` ocupado; `.app` sin verificar). *(El repo de GitHub se renombró a **`insidejob`** el 2026-10-28; la dueña aún NO ha cerrado el nombre al 100 % — §2.1 sigue abierta.)*
 - ✅ **Git + GitHub resuelto (2026-10-26):** ya es repo git con remoto `git@github.com:CrisBlasco/traidores-online.git` (SSH) y `gh` autenticado (cuenta `CrisBlasco`, scope `repo`).
-- **Auth:** formato de los tokens. **Caducidad decidida (2026-10-27):** **sesión ≈ 2 semanas** (determina
-  "entras directo" sin re-verificar); **magic link de un solo uso = 24 h** (generoso para el juego async sin
-  ser un riesgo de seguridad). Flujo: **verificación antes de entrar** (sin diferible — ver §1).
+- ✅ **Auth resuelto (backend) (2026-10-28):** formato de token **cerrado** (opaco + hasheado SHA-256; magic
+  link de un solo uso 24 h; sesión ≈ 2 semanas por cookie HttpOnly) e implementado en D1 — ver §1 "Auth magic
+  link + capa D1" y `tecnico/Auth-y-Datos.md`. *Falta en producción:* provisionar D1/Resend reales y residencia
+  UE (frente `legal-privacidad`).
 - **Antiabuso/moderación:** spam de salas, bots, **toxicidad en chat** y contenido de usuario (nicks) → ¿moderación/reporte en MVP?
 - **Entornos** (dev/preview/prod) + secretos; **Sentry**; backup/restore.
 
