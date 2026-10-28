@@ -289,3 +289,74 @@ preguntarse por ella).
   pendiente para los que faltan. *(Voz y reglas en `../diseno/Voz-El-Perista.md`.)*
 - Fijar, con `Recon-El-Plano-Generacion.md §8`, **nº de empleados/atributos/preguntas por ronda** (el ratio
   que garantiza que hay que leerlo todo).
+- **Tarea viva para `contenido` (ver §7 — contrato de pack):** (a) **reescribir** los 3 packs que el motor aún
+  no soporta — **4 Yate, 9 Tren, 16 Gala** — ciñéndolos al contrato de §7, y (b) **autorar los que faltan**
+  (7, 11–15, 17–22) directamente a §7. Entregable doble: capa temática en §5 **y** el objeto `ReconPack` en
+  `packages/rules/src/content/packs.ts`, añadido a `RECON_PACKS`.
+
+---
+
+## 7. Contrato de pack compatible con el motor (MVP) — para `contenido`
+
+> **Por qué existe esta sección.** El generador (`packages/rules/src/recon.ts`) solo entiende los **atributos
+> universales** (§7.2) y **un único tipo de pack** (`ReconPack`, §7.1). Los **atributos temáticos propios**
+> (`salaAsignada`, `mesaAsignada`, `llaveMaestra`, `turnoGuardia`, `nivelBioseguridad`…), las **entidades
+> secundarias** (estrellas de la gala, armador del yate) y **quitar un atributo base** (el yate sin coche)
+> **NO están soportados todavía** — esperan al *PR de contenido temático*. Hasta entonces, **todo pack se
+> autora a este contrato** para que funcione ya. El sabor temático pleno (preguntas tipo "¿qué sala vigila
+> X?", estrellas, llave maestra) vuelve cuando el motor soporte atributos temáticos.
+
+### 7.1 Forma del pack (`ReconPack`) — las ÚNICAS palancas por pack
+
+| Campo | Tipo | Regla de validez | Ejemplo |
+|---|---|---|---|
+| `id` | `string` | slug único en minúsculas, sin espacios | `"banco"` |
+| `name` | `string` | nombre legible (UI/narración) | `"Banco Arístides"` |
+| `roleLabel` | `string` | sustantivo singular que encaje en *"¿En qué **{roleLabel}** trabaja X?"* | `"puesto"`, `"departamento"`, `"sección"` |
+| `floorLabel` | `string` | sustantivo singular de eje vertical con **valor NUMÉRICO** (*"¿En qué **{floorLabel}** está X?"*) | `"planta"`, `"nivel"`, `"piso"`, `"cubierta"`, `"vagón"` |
+| `floorRange` | `[number, number]` | enteros `[min,max]`, `min` puede ser negativo; **amplitud ≥ 5 enteros** recomendado | `[-3, 4]`, `[0, 10]` |
+| `departments` | `string[]` | **6–10** sustantivos cortos y singulares, respuesta a *"¿En qué {roleLabel} trabaja X?"* | `["Dirección","Caja","Seguridad",…]` |
+| `rooms` | `string[]` | **≥ 5** nombres de salas/zonas (hoy **decorativas**: el operador espacial es post-MVP) | `["Cámara A","Antecámara",…]` |
+| `heistTarget` | `string` | el objetivo del golpe, en una frase | `"los lingotes de la cámara (−3)"` |
+
+### 7.2 Atributos universales (FIJOS y obligatorios — no se tocan por pack)
+
+Cada empleado del dossier SIEMPRE tiene estos (de los pools universales §4.1), y el tema **debe tolerarlos**:
+`name`, `lastName`, `department` (del pack), `entryTime`, `exitTime`, `floor` (número de `floorRange`), `size`,
+`clave`, `carModel` + `carColor` + `plate` (**coche**), `accessLevel` (1–3), `seniority` (1–20), y a veces
+`familiar` (hija/hijo/cónyuge) y `managerId` (jefe). **El coche es obligatorio**: si un tema no admite coche
+(p. ej. alta mar), o se le da sabor que sí lo admita (el personal tiene coche en tierra) o espera al motor
+temático. Los operadores MVP (`lookup`, `lookupInverse`, `compare`, `relational`) solo preguntan por estos.
+
+### 7.3 Adaptar un eje categórico → numérico (los 3 a reescribir)
+
+- **4 Yate:** numerar cubiertas → `floorLabel: "cubierta"`, `floorRange: [0, 3]` (sentina 0 … puente 3).
+  **Mantener el coche** (tripulación con coche en tierra) o cambiar el sabor.
+- **9 Tren:** numerar vagones → `floorLabel: "vagón"`, `floorRange: [1, 8]`.
+- **16 Gala:** numerar zonas → `floorLabel: "zona"`, `floorRange: [1, 6]`; **prescindir** de las estrellas
+  (entidad secundaria) y de `zonaAsignada` hasta el motor temático.
+
+### 7.4 Plantilla lista para copiar (a `content/packs.ts`)
+
+```ts
+const PACK_XXX: ReconPack = {
+  id: "slug",
+  name: "Nombre legible",
+  roleLabel: "puesto",            // encaja en "¿En qué {roleLabel} trabaja X?"
+  floorLabel: "nivel",            // valor NUMÉRICO; "¿En qué {floorLabel} está X?"
+  floorRange: [min, max],         // enteros, amplitud ≥ 5 recomendado
+  departments: [/* 6–10 sustantivos cortos */],
+  rooms: [/* ≥ 5 salas/zonas */],
+  heistTarget: "el objetivo, en una frase",
+};
+// …y añadirlo a RECON_PACKS.
+```
+
+### 7.5 Checklist de validez antes de añadir un pack
+
+- `departments` tiene **≥ 6** valores distintos (así hay ≥ 4 distintos entre 8 empleados → opciones del lookup).
+- `floorRange` abarca **≥ 5** enteros (si es menor, el motor simplemente usa menos las preguntas de planta;
+  sigue siendo válido).
+- `roleLabel` y `floorLabel` **se leen bien** en sus plantillas y el `floorLabel` combina con un número.
+- **Sin** atributos/entidades temáticos ni eliminación de universales (incluido el coche).
+- `id` único; añadido a `RECON_PACKS`; `pickPack` sigue cubriéndolos a todos.

@@ -52,10 +52,14 @@
   ahora usa las **etiquetas del pack** (`roleLabel`/`floorLabel`) en el texto (p. ej. "¿En qué nivel está…?"
   en el banco); `compare` de planta pasa a "¿Quién está más arriba?" (neutro, sin problema de género).
   **Quedan fuera** 4 (yate), 9 (tren) y 16 (gala): tienen eje **categórico** (cubiertas/vagones/zonas) o
-  alteran atributos base (el yate quita `vehículo`) → requieren soporte de **atributos temáticos** en el
-  generador (PR de contenido temático). *Verificado:* typecheck + lint + tests (reglas 71; cobertura 90 %).
-  *Afecta:* `packages/rules/src/{recon,night}.ts` + `content/packs.ts` (+ `packs.test.ts`),
-  `ideation/Contenido-Recon-Packs.md §6`.
+  alteran atributos base (el yate quita `vehículo`). **Decisión (2026-10-28):** en vez de ampliar el motor
+  ahora, se **define el contrato de pack compatible** (`ideation/Contenido-Recon-Packs.md §7`) y se encarga al
+  agente `contenido` **reescribir esos 3 a ese contrato** (eje categórico → numérico; mantener universales) y
+  **autorar los que faltan** (7, 11–15, 17–22) igual, entregando el objeto `ReconPack` en `content/packs.ts`.
+  El sabor temático pleno (atributos propios, entidades secundarias) queda para un futuro *PR de contenido
+  temático* en el motor. *Verificado:* typecheck + lint + tests (reglas 71; cobertura 90 %). *Afecta:*
+  `packages/rules/src/{recon,night}.ts` + `content/packs.ts` (+ `packs.test.ts`),
+  `ideation/Contenido-Recon-Packs.md §6/§7`.
 
 - **Noche · Capa 3 · PR1 — Recon ("El Plano"): generación procedural + corrección (2026-10-28).** Primer PR de
   la Capa 3 (la Noche se trocea en ~5 PRs; se empezó por el recon, el paso 1 cronológico). Decisiones e
