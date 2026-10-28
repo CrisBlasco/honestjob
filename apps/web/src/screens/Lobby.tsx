@@ -2,7 +2,7 @@ import { HelpNote } from "@/components/HelpNote";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useRoom, useStartGame } from "@/hooks/useRoom";
+import { useRoom, useSeedBots, useStartGame } from "@/hooks/useRoom";
 import { ApiError } from "@/lib/api";
 import { MIN_PLAYERS } from "@/lib/constants";
 import { copy, formatPhaseDuration, t } from "@/lib/i18n";
@@ -20,6 +20,7 @@ export function Lobby() {
   const { user } = useAuth();
   const { data: room, isLoading, isError, error } = useRoom(code);
   const startGame = useStartGame(code);
+  const seedBots = useSeedBots(code);
 
   const [copied, setCopied] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
@@ -149,6 +150,19 @@ export function Lobby() {
         phaseDurationMinutes={room.config.phaseDurationMinutes}
         lookoutEnabled={room.config.lookoutEnabled}
       />
+
+      {/* Atajo de testing: solo en dev (import.meta.env.DEV); se elimina del build de produccion. */}
+      {import.meta.env.DEV && isHost && (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={seedBots.isPending}
+          onClick={() => seedBots.mutate(undefined)}
+        >
+          {seedBots.isPending && <Loader2 className="animate-spin" aria-hidden />}🤖 Rellenar con
+          bots (dev)
+        </Button>
+      )}
 
       {isHost && (
         <div className="flex flex-col gap-2">

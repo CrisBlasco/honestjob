@@ -118,6 +118,13 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ op: "view" }),
     }),
+
+  /** Solo DEV: rellena la sala con jugadores de pega (hasta el minimo, o `count`). El backend lo bloquea en prod. */
+  seedBots: (code: string, count?: number) =>
+    request<RoomView>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "seedBots", ...(count != null ? { count } : {}) }),
+    }),
 };
 
 /**
