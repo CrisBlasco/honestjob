@@ -55,10 +55,12 @@ Y recuerda el otro marcador: **el dinero**. Aunque tu bando pierda, **lo que hay
 
 ## 4. El ritmo del juego (asíncrono)
 
-Se juega **por fases, no en tiempo real**. Cada fase dura **lo que decida el anfitrión**: desde
-**media hora** (para jugar del tirón una tarde) hasta **un día entero** (para jugar "día por día"
-sin prisa). Entras cuando puedes, haces tu jugada y el Perista avanza cuando todos han actuado o se
-acaba el tiempo.
+Se juega **por fases, no en tiempo real**, agrupadas en **dos ventanas por ronda: la NOCHE**
+(reconocimiento → golpe) **y el DÍA** (amanecer → ajuste). Cada **ventana** dura **lo que decida el
+anfitrión**: desde **media hora** (para jugar del tirón una tarde) hasta **un día entero** (para jugar
+"día por día" sin prisa). Entras cuando puedes, haces tus jugadas (en orden) y el Perista avanza cuando
+todos han actuado o se acaba el tiempo. El **reconocimiento** lleva su propio cronómetro corto dentro de
+la noche.
 
 Cada **ronda** tiene un **Día** (ajustar cuentas y preparar) y una **Noche** (el golpe):
 

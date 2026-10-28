@@ -23,9 +23,10 @@
   dato es 🙈, la pantalla del cliente **no lo recibe** (`serializeFor`), no es que esté oculto en el DOM.
 - **[Botón]** = acción primaria · **‹Botón›** = secundaria/enlace · *(auto)* = lo hace el servidor sin UI.
 - **⚡** = momento emocional de alta carga (briefing §8). **⏱** = pantalla con cuenta atrás de fase.
-- **Async:** el juego es por fases (30 min–1 día cada una). Casi todas las pantallas se alcanzan desde el
-  **Hub "¿Qué me toca AHORA?"** y por **notificación** (push/email). Cada fase se cierra cuando **todos
-  actúan** o **vence la DO Alarm**.
+- **Async:** el juego va por **dos ventanas por ronda** —**NOCHE** (recon → golpe) y **DÍA** (amanecer →
+  ajuste)—, 30 min–1 día cada una. Casi todas las pantallas se alcanzan desde el **Hub "¿Qué me toca
+  AHORA?"** y por **notificación** (push/email). Cada ventana se cierra cuando **todos actúan** o **vence
+  la DO Alarm**. El **tablón** se puede consultar siempre (salvo en el lobby).
 - **Mini "cómo se juega" por rol (en TODAS las pantallas):** un ayudante breve y plegable, **role-aware**
   (`serializeFor`), que recuerda qué es la pantalla y qué busca tu bando aquí. Spec en
   `Wireframes-Pantallas-Clave.md §0`; decisión en `PENDIENTES §1`.
@@ -37,8 +38,8 @@ Para poder mostrar **todos** los casos, la partida de ejemplo usa:
 - **8 jugadores**, **Vigía: ACTIVADO** → por la tabla de equilibrio (N=8) hay **2 Buitres** y **6
   Honrados** (uno de los honrados es el Vigía). *(Con Vigía desactivado serían 1 Buitre / 7 Honrados;
   ese caso se anota como variante.)*
-- **Duración de fase:** 8 h (3 fases/día). **Cuadrillas:** desactivadas (MVP → una sola cuadrilla = toda
-  la banda; el déficit es solo **magnitud**, nunca por persona).
+- **Duración de fase:** 8 h por **ventana** (una ronda = NOCHE + DÍA). **Cuadrillas:** desactivadas (MVP →
+  una sola cuadrilla = toda la banda; el déficit es solo **magnitud**, nunca por persona).
 
 ---
 

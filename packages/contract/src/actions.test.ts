@@ -18,6 +18,9 @@ describe("clientAction", () => {
     expect(clientAction.safeParse({ type: "joinRoom", code: "ABCD" }).success).toBe(true);
     expect(clientAction.safeParse({ type: "castVote", targetPlayerId: "p1" }).success).toBe(true);
     expect(
+      clientAction.safeParse({ type: "chooseWatchTarget", targetPlayerId: "p2" }).success,
+    ).toBe(true);
+    expect(
       clientAction.safeParse({ type: "sendChat", channel: "conclave", text: "hola" }).success,
     ).toBe(true);
   });

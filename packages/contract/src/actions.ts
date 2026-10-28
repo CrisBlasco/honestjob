@@ -33,24 +33,27 @@ export const clientAction = z.discriminatedUnion("type", [
   z.object({ type: z.literal("updateConfig"), config: roomConfigPatch }), // host
   z.object({ type: z.literal("startGame") }), // host
 
-  // RECON
+  // NIGHT · paso `recon`
   z.object({
     type: z.literal("submitRecon"),
     answers: z
       .array(z.object({ questionId: z.string().min(1), optionIndex: z.number().int().min(0) }))
       .min(1),
   }),
+  z.object({ type: z.literal("chooseWatchTarget"), targetPlayerId: playerId }), // Vigía
 
-  // NIGHT (la bóveda + el conclave)
+  // NIGHT · paso `vault`
   z.object({ type: z.literal("setCut"), amount: z.number().min(0) }), // buitre: su dial de tajada
-  z.object({ type: z.literal("proposeTipOff"), targetPlayerId: playerId }), // conclave
+
+  // NIGHT · paso `conclave`
+  z.object({ type: z.literal("proposeTipOff"), targetPlayerId: playerId }),
   z.object({ type: z.literal("offerRecruitment"), targetPlayerId: playerId }), // 1 buitre
   z.object({ type: z.literal("respondRecruitment"), accept: z.boolean() }), // objetivo
 
-  // DAWN
+  // DAY · paso `amanecer`
   z.object({ type: z.literal("acknowledgeDawn") }),
 
-  // RECKONING
+  // DAY · paso `reckoning` (el voto se puede CAMBIAR hasta que cierra la ventana del día)
   z.object({ type: z.literal("castVote"), targetPlayerId: playerId }),
 
   // Transversal

@@ -44,6 +44,28 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Modelo de fases: 2 ventanas noche/día con pasos (2026-10-28) — revisa el contrato v1.** El ciclo se
+  reorganiza en **dos ventanas con reloj por ronda**, que es lo que el anfitrión temporiza:
+  **NOCHE** = `recon → vault → conclave` (planear → golpe → los buitres conspiran) · **DÍA** =
+  `amanecer → reckoning` (resultado → voto). `recon/vault/conclave` y `amanecer/reckoning` dejan de ser
+  "fases" y pasan a ser **pasos** (mecánicas en orden) dentro de su ventana. *Por qué:* (a) con el recon al
+  **principio de la noche**, el honrado tiene juego nocturno (antes la noche quedaba vacía para él y el día
+  saturado); (b) agrupa en **dos sesiones/ronda** (abres la app de noche y de día) → ritmo claro, menos
+  notificaciones; (c) el orden que importa vive en la **resolución**, no en fases. **Reglas fijadas:**
+  (1) **un solo reloj por ventana**; la única excepción es el `recon`, con **cronómetro interno** (la trivia
+  exige rapidez). (2) **El voto se puede cambiar hasta que cierra el DÍA**; el **veredicto** (expulsado +
+  bando + notificación) se revela al cerrar (todos votaron o deadline), **antes** del `recon` siguiente.
+  (3) **Ronda 1 entra directa a la NOCHE** (empieza en `recon`; no hay amanecer previo). (4) **El tablón es
+  de lectura y está disponible siempre** salvo `lobby`/`roleAssignment` (nada que mostrar) → es una lectura,
+  no una acción. (5) **El Vigía** elige en `recon` (`chooseWatchTarget`) y recibe su informe 🔒 en el
+  `amanecer` siguiente (misma ronda). *Orden de resolución* (sin cambios, ahora en `resolveNight`/`resolveDay`):
+  noche → déficit → confidente → reclutamiento → delación → heat/stash → observación del Vigía; día → destapar
+  votos → expulsar+revelar → desempate → mérito. *Cambios de contrato:* fases → `lobby, roleAssignment, night,
+  day, finished`; `RoomView.step`; nueva acción `chooseWatchTarget`; `SelfView.lookoutReport`/`watchingPlayerId`;
+  nuevo `BoardView`. *Afecta (actualizados):* `packages/contract/*`, `tecnico/Traidores-Online-Diseno §6.3`,
+  `ideation/Guia-Rapida §4`, `ideation/Reglas §4`, `diseno/Flujo-de-Pantallas §0/§1`. **Supersede** la lista de
+  fases de la decisión "Contrato de tipos/API v1" de abajo.
+
 - **Contrato de tipos/API v1 congelado (2026-10-28).** Se define el contrato compartido front↔back en
   `packages/contract` (cimiento del paso 2 de §4): (a) **Fases** (`phases.ts`) alineadas con la máquina de
   estados real — `lobby → roleAssignment → (recon → night → dawn → reckoning)* → finished`; **se corrige el

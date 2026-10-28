@@ -1,20 +1,24 @@
 // La máquina de estados de la sala (ver tecnico/Traidores-Online-Diseno §6.3).
-// Orden canónico:
-//   LOBBY → ROLE_ASSIGNMENT → ( RECON → NIGHT → DAWN → RECKONING )* → FINISHED
-// OJO: "vault" (la bóveda) y "conclave" (el cuchicheo de buitres) NO son fases: son mecánicas
-// DENTRO de NIGHT. Por eso no aparecen aquí.
+//
+// Hay DOS ventanas con reloj por ronda (lo que el anfitrión temporiza): NIGHT y DAY.
+// Dentro de cada ventana, las mecánicas ("pasos") se completan EN ORDEN antes de que venza el reloj.
+//
+//   LOBBY → ROLE_ASSIGNMENT → ( NIGHT → DAY )* → FINISHED
+//
+//   NIGHT = recon → vault → conclave   (plan → golpe → los buitres conspiran)
+//   DAY   = amanecer → reckoning        (resultado → voto)
+//
+// Ronda 1: entra directa a NIGHT (empieza en `recon`; no hay amanecer previo que mostrar).
 
-export type Phase =
-  | "lobby"
-  | "roleAssignment"
-  | "recon"
-  | "night"
-  | "dawn"
-  | "reckoning"
-  | "finished";
+export type Phase = "lobby" | "roleAssignment" | "night" | "day" | "finished";
 
-/** Orden del bucle de ronda (lo que se repite cada noche). */
-export const ROUND_PHASES = ["recon", "night", "dawn", "reckoning"] as const;
+/** Pasos (mecánicas en orden) dentro de cada ventana. NO son fases. */
+export type NightStep = "recon" | "vault" | "conclave";
+export type DayStep = "amanecer" | "reckoning";
+export type Step = NightStep | DayStep;
+
+export const NIGHT_STEPS = ["recon", "vault", "conclave"] as const;
+export const DAY_STEPS = ["amanecer", "reckoning"] as const;
 
 export type Role = "loyal" | "vulture";
 
