@@ -46,4 +46,14 @@ describe("honor-server", () => {
     const res = await op("WXYZ", { op: "start", userId: "h" });
     expect(res.status).toBe(400); // startGame lanza → el DO lo mapea a 400 (sin alarma)
   });
+
+  it("acepta lookoutEnabled al crear y lo rechaza al empezar si es inválido (5–7)", async () => {
+    // El Vigía está PROHIBIDO en 5–7: la validación de la tabla salta en `start` (antes de la alarma).
+    await op("ROOK", { op: "create", userId: "h", nickname: "Host", lookoutEnabled: true });
+    for (let i = 1; i <= 4; i++) {
+      await op("ROOK", { op: "join", userId: `u${i}`, nickname: `Jugador ${i}` });
+    }
+    const res = await op("ROOK", { op: "start", userId: "h" });
+    expect(res.status).toBe(400); // validateRoleSetup lanza → 400, sin programar alarma
+  });
 });

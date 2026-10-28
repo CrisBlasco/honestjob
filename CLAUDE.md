@@ -51,6 +51,12 @@ Enmarcan toda decisión; si algo las rompe, hay que replantearlo:
 ## Cómo trabajar en este repo
 
 - **Antes de nada, leer `PENDIENTES-y-Decisiones.md`** (es el índice y la fuente de verdad).
+- **Revisar el diseño ANTES de planificar o tocar código (regla — obligatoria):** antes de empezar
+  **cualquier** tarea de desarrollo (plan incluido), **leer los documentos de diseño y las decisiones que
+  afecten a esa tarea** — `PENDIENTES §1` (decisiones cerradas) + los `.md` canónicos de `ideation/`,
+  `diseno/` y `tecnico/` relevantes (p. ej. tabla de buitres, wireframe de la pantalla, modelo de datos).
+  **No planificar ni implementar de memoria ni "a ojo":** si el plan toca un parámetro, pantalla o mecánica,
+  citar el doc que lo fija. *(Casi todas las incoherencias han venido de saltarse este paso.)*
 - El diseño avanza de forma **conversacional**: se discute una idea y, al decidirse, se **anota** en
   el/los `.md` canónicos **y** en `PENDIENTES` (manteniendo referencias cruzadas; sin dejar
   contradicciones entre documentos).
@@ -167,4 +173,4 @@ Monorepo **pnpm** (requiere Node 20+ y pnpm 9+; `corepack enable`). Desde la ra�
 - **Actualizar cuando** cambie algo **estable**: una regla, una restricción, el stack, la estructura de
   carpetas o los comandos. Las **decisiones** NO van aquí (van a `PENDIENTES`).
 - **Mantenerlo corto** (se carga en cada sesión): reglas y punteros, no detalle.
-- **Última revisión:** 2026-10-27.
+- **Última revisión:** 2026-10-28.

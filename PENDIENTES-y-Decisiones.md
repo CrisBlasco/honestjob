@@ -44,6 +44,23 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Asignación de roles (capa 2) + config del host en asíncrono (2026-10-28).** (1) **Config del host (MVP
+  asíncrono):** el host elige **solo dos cosas** — la **duración de fase** (presets) y el **Vigía On/Off**
+  (único dial de balance que toca). El **nº de buitres es DERIVADO de la tabla** (N + Vigía), **solo lectura,
+  nunca lo elige el host**; los demás diales usan defaults del motor (avanzado/oculto, a calibrar). Una futura
+  versión **síncrona** podrá dejar al host afinar más en función del lobby. *Porqué:* menos superficie de
+  decisión = menos incoherencias y lobby más simple; la tabla ya es la fuente de verdad del balance. (2)
+  **Reveal de rol:** NO al pulsar el host (nadie garantiza que todos miren), sino **al inicio de la 1ª noche**,
+  como **paso `reveal`** especial de la ronda 1 (en noche, `stepFor` da `reveal` si `round===1`, si no `recon`).
+  (3) **Asignación:** en `roleAssignment`, `assignRoles(state,{seed})` **puro** calcula `vulturesCount` de la
+  tabla, baraja con un **RNG inyectable y sembrado** (mulberry32; la `seed` se guarda → partida
+  reproducible/auditable; tests con semilla fija), marca buitres y, si Vigía, **un honrado** como `isLookout`.
+  El servidor (DO) genera la semilla (`crypto.getRandomValues`) y valida contra la tabla al empezar
+  (`validateRoleSetup`: N∈5–20, Vigía prohibido en 5–7). Coherente con el contrato ya congelado
+  (`roomConfigPatch = {phaseDurationMinutes, lookoutEnabled}`, sin `vulturesCount`). *Afecta:*
+  `packages/rules/{roles.ts (nuevo),state.ts,machine.ts,serialize.ts}`, `packages/contract/phases.ts` (paso
+  `reveal`), `apps/server/*`, `ideation/Configuracion-Equilibrio-MVP.md §1/§5`, `diseno/Flujo… S1`, `§4` capa 2.
+
 - **Máquina de estados — esqueleto (capa 1) (2026-10-28).** Primera capa del backend del juego: **estado-verdad
   separado de la vista**. En `packages/rules`: `state.ts` (la **verdad** de la sala, solo servidor: roles,
   `stashTotal`, `heatTotal`, 🙈/🔒), `machine.ts` (transiciones **puras** `createRoom`/`addPlayer`/`startGame`/
@@ -894,9 +911,11 @@
 Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, filtrado de secretos obligatorio):
 
 - ~~**Capa 1 — Esqueleto**~~ ✅ **hecha 2026-10-28** (ver §1): transiciones puras + DO Alarms + `serializeFor` real.
-- **Capa 2 — Asignación de roles:** en `roleAssignment`, asignar **buitres por la tabla** por tamaño de sala +
-  **vigía** (si aplica) con **RNG inyectable y sembrado** (semilla guardada → reproducible/auditable; tests con
-  semilla fija). Reveal privado por rol vía `serializeFor`.
+- ~~**Capa 2 — Asignación de roles**~~ ✅ **hecha 2026-10-28** (ver §1 "Asignación de roles (capa 2)"): en
+  `roleAssignment`, `assignRoles` asigna **buitres por la tabla** (derivados de N + Vigía) + **vigía** (si
+  aplica) con **RNG inyectable y sembrado** (semilla guardada → reproducible/auditable; tests con semilla
+  fija). Reveal privado por rol vía `serializeFor`, como **paso `reveal`** de la 1ª noche. Config del host en
+  asíncrono = solo **duración + Vigía**.
 - **Capa 3 — Noche (mecánicas + `resolveNight`):** pasos `recon → vault → conclave`; acciones `submitRecon`,
   `chooseWatchTarget`, `setCut`, `proposeTipOff`, `offerRecruitment`, `respondRecruitment`; resolución **en
   orden** (déficit → confidente → reclutamiento → delación → `heat`/`stash` → observación del vigía). Recon con

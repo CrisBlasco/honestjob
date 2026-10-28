@@ -504,10 +504,16 @@ reveal puede destapar a un buitre… o costarte a uno de los tuyos.
 ## E. Reveal de rol (S8) ⚡
 
 ### E.1 Propósito y principio rector
-El **primer golpe emocional** de la partida: cada jugador descubre **quién es** justo después de que el host
-pulse *Empezar* (`ROLE_ASSIGNMENT`). Debe sentirse **íntimo, ceremonioso y de un solo acto** — una carta que
-es **solo tuya**. El reparto es 🙈 en el servidor; `serializeFor` **envía a cada cliente únicamente su
-carta** (y, si eres buitre, la lista de aliados). El push que la anuncia **no lleva el rol** (`push-mensaje-rol`).
+El **primer golpe emocional** de la partida: cada jugador descubre **quién es** al **entrar en la primera
+noche**. Debe sentirse **íntimo, ceremonioso y de un solo acto** — una carta que es **solo tuya**. El reparto
+es 🙈 en el servidor; `serializeFor` **envía a cada cliente únicamente su carta** (y, si eres buitre, la lista
+de aliados). El push que la anuncia **no lleva el rol** (`push-mensaje-rol`).
+
+> **Cuándo se muestra (decidido 2026-10-28):** el reveal **NO se dispara en el instante en que el host pulsa
+> *Empezar*** — en asíncrono no hay garantía de que los demás estén mirando. Los roles se asignan al empezar
+> (`roleAssignment`, instantánea) pero la carta se muestra **al inicio de la 1ª noche**, como **caso especial
+> solo de la ronda 1**: el servidor marca el paso `reveal` (en noche, `round === 1`) y cada cliente enseña S8
+> la primera vez que abre esa noche, antes del recon. *(Ver `PENDIENTES §1` "Asignación de roles (capa 2)".)*
 
 - **Reveal animado, una sola vez · NO revisitable** (decisión 2026-10-27): carta **boca abajo → tap para
   voltear**. Tras **[Entendido]** la pantalla se cierra y **no se vuelve**; a partir de ahí tu rol vive en el
