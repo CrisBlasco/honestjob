@@ -1,0 +1,62 @@
+// Acciones que el CLIENTE propone al servidor. El Durable Object es la única autoridad:
+// valida SIEMPRE (fase correcta, jugador vivo, rol permitido) antes de aplicar (Convenciones §3/§6).
+// Los esquemas zod se comparten entre front y worker: una sola fuente de validación.
+
+import { z } from "zod";
+
+/** Código de sala: 4-8 caracteres en mayúsculas/dígitos. */
+export const roomCode = z.string().regex(/^[A-Z0-9]{4,8}$/, "código de sala inválido");
+
+const playerId = z.string().min(1);
+
+/** Presets de duración de fase (minutos), de PENDIENTES §1. */
+export const PHASE_DURATION_PRESETS = [15, 30, 60, 240, 480, 1440, 2880] as const;
+
+export const roomConfigPatch = z
+  .object({
+    phaseDurationMinutes: z
+      .number()
+      .refine((m) => (PHASE_DURATION_PRESETS as readonly number[]).includes(m), {
+        message: "duración de fase no permitida",
+      }),
+    lookoutEnabled: z.boolean(),
+  })
+  .partial();
+
+export const chatChannel = z.enum(["general", "conclave"]);
+
+// --- Acciones (unión discriminada por `type`) ---
+
+export const clientAction = z.discriminatedUnion("type", [
+  // LOBBY
+  z.object({ type: z.literal("joinRoom"), code: roomCode }),
+  z.object({ type: z.literal("updateConfig"), config: roomConfigPatch }), // host
+  z.object({ type: z.literal("startGame") }), // host
+
+  // RECON
+  z.object({
+    type: z.literal("submitRecon"),
+    answers: z
+      .array(z.object({ questionId: z.string().min(1), optionIndex: z.number().int().min(0) }))
+      .min(1),
+  }),
+
+  // NIGHT (la bóveda + el conclave)
+  z.object({ type: z.literal("setCut"), amount: z.number().min(0) }), // buitre: su dial de tajada
+  z.object({ type: z.literal("proposeTipOff"), targetPlayerId: playerId }), // conclave
+  z.object({ type: z.literal("offerRecruitment"), targetPlayerId: playerId }), // 1 buitre
+  z.object({ type: z.literal("respondRecruitment"), accept: z.boolean() }), // objetivo
+
+  // DAWN
+  z.object({ type: z.literal("acknowledgeDawn") }),
+
+  // RECKONING
+  z.object({ type: z.literal("castVote"), targetPlayerId: playerId }),
+
+  // Transversal
+  z.object({ type: z.literal("sendChat"), channel: chatChannel, text: z.string().min(1).max(500) }),
+]);
+
+export type ClientAction = z.infer<typeof clientAction>;
+export type RoomConfigPatch = z.infer<typeof roomConfigPatch>;
+export type ChatChannel = z.infer<typeof chatChannel>;
