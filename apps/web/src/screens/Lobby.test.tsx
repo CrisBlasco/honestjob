@@ -50,6 +50,7 @@ function makeRoom(players: PublicPlayer[], overrides?: Partial<RoomView>): RoomV
     players,
     heist: null,
     votes: [],
+    dossier: null,
     ...overrides,
   };
 }

@@ -10,4 +10,5 @@ export * from "./machine";
 export * from "./night";
 export * from "./day";
 export * from "./board";
+export * from "./dossier";
 export * from "./serialize";

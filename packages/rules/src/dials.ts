@@ -34,6 +34,16 @@ export const RECON_NUM_EMPLOYEES = 8;
 /** `m` — multiplicador del umbral de visibilidad de la tajada: `U = m · (buitres / vivos)`. */
 export const SKIM_VISIBILITY_MULTIPLIER = 1.5;
 
+// --- Reparto del botín honrado (Balance §6–§7) ---
+/** `μ` — fracción del botín que va por mérito (el resto, base igual). */
+export const MERIT_FRACTION = 0.5;
+/** `β` — dentro del mérito, peso del recon frente al voto. */
+export const RECON_MERIT_WEIGHT = 0.5;
+/** `k` — suavizado Laplace hacia la media (anti "genio de 2 días"). */
+export const MERIT_SMOOTHING = 3;
+/** `primaFuga` — prima del bono de golpe limpio (honrados que cazan a todos). */
+export const CLEAN_HEIST_BONUS_PREMIUM = 0.3;
+
 /** Esqueleto de operadores por tanda (MVP). Se baraja por jugador. */
 export const DEFAULT_RECON_SKELETON = [
   "lookup",
