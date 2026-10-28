@@ -1,22 +1,24 @@
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/** Wordmark tipografico (isotipo pendiente de cablear desde assets de marca). */
-export function Logo({ className }: { className?: string }) {
+/** Isotipo de marca + wordmark. `size` = lado del isotipo en px (def. 96). */
+export function Logo({ className, size = 96 }: { className?: string; size?: number }) {
   return (
     <div className={cn("text-center", className)}>
-      <div
-        className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-md border-2 border-primary"
+      {/* Isotipo de marca (boveda + mira + aros); Identidad-Visual §Logo, asset diseno/assets/logo-v1.png. */}
+      <img
+        src="/logo.png"
+        alt=""
         aria-hidden
-      >
-        {/* Glifo nucleo: marco cuadrado + cuadrado interior (Identidad-Visual §Favicon). */}
-        <div className="h-7 w-7 border-b-0 border-2 border-primary">
-          <div className="m-1 h-3 w-3 bg-primary" />
-        </div>
-      </div>
+        width={size}
+        height={size}
+        style={{ width: size, height: size }}
+        className="mx-auto mb-4 object-contain"
+      />
       <h1 className="font-display text-4xl font-extrabold uppercase leading-none tracking-tight text-foreground">
-        Honor entre
+        {t("ui.marca.wordmarkL1")}
         <br />
-        <span className="text-primary">Ladrones</span>
+        <span className="text-primary">{t("ui.marca.wordmarkL2")}</span>
       </h1>
     </div>
   );

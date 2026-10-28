@@ -38,6 +38,11 @@ const ui: UiDict = {
   },
   "ui.landing.saludo": { es: "De vuelta, {nick}.", en: "Back again, {nick}." },
 
+  // Wordmark de marca (i18n-Strings.md §1: "Honor entre Ladrones" / "Honor Among Thieves").
+  // Dos lineas; la 2a va en oro. ES: Honor entre / Ladrones · EN: Honor Among / Thieves.
+  "ui.marca.wordmarkL1": { es: "Honor entre", en: "Honor Among" },
+  "ui.marca.wordmarkL2": { es: "Ladrones", en: "Thieves" },
+
   // ui.onboarding.*
   "ui.onboarding.tituloCrear": { es: "Crear partida", en: "Create game" },
   "ui.onboarding.tituloEntrar": { es: "Entrar", en: "Sign in" },

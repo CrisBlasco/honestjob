@@ -805,6 +805,8 @@ noir inglés ofrece vocabulario natural para cada pieza:
 ### 13.2 Landing / onboarding (`ui.landing.*`, `ui.onboarding.*`)
 | key | ES | EN |
 |---|---|---|
+| `ui.marca.wordmarkL1` | "Honor entre" | "Honor Among" |
+| `ui.marca.wordmarkL2` | "Ladrones" | "Thieves" |
 | `ui.landing.promesa` | "Una banda. Un botín. Alguien está picoteando." | "One crew. One haul. Someone's skimming." |
 | `ui.landing.btnCrear` | "Crear partida" | "Create game" |
 | `ui.landing.btnUnirme` | "Unirme con código" | "Join with code" |
