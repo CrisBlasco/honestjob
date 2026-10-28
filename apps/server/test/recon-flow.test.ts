@@ -31,7 +31,12 @@ async function authenticate(nickname: string): Promise<string> {
 interface ReconView {
   phase: string;
   step: string | null;
-  self: { recon?: { questions: Array<{ id: string; options: string[] }>; submitted: boolean } };
+  self: {
+    role: "loyal" | "vulture";
+    informantProbability: number;
+    recon?: { questions: Array<{ id: string; options: string[] }>; submitted: boolean };
+    vault?: { cutMax: number; cut: number | null };
+  };
 }
 
 /** Crea una sala con `n` jugadores autenticados y la arranca. Devuelve code + cookies. */
@@ -64,7 +69,7 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
     expect(JSON.stringify(v)).not.toContain("especial");
   });
 
-  it("cuando TODOS envían su recon, la noche se resuelve y pasa al día", async () => {
+  it("cuando TODOS envían su recon, el recon se corrige y la noche avanza al paso `vault`", async () => {
     const { code, cookies } = await startedRoom(5);
     for (const cookie of cookies) {
       const v = await view(code, cookie);
@@ -79,7 +84,8 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
       );
     }
     const after = await view(code, cookies[0] as string);
-    expect(after.phase).toBe("day");
+    expect(after.phase).toBe("night");
+    expect(after.step).toBe("vault"); // espera a que los buitres fijen su tajada (ya no salta al día)
   });
 
   it("marca `submitted` tras enviar y es idempotente (reenviar no rompe)", async () => {
@@ -123,5 +129,71 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
       cookies[1] as string,
     );
     expect(res.status).toBe(400);
+  });
+});
+
+describe("flujo de la bóveda (Capa 3 · PR2)", () => {
+  /** Arranca una sala, todos envían recon → la noche avanza al paso `vault`. */
+  async function reachVault(): Promise<{ code: string; cookies: string[] }> {
+    const { code, cookies } = await startedRoom(5);
+    for (const cookie of cookies) {
+      const v = await view(code, cookie);
+      const answers = (v.self.recon?.questions ?? []).map((q) => ({
+        questionId: q.id,
+        optionIndex: 0,
+      }));
+      await post(
+        `/room/${code}`,
+        { op: "action", action: { type: "submitRecon", answers } },
+        cookie,
+      );
+    }
+    return { code, cookies };
+  }
+
+  it("tras el recon la noche está en `vault` y el buitre ve su dial de tajada", async () => {
+    const { code, cookies } = await reachVault();
+    let sawVulture = false;
+    for (const cookie of cookies) {
+      const v = await view(code, cookie);
+      expect(v.phase).toBe("night");
+      expect(v.step).toBe("vault");
+      if (v.self.role === "vulture") {
+        sawVulture = true;
+        expect(v.self.vault?.cutMax).toBe(10_000);
+        expect(v.self.vault?.cut).toBeNull();
+      } else {
+        expect(v.self.vault).toBeUndefined();
+      }
+    }
+    expect(sawVulture).toBe(true);
+  });
+
+  it("un honrado que intenta picotear (setCut) recibe 400", async () => {
+    const { code, cookies } = await reachVault();
+    const loyal = (
+      await Promise.all(cookies.map(async (c) => ({ c, v: await view(code, c) })))
+    ).find((x) => x.v.self.role === "loyal");
+    const res = await post(
+      `/room/${code}`,
+      { op: "action", action: { type: "setCut", amount: 500 } },
+      loyal?.c as string,
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it("cuando los buitres fijan su tajada, la noche se resuelve y pasa al día", async () => {
+    const { code, cookies } = await reachVault();
+    for (const cookie of cookies) {
+      const v = await view(code, cookie);
+      if (v.self.role === "vulture") {
+        await post(
+          `/room/${code}`,
+          { op: "action", action: { type: "setCut", amount: 800 } },
+          cookie,
+        );
+      }
+    }
+    expect((await view(code, cookies[0] as string)).phase).toBe("day");
   });
 });

@@ -11,11 +11,19 @@ import type {
   ReconSelfView,
   RoomView,
   SelfView,
+  VaultSelfView,
   VultureExtras,
 } from "@repo/contract";
-import { LOOT_PER_ALIVE_PLAYER, RECON_TIMER_SECONDS } from "./dials";
-import { lootPerRound } from "./loot";
-import type { RoomState } from "./state";
+import {
+  CONFISCATED_FRACTION,
+  CUT_MAX_PER_NIGHT,
+  LOOT_PER_ALIVE_PLAYER,
+  RECON_TIMER_SECONDS,
+  VULTURE_BASE_WIN_PROB,
+  WINNING_SHARE,
+} from "./dials";
+import { informantProbability, lootPerRound } from "./loot";
+import type { PlayerState, RoomState } from "./state";
 
 /** La vista del golpe en curso: solo lo público/resuelto (nunca la verdad del dossier). */
 function buildHeistView(state: RoomState): HeistView | null {
@@ -23,14 +31,35 @@ function buildHeistView(state: RoomState): HeistView | null {
   if (!heist || heist.reconTeamScore == null) return null; // aún no resuelto → no hay golpe que mostrar
   const aliveIds = state.players.filter((p) => p.status === "alive").map((p) => p.id);
   const potentialLoot = lootPerRound(LOOT_PER_ALIVE_PLAYER, aliveIds.length);
+  // El déficit (magnitud robada) solo es público si la bóveda quedó CLARA; a ciegas se oculta (`null`).
+  const totalDeficit = heist.skimmedTotal == null || heist.vaultBlind ? null : heist.skimmedTotal;
+  const contributed = potentialLoot - (heist.skimmedTotal ?? 0);
   return {
     reconTeamScore: heist.reconTeamScore,
     vaultBlind: heist.vaultBlind ?? false,
     potentialLoot,
-    // MVP: una sola cuadrilla = toda la banda. El déficit llega con la bóveda (PR2).
-    crews: [{ expected: potentialLoot, contributed: potentialLoot, memberIds: aliveIds }],
-    totalDeficit: null,
+    // MVP: una sola cuadrilla = toda la banda. `contributed` baja con las tajadas una vez resuelta la bóveda.
+    crews: [{ expected: potentialLoot, contributed, memberIds: aliveIds }],
+    totalDeficit,
   };
+}
+
+/** Tu probabilidad de que te delate el confidente esta noche (solo buitre vivo; si no, 0). */
+function informantProbabilityFor(me: PlayerState): number {
+  if (me.role !== "vulture" || me.status !== "alive") return 0;
+  return informantProbability(
+    me.heatTotal,
+    VULTURE_BASE_WIN_PROB,
+    WINNING_SHARE,
+    CONFISCATED_FRACTION,
+  );
+}
+
+/** El dial de tajada del buitre, solo durante el paso `vault` y solo si es buitre vivo. */
+function buildVaultSelfView(state: RoomState, me: PlayerState): VaultSelfView | undefined {
+  if (state.phase !== "night" || state.step !== "vault" || !state.heist) return undefined;
+  if (me.role !== "vulture" || me.status !== "alive") return undefined;
+  return { cutMax: CUT_MAX_PER_NIGHT, cut: state.heist.cutByVulture[me.id] ?? null };
 }
 
 /** La tanda de recon del propio jugador (sin la verdad), solo durante el paso `recon`. */
@@ -55,10 +84,12 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     isLookout: me.isLookout,
     stashTotal: me.stashTotal,
     heatTotal: me.heatTotal,
-    informantProbability: 0, // se calcula con la bóveda (PR2)
+    informantProbability: informantProbabilityFor(me),
   };
   const recon = buildReconSelfView(state, playerId);
   if (recon) self.recon = recon;
+  const vault = buildVaultSelfView(state, me);
+  if (vault) self.vault = vault;
   // A quién vigila el Vigía esta noche (solo para él mismo).
   if (me.isLookout && state.heist) {
     self.watchingPlayerId = state.heist.watchTargetByLookout[me.id] ?? null;

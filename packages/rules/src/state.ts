@@ -46,6 +46,10 @@ export interface HeistState {
   vaultBlind: boolean | null;
   reconMeritByPlayer: Record<string, ReconMerit> | null;
   alibiEligibleIds: string[] | null;
+  // --- Bóveda: tajada de cada buitre esta noche (0 = no picoteó) ---
+  cutByVulture: Record<string, number>;
+  /** Suma de tajadas de la ronda (= déficit); `null` hasta resolver la bóveda. */
+  skimmedTotal: number | null;
 }
 
 export interface RoomState {

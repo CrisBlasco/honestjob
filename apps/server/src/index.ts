@@ -5,15 +5,16 @@ import {
   type RoomState,
   addPlayer,
   advance,
+  advanceNightStep,
   assignRoles,
   createRoom,
   openRecon,
-  reconComplete,
+  recordCut,
   recordRecon,
   recordWatchTarget,
-  resolveNight,
   serializeFor,
   startGame,
+  stepComplete,
 } from "@repo/rules";
 import { buildSessionCookie, clearSessionCookie, parseSessionCookie } from "./auth/cookies";
 import { selectEmailSender } from "./auth/email";
@@ -317,6 +318,8 @@ export class GameRoom {
         case "action": {
           if (!state) return json({ error: "la sala no existe" }, 404);
           state = this.applyAction(state, userId, body.action);
+          // La acción puede haber cerrado la noche → reprograma el reloj (idempotente si no cambió).
+          await this.scheduleAlarm(state);
           break;
         }
         case "seedBots": {
@@ -347,8 +350,8 @@ export class GameRoom {
 
   /**
    * Aplica una acción de juego ya validada (forma zod). Las reglas puras validan fase/paso/rol/vivo y
-   * lanzan si no procede (el `catch` del `fetch` lo convierte en 400). Si el recon queda completo, resuelve
-   * la noche en el acto (no espera al reloj).
+   * lanzan si no procede (el `catch` del `fetch` lo convierte en 400). Tras registrarla, avanza los pasos
+   * de la noche que hayan quedado completos (recon→vault→conclave→día), sin esperar al reloj.
    */
   private applyAction(state: RoomState, userId: string, action: ClientAction): RoomState {
     let next = state;
@@ -359,23 +362,27 @@ export class GameRoom {
       case "chooseWatchTarget":
         next = recordWatchTarget(next, userId, action.targetPlayerId);
         break;
+      case "setCut":
+        next = recordCut(next, userId, action.amount);
+        break;
       default:
-        // Resto de acciones (setCut, proposeTipOff, castVote…): capas siguientes.
+        // Resto de acciones (proposeTipOff, castVote…): capas siguientes.
         throw new Error("acción no disponible todavía");
     }
-    if (reconComplete(next)) next = resolveNight(next, Date.now());
+    const now = Date.now();
+    while (next.phase === "night" && stepComplete(next)) next = advanceNightStep(next, now);
     return next;
   }
 
-  /** La DO Alarm: al vencer el reloj de la ventana, resuelve el paso en curso y reprograma. */
+  /** La DO Alarm: al vencer el reloj de la ventana, resuelve los pasos pendientes y reprograma. */
   async alarm(): Promise<void> {
     const state = await this.ctx.storage.get<RoomState>("room");
     if (!state) return;
     const now = Date.now();
-    let next: RoomState;
+    let next = state;
     if (state.phase === "night") {
-      // Vence la noche: corrige el recon (lo no respondido cuenta como fallo) y pasa al día.
-      next = resolveNight(state, now);
+      // Vence la noche: fuerza la resolución de los pasos que falten (lo no actuado = por defecto) → día.
+      while (next.phase === "night") next = advanceNightStep(next, now);
     } else if (state.phase === "day") {
       // Vence el día: entra en la noche siguiente y abre su recon (dossier nuevo).
       next = openRecon(advance(state, now), this.newSeed());

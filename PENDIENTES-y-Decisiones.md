@@ -44,6 +44,24 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Noche · Capa 3 · PR2 — La Bóveda (economía: tajada, déficit, alijo, calor) (2026-10-28).** Segundo PR de
+  la Noche. El paso `vault` deja de ser pass-through:
+  (1) **Tajada (`setCut`):** cada buitre vivo fija su tajada en `[0, cutMax]` (`cutMax = c = 10000`); el paso
+  se resuelve cuando todos los buitres vivos deciden (o al vencer el reloj = tajada 0 por defecto).
+  (2) **Economía (`resolveVault`, Balance §3 + Mecanica §2):** `déficit = Σ tajadas`; al botín común se añade
+  `botín_ronda − déficit`, con `botín_ronda = (1−ρ)·V + ρ·V·R` (`ρ=0,20`, `V=c·N_vivos`, `R=reconTeamScore`).
+  Cada buitre: `alijo += tajada` (no decae); `calor += tajada` si picotea, o **se enfría ×0,5** si se agazapa.
+  (3) **Confidente (vista):** `self.informantProbability = c(s) = s/(w·W + f·s)` (w=f=0,5, W=c) — solo buitre
+  vivo; la **tirada** real es PR3.
+  (4) **Déficit público solo si bóveda CLARA:** `heist.totalDeficit = skimmedTotal` cuando clara; `null` a
+  ciegas (nunca por jugador). Dial del buitre en `self.vault {cutMax, cut}` (nuevo en el contrato).
+  (5) **Orquestación por pasos:** el estado guarda el `step`; el DO avanza `recon→vault→conclave→día` paso a
+  paso (reducers puros `recordCut`/`resolveVault`/`stepComplete`/`advanceNightStep`). `conclave` sigue
+  pass-through (PR4). **Fix de PR1:** la acción que cierra la noche ahora **reprograma el DO Alarm** del día.
+  *Verificado:* typecheck + lint + tests (reglas 79, server 28; cobertura 90 %). *Afecta:*
+  `packages/contract/views.ts`, `packages/rules/src/{dials,loot,night,serialize,state}.ts` (+ tests),
+  `apps/server/src/index.ts` (+ `test/recon-flow`), `§4` Capa 3.
+
 - **Recon — 7 packs en código + selección por ronda (2026-10-28).** El contenido ya autorado por `contenido`
   (10 packs en `ideation/Contenido-Recon-Packs.md`) no estaba en código (PR1 traía solo Vantor). Se meten en
   `packages/rules/src/content/packs.ts` los **7 packs compatibles con el motor universal** (eje vertical
@@ -1010,7 +1028,8 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   Troceada en sub-PRs:
   - ~~**PR1 — Recon**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR1"): generación del dossier +
     `gradeRecon` + armazón de la noche (`step` guardado, `HeistState`, canal `op:"action"`, `alarm`).
-  - **PR2 — Bóveda económica:** `setCut`, déficit, `stash`, `heat`, `informantProbability`.
+  - ~~**PR2 — Bóveda económica**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR2"): `setCut`, déficit,
+    `stash`, `heat`, `informantProbability` + orquestación por pasos (`recon→vault→conclave`).
   - **PR3 — Confidente + orden de resolución** (déficit → confidente → … → heat/stash).
   - **PR4 — Conclave:** delación + coartada (usa los elegibles del recon) + reclutamiento.
   - **PR5 — Vigía:** observación nocturna + informe del amanecer (se entrega ya en Capa 4).

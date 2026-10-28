@@ -110,3 +110,52 @@ describe("serializeFor — bordes", () => {
     expect(() => serializeFor(state, "nadie")).toThrow();
   });
 });
+
+describe("serializeFor — bóveda (vault): dial, confidente y déficit", () => {
+  function vaultState(over?: { vaultBlind?: boolean }): RoomState {
+    return {
+      ...state,
+      step: "vault",
+      heist: {
+        seed: 1,
+        dossier: {
+          pack: "x",
+          roleLabel: "departamento",
+          floorLabel: "planta",
+          employees: [],
+          rooms: [],
+        },
+        questionsByPlayer: {},
+        reconAnswers: {},
+        reconSubmitted: [],
+        watchTargetByLookout: {},
+        reconTeamScore: 0.5,
+        vaultBlind: over?.vaultBlind ?? false,
+        reconMeritByPlayer: {},
+        alibiEligibleIds: [],
+        cutByVulture: { p1: 1200 },
+        skimmedTotal: 1200,
+      },
+    };
+  }
+
+  it("el buitre vivo ve su dial de tajada (cutMax + su tajada) y su probabilidad de confidente", () => {
+    const view = serializeFor(vaultState(), "p1");
+    expect(view.self.vault).toEqual({ cutMax: 10_000, cut: 1200 });
+    expect(view.self.informantProbability).toBeGreaterThan(0); // p1 tiene calor 30
+  });
+
+  it("un honrado NO recibe dial de tajada ni probabilidad de confidente", () => {
+    const view = serializeFor(vaultState(), "p3");
+    expect(view.self.vault).toBeUndefined();
+    expect(view.self.informantProbability).toBe(0);
+  });
+
+  it("el déficit es público si la bóveda quedó CLARA", () => {
+    expect(serializeFor(vaultState({ vaultBlind: false }), "p3").heist?.totalDeficit).toBe(1200);
+  });
+
+  it("el déficit se OCULTA si la bóveda quedó a ciegas", () => {
+    expect(serializeFor(vaultState({ vaultBlind: true }), "p3").heist?.totalDeficit).toBeNull();
+  });
+});

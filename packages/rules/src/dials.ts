@@ -5,6 +5,20 @@
 /** `c` — botín potencial por jugador vivo y noche (incluye el recon). */
 export const LOOT_PER_ALIVE_PLAYER = 10_000;
 
+/** `ρ` — fracción del botín de ronda que depende del recon (el resto se asegura). */
+export const RECON_LOOT_FRACTION = 0.2;
+
+/** Tope de tajada por noche = una parte de ronda (`c`). */
+export const CUT_MAX_PER_NIGHT = LOOT_PER_ALIVE_PLAYER;
+
+/** Fracción de calor que se conserva una noche sin picotear (enfriamiento −50 %). */
+export const HEAT_RETAINED_WHEN_IDLE = 0.5;
+
+/** Curva del confidente `c(s) = s / (w·W + f·s)` — parámetros de arranque (Mecanica §3, Diales §2). */
+export const VULTURE_BASE_WIN_PROB = 0.5; // `w`
+export const WINNING_SHARE = LOOT_PER_ALIVE_PLAYER; // `W` (una parte de ronda)
+export const CONFISCATED_FRACTION = 0.5; // `f`
+
 /** Cronómetro interno del recon, por pregunta (segundos). */
 export const RECON_TIMER_SECONDS = 10;
 
