@@ -18,9 +18,11 @@ vi.mock("@/providers/AuthProvider", () => ({
 
 let roomData: RoomView | undefined;
 const startMutate = vi.fn();
+const seedMutate = vi.fn();
 vi.mock("@/hooks/useRoom", () => ({
   useRoom: () => ({ data: roomData, isLoading: false, isError: false, error: null }),
   useStartGame: () => ({ mutateAsync: startMutate, isPending: false }),
+  useSeedBots: () => ({ mutate: seedMutate, isPending: false }),
 }));
 
 function makeRoom(players: PublicPlayer[], overrides?: Partial<RoomView>): RoomView {
