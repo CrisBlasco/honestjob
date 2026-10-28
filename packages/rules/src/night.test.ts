@@ -8,13 +8,14 @@ import {
   recordCut,
   recordRecon,
   recordWatchTarget,
+  resolveInformant,
   resolveRecon,
   resolveVault,
   stepComplete,
 } from "./night";
 import { assignRoles } from "./roles";
 import { serializeFor } from "./serialize";
-import type { RoomState } from "./state";
+import type { PlayerState, RoomState } from "./state";
 
 function nightRoom(n: number, lookout = false): RoomState {
   let s = createRoom({
@@ -170,6 +171,112 @@ describe("recordCut / resolveVault — la bóveda económica", () => {
     s = drive(s); // vault completo → resolveVault → conclave → día
     expect(s.phase).toBe("day");
     expect(s.step).toBe("amanecer");
+  });
+});
+
+describe("resolveInformant — la tirada del confidente", () => {
+  /** Sala en el paso `conclave` (post-bóveda) con buitres de calor dado + un honrado. */
+  function informantRoom(
+    vultures: Array<{ id: string; heat: number; stash?: number }>,
+    seed = 123,
+  ): RoomState {
+    const players: PlayerState[] = [
+      ...vultures.map((v) => ({
+        id: v.id,
+        userId: v.id,
+        nickname: v.id,
+        role: "vulture" as const,
+        isLookout: false,
+        status: "alive" as const,
+        stashTotal: v.stash ?? 0,
+        heatTotal: v.heat,
+      })),
+      {
+        id: "L",
+        userId: "L",
+        nickname: "L",
+        role: "loyal",
+        isLookout: false,
+        status: "alive",
+        stashTotal: 0,
+        heatTotal: 0,
+      },
+    ];
+    return {
+      code: "X",
+      hostUserId: "h",
+      phase: "night",
+      step: "conclave",
+      round: 1,
+      deadline: 1,
+      loot: 0,
+      seed: 1,
+      config: {
+        vulturesCount: vultures.length,
+        lookoutEnabled: false,
+        crewsEnabled: false,
+        phaseDurationMinutes: 60,
+      },
+      players,
+      heist: {
+        seed,
+        dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
+        questionsByPlayer: {},
+        reconAnswers: {},
+        reconSubmitted: [],
+        watchTargetByLookout: {},
+        reconTeamScore: 0.5,
+        vaultBlind: false,
+        reconMeritByPlayer: {},
+        alibiEligibleIds: [],
+        cutByVulture: {},
+        skimmedTotal: 0,
+        informantCaughtId: null,
+        informantWarnedIds: [],
+      },
+    };
+  }
+
+  it("con calor 0 no delata a nadie", () => {
+    const r = resolveInformant(informantRoom([{ id: "v1", heat: 0 }]));
+    expect(r.heist?.informantCaughtId).toBeNull();
+    expect(r.players.find((p) => p.id === "v1")?.status).toBe("alive");
+  });
+
+  it("con el calor al tope caza y confisca la mitad del alijo", () => {
+    const r = resolveInformant(informantRoom([{ id: "v1", heat: 20_000, stash: 4_000 }]));
+    expect(r.heist?.informantCaughtId).toBe("v1");
+    const caught = r.players.find((p) => p.id === "v1");
+    expect(caught?.status).toBe("detained");
+    expect(caught?.stashTotal).toBe(2_000); // confisca f = 50 %
+  });
+
+  it("máximo 1 cazado por ronda; los demás que saltan la tirada reciben aviso", () => {
+    const r = resolveInformant(
+      informantRoom([
+        { id: "v1", heat: 20_000 },
+        { id: "v2", heat: 20_000 },
+      ]),
+    );
+    expect(r.players.filter((p) => p.status === "detained")).toHaveLength(1);
+    expect(r.heist?.informantWarnedIds).toHaveLength(1);
+    expect(r.heist?.informantWarnedIds[0]).not.toBe(r.heist?.informantCaughtId);
+  });
+
+  it("es determinista (misma semilla → mismo resultado)", () => {
+    const s = informantRoom([{ id: "v1", heat: 6_000 }], 999);
+    expect(resolveInformant(s)).toEqual(resolveInformant(s));
+  });
+
+  it("el buitre avisado lo ve en su vista (self.informantWarned)", () => {
+    const r = resolveInformant(
+      informantRoom([
+        { id: "v1", heat: 20_000 },
+        { id: "v2", heat: 20_000 },
+      ]),
+    );
+    const warnedId = r.heist?.informantWarnedIds[0] as string;
+    expect(serializeFor(r, warnedId).self.informantWarned).toBe(true);
   });
 });
 

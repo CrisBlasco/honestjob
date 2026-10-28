@@ -50,6 +50,11 @@ export interface HeistState {
   cutByVulture: Record<string, number>;
   /** Suma de tajadas de la ronda (= déficit); `null` hasta resolver la bóveda. */
   skimmedTotal: number | null;
+  // --- Confidente: resultado de la tirada (null/[] hasta resolver la bóveda) ---
+  /** Buitre cazado por el confidente esta ronda (máx. 1); `null` si no cayó nadie. */
+  informantCaughtId: string | null;
+  /** Buitres que "saltaron" la tirada pero se salvaron (aviso privado 🔒). */
+  informantWarnedIds: string[];
 }
 
 export interface RoomState {

@@ -6,6 +6,7 @@
 import { UNIVERSAL_POOLS } from "./content/pack-vantor";
 import { pickPack } from "./content/packs";
 import {
+  CONFISCATED_FRACTION,
   CUT_MAX_PER_NIGHT,
   DEFAULT_RECON_SKELETON,
   HEAT_RETAINED_WHEN_IDLE,
@@ -15,10 +16,13 @@ import {
   RECON_OPTIONS_PER_QUESTION,
   RECON_QUESTIONS_PER_PLAYER,
   SKIM_VISIBILITY_MULTIPLIER,
+  VULTURE_BASE_WIN_PROB,
+  WINNING_SHARE,
 } from "./dials";
-import { lootPerRound, roundLoot } from "./loot";
+import { informantProbability, lootPerRound, roundLoot } from "./loot";
 import { advance } from "./machine";
 import { type ReconConfig, generateRecon, gradeRecon, isVaultBlind } from "./recon";
+import { createRng } from "./roles";
 import type { HeistState, PlayerState, RoomState } from "./state";
 
 const RECON_CONFIG: ReconConfig = {
@@ -60,6 +64,8 @@ export function openRecon(state: RoomState, seed: number): RoomState {
     alibiEligibleIds: null,
     cutByVulture: {},
     skimmedTotal: null,
+    informantCaughtId: null,
+    informantWarnedIds: [],
   };
   return { ...state, step: "recon", heist };
 }
@@ -194,6 +200,50 @@ export function resolveVault(state: RoomState): RoomState {
   };
 }
 
+/**
+ * La tirada del confidente (Mecanica §2.2), tras actualizar el calor en la bóveda. PURA y auditable:
+ * deriva su RNG de `heist.seed` (distinto del stream del dossier). Por cada buitre vivo tira contra su
+ * `c(s)`; si varias tiradas aciertan, caza **a UNO al azar** (máx. 1/ronda) y los demás reciben aviso
+ * privado. Al cazado se le detiene y la policía le confisca `f` del alijo (no todo, §4).
+ */
+export function resolveInformant(state: RoomState): RoomState {
+  const heist = state.heist;
+  if (!heist) return state;
+  const rng = createRng((heist.seed ^ 0x9e37_79b9) >>> 0);
+  const vultures = aliveVultures(state)
+    .slice()
+    .sort((a, b) => (a.id < b.id ? -1 : 1)); // orden estable → reproducible
+
+  const succeeded: string[] = [];
+  for (const v of vultures) {
+    const prob = informantProbability(
+      v.heatTotal,
+      VULTURE_BASE_WIN_PROB,
+      WINNING_SHARE,
+      CONFISCATED_FRACTION,
+    );
+    if (rng() < prob) succeeded.push(v.id);
+  }
+
+  let informantCaughtId: string | null = null;
+  const informantWarnedIds: string[] = [];
+  if (succeeded.length > 0) {
+    informantCaughtId = succeeded[Math.floor(rng() * succeeded.length)] as string;
+    for (const id of succeeded) if (id !== informantCaughtId) informantWarnedIds.push(id);
+  }
+
+  const players = state.players.map((p) =>
+    p.id === informantCaughtId
+      ? {
+          ...p,
+          status: "detained" as const,
+          stashTotal: Math.round(p.stashTotal * (1 - CONFISCATED_FRACTION)), // confiscación
+        }
+      : p,
+  );
+  return { ...state, players, heist: { ...heist, informantCaughtId, informantWarnedIds } };
+}
+
 /** `true` cuando el paso ACTUAL de la noche tiene a todos sus participantes listos (o no requiere ninguno). */
 export function stepComplete(state: RoomState): boolean {
   if (state.phase !== "night" || !state.heist) return false;
@@ -221,7 +271,8 @@ export function advanceNightStep(state: RoomState, now: number): RoomState {
     case "recon":
       return resolveRecon(state); // → vault (misma ventana)
     case "vault":
-      return resolveVault(state); // → conclave (misma ventana)
+      // Economía de la bóveda (calor ya actualizado) + tirada del confidente → conclave.
+      return resolveInformant(resolveVault(state));
     default:
       // conclave (o cualquier otro): cierra la noche y abre el día (nueva ventana).
       return advance(state, now);

@@ -26,7 +26,8 @@ export function roundLoot(
 /**
  * Probabilidad de que el confidente te delate esta noche según tu calor reciente `s` (Mecanica §3):
  *   c(s) = s / (w·W + f·s)
- * Monótona creciente, acotada en [0, 1). Con `s = 0` es 0 (nadie delata a quien no deja rastro).
+ * Monótona creciente; con `s = 0` es 0, y en `s = W` llega a 1. Se ACOTA a [0, 1]: por encima del tope
+ * (calor acumulado de varias noches) la fórmula pasaría de 1 — la caza ya es segura.
  */
 export function informantProbability(
   heat: number,
@@ -35,5 +36,5 @@ export function informantProbability(
   confiscatedFraction: number,
 ): number {
   if (heat <= 0) return 0;
-  return heat / (baseWinProb * winningShare + confiscatedFraction * heat);
+  return Math.min(1, heat / (baseWinProb * winningShare + confiscatedFraction * heat));
 }

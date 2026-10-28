@@ -135,6 +135,8 @@ describe("serializeFor — bóveda (vault): dial, confidente y déficit", () => 
         alibiEligibleIds: [],
         cutByVulture: { p1: 1200 },
         skimmedTotal: 1200,
+        informantCaughtId: null,
+        informantWarnedIds: [],
       },
     };
   }
