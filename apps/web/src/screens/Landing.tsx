@@ -1,0 +1,49 @@
+import { Logo } from "@/components/Logo";
+import { Screen } from "@/components/Screen";
+import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
+import { useAuth } from "@/providers/AuthProvider";
+import { KeyRound, Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+/** S0 — Landing / Entrada (diseno/Flujo §S0). */
+export function Landing() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  return (
+    <Screen className="justify-center">
+      <div className="flex flex-1 flex-col justify-center gap-10">
+        <Logo />
+        <p className="text-center text-lg text-muted-foreground">{t("ui.landing.promesa")}</p>
+
+        {user && (
+          <p className="text-center font-mono text-sm text-primary">
+            {t("ui.landing.saludo", { nick: user.nickname })}
+          </p>
+        )}
+
+        <div className="flex flex-col gap-3">
+          <Button size="lg" onClick={() => navigate("/signup")}>
+            <Plus aria-hidden />
+            {t("ui.landing.btnCrear")}
+          </Button>
+          <Button size="lg" variant="outline" onClick={() => navigate("/join")}>
+            <KeyRound aria-hidden />
+            {t("ui.landing.btnUnirme")}
+          </Button>
+
+          {user ? (
+            <Button variant="link" onClick={() => void logout()}>
+              {t("ui.common.cerrarSesion")}
+            </Button>
+          ) : (
+            <Button variant="link" onClick={() => navigate("/login")}>
+              {t("ui.landing.yaTengoCuenta")}
+            </Button>
+          )}
+        </div>
+      </div>
+    </Screen>
+  );
+}
