@@ -31,7 +31,7 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
   const view: RoomView = {
     code: state.code,
     phase: state.phase,
-    step: stepFor(state.phase),
+    step: stepFor(state.phase, state.round),
     round: state.round,
     deadline: state.deadline,
     config: {

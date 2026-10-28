@@ -89,10 +89,10 @@ S0 Landing
   ├─ Crear → S1 config → S2 identidad → S3 correo → S4 verifica → S7 Lobby (host)
   └─ Unirse → S5 código → S6 identidad → S7 Lobby (invitado)
 
-S7 Lobby ──[host: Empezar]──> S8 Reveal de rol ──> ciclo:
+S7 Lobby ──[host: Empezar]──> (roles asignados en secreto) ──> ciclo:
 
    ┌────────────────────────────────────────────────────────┐
-   │  S10 RECON ─> S11/S12 NOCHE ─> (resolución) ─> S16 AMANECER │
+   │  [1ª noche] S8 Reveal de rol ─> S10 RECON ─> S11/S12 NOCHE ─> (resolución) ─> S16 AMANECER │
    │                                        │                  │
    │           ┌── confidente cazó a alguien ─> (se SALTA S17) ─┤
    │           └── si no ───────────────────> S17 AJUSTE ──────┘
@@ -139,6 +139,11 @@ Wizard corto, móvil. El host configura la sala **antes** de identificarse.
 
 Botones: **[Crear sala]** · ‹Cancelar›. Nota informativa: *"Te pediremos un correo para guardarte la sala
 y poder avisarte cuando te toque."*
+
+> **Config del host en asíncrono (decidido 2026-10-28):** las únicas elecciones reales del host son
+> **Duración de fase** y **Vigía On/Off**; el **nº de Buitres es automático** (tabla, solo lectura) y los
+> diales avanzados usan defaults del motor. Una versión **síncrona** futura podrá exponer más control según el
+> lobby. *(Ver `PENDIENTES §1` "Asignación de roles (capa 2)".)*
 
 **Rama con/sin Vigía:** aquí se decide. Afecta a S8 (hay o no rol Vigía), a S15/S18 (pantallas de Vigía
 existen o no) y al nº de buitres del ejemplo.

@@ -13,7 +13,9 @@
 export type Phase = "lobby" | "roleAssignment" | "night" | "day" | "finished";
 
 /** Pasos (mecánicas en orden) dentro de cada ventana. NO son fases. */
-export type NightStep = "recon" | "vault" | "conclave";
+// `reveal` es un PRE-PASO especial de la 1ª noche (reparto de rol, S8); no forma parte del
+// orden recurrente `NIGHT_STEPS` (se da solo en `round === 1`, ver `stepFor`).
+export type NightStep = "reveal" | "recon" | "vault" | "conclave";
 export type DayStep = "amanecer" | "reckoning";
 export type Step = NightStep | DayStep;
 

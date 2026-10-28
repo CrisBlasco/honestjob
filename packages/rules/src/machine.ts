@@ -6,12 +6,10 @@
 // Capa 1 (esqueleto): transiciones + relojes, SIN mecánicas (recon/vault/voto) ni fin de partida.
 
 import type { Phase, Step } from "@repo/contract";
+import { MIN_PLAYERS, validateRoleSetup } from "./roles";
 import type { PlayerState, RoomConfig, RoomState } from "./state";
 
 const MINUTE_MS = 60_000;
-
-/** Mínimo de jugadores para empezar (PENDIENTES §1). */
-export const MIN_PLAYERS = 5;
 
 export function createRoom(args: {
   code: string;
@@ -25,6 +23,7 @@ export function createRoom(args: {
     round: 0,
     deadline: null,
     loot: 0,
+    seed: null,
     config: args.config,
     players: [],
   };
@@ -54,9 +53,13 @@ export function canStart(state: RoomState): boolean {
   return state.phase === "lobby" && state.players.length >= MIN_PLAYERS;
 }
 
-/** Empieza la partida → roleAssignment (la asignación real de roles llega en la capa 2). */
+/**
+ * Empieza la partida → roleAssignment. Valida la config de roles contra la tabla (N en rango, Vigía
+ * permitido) ANTES de transicionar: falla rápido aún en el lobby. La asignación real la hace `assignRoles`.
+ */
 export function startGame(state: RoomState): RoomState {
   if (!canStart(state)) throw new Error("no se puede empezar la partida");
+  validateRoleSetup(state.players.length, state.config.lookoutEnabled);
   return { ...state, phase: "roleAssignment", deadline: null };
 }
 
@@ -79,9 +82,12 @@ export function advance(state: RoomState, now: number): RoomState {
   }
 }
 
-/** Paso inicial de cada ventana (dentro del paso se progresa con las mecánicas, en capas posteriores). */
-export function stepFor(phase: Phase): Step | null {
-  if (phase === "night") return "recon";
+/**
+ * Paso inicial de cada ventana (dentro del paso se progresa con las mecánicas, en capas posteriores).
+ * Caso especial: la 1ª noche abre en `reveal` (reparto de rol, S8); las siguientes, en `recon`.
+ */
+export function stepFor(phase: Phase, round: number): Step | null {
+  if (phase === "night") return round === 1 ? "reveal" : "recon";
   if (phase === "day") return "amanecer";
   return null;
 }

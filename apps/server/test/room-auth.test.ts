@@ -77,4 +77,16 @@ describe("sala con identidad verificada", () => {
     const view = (await res.json()) as { players: unknown[] };
     expect(view.players).toHaveLength(2);
   });
+
+  it("rechaza empezar con Vigía activo y 5–7 jugadores (tabla), vía el flujo autenticado", async () => {
+    // Integración auth → create(lookoutEnabled) → 4 joins → start → 400 (validateRoleSetup, capa 2).
+    const hostCookie = await authenticate("Capataz");
+    const code = uniqueCode();
+    await post(`/room/${code}`, { op: "create", lookoutEnabled: true }, hostCookie);
+    for (let i = 0; i < 4; i++) {
+      await post(`/room/${code}`, { op: "join" }, await authenticate(`Secuaz${i}`));
+    }
+    const res = await post(`/room/${code}`, { op: "start" }, hostCookie);
+    expect(res.status).toBe(400); // Vigía prohibido en 5–7 → el DO mapea el throw a 400 (sin alarma)
+  });
 });

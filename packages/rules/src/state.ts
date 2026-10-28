@@ -16,6 +16,7 @@ export interface PlayerState {
 }
 
 export interface RoomConfig {
+  /** DERIVADO de la tabla (N + Vigía), no lo elige el host; `0` hasta que `assignRoles` lo rellena. */
   vulturesCount: number;
   lookoutEnabled: boolean;
   crewsEnabled: boolean;
@@ -30,6 +31,8 @@ export interface RoomState {
   /** Fin de la ventana actual (timestamp ms); `null` en fases sin reloj. */
   deadline: number | null;
   loot: number;
+  /** Semilla del RNG de asignación de roles; `null` hasta `assignRoles` (guardada → partida auditable). */
+  seed: number | null;
   config: RoomConfig;
   players: PlayerState[];
 }
