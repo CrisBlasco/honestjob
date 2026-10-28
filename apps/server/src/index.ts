@@ -1,3 +1,5 @@
+import type { D1Database } from "@cloudflare/workers-types";
+import { loginInput, registerInput } from "@repo/contract";
 import {
   type RoomState,
   addPlayer,
@@ -7,46 +9,242 @@ import {
   serializeFor,
   startGame,
 } from "@repo/rules";
+import { buildSessionCookie, clearSessionCookie, parseSessionCookie } from "./auth/cookies";
+import { selectEmailSender } from "./auth/email";
+import {
+  consumeMagicLink,
+  createUser,
+  deleteSession,
+  findUserByEmail,
+  findUserById,
+  findValidSessionUserId,
+  getRoomIndex,
+  insertMagicLink,
+  insertRoomIndex,
+  insertSession,
+  markEmailVerified,
+  setRoomStatus,
+} from "./auth/repository";
+import { MAGIC_LINK_TTL_MS, SESSION_TTL_MS, generateToken, hashToken } from "./auth/tokens";
 
 export interface Env {
   GAME_ROOM: DurableObjectNamespace;
+  DB: D1Database;
+  APP_URL: string;
+  /** Secreto: si falta, el correo cae al stub de consola (dev/test). */
+  RESEND_API_KEY?: string;
 }
 
 /**
- * El Worker de delante: por cada petición averigua a qué sala va y se la pasa
- * al Durable Object correcto. El mismo código de sala → SIEMPRE el mismo DO.
+ * El Worker de delante enruta: `/auth/*` (cuentas, magic link, sesión) y `/room/:code` (la sala, que
+ * delega en su Durable Object). La identidad se resuelve SIEMPRE por cookie de sesión aquí; al DO solo
+ * le llega un `userId` ya verificado (cabecera interna), nunca uno del cuerpo del cliente.
  */
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/auth/")) return handleAuth(request, env, url);
     const match = url.pathname.match(/^\/room\/([A-Za-z0-9]+)/);
-    if (!match) {
-      return new Response("honor-server: ok", { status: 200 });
-    }
-    const code = match[1] as string;
-    const id = env.GAME_ROOM.idFromName(code); // mismo nombre → mismo objeto
-    return env.GAME_ROOM.get(id).fetch(request);
+    if (!match) return new Response("honor-server: ok", { status: 200 });
+    return handleRoom(request, env, match[1] as string);
   },
 } satisfies ExportedHandler<Env>;
 
-// Protocolo mínimo de la capa 1 (sin auth real todavía: el DO confía en `userId` del cuerpo;
-// la verificación por magic link llega en una capa posterior).
-type DoRequest =
-  | {
-      op: "create";
-      userId: string;
-      nickname: string;
-      phaseDurationMinutes?: number;
-      lookoutEnabled?: boolean;
-    }
-  | { op: "join"; userId: string; nickname: string }
-  | { op: "start"; userId: string }
-  | { op: "view"; userId: string };
+// ----------------------------------------------------------------------------
+// AUTH
+// ----------------------------------------------------------------------------
 
-/**
- * 1 sala = 1 Durable Object. Orquesta: lee estado → llama a la lógica pura (@repo/rules) →
- * persiste → serializa. Las transiciones de fase las dispara una DO Alarm (el reloj de la ventana).
- */
+async function handleAuth(request: Request, env: Env, url: URL): Promise<Response> {
+  const path = url.pathname;
+  const method = request.method;
+  try {
+    if (method === "POST" && path === "/auth/register") return await register(request, env);
+    if (method === "POST" && path === "/auth/login") return await login(request, env);
+    if (method === "GET" && path === "/auth/verify") return await verify(url, env);
+    if (method === "POST" && path === "/auth/logout") return await logout(request, env);
+    if (method === "GET" && path === "/auth/me") return await me(request, env);
+    return json({ error: "ruta no encontrada" }, 404);
+  } catch (err) {
+    return json({ error: err instanceof Error ? err.message : "error de auth" }, 500);
+  }
+}
+
+async function register(request: Request, env: Env): Promise<Response> {
+  const parsed = registerInput.safeParse(await request.json());
+  if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
+  const { email, nickname, emailOptIn, roomCode } = parsed.data;
+  const now = Date.now();
+
+  let user = await findUserByEmail(env.DB, email);
+  if (!user) {
+    const id = crypto.randomUUID();
+    await createUser(env.DB, {
+      id,
+      email,
+      nickname,
+      createdAt: now,
+      consentedTermsAt: now,
+      emailOptIn,
+    });
+    user = await findUserById(env.DB, id);
+  }
+  if (!user) return json({ error: "no se pudo crear la cuenta" }, 500);
+
+  const devLink = await issueMagicLink(env, { userId: user.id, email, roomCode: roomCode ?? null });
+  return json({ ok: true, devLink }, 200);
+}
+
+async function login(request: Request, env: Env): Promise<Response> {
+  const parsed = loginInput.safeParse(await request.json());
+  if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
+  const { email, roomCode } = parsed.data;
+
+  // Anti-enumeración: responde ok exista o no la cuenta; solo envía el enlace si existe.
+  const user = await findUserByEmail(env.DB, email);
+  const devLink = user
+    ? await issueMagicLink(env, { userId: user.id, email, roomCode: roomCode ?? null })
+    : undefined;
+  return json({ ok: true, devLink }, 200);
+}
+
+/** Crea un magic link (24 h, un solo uso), lo envía por email y devuelve el enlace SOLO en dev (sin Resend). */
+async function issueMagicLink(
+  env: Env,
+  args: { userId: string; email: string; roomCode: string | null },
+): Promise<string | undefined> {
+  const now = Date.now();
+  const token = generateToken();
+  const tokenHash = await hashToken(token);
+  await insertMagicLink(env.DB, {
+    tokenHash,
+    userId: args.userId,
+    email: args.email,
+    roomCode: args.roomCode,
+    expiresAt: now + MAGIC_LINK_TTL_MS,
+  });
+  const link = `${env.APP_URL}/auth/verify?token=${token}`;
+  await selectEmailSender(env.RESEND_API_KEY).sendMagicLink({ to: args.email, link });
+  // En producción (con Resend) el enlace NUNCA vuelve al cliente; en dev sí, para poder testear.
+  return env.RESEND_API_KEY ? undefined : link;
+}
+
+async function verify(url: URL, env: Env): Promise<Response> {
+  const token = url.searchParams.get("token");
+  if (!token) return json({ error: "falta el token" }, 400);
+  const now = Date.now();
+
+  const link = await consumeMagicLink(env.DB, await hashToken(token), now);
+  if (!link) return json({ error: "enlace caducado o ya usado" }, 400);
+
+  await markEmailVerified(env.DB, link.userId);
+
+  const sessionToken = generateToken();
+  await insertSession(env.DB, {
+    tokenHash: await hashToken(sessionToken),
+    userId: link.userId,
+    expiresAt: now + SESSION_TTL_MS,
+    createdAt: now,
+  });
+  const user = await findUserById(env.DB, link.userId);
+
+  return new Response(
+    JSON.stringify({
+      userId: link.userId,
+      nickname: user?.nickname,
+      roomCode: link.roomCode ?? undefined,
+    }),
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "Set-Cookie": buildSessionCookie(sessionToken, SESSION_TTL_MS),
+      },
+    },
+  );
+}
+
+async function logout(request: Request, env: Env): Promise<Response> {
+  const token = parseSessionCookie(request.headers.get("Cookie"));
+  if (token) await deleteSession(env.DB, await hashToken(token));
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: { "Content-Type": "application/json", "Set-Cookie": clearSessionCookie() },
+  });
+}
+
+async function me(request: Request, env: Env): Promise<Response> {
+  const userId = await resolveSession(request, env);
+  if (!userId) return json({ error: "no autenticado" }, 401);
+  const user = await findUserById(env.DB, userId);
+  if (!user) return json({ error: "no autenticado" }, 401);
+  return json({ userId: user.id, nickname: user.nickname }, 200);
+}
+
+/** Resuelve la cookie de sesión → `userId` verificado, o `null`. */
+async function resolveSession(request: Request, env: Env): Promise<string | null> {
+  const token = parseSessionCookie(request.headers.get("Cookie"));
+  if (!token) return null;
+  return findValidSessionUserId(env.DB, await hashToken(token), Date.now());
+}
+
+// ----------------------------------------------------------------------------
+// SALA (delega en el Durable Object, con identidad ya verificada)
+// ----------------------------------------------------------------------------
+
+type RoomRequest =
+  | { op: "create"; phaseDurationMinutes?: number; lookoutEnabled?: boolean }
+  | { op: "join" }
+  | { op: "start" }
+  | { op: "view" };
+
+async function handleRoom(request: Request, env: Env, code: string): Promise<Response> {
+  const userId = await resolveSession(request, env);
+  if (!userId) return json({ error: "no autenticado" }, 401);
+  const user = await findUserById(env.DB, userId);
+  if (!user) return json({ error: "no autenticado" }, 401);
+
+  const body = (await request.json()) as RoomRequest;
+
+  // Validación del índice de salas antes de molestar al DO (errores secos del diseño, Flujo S5).
+  if (body.op === "join") {
+    const idx = await getRoomIndex(env.DB, code);
+    if (!idx) return json({ error: "el código no existe" }, 404);
+    if (idx.status !== "lobby") return json({ error: "la partida ya empezó" }, 409);
+  }
+
+  const id = env.GAME_ROOM.idFromName(code);
+  const doResponse = await env.GAME_ROOM.get(id).fetch(
+    new Request(request.url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-User-Id": userId,
+        "X-User-Nickname": encodeURIComponent(user.nickname),
+      },
+      body: JSON.stringify(body),
+    }),
+  );
+
+  // Mantener el índice de salas al día tras una operación con éxito.
+  if (doResponse.ok && body.op === "create") {
+    await insertRoomIndex(env.DB, {
+      code,
+      durableObjectId: id.toString(),
+      hostUserId: userId,
+      status: "lobby",
+      createdAt: Date.now(),
+    });
+  } else if (doResponse.ok && body.op === "start") {
+    await setRoomStatus(env.DB, code, "active");
+  }
+
+  return doResponse;
+}
+
+// ----------------------------------------------------------------------------
+// DURABLE OBJECT: 1 sala = 1 objeto. Identidad verificada vía cabeceras del Worker.
+// ----------------------------------------------------------------------------
+
 export class GameRoom {
   constructor(
     private ctx: DurableObjectState,
@@ -56,7 +254,9 @@ export class GameRoom {
   async fetch(request: Request): Promise<Response> {
     const code = (new URL(request.url).pathname.match(/^\/room\/([A-Za-z0-9]+)/)?.[1] ??
       "") as string;
-    const body = (await request.json()) as DoRequest;
+    const userId = request.headers.get("X-User-Id") ?? "";
+    const nickname = decodeURIComponent(request.headers.get("X-User-Nickname") ?? "");
+    const body = (await request.json()) as RoomRequest;
 
     try {
       let state = (await this.ctx.storage.get<RoomState>("room")) ?? null;
@@ -66,7 +266,7 @@ export class GameRoom {
           if (state) return json({ error: "la sala ya existe" }, 409);
           state = createRoom({
             code,
-            hostUserId: body.userId,
+            hostUserId: userId,
             config: {
               // El host solo elige duración + Vigía; vulturesCount lo DERIVA `assignRoles` de la tabla.
               vulturesCount: 0,
@@ -75,20 +275,12 @@ export class GameRoom {
               phaseDurationMinutes: body.phaseDurationMinutes ?? 480,
             },
           });
-          state = addPlayer(state, {
-            id: body.userId,
-            userId: body.userId,
-            nickname: body.nickname,
-          });
+          state = addPlayer(state, { id: userId, userId, nickname });
           break;
         }
         case "join": {
           if (!state) return json({ error: "la sala no existe" }, 404);
-          state = addPlayer(state, {
-            id: body.userId,
-            userId: body.userId,
-            nickname: body.nickname,
-          });
+          state = addPlayer(state, { id: userId, userId, nickname });
           break;
         }
         case "start": {
@@ -106,9 +298,8 @@ export class GameRoom {
       }
 
       await this.ctx.storage.put("room", state);
-      return Response.json(serializeFor(state, body.userId));
+      return Response.json(serializeFor(state, userId));
     } catch (err) {
-      // La lógica pura lanza errores explícitos (fase incorrecta, mínimo no alcanzado…).
       return json({ error: err instanceof Error ? err.message : "solicitud inválida" }, 400);
     }
   }
@@ -125,6 +316,12 @@ export class GameRoom {
   private async scheduleAlarm(state: RoomState): Promise<void> {
     if (state.deadline != null) await this.ctx.storage.setAlarm(state.deadline);
   }
+}
+
+// ----------------------------------------------------------------------------
+
+function firstIssue(error: { issues: Array<{ message: string }> }): string {
+  return error.issues[0]?.message ?? "entrada inválida";
 }
 
 function json(body: unknown, status: number): Response {

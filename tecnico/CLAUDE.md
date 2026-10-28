@@ -13,6 +13,7 @@ decisiones técnicas se registran allí (p. ej. §1 "Stack del MVP") y se desarr
 |-----------|--------------|
 | `Convenciones-Desarrollo.md` | **Convenciones de desarrollo — LECTURA OBLIGATORIA antes de tocar código.** Coherencia entre sesiones/subagentes, idioma de nombres, estructura del repo, reglas de oro de seguridad, arquitectura, **testing y cobertura**, Git/CI, y la **Definición de HECHO**. |
 | `Traidores-Online-Diseno.md` | **Documento de diseño técnico.** Arquitectura y stack (§6.2 — todo Cloudflare), máquina de estados de la sala (§6.3), modelo de datos/entidades (§6.4), filtrado de info oculta (§6.6) y cuentas de usuario. (§1–5 describen el género genérico, bannereado; §6+ es lo vigente.) |
+| `Auth-y-Datos.md` | **Auth sin contraseña (magic link) + capa D1.** Formato de tokens, esquema D1 (`User`/`RoomIndex`/tokens/sesión), endpoints `/auth/*`, sesión por cookie HttpOnly y cómo la sala usa el `userId` verificado. |
 | `Tutorial-Conceptos-Para-No-Tecnicos.md` | **Documento vivo de aprendizaje** para la dueña no técnica: explica en lenguaje llano y con analogías los conceptos (cliente/servidor, Durable Objects, Wrangler, git/ramas/PR, entornos, CI/CD, monorepo, TypeScript) y mapea curso-Vercel ↔ nuestro Cloudflare. Se amplía a demanda. |
 
 ## Stack (resumen — detalle en el doc de diseño §6.2)
