@@ -44,6 +44,22 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Contrato de tipos/API v1 congelado (2026-10-28).** Se define el contrato compartido front↔back en
+  `packages/contract` (cimiento del paso 2 de §4): (a) **Fases** (`phases.ts`) alineadas con la máquina de
+  estados real — `lobby → roleAssignment → (recon → night → dawn → reckoning)* → finished`; **se corrige el
+  andamiaje**, que tenía `vault`/`conclave` como "fases" cuando son **mecánicas dentro de `night`**. (b)
+  **Vistas de `serializeFor`** (`views.ts`): separación estricta **público** (`PublicPlayer`), **privado**
+  (`SelfView`), **extras de buitre** (`VultureExtras`, solo buitres vivos), + `HeistView`/`CrewView`/`VoteView`
+  (déficit nunca por persona; `targetId` del voto ausente hasta cerrar; `totalDeficit=null` si bóveda a
+  ciegas). (c) **Acciones cliente→servidor** (`actions.ts`) como **unión discriminada validada con zod**
+  (joinRoom, updateConfig, startGame, submitRecon, setCut, proposeTipOff, offerRecruitment,
+  respondRecruitment, acknowledgeDawn, castVote, sendChat) — una sola fuente de validación front+worker
+  (Convenciones §6). Presets de duración de fase validados (15/30/60/240/480/1440/2880 min). *Nuevo dep:*
+  **zod** (ya previsto en Convenciones §4/§6). *Verificado:* typecheck + 6 tests de validación + lint verdes.
+  *Pendiente (no v1):* cuerpos de notificación/push, forma exacta del recon (preguntas), y afinar payloads al
+  implementar la máquina de estados. *Afecta:* `packages/contract/*`, `tecnico/Traidores-Online-Diseno §6.4`
+  (nota de nombres corregida a inglés), `§4` paso 2 (en marcha).
+
 - **Enforcement de lint y cobertura (2026-10-28) — refina el andamiaje.** Se hace que las convenciones de
   `Convenciones-Desarrollo §5/§7` se **cumplan solas**: (a) **Lint/formato** explícito y documentado en
   `biome.json` (fuente única: 2 espacios, ancho 100, comillas dobles, `;` siempre, comas finales,
@@ -825,8 +841,10 @@
    monorepo pnpm con `apps/web` + `apps/server` (Worker + DO `GameRoom`) + `packages/{rules,contract}`,
    Vitest/Biome/CI, verificado en verde. Rama `scaffold/cloudflare-monorepo` (pendiente merge). *Sigue
    pendiente:* integración git de deploy (Pages/Workers Builds) y D1 real.
-2. **Máquina de estados** de la sala dentro del Durable Object + **modelo de datos** (Room/config, Player,
-   Heist/Bóveda con cuadrilla, Vote, Event/Log, Expediente) y **DO Alarms** para las transiciones de fase.
+2. **Contrato de tipos/API** ✅ **v1 congelado 2026-10-28** (ver §1): `packages/contract` con fases, vistas
+   `serializeFor` y acciones zod. *Falta:* la **máquina de estados** de la sala dentro del Durable Object +
+   **modelo de datos** (Room/config, Player, Heist/Bóveda con cuadrilla, Vote, Event/Log, Expediente) y
+   **DO Alarms** para las transiciones de fase.
 3. Vistas **filtradas por rol** (`serializeFor`) y la separación **registros visibles** / **expediente**.
 4. **Chat en vivo** (WebSocket + Hibernation) para el ajuste de cuentas y el conclave; **Web Push + email**; polling para el resto.
 5. Primer motor (**La Bóveda**) con su registro de huellas; luego **banco de preguntas** de trivia (El Plano),

@@ -269,8 +269,8 @@ transición. (El antiguo `ENDGAME_VOTE` de "terminar/seguir" queda descartado.)
 ### 6.4 Entidades y propiedades — "Honor entre Ladrones"
 
 Leyenda de visibilidad: 🌐 **público** · 🔒 **privado** (solo su dueño) · 🙈 **secreto de servidor** (no se
-serializa a ningún cliente hasta el Expediente final). Nombres según convención **dominio en español /
-técnico en inglés**, sin abreviaturas (ver `Convenciones-Desarrollo.md §1`).
+serializa a ningún cliente hasta el Expediente final). Nombres según convención **todo el código en inglés**
+(dominio y técnico), sin abreviaturas (decidido 2026-10-27; ver `Convenciones-Desarrollo.md §1`).
 
 #### Duraderas → D1 (SQLite): sobreviven a la partida
 
