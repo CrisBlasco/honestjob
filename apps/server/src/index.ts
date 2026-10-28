@@ -1,6 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { loginInput, registerInput } from "@repo/contract";
 import {
+  MIN_PLAYERS,
   type RoomState,
   addPlayer,
   advance,
@@ -195,7 +196,9 @@ type RoomRequest =
   | { op: "create"; phaseDurationMinutes?: number; lookoutEnabled?: boolean }
   | { op: "join" }
   | { op: "start" }
-  | { op: "view" };
+  | { op: "view" }
+  // Solo DEV (sin Resend): rellena la sala con jugadores de pega para testear sin abrir N navegadores.
+  | { op: "seedBots"; count?: number };
 
 async function handleRoom(request: Request, env: Env, code: string): Promise<Response> {
   const userId = await resolveSession(request, env);
@@ -204,6 +207,11 @@ async function handleRoom(request: Request, env: Env, code: string): Promise<Res
   if (!user) return json({ error: "no autenticado" }, 401);
 
   const body = (await request.json()) as RoomRequest;
+
+  // Atajo de testing (op:seedBots): solo en dev. En prod (con Resend) no existe. Ver DO para el relleno.
+  if (body.op === "seedBots" && env.RESEND_API_KEY) {
+    return json({ error: "no disponible" }, 403);
+  }
 
   // Validación del índice de salas antes de molestar al DO (errores secos del diseño, Flujo S5).
   if (body.op === "join") {
@@ -292,6 +300,20 @@ export class GameRoom {
           await this.scheduleAlarm(state);
           break;
         }
+        case "seedBots": {
+          // Solo DEV (el Worker ya bloqueó en prod): añade jugadores de pega hasta el mínimo jugable,
+          // o `count` si se pide. Los bots viven solo en el estado del DO (no son usuarios de D1 ni
+          // tienen sesión): sirven para rellenar el lobby y poder arrancar/avanzar la partida solo.
+          if (!state) return json({ error: "la sala no existe" }, 404);
+          const want = body.count ?? Math.max(0, MIN_PLAYERS - state.players.length);
+          for (let i = 0; i < want; i++) {
+            const botId = crypto.randomUUID();
+            // Índice basado en el total actual: al rellenar en varias tandas no se repiten alias.
+            const nickname = botNickname(state.players.length);
+            state = addPlayer(state, { id: botId, userId: botId, nickname });
+          }
+          break;
+        }
         case "view":
           if (!state) return json({ error: "la sala no existe" }, 404);
           break;
@@ -319,6 +341,31 @@ export class GameRoom {
 }
 
 // ----------------------------------------------------------------------------
+
+// Alias de ladrón para los bots de testing (op:seedBots). Puro cosmético; solo se ven en dev.
+const BOT_ALIASES = [
+  "Garfio",
+  "Lima",
+  "Ganzúa",
+  "Navaja",
+  "Comadreja",
+  "Percal",
+  "Tuerto",
+  "Fantasma",
+  "Pinza",
+  "Sombra",
+  "Alambre",
+  "Chueco",
+  "Correa",
+  "Maruja",
+  "Chivato",
+];
+
+function botNickname(index: number): string {
+  const alias = BOT_ALIASES[index % BOT_ALIASES.length] as string;
+  const round = Math.floor(index / BOT_ALIASES.length);
+  return round === 0 ? `${alias} (bot)` : `${alias} ${round + 1} (bot)`;
+}
 
 function firstIssue(error: { issues: Array<{ message: string }> }): string {
   return error.issues[0]?.message ?? "entrada inválida";

@@ -52,3 +52,14 @@ export function useStartGame(code: string) {
     },
   });
 }
+
+/** Solo DEV: rellena la sala con bots para testear. onSuccess refresca la lista al instante. */
+export function useSeedBots(code: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (count?: number) => api.seedBots(code, count),
+    onSuccess: (view) => {
+      queryClient.setQueryData(roomQueryKey(code), view);
+    },
+  });
+}
