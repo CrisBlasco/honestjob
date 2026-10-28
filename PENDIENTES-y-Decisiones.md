@@ -889,6 +889,26 @@
 5. Primer motor (**La Bóveda**) con su registro de huellas; luego **banco de preguntas** de trivia (El Plano),
    marcando la **pregunta especial** de la coartada — contenido reskineable.
 
+### Plan por capas del backend (máquina de estados) — orden sugerido
+
+Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, filtrado de secretos obligatorio):
+
+- ~~**Capa 1 — Esqueleto**~~ ✅ **hecha 2026-10-28** (ver §1): transiciones puras + DO Alarms + `serializeFor` real.
+- **Capa 2 — Asignación de roles:** en `roleAssignment`, asignar **buitres por la tabla** por tamaño de sala +
+  **vigía** (si aplica) con **RNG inyectable y sembrado** (semilla guardada → reproducible/auditable; tests con
+  semilla fija). Reveal privado por rol vía `serializeFor`.
+- **Capa 3 — Noche (mecánicas + `resolveNight`):** pasos `recon → vault → conclave`; acciones `submitRecon`,
+  `chooseWatchTarget`, `setCut`, `proposeTipOff`, `offerRecruitment`, `respondRecruitment`; resolución **en
+  orden** (déficit → confidente → reclutamiento → delación → `heat`/`stash` → observación del vigía). Recon con
+  cronómetro interno; generación del dossier (contrato en `ideation/Recon-El-Plano-Generacion §8`).
+- **Capa 4 — Día (mecánicas + `resolveDay`) + fin de partida:** `amanecer` (incl. informe del vigía 🔒) +
+  `reckoning` (voto **cambiable hasta cerrar** → veredicto); comprobación de **fin** tras `resolveNight` y
+  `resolveDay`; cálculo del Expediente (reparto base+mérito, alijos, confiscación, bono).
+- **Capa 5 — Persistencia D1 + auth:** `RoomIndex` (índice de salas) y volcado del **Expediente** a D1; **auth
+  real** (magic link, verificación antes de entrar) → sustituye el `userId` de confianza del cuerpo (capa 1).
+- **Transversal (cuando encaje):** **chat en vivo** (WebSocket + Hibernation) en conclave/ajuste; **Web Push +
+  email**; **integración git de deploy** (Pages/Workers Builds) y entornos reales.
+
 ---
 
 ## 5. Dudas / temas a vigilar en playtest
