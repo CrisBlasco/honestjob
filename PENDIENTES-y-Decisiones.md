@@ -44,6 +44,22 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Noche · Capa 3 · PR3 — El Confidente (la tirada por codicia) (2026-10-28).** Tercer PR de la Noche.
+  `resolveInformant` (puro, se compone con `resolveVault` en el paso `vault`→`conclave`, con el **calor ya
+  actualizado**, Mecanica §2.2–2.3):
+  (1) **Tirada por buitre:** cada buitre vivo tira contra su `c(s) = s/(w·W+f·s)` (RNG derivado de
+  `heist.seed` → reproducible/auditable; orden estable por id). `c(s)` **se acota a [0,1]** (por encima del
+  tope `W`, con calor acumulado de varias noches, la fórmula pasaría de 1 → caza segura).
+  (2) **Máx. 1 cazado por ronda:** si varias tiradas aciertan, se elige **una al azar**; los demás reciben
+  **aviso privado** `self.informantWarned` 🔒 (nuevo en el contrato). El cazado pasa a **`detained`** y la
+  policía le **confisca `f = 0,5`** del alijo (no todo, §4).
+  (3) **Independiente de la bóveda a ciegas** (§2.1): una tajada invisible igual suma calor y expone a la
+  tirada. **Pendiente de Capa 4:** el *amanecer* (revelar la caza) y que la caza del confidente **sustituya
+  al ajuste** ese día; aquí la detención se aplica al resolver la noche.
+  (4) **Fix:** `informantProbability` ahora se acota a 1 (antes podía dar >1 con calor alto).
+  *Verificado:* typecheck + lint + tests (reglas 84, server 28; cobertura 90 %). *Afecta:*
+  `packages/contract/views.ts`, `packages/rules/src/{night,loot,serialize,state}.ts` (+ tests), `§4` Capa 3.
+
 - **Recon — contenido: Yate/Tren/Gala al contrato + 10 packs nuevos → 20 packs en código (2026-10-28).**
   Cierre de la "tarea viva" del encargo anterior (`Contenido-Recon-Packs.md §7`). El subagente `contenido`
   autoró el contenido; las ediciones las aplicó el hilo principal (al subagente se le denegaba `Edit`).
@@ -1047,7 +1063,8 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
     `gradeRecon` + armazón de la noche (`step` guardado, `HeistState`, canal `op:"action"`, `alarm`).
   - ~~**PR2 — Bóveda económica**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR2"): `setCut`, déficit,
     `stash`, `heat`, `informantProbability` + orquestación por pasos (`recon→vault→conclave`).
-  - **PR3 — Confidente + orden de resolución** (déficit → confidente → … → heat/stash).
+  - ~~**PR3 — Confidente**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR3"): `resolveInformant` —
+    tirada `c(s)` por buitre, máx. 1 cazado/ronda, confiscación, aviso privado; compuesto con `resolveVault`.
   - **PR4 — Conclave:** delación + coartada (usa los elegibles del recon) + reclutamiento.
   - **PR5 — Vigía:** observación nocturna + informe del amanecer (se entrega ya en Capa 4).
 - **Capa 4 — Día (mecánicas + `resolveDay`) + fin de partida:** `amanecer` (incl. informe del vigía 🔒) +

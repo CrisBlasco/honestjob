@@ -51,6 +51,8 @@ export interface SelfView {
   stashTotal: number; // alijo acumulado (no decae)
   heatTotal: number; // calor del confidente (decae -50 % por noche sin robar)
   informantProbability: number; // tu probabilidad de ser cazado esta noche
+  /** 🔒 "El confidente estuvo a punto de cantar tu nombre…": saltaste la tirada pero te salvaste. */
+  informantWarned?: boolean;
   hasAlibiTonight?: boolean; // presente solo cuando aplica
   /** A quién estás vigilando esta noche (Vigía); `null` si aún no has elegido. */
   watchingPlayerId?: string | null;

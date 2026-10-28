@@ -90,6 +90,14 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
   if (recon) self.recon = recon;
   const vault = buildVaultSelfView(state, me);
   if (vault) self.vault = vault;
+  // Aviso privado del confidente: saltó la tirada por ti pero te salvaste (solo buitre vivo).
+  if (
+    me.role === "vulture" &&
+    me.status === "alive" &&
+    state.heist?.informantWarnedIds.includes(me.id)
+  ) {
+    self.informantWarned = true;
+  }
   // A quién vigila el Vigía esta noche (solo para él mismo).
   if (me.isLookout && state.heist) {
     self.watchingPlayerId = state.heist.watchTargetByLookout[me.id] ?? null;
