@@ -190,9 +190,10 @@ describe("flujo de la bóveda (Capa 3 · PR2)", () => {
     for (const cookie of cookies) {
       const v = await view(code, cookie);
       if (v.self.role === "vulture") {
+        // tajada 0 → sin calor → el confidente no caza al único buitre (test determinista).
         await post(
           `/room/${code}`,
-          { op: "action", action: { type: "setCut", amount: 800 } },
+          { op: "action", action: { type: "setCut", amount: 0 } },
           cookie,
         );
       }
@@ -265,6 +266,109 @@ describe("flujo del conclave (Capa 3 · PR4)", () => {
       `/room/${code}`,
       { op: "action", action: { type: "proposeTipOff", targetPlayerId: loyal?.v.self.id } },
       loyal?.c as string,
+    );
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("flujo del día (Capa 4 · PR6)", () => {
+  /** Juega una noche completa (recon + tajada 0 + delación) → deja la sala en día/amanecer. */
+  async function reachDawn(): Promise<{ code: string; cookies: string[] }> {
+    const { code, cookies } = await startedRoom(5);
+    for (const cookie of cookies) {
+      const v = await view(code, cookie);
+      const answers = (v.self.recon?.questions ?? []).map((q) => ({
+        questionId: q.id,
+        optionIndex: 0,
+      }));
+      await post(
+        `/room/${code}`,
+        { op: "action", action: { type: "submitRecon", answers } },
+        cookie,
+      );
+    }
+    const vultureCookies: string[] = [];
+    for (const cookie of cookies) {
+      const v = await view(code, cookie);
+      if (v.self.role === "vulture") {
+        vultureCookies.push(cookie);
+        await post(
+          `/room/${code}`,
+          { op: "action", action: { type: "setCut", amount: 0 } },
+          cookie,
+        );
+      }
+    }
+    const vv = await view(code, vultureCookies[0] as string);
+    const notLoyal = new Set([vv.self.id, ...(vv.vulture?.allyIds ?? [])]);
+    const target = vv.players.find((p) => !notLoyal.has(p.id) && p.status === "alive")
+      ?.id as string;
+    for (const cookie of vultureCookies) {
+      await post(
+        `/room/${code}`,
+        { op: "action", action: { type: "proposeTipOff", targetPlayerId: target } },
+        cookie,
+      );
+    }
+    return { code, cookies };
+  }
+
+  /** Devuelve las cookies cuyos jugadores siguen vivos. */
+  async function aliveCookies(code: string, cookies: string[]): Promise<string[]> {
+    const checked = await Promise.all(
+      cookies.map(async (c) => {
+        const v = await view(code, c);
+        const me = v.players.find((p) => p.id === v.self.id);
+        return { c, alive: me?.status === "alive" };
+      }),
+    );
+    return checked.filter((x) => x.alive).map((x) => x.c);
+  }
+
+  it("amanecer → ajuste → noche de la ronda 2", async () => {
+    const { code, cookies } = await reachDawn();
+    const start = await view(code, cookies[0] as string);
+    expect(start.phase).toBe("day");
+    expect(start.step).toBe("amanecer");
+
+    // Reconocer el amanecer con todos los vivos → pasa al ajuste.
+    const alive1 = await aliveCookies(code, cookies);
+    for (const c of alive1) {
+      await post(`/room/${code}`, { op: "action", action: { type: "acknowledgeDawn" } }, c);
+    }
+    expect((await view(code, alive1[0] as string)).step).toBe("reckoning");
+
+    // Votar con todos los vivos a un mismo objetivo vivo → cierra el día y abre la noche 2.
+    const voterView = await view(code, alive1[0] as string);
+    const voteTarget = voterView.players.find((p) => p.status === "alive")?.id as string;
+    for (const c of alive1) {
+      await post(
+        `/room/${code}`,
+        { op: "action", action: { type: "castVote", targetPlayerId: voteTarget } },
+        c,
+      );
+    }
+    const after = await view(code, alive1[0] as string);
+    expect(after.phase).toBe("night");
+    expect(after.round).toBe(2);
+    expect(after.step).toBe("recon");
+  });
+
+  it("un jugador caído no puede votar en el ajuste → 400", async () => {
+    const { code, cookies } = await reachDawn();
+    const alive = await aliveCookies(code, cookies);
+    for (const c of alive) {
+      await post(`/room/${code}`, { op: "action", action: { type: "acknowledgeDawn" } }, c);
+    }
+    // Ya en el ajuste: un caído (delatado) intenta votar.
+    const aliveSet = new Set(alive);
+    const deadCookie = cookies.find((c) => !aliveSet.has(c));
+    if (!deadCookie) return; // la coartada salvó al delatado → sin caído que probar
+    const me = await view(code, deadCookie);
+    const res = await post(
+      `/room/${code}`,
+      { op: "action", action: { type: "castVote", targetPlayerId: me.self.id } },
+      deadCookie,
     );
     expect(res.status).toBe(400);
   });

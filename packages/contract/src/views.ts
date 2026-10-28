@@ -62,6 +62,8 @@ export interface SelfView {
   watchingPlayerId?: string | null;
   /** El informe del Vigía en el amanecer; `null` si no aplica / aún no hay. */
   lookoutReport?: LookoutReport | null;
+  /** Tu voto actual en el ajuste (cambiable hasta cerrar); `null` si aún no has votado. */
+  myVote?: string | null;
   /** Tu tanda de recon; presente SOLO en el paso `recon` de la noche. */
   recon?: ReconSelfView;
   /** Tu dial de tajada; presente SOLO en el paso `vault` y solo si eres buitre vivo. */

@@ -44,6 +44,23 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Día · Capa 4 · PR6 — El Día (amanecer + Vigía + ajuste de cuentas) (2026-10-29).** Primer PR del Día; el
+  paso `day` deja de ser pass-through (`day.ts` nuevo + orquestación unificada noche/día en `advanceStep`):
+  (1) **Amanecer:** `acknowledgeDawn` (todos los vivos) → ajuste; **informe del Vigía** (`self.lookoutReport`:
+  ¿picoteó el vigilado?) — absorbe el antiguo "PR5 Vigía".
+  (2) **Ajuste (`castVote`):** voto **secreto** (`self.myVote`, solo el tuyo) **cambiable** hasta cerrar; al
+  resolver se **destapan** todos (`view.votes`). Expulsa al más votado; **empate → al azar entre empatados**;
+  sin votos → al azar ("siempre cae alguien"). `resolveReckoning` acumula el **mérito de voto** por jugador.
+  (3) **La caza del confidente SUSTITUYE al ajuste:** si esa ronda cazó a un buitre, del amanecer se salta
+  directo a la noche siguiente (sin voto).
+  (4) **Orquestación:** `advanceNightStep`→`advanceStep` (noche+día); el DO avanza/fuerza pasos de ambas
+  ventanas con un único bucle. Estado += `day` (DayState), `meritByPlayer` (recon+voto, para el Expediente),
+  `recruitmentHappened` (para el bono). **Pendiente:** tablón (PR7) y fin de partida + Expediente (PR8) — por
+  eso la partida aún **no termina** (sigue en bucle noche/día). *Verificado:* typecheck + lint + tests
+  (reglas 104, server 32; cobertura 90 %). *Afecta:* `packages/contract/views.ts`,
+  `packages/rules/src/{day,night,serialize,state,machine}.ts` (+ tests), `apps/server/src/index.ts`
+  (+ `test/recon-flow`), `§4`.
+
 - **Noche · Capa 3 · PR4 — El Conclave (delación + coartada + reclutamiento) (2026-10-28).** Cuarto PR de la
   Noche: el paso `conclave` deja de ser pass-through. `resolveConclave` (puro) cierra la noche → día tras las
   acciones de los buitres (Reglas §6.2–6.3, §9):
@@ -1086,10 +1103,14 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
     tirada `c(s)` por buitre, máx. 1 cazado/ronda, confiscación, aviso privado; compuesto con `resolveVault`.
   - ~~**PR4 — Conclave**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR4"): delación (mayoría) +
     coartada (sorteo en recon, bloquea delación) + reclutamiento (1 buitre, de un solo uso).
-  - **PR5 — Vigía:** observación nocturna + informe del amanecer (se entrega ya en Capa 4).
-- **Capa 4 — Día (mecánicas + `resolveDay`) + fin de partida:** `amanecer` (incl. informe del vigía 🔒) +
-  `reckoning` (voto **cambiable hasta cerrar** → veredicto); comprobación de **fin** tras `resolveNight` y
-  `resolveDay`; cálculo del Expediente (reparto base+mérito, alijos, confiscación, bono).
+  - ~~**PR5 — Vigía**~~ ✅ **absorbido en Capa 4 · PR6** (el informe se entrega en el amanecer).
+- **Capa 4 — El Día + fin de partida.** Troceada en sub-PRs:
+  - ~~**PR6 — El Día (mecánicas)**~~ ✅ **hecho 2026-10-29** (ver §1 "Día · Capa 4 · PR6"): amanecer + Vigía +
+    ajuste de cuentas (`castVote` secreto/cambiable → expulsión, empates) + orquestación unificada noche/día.
+  - **PR7 — El Tablón (`BoardView`):** registro de eventos (`timeline`) en cada resolución (caza/delación/
+    reclutamiento/expulsión) + déficit y votos por ronda + `op:"board"`.
+  - **PR8 — Fin de partida + Expediente:** detección de fin (tras noche y día, §11) + reparto base+mérito +
+    bono de golpe limpio + tipo de vista del Expediente + `phase:"finished"`.
 - **Capa 5 — Persistencia D1 + auth:** **auth adelantado ✅ (2026-10-28, ver §1 "Auth magic link + capa D1"):**
   D1 + `User`/`RoomIndex`/tokens/sesiones, magic link con verificación antes de entrar, y el DO ya usa el
   `userId` verificado (se eliminó el de confianza del cuerpo). *Falta de esta capa:* volcado del **Expediente**

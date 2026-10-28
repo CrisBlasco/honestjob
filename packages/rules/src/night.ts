@@ -1,10 +1,10 @@
-// La Noche — orquestación PURA de los pasos de la ventana nocturna (sin I/O; el DO aporta la semilla).
-// Capa 3 · PR1 (recon) + PR2 (vault/bóveda). `conclave` sigue de pass-through (lo completa PR4).
-// Orden de la noche (diseño): recon → vault → conclave → día. Cada paso se resuelve cuando todos sus
-// participantes han actuado (o al vencer el reloj, vía el DO); `advanceNightStep` resuelve UNO y avanza.
+// La Noche + orquestación del turno — funciones PURAS (sin I/O; el DO aporta la semilla).
+// Ciclo: recon → vault → conclave → (día: amanecer → reckoning) → siguiente noche. `advanceStep` resuelve
+// UN paso y avanza; `stepComplete` dice si el paso actual (noche o día) está listo. El día vive en day.ts.
 
 import { UNIVERSAL_POOLS } from "./content/pack-vantor";
 import { pickPack } from "./content/packs";
+import { dawnComplete, openDay, reckoningComplete, resolveReckoning } from "./day";
 import {
   CONFISCATED_FRACTION,
   CUT_MAX_PER_NIGHT,
@@ -73,7 +73,7 @@ export function openRecon(state: RoomState, seed: number): RoomState {
     tipOffFailedTargetId: null,
     recruitedId: null,
   };
-  return { ...state, step: "recon", heist };
+  return { ...state, step: "recon", heist, day: null };
 }
 
 function requireRecon(state: RoomState): HeistState {
@@ -174,9 +174,20 @@ export function resolveRecon(state: RoomState): RoomState {
     alibiEligibleIds.length > 0
       ? (alibiEligibleIds[Math.floor(rng() * alibiEligibleIds.length)] as string)
       : null;
+  // Acumula el mérito de recon por jugador a lo largo de la partida (para el reparto final, Balance §6).
+  const meritByPlayer = { ...state.meritByPlayer };
+  for (const [id, m] of Object.entries(reconMeritByPlayer)) {
+    const acc = meritByPlayer[id] ?? { reconHits: 0, reconAsked: 0, voteHits: 0, voteCount: 0 };
+    meritByPlayer[id] = {
+      ...acc,
+      reconHits: acc.reconHits + m.hits,
+      reconAsked: acc.reconAsked + m.asked,
+    };
+  }
   return {
     ...state,
     step: "vault",
+    meritByPlayer,
     heist: {
       ...heist,
       reconTeamScore,
@@ -397,12 +408,16 @@ export function resolveConclave(state: RoomState): RoomState {
   return {
     ...state,
     players,
+    recruitmentHappened: state.recruitmentHappened || recruitedId != null,
     heist: { ...heist, alibiHolderId, recruitedId, tipOffDetainedId, tipOffFailedTargetId },
   };
 }
 
-/** `true` cuando el paso ACTUAL de la noche tiene a todos sus participantes listos (o no requiere ninguno). */
+/** `true` cuando el paso ACTUAL (noche o día) tiene a todos sus participantes listos. */
 export function stepComplete(state: RoomState): boolean {
+  if (state.phase === "day") {
+    return state.step === "amanecer" ? dawnComplete(state) : reckoningComplete(state);
+  }
   if (state.phase !== "night" || !state.heist) return false;
   const heist = state.heist;
   switch (state.step) {
@@ -422,10 +437,20 @@ export function stepComplete(state: RoomState): boolean {
 }
 
 /**
- * Resuelve el paso de noche ACTUAL y avanza al siguiente (recon→vault→conclave→día). Lo llama el DO: en
- * bucle mientras `stepComplete` (todos listos) o, al vencer el reloj, forzando los pasos pendientes.
+ * Resuelve el paso ACTUAL del turno y avanza al siguiente. Lo llama el DO en bucle mientras `stepComplete`
+ * (todos listos) o, al vencer el reloj, forzando los pasos pendientes. El `seed` lo usa el día para el
+ * desempate del ajuste y para abrir el recon de la noche siguiente.
  */
-export function advanceNightStep(state: RoomState, now: number): RoomState {
+export function advanceStep(state: RoomState, now: number, seed: number): RoomState {
+  if (state.phase === "day") {
+    if (state.step === "amanecer") {
+      // La caza del confidente SUSTITUYE al ajuste: si cazó a un buitre esta ronda, se salta el voto.
+      if (state.heist?.informantCaughtId) return openRecon(advance(state, now), seed);
+      return { ...state, step: "reckoning" }; // mismo reloj de la ventana del día
+    }
+    // reckoning → expulsa y abre la noche siguiente.
+    return openRecon(advance(resolveReckoning(state, seed), now), seed);
+  }
   switch (state.step) {
     case "recon":
       return resolveRecon(state); // → vault (misma ventana)
@@ -433,8 +458,8 @@ export function advanceNightStep(state: RoomState, now: number): RoomState {
       // Economía de la bóveda (calor ya actualizado) + tirada del confidente → conclave.
       return resolveInformant(resolveVault(state));
     case "conclave":
-      // Delación / coartada / reclutamiento → cierra la noche y abre el día (nueva ventana).
-      return advance(resolveConclave(state), now);
+      // Delación / coartada / reclutamiento → cierra la noche y abre el día (amanecer).
+      return openDay(advance(resolveConclave(state), now));
     default:
       return advance(state, now);
   }

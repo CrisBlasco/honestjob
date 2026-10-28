@@ -8,4 +8,5 @@ export * from "./state";
 export * from "./roles";
 export * from "./machine";
 export * from "./night";
+export * from "./day";
 export * from "./serialize";
