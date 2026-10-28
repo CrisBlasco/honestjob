@@ -9,4 +9,5 @@ export * from "./roles";
 export * from "./machine";
 export * from "./night";
 export * from "./day";
+export * from "./board";
 export * from "./serialize";

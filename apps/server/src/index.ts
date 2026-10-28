@@ -17,6 +17,7 @@ import {
   recordTipOff,
   recordVote,
   recordWatchTarget,
+  serializeBoard,
   serializeFor,
   startGame,
   stepComplete,
@@ -208,6 +209,7 @@ type RoomRequest =
   | { op: "join" }
   | { op: "start" }
   | { op: "view" }
+  | { op: "board" } // el tablón (historial público); lectura, sin filtrado por rol
   // Acción de juego (fase night/day): el `action` lo valida el zod del contrato; el DO aplica las reglas.
   | { op: "action"; action: ClientAction }
   // Solo DEV (sin Resend): rellena la sala con jugadores de pega para testear sin abrir N navegadores.
@@ -344,6 +346,10 @@ export class GameRoom {
         case "view":
           if (!state) return json({ error: "la sala no existe" }, 404);
           break;
+        case "board": {
+          if (!state) return json({ error: "la sala no existe" }, 404);
+          return Response.json(serializeBoard(state)); // lectura pública; no persiste ni serializa por rol
+        }
       }
 
       await this.ctx.storage.put("room", state);
