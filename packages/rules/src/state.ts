@@ -2,7 +2,8 @@
 // al cliente solo va la VISTA filtrada por `serializeFor` (ver serialize.ts).
 // Contiene campos 🙈/🔒 (roles, alijo, calor…) que la vista oculta según rol+fase.
 
-import type { Phase, PlayerStatus, Role } from "@repo/contract";
+import type { Phase, PlayerStatus, Role, Step } from "@repo/contract";
+import type { Dossier, ReconMerit, ReconQuestion } from "./recon";
 
 export interface PlayerState {
   id: string;
@@ -23,10 +24,36 @@ export interface RoomConfig {
   phaseDurationMinutes: number;
 }
 
+/**
+ * La VERDAD del golpe en curso (🙈). Vive dentro del DO; el dossier, las respuestas correctas y los
+ * elegibles a coartada NUNCA se serializan (serialize.ts proyecta solo lo que cada jugador puede ver).
+ * Capas siguientes añaden aquí los campos de bóveda (tajadas) y conclave.
+ */
+export interface HeistState {
+  /** Semilla de generación de la ronda (auditable, regenera el dossier). */
+  seed: number;
+  dossier: Dossier;
+  /** Tanda de cada jugador (con `correctIndex`/`especial` 🙈). */
+  questionsByPlayer: Record<string, ReconQuestion[]>;
+  /** Respuestas recibidas: jugador → (idPregunta → opción elegida). */
+  reconAnswers: Record<string, Record<string, number>>;
+  /** Jugadores que ya enviaron su tanda esta ronda. */
+  reconSubmitted: string[];
+  /** Vigía → a quién vigila esta noche. */
+  watchTargetByLookout: Record<string, string>;
+  // --- Resultado del recon (null hasta resolverlo) ---
+  reconTeamScore: number | null;
+  vaultBlind: boolean | null;
+  reconMeritByPlayer: Record<string, ReconMerit> | null;
+  alibiEligibleIds: string[] | null;
+}
+
 export interface RoomState {
   code: string;
   hostUserId: string;
   phase: Phase;
+  /** Paso actual dentro de la ventana (`null` en lobby/roleAssignment/finished). */
+  step: Step | null;
   round: number;
   /** Fin de la ventana actual (timestamp ms); `null` en fases sin reloj. */
   deadline: number | null;
@@ -35,4 +62,6 @@ export interface RoomState {
   seed: number | null;
   config: RoomConfig;
   players: PlayerState[];
+  /** El golpe de la ronda en curso; `null` fuera de la noche. */
+  heist: HeistState | null;
 }

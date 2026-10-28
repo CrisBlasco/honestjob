@@ -20,12 +20,14 @@ export function createRoom(args: {
     code: args.code,
     hostUserId: args.hostUserId,
     phase: "lobby",
+    step: null,
     round: 0,
     deadline: null,
     loot: 0,
     seed: null,
     config: args.config,
     players: [],
+    heist: null,
   };
 }
 
@@ -72,11 +74,30 @@ export function advance(state: RoomState, now: number): RoomState {
   const durationMs = state.config.phaseDurationMinutes * MINUTE_MS;
   switch (state.phase) {
     case "roleAssignment":
-      return { ...state, phase: "night", round: 1, deadline: now + durationMs };
+      return {
+        ...state,
+        phase: "night",
+        round: 1,
+        step: stepFor("night", 1),
+        deadline: now + durationMs,
+      };
     case "night":
-      return { ...state, phase: "day", deadline: now + durationMs };
-    case "day":
-      return { ...state, phase: "night", round: state.round + 1, deadline: now + durationMs };
+      return {
+        ...state,
+        phase: "day",
+        step: stepFor("day", state.round),
+        deadline: now + durationMs,
+      };
+    case "day": {
+      const round = state.round + 1;
+      return {
+        ...state,
+        phase: "night",
+        round,
+        step: stepFor("night", round),
+        deadline: now + durationMs,
+      };
+    }
     default:
       throw new Error(`no se puede avanzar desde la fase ${state.phase}`);
   }

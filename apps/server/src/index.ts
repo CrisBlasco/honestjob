@@ -1,5 +1,5 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { loginInput, registerInput } from "@repo/contract";
+import { type ClientAction, clientAction, loginInput, registerInput } from "@repo/contract";
 import {
   MIN_PLAYERS,
   type RoomState,
@@ -7,6 +7,11 @@ import {
   advance,
   assignRoles,
   createRoom,
+  openRecon,
+  reconComplete,
+  recordRecon,
+  recordWatchTarget,
+  resolveNight,
   serializeFor,
   startGame,
 } from "@repo/rules";
@@ -197,6 +202,8 @@ type RoomRequest =
   | { op: "join" }
   | { op: "start" }
   | { op: "view" }
+  // Acción de juego (fase night/day): el `action` lo valida el zod del contrato; el DO aplica las reglas.
+  | { op: "action"; action: ClientAction }
   // Solo DEV (sin Resend): rellena la sala con jugadores de pega para testear sin abrir N navegadores.
   | { op: "seedBots"; count?: number };
 
@@ -211,6 +218,12 @@ async function handleRoom(request: Request, env: Env, code: string): Promise<Res
   // Atajo de testing (op:seedBots): solo en dev. En prod (con Resend) no existe. Ver DO para el relleno.
   if (body.op === "seedBots" && env.RESEND_API_KEY) {
     return json({ error: "no disponible" }, 403);
+  }
+
+  // Validación de forma de la acción de juego (zod compartido); las reglas las aplica el DO.
+  if (body.op === "action") {
+    const parsed = clientAction.safeParse(body.action);
+    if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
   }
 
   // Validación del índice de salas antes de molestar al DO (errores secos del diseño, Flujo S5).
@@ -293,11 +306,17 @@ export class GameRoom {
         }
         case "start": {
           if (!state) return json({ error: "la sala no existe" }, 404);
-          // El DO aporta la aleatoriedad (impura); `assignRoles` es puro con esa semilla.
-          const seed = crypto.getRandomValues(new Uint32Array(1))[0] as number;
-          // startGame (valida+roleAssignment) → assignRoles → advance → night (ronda 1, paso `reveal`).
-          state = advance(assignRoles(startGame(state), { seed }), Date.now());
+          // El DO aporta la aleatoriedad (impura); `assignRoles`/`openRecon` son puros con esa semilla.
+          // startGame (valida+roleAssignment) → assignRoles → advance → night (ronda 1).
+          state = advance(assignRoles(startGame(state), { seed: this.newSeed() }), Date.now());
+          // Abre el recon: genera el dossier de la 1ª noche (semilla propia, auditable).
+          state = openRecon(state, this.newSeed());
           await this.scheduleAlarm(state);
+          break;
+        }
+        case "action": {
+          if (!state) return json({ error: "la sala no existe" }, 404);
+          state = this.applyAction(state, userId, body.action);
           break;
         }
         case "seedBots": {
@@ -326,13 +345,49 @@ export class GameRoom {
     }
   }
 
-  /** La DO Alarm: al vencer el reloj de la ventana, avanza a la siguiente y reprograma. */
+  /**
+   * Aplica una acción de juego ya validada (forma zod). Las reglas puras validan fase/paso/rol/vivo y
+   * lanzan si no procede (el `catch` del `fetch` lo convierte en 400). Si el recon queda completo, resuelve
+   * la noche en el acto (no espera al reloj).
+   */
+  private applyAction(state: RoomState, userId: string, action: ClientAction): RoomState {
+    let next = state;
+    switch (action.type) {
+      case "submitRecon":
+        next = recordRecon(next, userId, action.answers);
+        break;
+      case "chooseWatchTarget":
+        next = recordWatchTarget(next, userId, action.targetPlayerId);
+        break;
+      default:
+        // Resto de acciones (setCut, proposeTipOff, castVote…): capas siguientes.
+        throw new Error("acción no disponible todavía");
+    }
+    if (reconComplete(next)) next = resolveNight(next, Date.now());
+    return next;
+  }
+
+  /** La DO Alarm: al vencer el reloj de la ventana, resuelve el paso en curso y reprograma. */
   async alarm(): Promise<void> {
     const state = await this.ctx.storage.get<RoomState>("room");
     if (!state) return;
-    const next = advance(state, Date.now());
+    const now = Date.now();
+    let next: RoomState;
+    if (state.phase === "night") {
+      // Vence la noche: corrige el recon (lo no respondido cuenta como fallo) y pasa al día.
+      next = resolveNight(state, now);
+    } else if (state.phase === "day") {
+      // Vence el día: entra en la noche siguiente y abre su recon (dossier nuevo).
+      next = openRecon(advance(state, now), this.newSeed());
+    } else {
+      next = advance(state, now);
+    }
     await this.ctx.storage.put("room", next);
     await this.scheduleAlarm(next);
+  }
+
+  private newSeed(): number {
+    return crypto.getRandomValues(new Uint32Array(1))[0] as number;
   }
 
   private async scheduleAlarm(state: RoomState): Promise<void> {

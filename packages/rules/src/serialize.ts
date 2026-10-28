@@ -2,11 +2,48 @@
 // REGLA DE ORO: los secretos no se "ocultan", directamente NO se incluyen en la vista.
 //  - el `role` de los demás solo aparece como `revealedRole` cuando el jugador ha caído;
 //  - `isLookout` (sub-rol Vigía) nunca se revela aquí (solo en el Expediente);
+//  - del recon, cada jugador recibe SOLO sus preguntas (texto+opciones), nunca `correctIndex` ni `especial`;
 //  - los extras de buitre (aliados) solo se incluyen si quien mira es buitre y sigue vivo.
 
-import type { PublicPlayer, RoomView, SelfView, VultureExtras } from "@repo/contract";
-import { stepFor } from "./machine";
+import type {
+  HeistView,
+  PublicPlayer,
+  ReconSelfView,
+  RoomView,
+  SelfView,
+  VultureExtras,
+} from "@repo/contract";
+import { LOOT_PER_ALIVE_PLAYER, RECON_TIMER_SECONDS } from "./dials";
+import { lootPerRound } from "./loot";
 import type { RoomState } from "./state";
+
+/** La vista del golpe en curso: solo lo público/resuelto (nunca la verdad del dossier). */
+function buildHeistView(state: RoomState): HeistView | null {
+  const heist = state.heist;
+  if (!heist || heist.reconTeamScore == null) return null; // aún no resuelto → no hay golpe que mostrar
+  const aliveIds = state.players.filter((p) => p.status === "alive").map((p) => p.id);
+  const potentialLoot = lootPerRound(LOOT_PER_ALIVE_PLAYER, aliveIds.length);
+  return {
+    reconTeamScore: heist.reconTeamScore,
+    vaultBlind: heist.vaultBlind ?? false,
+    potentialLoot,
+    // MVP: una sola cuadrilla = toda la banda. El déficit llega con la bóveda (PR2).
+    crews: [{ expected: potentialLoot, contributed: potentialLoot, memberIds: aliveIds }],
+    totalDeficit: null,
+  };
+}
+
+/** La tanda de recon del propio jugador (sin la verdad), solo durante el paso `recon`. */
+function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView | undefined {
+  if (state.phase !== "night" || state.step !== "recon" || !state.heist) return undefined;
+  const questions = state.heist.questionsByPlayer[playerId];
+  if (!questions) return undefined;
+  return {
+    questions: questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
+    timerSeconds: RECON_TIMER_SECONDS,
+    submitted: state.heist.reconSubmitted.includes(playerId),
+  };
+}
 
 export function serializeFor(state: RoomState, playerId: string): RoomView {
   const me = state.players.find((p) => p.id === playerId);
@@ -18,8 +55,14 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     isLookout: me.isLookout,
     stashTotal: me.stashTotal,
     heatTotal: me.heatTotal,
-    informantProbability: 0, // se calcula en una capa posterior
+    informantProbability: 0, // se calcula con la bóveda (PR2)
   };
+  const recon = buildReconSelfView(state, playerId);
+  if (recon) self.recon = recon;
+  // A quién vigila el Vigía esta noche (solo para él mismo).
+  if (me.isLookout && state.heist) {
+    self.watchingPlayerId = state.heist.watchTargetByLookout[me.id] ?? null;
+  }
 
   const players: PublicPlayer[] = state.players.map((p) => {
     const pub: PublicPlayer = { id: p.id, nickname: p.nickname, status: p.status };
@@ -31,7 +74,7 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
   const view: RoomView = {
     code: state.code,
     phase: state.phase,
-    step: stepFor(state.phase, state.round),
+    step: state.step,
     round: state.round,
     deadline: state.deadline,
     config: {
@@ -43,7 +86,7 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     loot: state.loot,
     self,
     players,
-    heist: null, // sin golpe en curso todavía (capa 1)
+    heist: buildHeistView(state),
     votes: [],
   };
 

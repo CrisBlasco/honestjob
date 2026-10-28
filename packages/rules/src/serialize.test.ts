@@ -19,10 +19,12 @@ const state: RoomState = {
   code: "ABCD",
   hostUserId: "user-p1",
   phase: "night",
+  step: "recon",
   round: 2,
   deadline: 123,
   loot: 500,
   seed: 777,
+  heist: null,
   config: { vulturesCount: 2, lookoutEnabled: true, crewsEnabled: false, phaseDurationMinutes: 60 },
   players: [
     player({ id: "p1", role: "vulture", heatTotal: 30, stashTotal: 80 }),
@@ -75,7 +77,7 @@ describe("serializeFor — la vista del buitre vivo recibe sus aliados", () => {
 });
 
 describe("serializeFor — reveal de rol (1ª noche)", () => {
-  const night1: RoomState = { ...state, round: 1 };
+  const night1: RoomState = { ...state, round: 1, step: "reveal" };
 
   it("la 1ª noche abre en el paso `reveal`", () => {
     expect(serializeFor(night1, "p3").step).toBe("reveal");
