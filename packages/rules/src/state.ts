@@ -71,6 +71,26 @@ export interface HeistState {
   recruitedId: string | null;
 }
 
+/** El DÍA en curso (🙈 mientras no cierra): amanecer + ajuste de cuentas. `null` fuera del día. */
+export interface DayState {
+  /** Jugadores vivos que han reconocido el amanecer. */
+  dawnAckBy: string[];
+  /** Votante → a quién vota en el ajuste (cambiable hasta cerrar; secreto hasta destapar). */
+  votesByVoter: Record<string, string>;
+  /** Expulsado en el ajuste; `null` hasta resolver (o si el confidente sustituyó el voto ese día). */
+  expelledId: string | null;
+}
+
+/** Acumulador de mérito por jugador a lo largo de la partida (para el reparto final — Balance §6). */
+export interface MeritTally {
+  reconHits: number;
+  reconAsked: number;
+  /** Votos que cayeron en un buitre (por rol real). */
+  voteHits: number;
+  /** Ajustes en los que participó vivo (voto real, no los que sustituyó el confidente). */
+  voteCount: number;
+}
+
 export interface RoomState {
   code: string;
   hostUserId: string;
@@ -87,6 +107,12 @@ export interface RoomState {
   players: PlayerState[];
   /** El golpe de la ronda en curso; `null` fuera de la noche. */
   heist: HeistState | null;
+  /** El día en curso (amanecer/ajuste); `null` fuera del día. */
+  day: DayState | null;
+  /** Mérito acumulado por jugador (recon + voto), para el Expediente final. */
+  meritByPlayer: Record<string, MeritTally>;
   /** El reclutamiento es de UN solo uso por partida; `true` una vez ofrecido (se acepte o no). */
   recruitmentSpent: boolean;
+  /** `true` si en algún momento se aceptó un reclutamiento (afecta al bono de golpe limpio). */
+  recruitmentHappened: boolean;
 }

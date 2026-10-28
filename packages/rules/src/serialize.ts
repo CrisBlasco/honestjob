@@ -12,6 +12,7 @@ import type {
   RoomView,
   SelfView,
   VaultSelfView,
+  VoteView,
   VultureExtras,
 } from "@repo/contract";
 import {
@@ -53,6 +54,15 @@ function informantProbabilityFor(me: PlayerState): number {
     WINNING_SHARE,
     CONFISCATED_FRACTION,
   );
+}
+
+/** Votos del ajuste: SECRETOS hasta que cierra (se resuelve); entonces se destapan todos a la vez. */
+function buildVotes(state: RoomState): VoteView[] {
+  if (state.phase !== "day" || !state.day || state.day.expelledId == null) return [];
+  return Object.entries(state.day.votesByVoter).map(([voterId, targetId]) => ({
+    voterId,
+    targetId,
+  }));
 }
 
 /** El dial de tajada del buitre, solo durante el paso `vault` y solo si es buitre vivo. */
@@ -111,9 +121,20 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
       self.recruitmentOffer = true;
     }
   }
-  // A quién vigila el Vigía esta noche (solo para él mismo).
+  // Vigía: a quién vigila (en la noche) y, en el amanecer, su informe (¿picoteó el vigilado?).
   if (me.isLookout && state.heist) {
-    self.watchingPlayerId = state.heist.watchTargetByLookout[me.id] ?? null;
+    const watched = state.heist.watchTargetByLookout[me.id] ?? null;
+    self.watchingPlayerId = watched;
+    if (state.phase === "day" && watched) {
+      self.lookoutReport = {
+        watchedPlayerId: watched,
+        skimmed: (state.heist.cutByVulture[watched] ?? 0) > 0,
+      };
+    }
+  }
+  // Tu voto actual en el ajuste (secreto; cada uno solo ve el suyo).
+  if (state.phase === "day" && state.step === "reckoning" && state.day) {
+    self.myVote = state.day.votesByVoter[me.id] ?? null;
   }
 
   const players: PublicPlayer[] = state.players.map((p) => {
@@ -139,7 +160,7 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     self,
     players,
     heist: buildHeistView(state),
-    votes: [],
+    votes: buildVotes(state),
   };
 
   // Extras SOLO para buitres vivos (jamás un honrado).

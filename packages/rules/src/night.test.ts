@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { recordDawnAck, recordVote } from "./day";
 import { LOOT_PER_ALIVE_PLAYER, RECON_LOOT_FRACTION } from "./dials";
 import { lootPerRound, roundLoot } from "./loot";
 import { addPlayer, advance, createRoom, startGame } from "./machine";
 import {
-  advanceNightStep,
+  advanceStep,
   openRecon,
   recordCut,
   recordRecon,
@@ -55,7 +56,7 @@ function submitAll(state: RoomState): RoomState {
 function drive(state: RoomState): RoomState {
   let s = state;
   let guard = 0;
-  while (s.phase === "night" && stepComplete(s) && guard++ < 20) s = advanceNightStep(s, 2000);
+  while (s.phase === "night" && stepComplete(s) && guard++ < 20) s = advanceStep(s, 2000, 99);
   return s;
 }
 
@@ -240,6 +241,9 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
       loot: 0,
       seed: 5,
       recruitmentSpent: false,
+      recruitmentHappened: false,
+      day: null,
+      meritByPlayer: {},
       config: {
         vulturesCount: 2,
         lookoutEnabled: false,
@@ -380,6 +384,9 @@ describe("resolveInformant — la tirada del confidente", () => {
       },
       players,
       recruitmentSpent: false,
+      recruitmentHappened: false,
+      day: null,
+      meritByPlayer: {},
       heist: {
         seed,
         dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
@@ -445,6 +452,44 @@ describe("resolveInformant — la tirada del confidente", () => {
     );
     const warnedId = r.heist?.informantWarnedIds[0] as string;
     expect(serializeFor(r, warnedId).self.informantWarned).toBe(true);
+  });
+});
+
+describe("ciclo completo del turno (noche → día → noche)", () => {
+  function driveAll(state: RoomState): RoomState {
+    let s = state;
+    let g = 0;
+    while ((s.phase === "night" || s.phase === "day") && stepComplete(s) && g++ < 40) {
+      s = advanceStep(s, 2000, 99);
+    }
+    return s;
+  }
+  /** Juega una noche completa (recon + tajada 0 + delación) → deja la sala en día/amanecer. */
+  function toDawn(n: number): RoomState {
+    let s = drive(submitAll(nightRoom(n))); // → vault
+    for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0); // tajada 0 → el confidente no caza
+    s = drive(s); // → conclave
+    const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
+    for (const v of aliveVultures(s)) s = recordTipOff(s, v.id, loyal);
+    return drive(s); // conclave → día/amanecer
+  }
+
+  it("recon→vault→conclave→amanecer→ajuste→recon de la ronda 2", () => {
+    let s = toDawn(5);
+    expect(s.phase).toBe("day");
+    expect(s.step).toBe("amanecer");
+
+    for (const p of s.players.filter((p) => p.status === "alive")) s = recordDawnAck(s, p.id);
+    s = driveAll(s); // amanecer completo → ajuste
+    expect(s.step).toBe("reckoning");
+
+    const alive = s.players.filter((p) => p.status === "alive").map((p) => p.id);
+    for (const id of alive) s = recordVote(s, id, alive[0] as string);
+    s = driveAll(s); // ajuste cerrado → noche siguiente
+    expect(s.phase).toBe("night");
+    expect(s.round).toBe(2);
+    expect(s.step).toBe("recon");
+    expect(s.day).toBeNull(); // el día se limpió al abrir la noche
   });
 });
 

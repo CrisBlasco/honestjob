@@ -5,15 +5,17 @@ import {
   type RoomState,
   addPlayer,
   advance,
-  advanceNightStep,
+  advanceStep,
   assignRoles,
   createRoom,
   openRecon,
   recordCut,
+  recordDawnAck,
   recordRecon,
   recordRecruitmentOffer,
   recordRecruitmentResponse,
   recordTipOff,
+  recordVote,
   recordWatchTarget,
   serializeFor,
   startGame,
@@ -377,27 +379,31 @@ export class GameRoom {
       case "respondRecruitment":
         next = recordRecruitmentResponse(next, userId, action.accept);
         break;
+      case "acknowledgeDawn":
+        next = recordDawnAck(next, userId);
+        break;
+      case "castVote":
+        next = recordVote(next, userId, action.targetPlayerId);
+        break;
       default:
-        // Resto de acciones (castVote, acknowledgeDawn…): capas siguientes (día).
+        // Resto de acciones (sendChat…): transversales, fuera de este slice.
         throw new Error("acción no disponible todavía");
     }
     const now = Date.now();
-    while (next.phase === "night" && stepComplete(next)) next = advanceNightStep(next, now);
+    // Avanza los pasos (noche o día) que hayan quedado completos, sin esperar al reloj.
+    while (stepComplete(next)) next = advanceStep(next, now, this.newSeed());
     return next;
   }
 
-  /** La DO Alarm: al vencer el reloj de la ventana, resuelve los pasos pendientes y reprograma. */
+  /** La DO Alarm: al vencer el reloj de la ventana, fuerza los pasos pendientes hasta la siguiente ventana. */
   async alarm(): Promise<void> {
     const state = await this.ctx.storage.get<RoomState>("room");
     if (!state) return;
     const now = Date.now();
     let next = state;
-    if (state.phase === "night") {
-      // Vence la noche: fuerza la resolución de los pasos que falten (lo no actuado = por defecto) → día.
-      while (next.phase === "night") next = advanceNightStep(next, now);
-    } else if (state.phase === "day") {
-      // Vence el día: entra en la noche siguiente y abre su recon (dossier nuevo).
-      next = openRecon(advance(state, now), this.newSeed());
+    if (state.phase === "night" || state.phase === "day") {
+      // Resuelve los pasos que falten de ESTA ventana (lo no actuado = por defecto) hasta cambiar de fase.
+      while (next.phase === state.phase) next = advanceStep(next, now, this.newSeed());
     } else {
       next = advance(state, now);
     }
