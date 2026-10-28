@@ -35,6 +35,14 @@ export interface ReconSelfView {
   submitted: boolean;
 }
 
+/** 🙈→ El dial de tajada del buitre en el paso `vault` (solo buitres vivos). */
+export interface VaultSelfView {
+  /** Tope de tajada que puede picotear esta noche. */
+  cutMax: number;
+  /** Lo que ha fijado picotear esta noche; `null` si aún no ha decidido. */
+  cut: number | null;
+}
+
 /** 🔒 La verdad privada SOLO de quien mira (nunca la de los demás). */
 export interface SelfView {
   id: string;
@@ -50,6 +58,8 @@ export interface SelfView {
   lookoutReport?: LookoutReport | null;
   /** Tu tanda de recon; presente SOLO en el paso `recon` de la noche. */
   recon?: ReconSelfView;
+  /** Tu dial de tajada; presente SOLO en el paso `vault` y solo si eres buitre vivo. */
+  vault?: VaultSelfView;
 }
 
 /** 🌐 Una cuadrilla del golpe. MVP: una sola = toda la banda. Nunca se expone un grupo < 2 personas. */

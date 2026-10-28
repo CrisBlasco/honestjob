@@ -1,16 +1,22 @@
 // La Noche — orquestación PURA de los pasos de la ventana nocturna (sin I/O; el DO aporta la semilla).
-// Capa 3 · PR1: solo el paso `recon` está implementado; `vault` y `conclave` son pass-through (los
-// completan PR2–PR4). Orden de la noche (diseño): recon → vault → conclave → (resolveNight) → día.
+// Capa 3 · PR1 (recon) + PR2 (vault/bóveda). `conclave` sigue de pass-through (lo completa PR4).
+// Orden de la noche (diseño): recon → vault → conclave → día. Cada paso se resuelve cuando todos sus
+// participantes han actuado (o al vencer el reloj, vía el DO); `advanceNightStep` resuelve UNO y avanza.
 
 import { UNIVERSAL_POOLS } from "./content/pack-vantor";
 import { pickPack } from "./content/packs";
 import {
+  CUT_MAX_PER_NIGHT,
   DEFAULT_RECON_SKELETON,
+  HEAT_RETAINED_WHEN_IDLE,
+  LOOT_PER_ALIVE_PLAYER,
+  RECON_LOOT_FRACTION,
   RECON_NUM_EMPLOYEES,
   RECON_OPTIONS_PER_QUESTION,
   RECON_QUESTIONS_PER_PLAYER,
   SKIM_VISIBILITY_MULTIPLIER,
 } from "./dials";
+import { lootPerRound, roundLoot } from "./loot";
 import { advance } from "./machine";
 import { type ReconConfig, generateRecon, gradeRecon, isVaultBlind } from "./recon";
 import type { HeistState, PlayerState, RoomState } from "./state";
@@ -24,6 +30,9 @@ const RECON_CONFIG: ReconConfig = {
 
 const alivePlayers = (state: RoomState): PlayerState[] =>
   state.players.filter((p) => p.status === "alive");
+
+const aliveVultures = (state: RoomState): PlayerState[] =>
+  state.players.filter((p) => p.status === "alive" && p.role === "vulture");
 
 /**
  * Abre el paso `recon`: genera el dossier de la ronda y la tanda de cada jugador vivo (puro con `seed`).
@@ -49,6 +58,8 @@ export function openRecon(state: RoomState, seed: number): RoomState {
     vaultBlind: null,
     reconMeritByPlayer: null,
     alibiEligibleIds: null,
+    cutByVulture: {},
+    skimmedTotal: null,
   };
   return { ...state, step: "recon", heist };
 }
@@ -108,13 +119,25 @@ export function recordWatchTarget(
   };
 }
 
-/** `true` cuando todos los jugadores vivos con tanda han enviado su recon. */
-export function reconComplete(state: RoomState): boolean {
-  if (state.phase !== "night" || state.step !== "recon" || !state.heist) return false;
-  const pending = alivePlayers(state).filter(
-    (p) => state.heist?.questionsByPlayer[p.id] && !state.heist.reconSubmitted.includes(p.id),
-  );
-  return pending.length === 0;
+function requireVault(state: RoomState): HeistState {
+  if (state.phase !== "night" || state.step !== "vault" || !state.heist) {
+    throw new Error("no es el momento de la bóveda");
+  }
+  return state.heist;
+}
+
+/** Un buitre vivo fija su tajada de esta noche (0 = no picotea). Se acota a `[0, cutMax]`. */
+export function recordCut(state: RoomState, vultureId: string, amount: number): RoomState {
+  const heist = requireVault(state);
+  const player = state.players.find((p) => p.id === vultureId);
+  if (!player || player.status !== "alive" || player.role !== "vulture") {
+    throw new Error("solo un buitre vivo puede picotear");
+  }
+  const cut = Math.max(0, Math.min(CUT_MAX_PER_NIGHT, amount));
+  return {
+    ...state,
+    heist: { ...heist, cutByVulture: { ...heist.cutByVulture, [vultureId]: cut } },
+  };
 }
 
 /**
@@ -141,11 +164,66 @@ export function resolveRecon(state: RoomState): RoomState {
 }
 
 /**
- * Resuelve la noche entera y avanza al día. PR1: solo corrige el recon; `vault` y `conclave` aún no tienen
- * mecánica (PR2–PR4), así que tras el recon se pasa directo al amanecer.
+ * Resuelve la bóveda y pasa al paso `conclave` (Mecanica §2, Balance §3):
+ * - déficit = suma de tajadas (lo que se metió la mano); `skimmedTotal`.
+ * - al botín común se añade `botín_ronda − déficit` (botín_ronda escala con el recon).
+ * - cada buitre: `stash += tajada`; `heat += tajada` si picoteó, o se enfría (×retención) si se agazapó.
  */
-export function resolveNight(state: RoomState, now: number): RoomState {
-  const resolved = state.step === "recon" ? resolveRecon(state) : state;
-  // (PR2–PR4) aquí irán: déficit → confidente → reclutamiento → delación → heat/stash → vigía.
-  return advance(resolved, now); // night → day (step amanecer); conserva el heist corregido.
+export function resolveVault(state: RoomState): RoomState {
+  const heist = requireVault(state);
+  const alive = alivePlayers(state);
+  const potentialLoot = lootPerRound(LOOT_PER_ALIVE_PLAYER, alive.length);
+  const take = roundLoot(potentialLoot, heist.reconTeamScore ?? 0, RECON_LOOT_FRACTION);
+
+  let skimmedTotal = 0;
+  const players = state.players.map((p) => {
+    if (p.status !== "alive" || p.role !== "vulture") return p;
+    const cut = heist.cutByVulture[p.id] ?? 0;
+    skimmedTotal += cut;
+    const heatTotal = cut > 0 ? p.heatTotal + cut : p.heatTotal * HEAT_RETAINED_WHEN_IDLE;
+    return { ...p, stashTotal: p.stashTotal + cut, heatTotal };
+  });
+
+  const lootAdded = Math.max(0, Math.round(take - skimmedTotal));
+  return {
+    ...state,
+    step: "conclave",
+    loot: state.loot + lootAdded,
+    players,
+    heist: { ...heist, skimmedTotal },
+  };
+}
+
+/** `true` cuando el paso ACTUAL de la noche tiene a todos sus participantes listos (o no requiere ninguno). */
+export function stepComplete(state: RoomState): boolean {
+  if (state.phase !== "night" || !state.heist) return false;
+  const heist = state.heist;
+  switch (state.step) {
+    case "recon":
+      return alivePlayers(state).every(
+        (p) => !heist.questionsByPlayer[p.id] || heist.reconSubmitted.includes(p.id),
+      );
+    case "vault":
+      return aliveVultures(state).every((p) => heist.cutByVulture[p.id] != null);
+    case "conclave":
+      return true; // PR2: el conclave aún no pide acciones (lo completa PR4)
+    default:
+      return false;
+  }
+}
+
+/**
+ * Resuelve el paso de noche ACTUAL y avanza al siguiente (recon→vault→conclave→día). Lo llama el DO: en
+ * bucle mientras `stepComplete` (todos listos) o, al vencer el reloj, forzando los pasos pendientes.
+ */
+export function advanceNightStep(state: RoomState, now: number): RoomState {
+  switch (state.step) {
+    case "recon":
+      return resolveRecon(state); // → vault (misma ventana)
+    case "vault":
+      return resolveVault(state); // → conclave (misma ventana)
+    default:
+      // conclave (o cualquier otro): cierra la noche y abre el día (nueva ventana).
+      return advance(state, now);
+  }
 }
