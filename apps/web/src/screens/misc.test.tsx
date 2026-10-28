@@ -60,7 +60,7 @@ describe("GameStarted", () => {
 });
 
 describe("RequireAuth", () => {
-  it("redirige a login sin sesion", () => {
+  it("redirige a login sin sesion, arrastrando el codigo de sala", () => {
     authState = { user: null, loading: false, logout: vi.fn() };
     renderWithProviders(
       <RequireAuth>
@@ -68,7 +68,7 @@ describe("RequireAuth", () => {
       </RequireAuth>,
       { route: "/room/AB9Z4Q" },
     );
-    expect(screen.getByText("redirect:/login")).toBeInTheDocument();
+    expect(screen.getByText("redirect:/login?code=AB9Z4Q")).toBeInTheDocument();
   });
 
   it("muestra el contenido con sesion", () => {
