@@ -98,6 +98,19 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
   ) {
     self.informantWarned = true;
   }
+  // Conclave (privado): coartada, aviso de delación fallida y oferta de reclutamiento.
+  if (state.heist && me.status === "alive") {
+    const h = state.heist;
+    if (h.alibiHolderId === me.id) self.hasAlibiTonight = true;
+    if (h.tipOffFailedTargetId === me.id) self.tipOffSurvived = true;
+    if (
+      state.step === "conclave" &&
+      h.recruitment?.targetId === me.id &&
+      h.recruitment.response === "pending"
+    ) {
+      self.recruitmentOffer = true;
+    }
+  }
   // A quién vigila el Vigía esta noche (solo para él mismo).
   if (me.isLookout && state.heist) {
     self.watchingPlayerId = state.heist.watchTargetByLookout[me.id] ?? null;
@@ -131,9 +144,17 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
 
   // Extras SOLO para buitres vivos (jamás un honrado).
   if (me.role === "vulture" && me.status === "alive") {
+    const aliveVultures = state.players.filter((p) => p.role === "vulture" && p.status === "alive");
+    // Puede reclutar si empezó con ≥2 buitres, es el único vivo y no se ha gastado (solo en el conclave).
+    const canRecruit =
+      state.phase === "night" &&
+      state.step === "conclave" &&
+      state.config.vulturesCount >= 2 &&
+      aliveVultures.length === 1 &&
+      !state.recruitmentSpent;
     const vulture: VultureExtras = {
-      allyIds: state.players.filter((p) => p.role === "vulture" && p.id !== me.id).map((p) => p.id),
-      canRecruit: false, // capa posterior
+      allyIds: aliveVultures.filter((p) => p.id !== me.id).map((p) => p.id),
+      canRecruit,
     };
     view.vulture = vulture;
   }

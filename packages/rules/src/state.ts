@@ -55,6 +55,20 @@ export interface HeistState {
   informantCaughtId: string | null;
   /** Buitres que "saltaron" la tirada pero se salvaron (aviso privado 🔒). */
   informantWarnedIds: string[];
+  // --- Conclave: propuestas de los buitres ---
+  /** Buitre → a quién propone delatar (se resuelve por mayoría). */
+  tipOffByVulture: Record<string, string>;
+  /** Oferta de reclutamiento de esta noche (solo con 1 buitre vivo); `null` si no la hubo. */
+  recruitment: { targetId: string; response: "pending" | "accepted" | "rejected" } | null;
+  // --- Conclave: resultado (null hasta resolverlo) ---
+  /** Quién tiene la coartada esta noche (protege de delación); `null` si nadie la sacó. */
+  alibiHolderId: string | null;
+  /** Honrado detenido por delación esta ronda; `null` si no cayó nadie por delación. */
+  tipOffDetainedId: string | null;
+  /** Objetivo cuya delación FALLÓ por coartada (se le avisa 🔒); `null` si no aplica. */
+  tipOffFailedTargetId: string | null;
+  /** Honrado que aceptó el reclutamiento y pasó a buitre; `null` si no hubo. */
+  recruitedId: string | null;
 }
 
 export interface RoomState {
@@ -73,4 +87,6 @@ export interface RoomState {
   players: PlayerState[];
   /** El golpe de la ronda en curso; `null` fuera de la noche. */
   heist: HeistState | null;
+  /** El reclutamiento es de UN solo uso por partida; `true` una vez ofrecido (se acepte o no). */
+  recruitmentSpent: boolean;
 }

@@ -11,6 +11,9 @@ import {
   openRecon,
   recordCut,
   recordRecon,
+  recordRecruitmentOffer,
+  recordRecruitmentResponse,
+  recordTipOff,
   recordWatchTarget,
   serializeFor,
   startGame,
@@ -365,8 +368,17 @@ export class GameRoom {
       case "setCut":
         next = recordCut(next, userId, action.amount);
         break;
+      case "proposeTipOff":
+        next = recordTipOff(next, userId, action.targetPlayerId);
+        break;
+      case "offerRecruitment":
+        next = recordRecruitmentOffer(next, userId, action.targetPlayerId);
+        break;
+      case "respondRecruitment":
+        next = recordRecruitmentResponse(next, userId, action.accept);
+        break;
       default:
-        // Resto de acciones (proposeTipOff, castVote…): capas siguientes.
+        // Resto de acciones (castVote, acknowledgeDawn…): capas siguientes (día).
         throw new Error("acción no disponible todavía");
     }
     const now = Date.now();
