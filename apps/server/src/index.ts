@@ -41,6 +41,7 @@ import {
   upsertPushSubscription,
 } from "./auth/repository";
 import { MAGIC_LINK_TTL_MS, SESSION_TTL_MS, generateToken, hashToken } from "./auth/tokens";
+import { RoomChat } from "./chat/room-chat";
 import { notifyTransitions } from "./notify";
 
 export interface Env {
@@ -69,6 +70,11 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/auth/")) return handleAuth(request, env, url);
+    // Chat en vivo: upgrade a WebSocket en `/room/:code/ws` (conclave y ajuste). El resto por POST JSON.
+    const wsMatch = url.pathname.match(/^\/room\/([A-Za-z0-9]+)\/ws$/);
+    if (wsMatch && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
+      return handleRoomWs(request, env, wsMatch[1] as string);
+    }
     const match = url.pathname.match(/^\/room\/([A-Za-z0-9]+)/);
     if (!match) return new Response("honor-server: ok", { status: 200 });
     return handleRoom(request, env, match[1] as string);
@@ -287,6 +293,26 @@ type RoomRequest =
   // Solo DEV (sin Resend): rellena la sala con jugadores de pega para testear sin abrir N navegadores.
   | { op: "seedBots"; count?: number };
 
+/**
+ * Upgrade del WebSocket del chat en vivo. Resuelve la sesión por cookie (401 si no hay) e inyecta la
+ * identidad ya verificada (`X-User-Id`/`X-User-Nickname`) al reenviar el upgrade al DO, PRESERVANDO el
+ * WebSocket (`new Request(request, …)` conserva la cabecera `Upgrade`). Devuelve el 101 del DO tal cual.
+ */
+async function handleRoomWs(request: Request, env: Env, code: string): Promise<Response> {
+  const userId = await resolveSession(request, env);
+  if (!userId) return json({ error: "no autenticado" }, 401);
+  const user = await findUserById(env.DB, userId);
+  if (!user) return json({ error: "no autenticado" }, 401);
+
+  const headers = new Headers(request.headers);
+  headers.set("X-User-Id", userId);
+  headers.set("X-User-Nickname", encodeURIComponent(user.nickname));
+  const forwarded = new Request(request, { headers });
+
+  const id = env.GAME_ROOM.idFromName(code);
+  return env.GAME_ROOM.get(id).fetch(forwarded);
+}
+
 async function handleRoom(request: Request, env: Env, code: string): Promise<Response> {
   const userId = await resolveSession(request, env);
   if (!userId) return json({ error: "no autenticado" }, 401);
@@ -347,16 +373,32 @@ async function handleRoom(request: Request, env: Env, code: string): Promise<Res
 // ----------------------------------------------------------------------------
 
 export class GameRoom {
+  /** Chat en vivo (WebSocket + Hibernation); lee el estado vivo del storage para filtrar por conexión. */
+  private readonly chat: RoomChat;
+
   constructor(
     private ctx: DurableObjectState,
     private env: Env,
-  ) {}
+  ) {
+    this.chat = new RoomChat(ctx, () =>
+      this.ctx.storage.get<RoomState>("room").then((s) => s ?? null),
+    );
+  }
 
   async fetch(request: Request): Promise<Response> {
-    const code = (new URL(request.url).pathname.match(/^\/room\/([A-Za-z0-9]+)/)?.[1] ??
-      "") as string;
+    const url = new URL(request.url);
+    const code = (url.pathname.match(/^\/room\/([A-Za-z0-9]+)/)?.[1] ?? "") as string;
     const userId = request.headers.get("X-User-Id") ?? "";
     const nickname = decodeURIComponent(request.headers.get("X-User-Nickname") ?? "");
+
+    // Upgrade del chat en vivo (Hibernation): acepta el socket y envía el historial que ese usuario puede ver.
+    if (
+      url.pathname.endsWith("/ws") &&
+      request.headers.get("Upgrade")?.toLowerCase() === "websocket"
+    ) {
+      return this.chat.accept(request, userId, nickname);
+    }
+
     const body = (await request.json()) as RoomRequest;
 
     try {
@@ -496,6 +538,34 @@ export class GameRoom {
     await this.scheduleAlarm(next);
     // La alarma también avanza ventanas (noche→día, fin de partida…): emite sus avisos "te toca".
     this.ctx.waitUntil(notifyTransitions(this.env, state, next));
+  }
+
+  // --- Hibernation API: handlers del chat en vivo. El runtime los invoca por socket aun tras hibernar. ---
+
+  async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
+    await this.chat.onMessage(ws, message);
+  }
+
+  async webSocketClose(
+    ws: WebSocket,
+    code: number,
+    _reason: string,
+    _wasClean: boolean,
+  ): Promise<void> {
+    // Cierre limpio; el attachment desaparece con el socket. 1005 = sin código → se cierra sin eco.
+    try {
+      ws.close(code === 1005 ? 1000 : code);
+    } catch {
+      // Ya estaba cerrado.
+    }
+  }
+
+  async webSocketError(ws: WebSocket, _error: unknown): Promise<void> {
+    try {
+      ws.close(1011, "error");
+    } catch {
+      // Ya estaba cerrado.
+    }
   }
 
   private newSeed(): number {

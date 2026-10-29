@@ -9,4 +9,5 @@
 export * from "./phases";
 export * from "./views";
 export * from "./actions";
+export * from "./chat";
 export * from "./auth";

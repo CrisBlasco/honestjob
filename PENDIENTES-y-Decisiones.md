@@ -44,6 +44,30 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Chat en vivo = WebSocket + Hibernation (Conclave + Ajuste) (2026-10-29).** Implementado el chat en vivo,
+  el único tiempo real no-polling del MVP.
+  (1) **Backend** (`apps/server/src/chat/*` + DO): upgrade `GET /room/:code/ws` (el Worker resuelve la sesión
+  e inyecta `X-User-Id`/`X-User-Nickname` preservando el WebSocket); el DO usa la **Hibernation API**
+  (`acceptWebSocket` + `webSocketMessage/Close/Error`, identidad en `serializeAttachment`). **Filtrado por
+  conexión (regla de oro)** en `permissions.ts` (PURO, muy testeado): `conclave` = enviar y **recibir** solo
+  **buitres vivos** (night/step conclave para enviar); `general` = enviar los **vivos** (day/step reckoning),
+  **recibir** cualquiera de la sala. **Rate-limit** por socket (5 msg/10 s) e **historial** por canal en
+  `ctx.storage` (recorte a 50) para catch-up al (re)conectar, filtrado por elegibilidad. Protocolo en
+  `packages/contract/chat.ts` (`clientChatMessage`/`ServerChatEvent`/`ServerChatMessage`, sin secretos).
+  (2) **Frontend** (`apps/web`): hook `useChat(code, channel, enabled)` (WebSocket nativo, reconexión con
+  backoff + keepalive, dedup/orden por id/timestamp); componente `ChatPanel` (río + compositor, skins
+  conclave/reckoning) cableado en `Conclave` (buitre vivo) y `Reckoning` (vivos; caído en solo-lectura).
+  Proxy de Vite `/room` con `ws:true` para el upgrade en dev. **Cierra la desviación "chat diferido"** de la
+  PR de cableado.
+  (3) **Decisión ratificada:** los **jugadores caídos pueden LEER el canal `general`** (nunca el conclave, y
+  no envían), coherente con §1.12 ("no existe espectador, pero los caídos siguen viendo la partida"). *(El
+  router actual manda a los caídos a `Waiting` antes del Reckoning; el componente ya soporta solo-lectura si
+  en el futuro se les deja entrar.)*
+  *Verificado:* typecheck + lint (160) + tests (contract 6, rules 119, web 114, server 80) + build OK.
+  *Afecta:* `packages/contract/{chat.ts,index.ts}`, `apps/server/src/{chat/*,index.ts}` (+ `test/chat-*`),
+  `apps/web/src/{hooks/useChat.ts,screens/game/{ChatPanel,Conclave,Reckoning}.tsx,vite.config.ts}` (+ tests),
+  `tecnico/Traidores-Online-Diseno.md §8`, `§4`.
+
 - **Notificaciones "te toca" = Web Push (VAPID) + email de respaldo (2026-10-29).** Implementado el aviso del
   juego asíncrono, sin filtrar secretos.
   (1) **Backend** (`apps/server`): tabla D1 `PushSubscription` (migración `0002_push.sql`); endpoints

@@ -447,6 +447,75 @@ roles especiales y lo social/competitivo para iteraciones posteriores.
 
 ---
 
+## 8. Chat en vivo (WebSocket + Hibernation)
+
+El chat en vivo es la **única** parte en tiempo real del MVP (el resto es polling). Hay **dos canales**,
+cada uno activo en su ventana:
+
+- **`conclave`** (🙈) — de **noche**, en el paso `conclave`: **solo buitres vivos**. Jamás llega a un honrado
+  ni a un jugador caído.
+- **`general`** (🌐) — de **día**, en el paso `reckoning` (ajuste de cuentas): **envían los vivos**; los
+  **caídos lo leen** (siguen viendo la partida, `PENDIENTES §1.12`) pero **no envían**. El **voto sigue
+  siendo secreto**; lo que es público es el chat entre los vivos.
+
+Se implementa con la **Hibernation API** nativa de Durable Objects (sin dependencias): el runtime puede
+descargar el DO entre mensajes y re-despertarlo al llegar uno, de modo que una sala con el chat abierto pero
+inactiva **no consume**. Encaja con "escala a cero".
+
+### Protocolo (contrato en `packages/contract/src/chat.ts`)
+
+- **Cliente → servidor** (`clientChatMessage`, validado con zod): `{ type:"chat", channel, text (1..500) }`
+  o `{ type:"ping" }` (keepalive).
+- **Servidor → cliente** (`ServerChatEvent`): `{ type:"history", channel, messages }` al conectar ·
+  `{ type:"chat", message }` al difundir · `{ type:"pong" }` · `{ type:"error", code, message }` con
+  `code ∈ { rate_limited, not_allowed, bad_message }` (dirigido **solo** al socket que lo provocó).
+- **`ServerChatMessage`** `{ id, channel, senderId, senderNickname, text, timestamp }` — **sin secretos**:
+  `senderNickname` es público; no lleva rol ni ningún campo 🙈.
+
+### Upgrade y resolución de identidad
+
+El Worker expone `GET /room/:code/ws` con cabecera `Upgrade: websocket`. Resuelve la **sesión por cookie**
+(401 si no hay), y reenvía el upgrade al DO con `new Request(request, { headers })` (preserva el WebSocket)
+**inyectando** `X-User-Id`/`X-User-Nickname` ya verificados —el mismo patrón que el resto de operaciones de
+sala—. El DO acepta el socket (`ctx.acceptWebSocket`) y guarda `{ userId, nickname }` en el attachment
+(`serializeAttachment`); al conectar envía el `history` de los canales que ese usuario puede ver.
+
+### Filtrado por conexión (la regla de oro — §6.6.4)
+
+El canal secreto se cierra por **autorización de rol en el servidor**, nunca ocultando en el cliente:
+
+- El DO sabe qué `userId` hay detrás de cada socket (attachment) y consulta su **rol/estado reales en el
+  estado vivo** (`RoomState`) en cada decisión.
+- **Permiso de envío** (`canSendToChannel`): `conclave` solo si **buitre vivo** y la sala en `night/conclave`;
+  `general` solo si **vivo** y la sala en `day/reckoning`. Si no procede → `{error:"not_allowed"}` solo a él.
+- **Filtro de destinatarios** (`canReceiveChannel`): al difundir se itera `ctx.getWebSockets()` y se comprueba
+  socket a socket; el `conclave` solo se difunde a **buitres vivos**. Es **independiente de la fase**: un
+  honrado nunca "recibe" el conclave aunque reconecte más tarde.
+- La lógica de permiso es **pura** (`apps/server/src/chat/permissions.ts`), cubierta por tests unitarios
+  exhaustivos (buitre vivo/caído, honrado vivo/caído, fase/step correctos e incorrectos).
+
+### Rate-limit
+
+Ventana deslizante **por socket** (máx. **5 mensajes / 10 s**), con los timestamps recientes en el
+attachment. Al exceder → `{error:"rate_limited"}` solo a ese socket. Lógica pura en
+`apps/server/src/chat/rate-limit.ts` (Antitrampa §6.5).
+
+### Catch-up por historial
+
+Cada canal mantiene un historial en `ctx.storage` recortado a los **últimos ~50** mensajes. Al (re)conectar,
+el jugador recibe el historial de **solo** los canales que su rol/estado actuales le permiten ver (el filtro
+de elegibilidad se aplica en el momento de conectar). Así, reconectar no destapa secretos.
+
+### Tests
+
+- **Integración (WS reales en el pool `@cloudflare/vitest-pool-workers`)** — `apps/server/test/chat-ws.test.ts`:
+  un honrado NO recibe el conclave, un buitre vivo SÍ, el rate-limit corta, el texto vacío/malformado se
+  rechaza, el `ping→pong`, el catch-up por historial y el 401 sin sesión.
+- **Unitarios de la lógica pura** — `apps/server/test/chat-permissions.test.ts`: permisos por canal (todas las
+  combinaciones rol×estado×fase), rate-limit y recorte del historial.
+
+---
+
 ## Fuentes
 
 - [The Traitors — Wikipedia](https://en.wikipedia.org/wiki/The_Traitors)
