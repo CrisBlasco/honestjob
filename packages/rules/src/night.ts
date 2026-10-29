@@ -418,7 +418,9 @@ export function resolveConclave(state: RoomState): RoomState {
 /** `true` cuando el paso ACTUAL (noche o día) tiene a todos sus participantes listos. */
 export function stepComplete(state: RoomState): boolean {
   if (state.phase === "day") {
-    return state.step === "amanecer" ? dawnComplete(state) : reckoningComplete(state);
+    // El día es UNA ventana: se cierra cuando todos los vivos han VOTADO (o, si el confidente ya cazó a
+    // un buitre y no hay ajuste, cuando todos han reconocido el amanecer).
+    return state.heist?.informantCaughtId ? dawnComplete(state) : reckoningComplete(state);
   }
   if (state.phase !== "night" || !state.heist) return false;
   const heist = state.heist;
@@ -445,12 +447,11 @@ export function stepComplete(state: RoomState): boolean {
  */
 export function advanceStep(state: RoomState, now: number, seed: number): RoomState {
   if (state.phase === "day") {
-    if (state.step === "amanecer") {
-      // La caza del confidente SUSTITUYE al ajuste: si cazó a un buitre esta ronda, se salta el voto.
-      if (state.heist?.informantCaughtId) return openRecon(advance(state, now), seed);
-      return { ...state, step: "reckoning" }; // mismo reloj de la ventana del día
-    }
-    // reckoning → expulsa, registra en el tablón y abre la noche siguiente (o termina la partida).
+    // El día es UNA ventana; al cerrarse se resuelve de una vez (no hay sub-paso "reckoning").
+    // La caza del confidente SUSTITUYE al ajuste: si cazó a un buitre esta ronda, se salta el voto.
+    if (state.heist?.informantCaughtId) return openRecon(advance(state, now), seed);
+    // Ajuste: expulsa (el más votado; sin votos → al azar), registra en el tablón y abre la noche
+    // siguiente (o termina la partida). `resolveReckoning` tolera votos parciales (cierre por reloj).
     const resolved = recordDayOutcome(resolveReckoning(state, seed), now);
     return checkEndgame(resolved) ? finishGame(resolved) : openRecon(advance(resolved, now), seed);
   }

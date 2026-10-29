@@ -44,6 +44,25 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Dominio canónico = `honestjob.app` + despliegue pro vía Worker único con Custom Domain (2026-10-29).**
+  La dueña **compró `honestjob.app`** en **Cloudflare Registrar** (la zona queda en la cuenta → **sin cambiar
+  nameservers**). **Porqué:** era el dominio registrado; `anhonestjob.com` nunca se llegó a comprar. **Qué se
+  decide:** (1) **dominio canónico del proyecto pasa de `anhonestjob.com` a `honestjob.app`** en todo el
+  código y docs (remitente del magic link `login@honestjob.app`, email de privacidad `privacidad@honestjob.app`,
+  `VAPID_SUBJECT = mailto:ops@honestjob.app`, `APP_URL` de pro `https://honestjob.app`); (2) **pro usa el mismo
+  "Worker único con Static Assets" que dev** (el Worker sirve SPA + API, mismo origen) y se le adjunta
+  `honestjob.app` como **Custom Domain** del Worker de producción — **sin Cloudflare Pages ni rutas sueltas**
+  (deja la antigua "alternativa Pages+rutas" como no usada). Nota: `.app` está en HSTS preload → HTTPS siempre
+  (Cloudflare lo cubre de serie). **Hecho:** sustituido el dominio en `apps/server/wrangler.toml`,
+  `apps/server/src/auth/email.ts`, `apps/web/src/lib/legalContent.ts` y tests (`email.test.ts`,
+  `notify-flow.test.ts`, `notify-push.test.ts`); añadido `[env.production]` con `[assets]` + migración DO +
+  binding D1 (id a pegar tras `wrangler d1 create honor-db-production`). *Verificado:* email test 5/5 verde (el
+  fallo de `recon-flow.test.ts` es del refactor en curso de la máquina de estados, ajeno a esto). **Pendiente
+  (dueña):** `wrangler login` → crear D1 pro `--location weur` + migraciones → `pnpm build` → `deploy --env
+  production` → adjuntar Custom Domain → secretos Resend (verificar `honestjob.app` DKIM/SPF) + VAPID. *Afecta:*
+  los archivos citados + `tecnico/Entornos-y-Despliegue.md` (§mismo origen, §C, tabla y estado). Sustituye la
+  mención a `anhonestjob.com` de la decisión "Email de producción (Resend)" y de §6.5.
+
 - **Fases por-jugador asíncronas dentro de una ventana (aclaración + corrección, 2026-10-29).** Confirmado
   en testeo: la NOCHE y el DÍA son **cada una UNA ventana con UN cronómetro** (el que fija el anfitrión), y
   dentro de la ventana **cada jugador completa SUS jugadas a su ritmo, independientemente de los demás**
@@ -293,9 +312,9 @@
   "a job" = el golpe). *Porqué:* nombre **corto, en inglés, pronunciable e internacional** (lo que pedía
   `Briefing §10`) con **ironía heist** (una banda llamando "trabajo honrado" a su golpe) que conecta con el
   bando **Honrado/Loyal** y con "honor among thieves"; además **resuelve la metáfora** eligiendo la **opción (b)**
-  de §2 #1 (mantener **Buitres**, nombre sin rata). **Dominio:** `anhonestjob.com` **LIBRE** (match exacto en
-  `.com`, algo que el research previo no logró) — pendiente de registrar + verificar **precio** y **marca
-  registrada** (es una expresión común). *Alcance (renombrado total):* nombre sustituido en **todos los docs**
+  de §2 #1 (mantener **Buitres**, nombre sin rata). **Dominio:** ~~`anhonestjob.com`~~ → **`honestjob.app`
+  COMPRADO** en Cloudflare Registrar (2026-10-29; ver la decisión "Dominio canónico = `honestjob.app`" arriba,
+  que sustituye esta nota). *Alcance (renombrado total):* nombre sustituido en **todos los docs**
   (`CLAUDE.md`, `PENDIENTES`, `README`, `ideation/`, `diseno/`, `tecnico/`), configs de **agentes/skills**
   (`.claude/`) y **strings de cara al usuario del front** (título HTML, manifest PWA, share, email, wordmark
   `i18n`). Fichero `ideation/Tematica-Honor-Entre-Ladrones.md` → **`Tematica-An-Honest-Job.md`** (+ refs).
@@ -1494,12 +1513,13 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
 - **Copys** del juego (con el tono de 6.2). *(El "pool de alias" se eliminó: identidad = nick del usuario; ver §1.)*
 
 ### 6.5 Técnicos pendientes 🟡 (→ subagente `backend-cloudflare`)
-- **Dominio** (registrarlo — único coste recurrente; necesario para email DKIM/SPF, marca, ads).
-  - ✅ **RESUELTO (2026-10-29): nombre = _An Honest Job_ → dominio objetivo `anhonestjob.com` (LIBRE).** Ver §1
-    "Renombrado de marca" y `diseno/Briefing §10.2`. Los candidatos de abajo (`ratcrew`/`ratheist`/
-    `theinsidejob.io`/`getinside`…) quedan **descartados**. **Pendiente:** registrar `anhonestjob.com`
-    (+ `.io` defensivo), verificar precio y **marca registrada**; actualizar el **remitente de email**
-    (hoy `theinsidejob.io`) y el **repo de GitHub** (`insidejob`) al nombre nuevo.
+- **Dominio** (único coste recurrente; necesario para email DKIM/SPF, marca, ads).
+  - ✅ **COMPRADO (2026-10-29): `honestjob.app` en Cloudflare Registrar.** Dominio canónico del proyecto; ver §1
+    "Dominio canónico = `honestjob.app`" (cómo se despliega pro: Worker único + Custom Domain) y
+    `tecnico/Entornos-y-Despliegue.md §C`. El objetivo previo `anhonestjob.com` y los candidatos de abajo
+    (`ratcrew`/`ratheist`/`theinsidejob.io`/`getinside`…) quedan **descartados**. **Pendiente:** adjuntar el
+    Custom Domain al Worker de producción y verificar `honestjob.app` en Resend (DKIM/SPF); renombrar el **repo
+    de GitHub** (`insidejob`) es independiente.
   - **Research de disponibilidad hecho (2026-10-26, vía RDAP; detalle en `diseno/Briefing… §10.1`).** Palabras cortas sueltas en `.com` **agotadas**. Candidatos **libres** (a confirmar precio/marca): `themole.io`, `heistly.io`, `perista.io`, `thefence.io`, `honorthieves.com`+`.io`, `skimorsplit.com`, `loyalorgreedy.com`, `nocleanhands.com`. **Pendiente:** elegir nombre → verificar precio → registrar.
   - **Candidatos favoritos (línea "grupo + traición", verificado por `whois` 2026-10-27):** **`ratcrew`** (*crew* = grupo · *rat* = traidor; dos palabras globales fáciles para no nativos y coherente con el verbo `ratOut` del glosario) — `.io` **libre**, `.com` ocupado, `.gg`/`.game` sin verificar. **`ratheist`** (traición + golpe) — `.com` **y** `.io` **libres**. Alternativa con `.com` exacto: `crewofrats.com`+`.io` (más largo). *(Nota: RDAP resultó NO fiable para `.io`/`.gg` —devuelve 404 hasta para dominios registrados—; usar `whois` para esos TLDs.)* **Tensión a decidir:** los traidores son **Buitres** (`vulture`), no ratas → ver pregunta abierta en §2 (¿migrar la metáfora a ratas?). **Pendiente:** cerrar nombre → verificar precio/`.gg`/`.game` → registrar.
   - **Candidato favorito SIN rata (no toca la identidad buitre; verificado por `whois` 2026-10-27):** **`theinsidejob.io`** (libre) — *inside job* = "el golpe lo da alguien de dentro": dice el juego entero (banda con traidores dentro), término heist universal, clarísimo para no nativos y **no mete animal que choque con los Buitres**. Es el favorito del camino "mantener identidad v1" (opción (b) de §2.1). Otros libres de esa veta: `dirtybirds.io` (ave/buitre, tono ligero), `heistandseek.io` (pun deducción), `themole.io` (el topo/infiltrado), **`getinside.io`** (corto, *"get inside"* = infiltrarse; `getinside.gg`/`getinsidejob.io` también libres; `.com` ocupado; `.app` sin verificar). *(El repo de GitHub se renombró a **`insidejob`** el 2026-10-28; la dueña aún NO ha cerrado el nombre al 100 % — §2.1 sigue abierta.)*
@@ -1510,10 +1530,10 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
      varios docs usan **a propósito** como "género del que partimos" (= Buitres/Honrados). Decidir si se limpia
      y hasta dónde (el framing genérico de `§1–5` de ese doc es intencional).
   2. **Identificadores internos de infra** (tienen coste de despliegue, no es solo texto): Worker `honor-server`,
-     D1 `honor-db`, clave `honor:pendingRoom`, **dominio del remitente de email** `theinsidejob.io`
-     (`apps/server/src/auth/email.ts`), **repo de GitHub** `insidejob` y remoto `…/traidores-online.git`.
-     Alinear a `anhonestjob` de forma deliberada (renombrar Worker/D1 ya desplegados no es gratis; las skills
-     `test-local`/`stop-local` referencian `honor-db`/`honor-server`).
+     D1 `honor-db`, clave `honor:pendingRoom`, **repo de GitHub** `insidejob` y remoto `…/traidores-online.git`.
+     *(El remitente de email ya está alineado: `login@honestjob.app`.)* Decidir si se alinean a `honestjob-*`
+     de forma deliberada **antes de crear los recursos de producción** (renombrar Worker/D1 ya desplegados no es
+     gratis; las skills `test-local`/`stop-local` referencian `honor-db`/`honor-server`).
 - ✅ **Git + GitHub resuelto (2026-10-26):** ya es repo git con remoto `git@github.com:CrisBlasco/traidores-online.git` (SSH) y `gh` autenticado (cuenta `CrisBlasco`, scope `repo`).
 - ✅ **Auth resuelto (backend) (2026-10-28):** formato de token **cerrado** (opaco + hasheado SHA-256; magic
   link de un solo uso 24 h; sesión ≈ 2 semanas por cookie HttpOnly) e implementado en D1 — ver §1 "Auth magic

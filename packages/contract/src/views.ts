@@ -100,6 +100,10 @@ export interface SelfView {
   lookoutReport?: LookoutReport | null;
   /** Tu voto actual en el ajuste (cambiable hasta cerrar); `null` si aún no has votado. */
   myVote?: string | null;
+  /** Día: si YA reconociste el amanecer (tu cliente pasa entonces al ajuste, si lo hay). */
+  dawnAcked?: boolean;
+  /** Día: si hoy hay ajuste/voto (false si el confidente cazó a un buitre → ese día no se vota). */
+  reckoningToday?: boolean;
   /** Tu tanda de recon; presente SOLO en el paso `recon` de la noche. */
   recon?: ReconSelfView;
   /** Tu dial de tajada; presente SOLO en el paso `vault` y solo si eres buitre vivo. */

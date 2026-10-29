@@ -14,16 +14,19 @@ export function openDay(state: RoomState): RoomState {
   return { ...state, day: { dawnAckBy: [], votesByVoter: {}, expelledId: null } };
 }
 
-function requireDay(state: RoomState, step: "amanecer" | "reckoning") {
-  if (state.phase !== "day" || state.step !== step || !state.day) {
-    throw new Error(`no es el momento del paso ${step}`);
-  }
+/**
+ * El día es UNA ventana con UN reloj (diseño: una ventana por fase, jugadas por jugador que se resuelven
+ * al cierre). Dentro de la ventana cada jugador fluye a su ritmo: ve el amanecer y, si hay ajuste, vota —
+ * sin esperar a los demás. Por eso NO validamos un sub-paso global: basta estar en el DÍA.
+ */
+function requireDay(state: RoomState) {
+  if (state.phase !== "day" || !state.day) throw new Error("no es el momento del día");
   return state.day;
 }
 
-/** Un jugador vivo reconoce el amanecer (para avanzar al ajuste). */
+/** Un jugador vivo reconoce el amanecer (ha visto el recuento; su cliente pasa al ajuste si lo hay). */
 export function recordDawnAck(state: RoomState, playerId: string): RoomState {
-  const day = requireDay(state, "amanecer");
+  const day = requireDay(state);
   const player = state.players.find((p) => p.id === playerId);
   if (!player || player.status !== "alive") throw new Error("jugador no válido para el amanecer");
   if (day.dawnAckBy.includes(playerId)) return state;
@@ -32,7 +35,9 @@ export function recordDawnAck(state: RoomState, playerId: string): RoomState {
 
 /** Un jugador vivo vota a quién expulsar (cambiable hasta cerrar; el objetivo debe estar vivo). */
 export function recordVote(state: RoomState, voterId: string, targetId: string): RoomState {
-  const day = requireDay(state, "reckoning");
+  const day = requireDay(state);
+  // Día sin ajuste: el confidente ya cazó a un buitre esta ronda → no se vota.
+  if (state.heist?.informantCaughtId) throw new Error("hoy no hay votación (cazó el confidente)");
   const voter = state.players.find((p) => p.id === voterId);
   if (!voter || voter.status !== "alive") throw new Error("solo un jugador vivo puede votar");
   const target = state.players.find((p) => p.id === targetId);
@@ -43,14 +48,14 @@ export function recordVote(state: RoomState, voterId: string, targetId: string):
 
 /** `true` cuando todos los jugadores vivos reconocieron el amanecer. */
 export function dawnComplete(state: RoomState): boolean {
-  if (state.phase !== "day" || state.step !== "amanecer" || !state.day) return false;
+  if (state.phase !== "day" || !state.day) return false;
   const acked = new Set(state.day.dawnAckBy);
   return alivePlayers(state).every((p) => acked.has(p.id));
 }
 
 /** `true` cuando todos los jugadores vivos han votado. */
 export function reckoningComplete(state: RoomState): boolean {
-  if (state.phase !== "day" || state.step !== "reckoning" || !state.day) return false;
+  if (state.phase !== "day" || !state.day) return false;
   return alivePlayers(state).every((p) => state.day?.votesByVoter[p.id] != null);
 }
 

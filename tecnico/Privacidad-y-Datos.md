@@ -13,7 +13,7 @@
 
 A decidir por la dueña: persona física o entidad. Se expone como placeholder en las páginas legales
 (`LEGAL_PLACEHOLDERS.controllerName`) junto a un **correo de contacto de privacidad**
-(`privacidad@anhonestjob.com`, placeholder). Mientras no se rellene, las páginas lo muestran
+(`privacidad@honestjob.app`, placeholder). Mientras no se rellene, las páginas lo muestran
 visiblemente entre `[[corchetes]]` para que sea evidente que falta completarlo.
 
 ## Inventario de datos personales y su ubicación

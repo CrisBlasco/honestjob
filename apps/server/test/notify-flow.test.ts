@@ -61,7 +61,7 @@ async function sampleVapid(): Promise<{ publicKey: string; privateKey: string; s
   return {
     publicKey: bytesToBase64Url(raw),
     privateKey: jwk.d as string,
-    subject: "mailto:ops@anhonestjob.com",
+    subject: "mailto:ops@honestjob.app",
   };
 }
 

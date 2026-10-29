@@ -17,7 +17,7 @@ compatibility_flags = ["nodejs_compat"]
 # claves con `npx web-push generate-vapid-keys`. Runbook completo en tecnico/Notificaciones.md.
 [vars]
 APP_URL = "http://localhost:8787"
-EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"
+EMAIL_FROM = "An Honest Job <login@honestjob.app>"
 
 # --- Durable Object: la sala ---
 [[durable_objects.bindings]]
@@ -59,7 +59,7 @@ binding = "ASSETS"
 run_worker_first = true
 [env.dev.vars]
 APP_URL = "https://honor-server-dev.cristina-blasco.workers.dev"
-EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"
+EMAIL_FROM = "An Honest Job <login@honestjob.app>"
 [[env.dev.durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
@@ -75,16 +75,33 @@ database_id = "cef21320-2752-4753-8e42-559a487c3107"
 name = "honor-server-staging"
 [env.staging.vars]
 APP_URL = "https://honor-server-staging.workers.dev"
-EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"
+EMAIL_FROM = "An Honest Job <login@honestjob.app>"
 [[env.staging.durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
 
+# --- PRODUCCIÓN: "un solo Worker" sobre el dominio honestjob.app (sirve SPA + API, mismo origen) ---
+# El dominio personalizado se adjunta en el dashboard (Worker → Settings → Domains & Routes → Add →
+# Custom Domain → honestjob.app) o con `wrangler deploy --env production` tras declarar [[routes]].
+# Runbook en ../../tecnico/Entornos-y-Despliegue.md §C.
 [env.production]
 name = "honor-server-production"
+[env.production.assets]
+directory = "../web/dist"
+binding = "ASSETS"
+run_worker_first = true
 [env.production.vars]
-APP_URL = "https://honor-server-production.workers.dev"
-EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"
+APP_URL = "https://honestjob.app"
+EMAIL_FROM = "An Honest Job <login@honestjob.app>"
 [[env.production.durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
+[[env.production.migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
+# D1 de producción: crear con `wrangler d1 create honor-db-production` y pegar el database_id aquí.
+# Luego: `wrangler d1 migrations apply honor-db-production --remote --env production`.
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "honor-db-production"
+database_id = "PEGA_AQUI_EL_ID_DE_honor-db-production"

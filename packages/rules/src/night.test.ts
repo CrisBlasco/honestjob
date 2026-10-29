@@ -481,16 +481,17 @@ describe("ciclo completo del turno (noche → día → noche)", () => {
     expect(s.phase).toBe("day");
     expect(s.step).toBe("amanecer");
 
+    // Nuevo modelo: el día es UNA ventana (no hay paso "reckoning" global). Reconocer el amanecer no
+    // bloquea; se vota dentro de la misma ventana y la ronda cierra cuando todos los vivos han votado.
     for (const p of s.players.filter((p) => p.status === "alive")) s = recordDawnAck(s, p.id);
-    s = driveAll(s); // amanecer completo → ajuste
-    expect(s.step).toBe("reckoning");
+    expect(s.step).toBe("amanecer"); // el step del día no cambia
 
     const alive = s.players.filter((p) => p.status === "alive").map((p) => p.id);
     // Votamos a un HONRADO (expulsar al buitre terminaría la partida, no habría ronda 2).
     const loyalTarget = s.players.find((p) => p.role === "loyal" && p.status === "alive")
       ?.id as string;
     for (const id of alive) s = recordVote(s, id, loyalTarget);
-    s = driveAll(s); // ajuste cerrado → noche siguiente
+    s = driveAll(s); // todos votaron → día cerrado → noche siguiente
     expect(s.phase).toBe("night");
     expect(s.round).toBe(2);
     expect(s.step).toBe("recon");

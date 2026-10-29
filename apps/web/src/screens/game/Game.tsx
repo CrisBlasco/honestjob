@@ -202,7 +202,19 @@ export function GameRouter({
   }
 
   if (room.phase === "day") {
-    if (room.step === "amanecer") {
+    // Caídos: fuera del día, miran desde la barrera (pueden seguir el Tablón).
+    if (!alive) {
+      return (
+        <Waiting
+          room={room}
+          title={mt("Ya no participas", "You're out")}
+          body={mt("Mira el día desde la barrera.", "Watch the day from the sidelines.")}
+        />
+      );
+    }
+    // El día es UNA ventana y cada jugador fluye a su ritmo: primero el amanecer (noticias) y, si hoy hay
+    // ajuste, el voto — sin esperar a los demás. El reloj cubre toda la ventana; se resuelve al cierre.
+    if (!room.self.dawnAcked) {
       return (
         <Dawn
           room={room}
@@ -211,16 +223,7 @@ export function GameRouter({
         />
       );
     }
-    if (room.step === "reckoning") {
-      if (!alive) {
-        return (
-          <Waiting
-            room={room}
-            title={mt("Ya no votas", "You no longer vote")}
-            body={mt("Mira el ajuste desde la barrera.", "Watch the reckoning from the sidelines.")}
-          />
-        );
-      }
+    if (room.self.reckoningToday) {
       return (
         <Reckoning
           room={room}
@@ -229,6 +232,17 @@ export function GameRouter({
         />
       );
     }
+    // Día sin ajuste: el confidente ya se llevó a un buitre; has visto el amanecer y no hay nada que votar.
+    return (
+      <Waiting
+        room={room}
+        title={mt("El día se cierra", "The day winds down")}
+        body={mt(
+          "El confidente ya se llevó a alguien; hoy no hay votación.",
+          "The informant already took someone; no vote today.",
+        )}
+      />
+    );
   }
 
   // Fallback defensivo (paso desconocido): espera genérica.

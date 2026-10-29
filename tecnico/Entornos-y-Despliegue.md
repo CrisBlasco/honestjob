@@ -16,19 +16,20 @@ El front asume que la API está en el **mismo origen** que la SPA (`apps/web/src
 es **`HttpOnly` + `Secure` + `SameSite=Lax`**, así que **Pages y el Worker NO pueden vivir en dominios
 distintos** sin tocar código. Hay que elegir, antes de desplegar, cómo se consigue ese mismo origen:
 
-- **(Recomendada) Un dominio por entorno** — p. ej. `dev.anhonestjob.com` (dev) y `anhonestjob.com` (pro):
-  Pages sirve la SPA y se enrutan `/auth/*` y `/room/*` al Worker bajo el mismo dominio. Es lo que asume el
-  código hoy. **Requiere el dominio registrado** (tarea pendiente de la dueña).
-- **(Sin dominio, rápido para dev) Un solo Worker con Static Assets** — el Worker sirve la SPA **y** la API,
-  todo en `honor-server-dev.<subdominio>.workers.dev`, mismo origen gratis. **Montado desde 2026-10-29:** el
-  `fetch` de `apps/server/src/index.ts` sirve la SPA vía el binding `ASSETS` cuando el entorno declara
-  `[assets]` (navegación HTML → `index.html`; lo demás → API); en local/test `ASSETS` queda sin montar y el
-  Worker se comporta igual que antes. Solo falta declarar `[env.dev]` con `[assets]` (abajo) y desplegar.
+- **(Elegida, el camino del repo) Un solo Worker con Static Assets** — el **mismo** Worker sirve la SPA **y**
+  la API, en el mismo origen. **Montado desde 2026-10-29:** el `fetch` de `apps/server/src/index.ts` sirve la
+  SPA vía el binding `ASSETS` cuando el entorno declara `[assets]` (navegación HTML → `index.html`; lo demás →
+  API); en local/test `ASSETS` queda sin montar y el Worker se comporta igual que antes. En **dev** vive en
+  `honor-server-dev.<subdominio>.workers.dev` (sin dominio); en **pro** se le adjunta el dominio propio
+  `honestjob.app` como **Custom Domain** del Worker (apex entero → Worker), sin Pages ni rutas sueltas.
+- **(Alternativa, no usada) Pages para la SPA + rutas del Worker** bajo el mismo dominio (`/auth/*`, `/room/*`
+  al Worker). Más piezas que mover; el repo prefiere el Worker único por simplicidad.
 - **(Desaconsejada) Pages y Worker en dominios separados** (`.pages.dev` / `.workers.dev`) → cross-origin →
   obliga a cambiar la cookie a `SameSite=None; Secure` + CORS. Cambio de código y peor seguridad.
 
-**Recomendación:** dominio para **pro**; para **dev**, el Worker único (así se prueba remoto sin esperar al
-dominio). Alternativa: montar ambos sobre subdominios del dominio una vez registrado.
+**Recomendación:** Worker único en ambos entornos; en pro, Custom Domain `honestjob.app` sobre el Worker de
+producción. Dominio registrado en **Cloudflare Registrar** → la zona ya está en la cuenta, **sin cambiar
+nameservers**. Nota: `.app` está en la lista HSTS preload → HTTPS siempre (Cloudflare lo cumple de serie).
 
 ---
 
@@ -75,7 +76,7 @@ Coste cero, no requiere registro. Da el juego **completo y funcional** en el nav
    binding = "ASSETS"
    [env.dev.vars]
    APP_URL = "https://honor-server-dev.<tusub>.workers.dev"   # o el dominio dev
-   EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"
+   EMAIL_FROM = "An Honest Job <login@honestjob.app>"
    [[env.dev.durable_objects.bindings]]
    name = "GAME_ROOM"
    class_name = "GameRoom"
@@ -106,7 +107,7 @@ Coste cero, no requiere registro. Da el juego **completo y funcional** en el nav
 14. **Variable de build** (Pages → Settings → Environment variables): `VITE_API_URL` **vacía** para resolver
     relativa (mismo origen). Ver la decisión de origen de arriba.
 15. **Enrutado mismo origen:** con dominio dev, apuntar la raíz a Pages y añadir **rutas del Worker** para
-    `/auth/*` y `/room/*` (Worker → Settings → Triggers → Routes, p. ej. `dev.anhonestjob.com/auth/*`).
+    `/auth/*` y `/room/*` (Worker → Settings → Triggers → Routes, p. ej. `dev.honestjob.app/auth/*`).
 
 ### B.5 — Secretos (OPCIONALES en dev)
 15. **Resend (email):** opcional — sin `RESEND_API_KEY` el magic link vuelve en `devLink`. Real → requiere
@@ -117,25 +118,43 @@ Coste cero, no requiere registro. Da el juego **completo y funcional** en el nav
 
 ---
 
-## C. Entorno PRO (producción) — qué cambia respecto a dev
+## C. Entorno PRO (producción) — Worker único + dominio `honestjob.app`
 
-Mismos pasos B.2–B.4 con `--env production` (ya existe `[env.production]` en `wrangler.toml`; **añadirle el
-binding D1**, que hoy no tiene), **más** lo que en dev era opcional y aquí es obligatorio:
+Mismo camino que dev (**un solo Worker** sirve SPA + API), pero sobre el dominio propio **`honestjob.app`**
+como **Custom Domain** del Worker de producción — **sin Cloudflare Pages ni rutas sueltas**. El bloque
+`[env.production]` de `wrangler.toml` ya trae `[assets]`, la migración del DO y el binding D1 listo para pegar
+el id (2026-10-29). Lo que en dev era opcional, aquí es obligatorio. Pasos:
 
-1. **Dominio registrado** `anhonestjob.com` (pendiente de la dueña): dashboard **Websites → Add a site** →
-   cambiar nameservers. Necesario para email y mismo origen.
-2. **D1 de producción:** `wrangler d1 create honor-db-production` + binding en `[env.production]` +
-   `wrangler d1 migrations apply honor-db-production --remote --env production`.
-3. **Residencia UE de D1** (RGPD): fijar ubicación/`location-hint` a UE al crearla y confirmar región
-   (pendiente en `Privacidad-y-Datos.md`).
-4. **Resend real:** Resend → **Domains → Add Domain** (`anhonestjob.com`) → copiar **DKIM/SPF (+ DMARC)** al
-   DNS de Cloudflare (**DNS → Records → Add record**) → verificar → `wrangler secret put RESEND_API_KEY
-   --env production`. En cuanto exista, el enlace deja de volver en `devLink`.
-5. **VAPID obligatorio:** las 3 claves como secreto `--env production`.
-6. **Pages producción:** rama `main` → despliegue de producción; configurar **dominio personalizado** en Pages
-   y las rutas del Worker en el dominio para el mismo origen.
-7. **Renombrado de infra pendiente:** hoy los recursos se llaman `honor-server`/`honor-db`; decidir si se
-   alinean a `anhonestjob-*` **antes** de crear los de producción (renombrar ya desplegado no es gratis).
+1. **Dominio** `honestjob.app` — registrado en **Cloudflare Registrar** (2026-10-29), así que la zona ya está
+   en la cuenta y **NO hay que tocar nameservers**. `.app` fuerza HTTPS (HSTS preload); el SSL universal de
+   Cloudflare lo cubre solo.
+2. **D1 de producción** (residencia UE por RGPD):
+   `wrangler d1 create honor-db-production --location weur` → pegar el `database_id` en el bloque
+   `[[env.production.d1_databases]]` de `wrangler.toml` (hoy marcador `PEGA_AQUI_EL_ID_DE_honor-db-production`)
+   → `wrangler d1 migrations apply honor-db-production --remote --env production`.
+3. **Construir y desplegar:** `pnpm build` (genera `apps/web/dist`, que el Worker empaqueta como assets) →
+   `wrangler deploy --env production` → sube a `honor-server-production.<tusub>.workers.dev`. Comprobar ahí
+   antes de poner el dominio.
+4. **Adjuntar el dominio al Worker:** dashboard → **Workers & Pages → `honor-server-production` → Settings →
+   Domains & Routes → Add → Custom Domain** → `honestjob.app` (y `www.honestjob.app` si se quiere). Cloudflare
+   crea el registro DNS y el certificado solo. `APP_URL` ya apunta a `https://honestjob.app`.
+5. **Correo ENTRANTE — Cloudflare Email Routing (reenvío a la cuenta de la dueña).** ✅ **Configurado
+   (2026-10-29):** dashboard → zona `honestjob.app` → **Email → Email Routing** (Enable; añade MX + SPF al DNS
+   con un clic) → **Destination address** = cuenta privada de la dueña (verificada por email) → reglas de
+   **Custom address** activas para **`privacidad@honestjob.app`** (contacto RGPD de las páginas legales) y
+   **`ops@honestjob.app`** (`VAPID_SUBJECT`), ambas **reenviando a la cuenta privada**. *(Email Routing es solo
+   recepción/reenvío; enviar "desde" esas direcciones exigiría "Enviar como" vía SMTP, no necesario para el
+   juego.)*
+6. **Correo SALIENTE — Resend (magic link):** Resend → **Domains → Add Domain** (`honestjob.app`) → copiar
+   **DKIM/SPF (+ DMARC)** al DNS de Cloudflare (**DNS → Records → Add record**) → verificar → `wrangler secret
+   put RESEND_API_KEY --env production`. En cuanto exista, el enlace deja de volver en `devLink` y se envía por
+   email. ⚠️ **SPF:** Resend envía desde un subdominio (`send.honestjob.app`), cuyo SPF/DKIM **no choca** con el
+   SPF de Email Routing en la raíz; si se enviara desde la raíz, **fundir ambos en un único TXT `v=spf1`**. Un
+   solo **DMARC** en la raíz cuando estén los dos (envío + recepción).
+7. **VAPID obligatorio:** `npx web-push generate-vapid-keys` + las 3 claves como secreto `--env production`
+   (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT = mailto:ops@honestjob.app`).
+8. **Renombrado de infra pendiente:** hoy los recursos se llaman `honor-server`/`honor-db`; decidir si se
+   alinean a `honestjob-*` **antes** de crear los de producción (renombrar ya desplegado no es gratis).
    Anotado en `PENDIENTES §6.5`.
 
 ---
@@ -144,10 +163,10 @@ binding D1**, que hoy no tiene), **más** lo que en dev era opcional y aquí es 
 
 | Puede hacerlo el agente (código/CLI) | Solo la dueña (cuenta/decisiones) |
 |---|---|
-| Añadir `[env.dev]` + bindings D1 a `wrangler.toml` | Alta en Cloudflare y `wrangler login` (OAuth) |
-| Montar el camino "Worker único con Static Assets" para dev | Registrar `anhonestjob.com` y cambiar nameservers |
-| Ejecutar migraciones/deploy (una vez autenticada la CLI) | Verificar dominio en Resend (DKIM/SPF) y crear `RESEND_API_KEY` |
-| Dejar el front listo para Pages | Generar/cargar claves VAPID; elegir subdominio workers.dev |
+| Añadir `[env.dev]`/`[env.production]` + bindings D1 a `wrangler.toml` | Alta en Cloudflare y `wrangler login` (OAuth) |
+| Montar el camino "Worker único con Static Assets" (dev y pro) | ~~Registrar dominio~~ ✓ `honestjob.app` ya en Cloudflare Registrar |
+| Ejecutar migraciones/deploy (una vez autenticada la CLI) | Adjuntar Custom Domain `honestjob.app` al Worker (dashboard) |
+| Dejar SPA + API en el mismo origen (binding `ASSETS`) | Verificar dominio en Resend (DKIM/SPF) + `RESEND_API_KEY`; claves VAPID |
 
 ---
 
@@ -156,8 +175,17 @@ binding D1**, que hoy no tiene), **más** lo que en dev era opcional y aquí es 
 - **Hecho:** este runbook; el entorno LOCAL (A) ya funciona vía `/test-local`; **el camino "un solo Worker"
   para dev ya está montado en código** (binding `ASSETS` en `apps/server/src/index.ts`, 2026-10-29; typecheck
   + 84 tests + build verificados, sin cambios en local/test).
-- **Decisión tomada (2026-10-29):** para **dev**, mismo origen vía **Worker único** (sin dominio). Dominio
-  queda para pro.
-- **Pendiente (requiere cuenta de la dueña):** `wrangler login` → `wrangler d1 create honor-db-dev` → pegar
-  el `database_id` en el bloque `[env.dev]` de `wrangler.toml` → `migrations apply --remote --env dev` →
-  `pnpm build` → `wrangler deploy --env dev`. El bloque `[env.dev]` (con `[assets]`) está listo para pegar en B.2.
+- **Decisión tomada (2026-10-29):** mismo origen vía **Worker único** en dev y pro. **Dominio canónico =
+  `honestjob.app`** (comprado en Cloudflare Registrar); todo el código y docs migrados de `anhonestjob.com`.
+  En pro, `honestjob.app` se adjunta como **Custom Domain** del Worker de producción (sin Pages).
+- **Hecho (2026-10-29):** `[env.production]` en `wrangler.toml` con `[assets]` + migración DO + binding D1
+  listo para pegar id; dominio `honestjob.app` sustituido en `wrangler.toml`, `email.ts`, `legalContent.ts`
+  y tests (email test 5/5 verde).
+- **Hecho por la dueña (2026-10-29):** **Cloudflare Email Routing** activo — `privacidad@honestjob.app` y
+  `ops@honestjob.app` **reenvían a su cuenta privada** (§C paso 5).
+- **Pendiente DEV (requiere cuenta de la dueña):** `wrangler login` → `wrangler d1 create honor-db-dev` →
+  pegar el `database_id` en `[env.dev]` → `migrations apply --remote --env dev` → `pnpm build` →
+  `wrangler deploy --env dev`.
+- **Pendiente PRO (requiere cuenta de la dueña):** pasos §C: `wrangler d1 create honor-db-production --location
+  weur` → pegar id → `migrations apply --remote --env production` → `pnpm build` → `wrangler deploy --env
+  production` → adjuntar Custom Domain `honestjob.app` → secretos Resend + VAPID.

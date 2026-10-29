@@ -123,7 +123,7 @@ Pasos manuales (requieren la cuenta de Cloudflare / decisiones de dueña); no lo
    ```sh
    wrangler secret put VAPID_PUBLIC_KEY      # pega la Public Key
    wrangler secret put VAPID_PRIVATE_KEY     # pega la Private Key
-   wrangler secret put VAPID_SUBJECT         # p. ej. mailto:ops@anhonestjob.com
+   wrangler secret put VAPID_SUBJECT         # p. ej. mailto:ops@honestjob.app
    ```
    Sin estos tres, el push queda desactivado (el juego sigue avisando por email a quien tenga `emailOptIn`).
 

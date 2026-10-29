@@ -331,12 +331,16 @@ describe("flujo del día (Capa 4 · PR6)", () => {
     expect(start.phase).toBe("day");
     expect(start.step).toBe("amanecer");
 
-    // Reconocer el amanecer con todos los vivos → pasa al ajuste.
+    // El día es UNA ventana: reconocer el amanecer NO cambia el step global (sigue "amanecer"); cada
+    // jugador pasa a votar por su cuenta (self.dawnAcked/reckoningToday). La ronda cierra al votar todos.
     const alive1 = await aliveCookies(code, cookies);
     for (const c of alive1) {
       await post(`/room/${code}`, { op: "action", action: { type: "acknowledgeDawn" } }, c);
     }
-    expect((await view(code, alive1[0] as string)).step).toBe("reckoning");
+    const midDay = await view(code, alive1[0] as string);
+    expect(midDay.step).toBe("amanecer");
+    expect(midDay.self.dawnAcked).toBe(true);
+    expect(midDay.self.reckoningToday).toBe(true);
 
     // Votar a un HONRADO vivo (expulsar al buitre terminaría la partida, no habría ronda 2).
     const loyal = (

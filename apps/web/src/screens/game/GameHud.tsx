@@ -25,16 +25,18 @@ function phaseLabel(room: RoomView): string {
     }
   }
   if (phase === "day") {
-    switch (step) {
-      case "amanecer":
-        return mt("El amanecer", "Dawn");
-      case "reckoning":
-        return mt("Ajuste de cuentas", "The Reckoning");
-      default:
-        return mt("El día", "Day");
-    }
+    // El día es UNA ventana; el "dónde estás" se deriva del progreso propio (no de un paso global).
+    if (!room.self.dawnAcked) return mt("El amanecer", "Dawn");
+    if (room.self.reckoningToday) return mt("Ajuste de cuentas", "The Reckoning");
+    return mt("El día", "Day");
   }
   return "";
+}
+
+/** Paso EFECTIVO para resaltar en la tira: en el día se deriva por jugador (amanecer → ajuste). */
+function currentStep(room: RoomView): string {
+  if (room.phase === "day") return room.self.dawnAcked ? "reckoning" : "amanecer";
+  return room.step ?? "";
 }
 
 /** Pasos de la ventana actual (en orden), para la tira "dónde estamos dentro de esta noche/día". */
@@ -62,7 +64,8 @@ function windowSteps(room: RoomView): { step: string; label: string }[] | null {
  */
 function WindowSteps({ room }: { room: RoomView }) {
   const steps = windowSteps(room);
-  if (!steps || !steps.some((s) => s.step === room.step)) return null;
+  const current = currentStep(room);
+  if (!steps || !steps.some((s) => s.step === current)) return null;
   const closeLabel =
     room.phase === "night"
       ? mt("Cierre de la noche", "Night closes")
@@ -75,9 +78,9 @@ function WindowSteps({ room }: { room: RoomView }) {
             {i > 0 && <span className="text-muted-foreground/50">▸</span>}
             <span
               className={cn(
-                s.step === room.step ? "font-semibold text-primary" : "text-muted-foreground/70",
+                s.step === current ? "font-semibold text-primary" : "text-muted-foreground/70",
               )}
-              aria-current={s.step === room.step ? "step" : undefined}
+              aria-current={s.step === current ? "step" : undefined}
             >
               {s.label}
             </span>

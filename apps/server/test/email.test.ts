@@ -41,7 +41,7 @@ describe("resendEmailSender", () => {
     const init = fetchSpy.mock.calls[0]?.[1] as RequestInit;
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer re_key");
     const body = JSON.parse(String(init.body));
-    expect(body.from).toBe("An Honest Job <login@anhonestjob.com>");
+    expect(body.from).toBe("An Honest Job <login@honestjob.app>");
     expect(body.to).toBe("jugadora@example.com");
     expect(body.subject).toContain("An Honest Job");
     expect(body.text).toContain("https://app/auth/verify?token=abc");

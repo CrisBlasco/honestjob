@@ -26,10 +26,10 @@ export const consoleEmailSender: EmailSender = {
 
 /**
  * Remitente por defecto. DEBE ser una dirección de un **dominio verificado en Resend** (DKIM/SPF);
- * se puede sobrescribir por entorno con la var `EMAIL_FROM`. El dominio de marca es `anhonestjob.com`
- * (pendiente de registrar/verificar; ver tecnico/Auth-y-Datos.md "Envío de correo").
+ * se puede sobrescribir por entorno con la var `EMAIL_FROM`. El dominio de marca es `honestjob.app`
+ * (pendiente de verificar en Resend; ver tecnico/Auth-y-Datos.md "Envío de correo").
  */
-const DEFAULT_FROM_ADDRESS = "An Honest Job <login@anhonestjob.com>";
+const DEFAULT_FROM_ADDRESS = "An Honest Job <login@honestjob.app>";
 
 /** Producción: envía por Resend. El cuerpo real de marca lo afinará el frente de copys. */
 export function resendEmailSender(
