@@ -44,6 +44,25 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Maquetas de pantallas de juego + ajustes de diseño (2026-10-29).** Se montó la **primera versión visual**
+  (maqueta, datos mock, sin cablear) de todas las pantallas de juego en `apps/web/src/screens/mockups`
+  (galería en `/mockups`): reveal, recon, bóveda (buitre y honrado), conclave, ajuste, reclutamiento,
+  amanecer, tablón, expediente y selección del Vigía. Al revisarlas se **cerraron 4 cambios de interfaz**,
+  reflejados en `diseno/Wireframes-Pantallas-Clave.md`:
+  (1) **Reveal del Vigía (§E.4):** de "carta honrada + 2.º beat" a **una sola carta de un solo tap** donde el
+  **ojo de vigilancia destaca** (emblema *intel* + sello de escudo honrado); "VIGÍA" protagonista, "Honrado"
+  subtítulo. *Porqué:* el Vigía quedaba apagado; así el rol especial resalta sin parecer un tercer bando.
+  (2) **La Bóveda del buitre (§B):** se retira el **rastro "blando"** como medidor aparte → queda **un solo
+  rastro reactivo, el olfato del confidente**. *Porqué:* el riesgo social (que el déficit se vea) ya lo dan el
+  banner de recon (CLARA/A CIEGAS) y la línea "entregas"; no hace falta duplicarlo.
+  (3) **Conclave/Ajuste (§D):** el selector de objetivo pasa de **chips a dropdown**. *Porqué:* con salas de
+  hasta 20 jugadores, ~17 chips no escala.
+  (4) **Reclutamiento (§G.2):** la oferta llega como **carta sellada que se gira** (eco del reveal de rol)
+  para abrir la invitación.
+  *Afecta:* `apps/web/src/screens/mockups/*`, `apps/web/src/App.tsx`, `diseno/Wireframes-Pantallas-Clave.md`
+  (§B, §D, §E, §G), `diseno/CLAUDE.md`. *(Son maquetas visuales; el copy final y el cableado al contrato van
+  al implementar cada pantalla.)*
+
 - **Frontend — pase visual y de movimiento del onboarding + lobby (on-brand) (2026-10-29).** Primer pase de
   "front excelente" sobre el vertical slice ya existente (login→lobby), **sin tocar flujo, copy ni contrato**:
   solo presentación y motion, respetando `diseno/Identidad-Visual.md` (oro-sobre-carbón, tipografía, AA) y

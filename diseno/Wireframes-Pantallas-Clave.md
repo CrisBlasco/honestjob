@@ -7,7 +7,8 @@
 >
 > **Reglas que mandan:** glosario (`../CLAUDE.md`), no-filtración (`Voz-El-Perista.md §3`, `tecnico §6.6`),
 > móvil + modo oscuro primero. Visibilidad: 🌐 público · 🔒 privado del dueño · 🙈 nunca al cliente.
-> Fecha: 2026-10-27.
+> Fecha: 2026-10-27 · **revisado 2026-10-29** (ajustes tras la 1.ª maqueta: Vigía en carta única §E.4,
+> Bóveda de un solo rastro §B, selector dropdown §D, flip del reclutamiento §G).
 
 ---
 
@@ -152,12 +153,13 @@ LA CAJA
 ## B. La Bóveda — interfaz del BUITRE (S12)
 
 ### B.1 Propósito
-La pantalla de **la decisión central del juego**: cuánto picotear. Debe poner enfrente, **a la vez y en
-vivo**, los **dos canales de riesgo** que genera esa decisión, para que el dilema sea legible:
-- **Rastro blando** (déficit visible / a ciegas) → riesgo **social**, depende del recon.
-- **Rastro duro** (olfato del confidente) → riesgo **matemático**, depende del calor.
+La pantalla de **la decisión central del juego**: cuánto picotear. El **único rastro que se muestra enfrente
+y reactivo al dial** es el **duro** — el **olfato del confidente** (riesgo matemático, depende del calor).
 
-Ambos **reaccionan al dial** mientras lo arrastras. Ese doble lectura *es* el corazón de la pantalla.
+> **Actualizado 2026-10-29 (maqueta):** se **retira** el rastro **blando** como medidor aparte. El riesgo
+> social (que el déficit se vea) **se da por supuesto** y ya lo comunican el **banner de recon** (BÓVEDA
+> CLARA / A CIEGAS) y la línea **"entregas"** (entregar de menos = déficit). No hace falta duplicarlo como un
+> segundo medidor reactivo. *(Antes la pantalla mostraba los dos rastros; se simplificó a uno.)*
 
 ### B.2 Layout (estado normal, bóveda clara, 2 buitres)
 ```
@@ -174,8 +176,7 @@ Ambos **reaccionan al dial** mientras lo arrastras. Ese doble lectura *es* el co
    te llevas: 180        alijo: 1.240 → 1.420
  ───────────────────────────────────────────────
  RASTRO QUE DEJAS  (con 180)
-   ▸ Blando — déficit del golpe:  −180  VISIBLE
-   ▸ Duro  — olfato 🔒:  28 %  ▲
+   ▸ Olfato del confidente 🔒:  28 %  ▲
          si no robas → mañana 9 %
          🪙 · 🪙 🪙
  ───────────────────────────────────────────────
@@ -190,20 +191,19 @@ Ambos **reaccionan al dial** mientras lo arrastras. Ese doble lectura *es* el co
    que sisar = entregar de menos).
 3. **Dial de tajada** 🔒 (el único control real): 0 → `tope`. Muestra **te llevas (tajada)** y el **alijo**
    antes→después. Arrastrar es la interacción principal (pulgar, grande, con *snap* y entrada numérica).
-4. **Rastro que dejas** — los dos canales, **reactivos al dial**:
-   - **Blando (déficit):** si bóveda **clara** → "−X **VISIBLE**"; si **a ciegas** → "incierto, puede no
-     notarse" (atenuado).
-   - **Duro (olfato del confidente):** el medidor de §2.3 — **% de esta noche** (sube con el dial), **línea
-     de pronóstico** ("si no robas → mañana Z %") y **rastro con iconos** (🪙 tajada / · tranquila).
+4. **Rastro que dejas — olfato del confidente** 🔒, **reactivo al dial** (único medidor): el de §2.3 —
+   **% de esta noche** (sube con el dial), **línea de pronóstico** ("si no robas → mañana Z %") y **rastro
+   con iconos** (🪙 tajada / · tranquila). *(El riesgo "blando" del déficit ya lo dan el banner de recon y la
+   línea "entregas" — no se duplica aquí.)*
 5. **[Confirmar aportación y tajada]** → guarda `aportacion` + `tajada` 🙈.
 6. **‹Abrir el conclave›** → S13 (chat secreto + delación; o reclutamiento si queda 1 buitre).
 
 ### B.4 Estados y variantes
 - **Dial a 0 (agazaparse):** déficit 0; el bloque "duro" **destaca el enfriamiento** ("mañana 9 %"); copy:
   *"Noche tranquila. El rastro se enfría."*
-- **Bóveda a ciegas (recon malo):** el canal blando se atenúa ("a ciegas: puede no notarse lo que te lleves")
-  → invita a picotear más; el canal duro **sigue igual de vivo** (recordatorio de que el confidente no se
-  engaña con un mal recon).
+- **Bóveda a ciegas (recon malo):** lo marca el **banner de recon** ("A CIEGAS: puede no notarse lo que te
+  lleves") → invita a picotear más; el **olfato del confidente sigue igual de vivo** (recordatorio de que el
+  confidente no se engaña con un mal recon).
 - **Queda 1 buitre:** el botón del conclave pasa a *"elegir delación **o reclutar**"* (lleva a S13 rama B).
 - **Confirmado:** pantalla bloqueada — *"Tajada confirmada: 180. Vuelve al amanecer."* + resumen; editable
   hasta el cierre de fase si se permite.
@@ -217,12 +217,14 @@ Ambos **reaccionan al dial** mientras lo arrastras. Ese doble lectura *es* el co
   le serializa).
 - Las notificaciones de esta fase **no** llevan nada de esto ("la caja espera", no cifras).
 - **Accesibilidad:** el olfato con **zonas + número** (no solo color); dial con valor numérico y pasos
-  grandes; objetivos táctiles; el doble rastro etiquetado con texto ("blando/duro"), no solo iconos.
+  grandes; objetivos táctiles; el rastro etiquetado con texto, no solo iconos.
 
 ### B.6 Por qué así (nota de diseño)
-Poner **los dos rastros juntos y reactivos** convierte la decisión en el dilema que define al buitre:
-*"la bóveda está a ciegas, el déficit no me delata… pero el confidente me pone al 28 %; ¿piso el dial o me
-enfrío?"*. Una sola pantalla, una sola palanca (el dial), dos consecuencias que ves moverse.
+Una **sola palanca (el dial)** y **un solo medidor reactivo (el olfato del confidente)** mantienen el dilema
+que define al buitre sin recargar la pantalla: *"el confidente me pone al 28 %; ¿piso el dial o me enfrío?"*.
+El riesgo social (que el déficit se vea) **ya está en contexto** —el banner dice si la bóveda va clara o a
+ciegas y "entregas" baja con la tajada—, así que no necesita un segundo medidor que lo repita. *(Se simplificó
+desde el diseño original de "dos rastros juntos" tras la maqueta del 2026-10-29.)*
 
 ---
 
@@ -486,6 +488,8 @@ guarida donde, en un rincón, los buitres conspiraron de noche.)
 - **Voto con icono + texto** (no solo color/hilo); recuentos numéricos; objetivos táctiles grandes.
 - **Chat:** burbujas con nick + hora; el stream respeta `prefers-reduced-motion` (sin autoscroll brusco).
 - **Countdown accesible** (texto "quedan 4:12", no solo barra); aviso sonoro/vibración opcional en últimos 30 s.
+- **Selector de objetivo = desplegable (dropdown), no chips** (actualizado 2026-10-29, maqueta): con salas de
+  hasta 20 jugadores, listar ~17 chips no es práctico. Aplica al conclave (honrados vivos) y al ajuste (vivos).
 - **Reconexión:** si cae la conexión, polling de respaldo y recuperación del backlog al reconectar.
 - **Eliminados (fuera)** (S22): ven el ajuste en modo lectura (post-MVP: canal fantasmas); nunca el conclave.
 
@@ -519,9 +523,10 @@ de aliados). El push que la anuncia **no lleva el rol** (`push-mensaje-rol`).
   voltear**. Tras **[Entendido]** la pantalla se cierra y **no se vuelve**; a partir de ahí tu rol vive en el
   **HUD (S9)/perfil**, y los buitres reconsultan a sus cómplices en el **Conclave (S13)**, no aquí. El
   "memoriza" de los copys es **sabor, no obligación** (no hay examen).
-- **Buitre en DOS TIEMPOS** y **Vigía como segundo beat de la carta honrada** (ver variantes).
+- **Buitre en DOS TIEMPOS** (§E.5); **Vigía en una sola carta** donde el **ojo de vigilancia destaca**
+  (§E.4, actualizado 2026-10-29).
 - Respeta `prefers-reduced-motion`: con movimiento reducido, la carta aparece **ya volteada** (sin la
-  animación de giro), conservando los dos tiempos como **transición de desvanecido**.
+  animación de giro), conservando el **2.º tiempo del buitre** como **transición de desvanecido**.
 
 ### E.2 Layout — el acto en tres momentos
 Pantalla a pantalla completa, fondo oscuro de "sobre lacrado". Un solo elemento central (la carta) y un CTA.
@@ -560,22 +565,26 @@ Un solo beat: carta → cara honrada → [Entendido].
 └────────────────────────────────────────────────────────┘
 ```
 
-### E.4 Variante — HONRADO + VIGÍA (una sola carta de honrado + 2.º beat)
-**No es carta aparte** (refuerza que su bando es honrado): la carta honrada se revela y, con un **segundo
-tap**, se añade la coletilla del Vigía. Dos taps, una sola carta.
+### E.4 Variante — VIGÍA (una sola carta, un solo tap; el ojo destaca)
+**Actualizado 2026-10-29 (maqueta):** el Vigía NO va en dos tiempos. Es **una sola carta de un solo tap**
+donde **el ojo de vigilancia es el protagonista** (emblema en azul *intel*, con un **sello de escudo
+honrado** que confirma el bando). Lo que resalta es **"VIGÍA"**; **"Honrado"** queda como subtítulo. Así el
+rol especial **destaca** sin convertirse en un tercer bando. *(Antes se definía como carta honrada + 2.º
+tap con una coletilla; se descartó porque el Vigía quedaba apagado.)*
 
 ```
-1.er tap → cara HONRADO (idéntica a E.3)   «Eres honrado…» (rol-honrado)
-                          ‹ toca otra vez ›
-2.º tap  → se superpone un sello 🔭 sobre la MISMA carta:
-   «…y además eres el VIGÍA. Cada noche miras a uno y
-     sabrás si picoteó.»                    (rol-vigia)
-   Timing: «Elegirás a quién vigilar al empezar cada
-            reconocimiento.»
+tap → cara VIGÍA
+   ◉ ojo (mira/retícula) + sello 🛡 honrado
+   VIGÍA
+   Honrado                                   (subtítulo)
+   «Eres honrado — y además, el Vigía. Das el golpe
+    y cobras tu parte; y cada noche miras a uno para
+    saber si picoteó.»                       (rol-vigia)
                                      [ Entendido ]  →S9
 ```
-- El beat 2 **habilita** la tarjeta *[Elegir a quién vigilar]* al inicio de cada RECON (S15).
+- El reveal del Vigía **habilita** la tarjeta *[Elegir a quién vigilar]* al inicio de cada RECON (S15).
 - El sub-rol Vigía es 🔒 **solo del Vigía**; **nunca** se serializa a nadie más (ni siquiera a buitres).
+- El **buitre sigue en dos tiempos** (§E.5); solo el Vigía pasa a carta única.
 
 ### E.5 Variante — BUITRE (reveal en DOS TIEMPOS)
 El momento más tenso. **1.er beat**: te enteras de que eres buitre. **2.º beat** (segundo tap): descubres
@@ -608,7 +617,7 @@ El momento más tenso. **1.er beat**: te enteras de que eres buitre. **2.º beat
 | | Honrado | Vigía | Buitre |
 |---|---|---|---|
 | **🌐 público** | — (nada es público en S8) | — | — |
-| **🔒 propio** | su carta "honrado" | carta honrado **+** sello Vigía 🔭 | carta buitre **+** `{aliados}` (si ≥2) |
+| **🔒 propio** | su carta "honrado" | carta **Vigía** (ojo destacado) **+** sello honrado 🛡 | carta buitre **+** `{aliados}` (si ≥2) |
 | **🙈 nunca al cliente** | el reparto completo, roles ajenos, nº de buitres, sub-rol Vigía ajeno | roles ajenos, quiénes son los buitres | roles de los honrados, **quién es el Vigía**, el reparto global |
 
 > El **nº de buitres no se deduce** del reveal: el buitre ve a sus aliados (sabe cuántos son los suyos) pero
@@ -621,10 +630,10 @@ Chip plegado junto al título. Strings por rol: **honrado** `ayuda-reveal-honrad
 de quien mira (la de buitre/vigía no existe en el cliente de un honrado).
 
 ### E.8 Estados, interacciones y accesibilidad
-- **Estados:** carta sin voltear (espera tap) · volteada beat 1 · beat 2 (buitre/vigía) · cerrada tras
+- **Estados:** carta sin voltear (espera tap) · volteada beat 1 · beat 2 (**solo buitre**) · cerrada tras
   [Entendido] (ya no revisitable — reentrar en la sala te lleva a S9).
-- **Un solo paso por tap:** cada tap avanza exactamente un beat; [Entendido] solo se habilita en el
-  **último** beat (que el buitre/vigía no cierre antes de ver el 2.º).
+- **Un solo paso por tap:** cada tap avanza exactamente un beat; para el **buitre**, [Entendido] solo se
+  habilita en el **2.º** beat (que no cierre antes de ver a sus cómplices). Honrado y Vigía: un solo tap.
 - **Accesibilidad:** la carta es un **botón** con `aria-label` ("Tu carta, toca para girar") y foco; el rol
   se anuncia por **texto** (no solo por icono/color 🛡/🦅); `prefers-reduced-motion` → sin flip (aparece
   revelada); objetivo táctil grande; [Entendido] alcanzable por teclado.
@@ -632,9 +641,10 @@ de quien mira (la de buitre/vigía no existe en el cliente de un honrado).
 ### E.9 Por qué así (nota de diseño)
 Un **acto único e irrepetible** hace el reparto solemne y evita que el jugador "repase su carta" como
 chuleta (el rol ya vive en el HUD). El **doble tiempo del buitre** separa dos emociones distintas —"soy el
-malo" y "¿con quién cuento?"— y da al solitario su gancho de remontada sin spoilearlo. Que el **Vigía sea la
-misma carta honrada** comunica de un vistazo que **su bando es el de los buenos**, con un poder extra, en vez
-de sentirse un tercer bando.
+malo" y "¿con quién cuento?"— y da al solitario su gancho de remontada sin spoilearlo. En el **Vigía**, el
+**ojo de vigilancia** (emblema protagonista, con el sello de escudo honrado) hace que el rol especial
+**destaque** —es el gancho del reveal— mientras el escudo confirma de un vistazo que **su bando es el de los
+buenos**: un poder extra, no un tercer bando. *(Antes era la carta honrada + coletilla; quedaba apagado.)*
 
 ---
 
@@ -761,8 +771,10 @@ bando o atenerse a las consecuencias. Llega por push (`push-mensaje-rol`, sin re
 - Se resuelve en el **amanecer** (S16, paso 2–3 del orden de resolución).
 
 ### G.2 Layout — la carta y sus dos consecuencias
-Pantalla íntima (eco del reveal de rol), fondo de "mano tendida desde la sombra". Las **dos salidas** y sus
-consecuencias deben quedar nítidas antes de decidir.
+Pantalla íntima (eco del reveal de rol), fondo de "mano tendida desde la sombra". **La oferta llega como una
+carta sellada (un sobre) que giras con un tap** —mismo lenguaje que el reveal de rol (S8)— y al voltearla
+aparece **la invitación** (sin revelar quién ofrece ni cuántos buitres quedan; §G.5). Tras abrirla, las **dos
+salidas** y sus consecuencias deben quedar nítidas antes de decidir. *(Flip añadido 2026-10-29, maqueta.)*
 
 ```
 ┌ UNA PROPUESTA ····················· ¿Cómo se juega? ┐

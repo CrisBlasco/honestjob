@@ -37,7 +37,7 @@ dirección de arte de las pantallas.
   Tablón desclasificado (🙈→🌐) + 3 pestañas nuevas (Reparto, La verdad, Tu partida)—, la **Sala de
   deliberación (§D)** —un esqueleto compartido (chat en vivo + votación contrarreloj) con dos pieles, el
   **Conclave** (S13, 🙈) y el **Ajuste de cuentas** (S17, 🌐 voto público)—, el **Reveal de rol (§E, S8)**
-  (carta de un solo acto; buitre en dos tiempos; Vigía como 2.º beat), el **Recon / El Plano (§F, S10)**
+  (carta de un solo acto; buitre en dos tiempos; Vigía en **carta única** con el ojo destacado), el **Recon / El Plano (§F, S10)**
   (estudio sin reloj → test de 5 preguntas seguidas con cajón del Plano y feedback solo-color), la **Oferta
   de reclutamiento (§G, S14)** (dilema privado del honrado objetivo + mini-reveal al aceptar) y el **Amanecer
   (§H, S16)** (narración híbrida en 3 bloques, déficit emborronado "a ciegas", beats privados 🔒 incl. el
