@@ -46,6 +46,8 @@ export interface Env {
   APP_URL: string;
   /** Secreto: si falta, el correo cae al stub de consola (dev/test). */
   RESEND_API_KEY?: string;
+  /** Remitente del correo (dominio verificado en Resend); opcional, usa el default de email.ts si falta. */
+  EMAIL_FROM?: string;
 }
 
 /**
@@ -136,7 +138,10 @@ async function issueMagicLink(
     expiresAt: now + MAGIC_LINK_TTL_MS,
   });
   const link = `${env.APP_URL}/auth/verify?token=${token}`;
-  await selectEmailSender(env.RESEND_API_KEY).sendMagicLink({ to: args.email, link });
+  await selectEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM).sendMagicLink({
+    to: args.email,
+    link,
+  });
   // En producción (con Resend) el enlace NUNCA vuelve al cliente; en dev sí, para poder testear.
   return env.RESEND_API_KEY ? undefined : link;
 }

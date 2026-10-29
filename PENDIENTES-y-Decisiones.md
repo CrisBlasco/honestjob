@@ -44,6 +44,25 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Email de producción (Resend) listo para activar + remitente de marca (2026-10-29).** Se deja el envío de
+  correo **production-ready** (el adaptador Resend-by-fetch ya existía desde el auth del 2026-10-28):
+  (1) **Remitente alineado a la marca y configurable:** se retira el placeholder `theinsidejob.io`; el default
+  pasa a `An Honest Job <login@anhonestjob.com>` y se hace **sobrescribible por entorno** con la var
+  `EMAIL_FROM` (`selectEmailSender(apiKey, from)` / `resendEmailSender(apiKey, from)`), añadida a
+  `wrangler.toml` (base + staging + production) y al `Env`.
+  (2) **Diagnóstico:** ante error de Resend se propaga `status + cuerpo` (p. ej. "domain not verified"), sin
+  registrar nunca el enlace/token.
+  (3) **Tests nuevos** (`apps/server/test/email.test.ts`, +5): selección de emisor, remitente
+  default/por `EMAIL_FROM`, cabecera `Authorization` y propagación del error (con `fetch` mockeado).
+  (4) **Runbook de alta** documentado (`tecnico/Auth-y-Datos.md` "Envío de correo (Resend) en producción"):
+  **pasos de la dueña** (no puede hacerlos el agente) — registrar/verificar dominio `anhonestjob.com` con
+  **DKIM/SPF**, fijar `EMAIL_FROM` a una dirección de ese dominio y `wrangler secret put RESEND_API_KEY`
+  (staging+production). En cuanto exista la clave, el enlace **deja de volver** en `devLink`.
+  *Verificado:* typecheck + lint + server tests (39). *Afecta:* `apps/server/src/auth/email.ts`,
+  `apps/server/src/index.ts`, `apps/server/wrangler.toml`, `apps/server/test/email.test.ts`,
+  `tecnico/Auth-y-Datos.md`, `§4`. *(No se renombran worker/db `honor-*` ni el repo `insidejob`: ese
+  renombrado de infra sigue pendiente aparte, por su impacto en bindings/deploy.)*
+
 - **Cableado del front de juego + El Plano al contrato (2026-10-29).** Se **cablean al backend** todas las
   pantallas de juego (hasta ahora solo maquetas): el cliente hace polling de `RoomView` (`op:view`) y propone
   acciones (`op:action`), nunca recibe secretos.
