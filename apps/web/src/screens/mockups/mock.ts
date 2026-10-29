@@ -1,0 +1,189 @@
+// Datos y copys de las MAQUETAS (primera versión visual de las pantallas de juego).
+// OJO: esto es solo para iterar el look — NO está cableado al backend ni al contrato.
+// El copy final de El Perista y los strings viven en diseno/i18n-Strings.md (se wirea al implementar).
+
+import { getLocale } from "@/lib/i18n";
+
+/** Mini-i18n local de las maquetas: elige ES/EN por locale sin tocar el diccionario global. */
+export function mt(es: string, en: string): string {
+  return getLocale() === "es" ? es : en;
+}
+
+export type Band = "loyal" | "vulture";
+export type PlayerStatus = "alive" | "detained" | "voted-out";
+
+export interface MockPlayer {
+  id: string;
+  nick: string;
+  status: PlayerStatus;
+  band: Band;
+  isLookout?: boolean;
+  reconHits: number;
+  reconAsked: number;
+  /** Alijo acumulado (solo buitres); para el Expediente. */
+  stash?: number;
+}
+
+/** La banda de ejemplo (nicks con sabor, como en los wireframes). */
+export const PLAYERS: MockPlayer[] = [
+  { id: "p1", nick: "El Cerebro", status: "alive", band: "loyal", reconHits: 13, reconAsked: 15 },
+  {
+    id: "p2",
+    nick: "El Relojero",
+    status: "alive",
+    band: "loyal",
+    isLookout: true,
+    reconHits: 14,
+    reconAsked: 15,
+  },
+  { id: "p3", nick: "La Gata", status: "alive", band: "loyal", reconHits: 11, reconAsked: 15 },
+  {
+    id: "p4",
+    nick: "La Sombra",
+    status: "alive",
+    band: "vulture",
+    reconHits: 10,
+    reconAsked: 15,
+    stash: 540,
+  },
+  {
+    id: "p5",
+    nick: "El Chófer",
+    status: "alive",
+    band: "vulture",
+    reconHits: 9,
+    reconAsked: 15,
+    stash: 410,
+  },
+  {
+    id: "p6",
+    nick: "La Viuda",
+    status: "detained",
+    band: "vulture",
+    reconHits: 9,
+    reconAsked: 15,
+    stash: 180,
+  },
+  {
+    id: "p7",
+    nick: "El Fontanero",
+    status: "detained",
+    band: "loyal",
+    reconHits: 7,
+    reconAsked: 10,
+  },
+  { id: "p8", nick: "El Nene", status: "voted-out", band: "loyal", reconHits: 5, reconAsked: 6 },
+];
+
+/** Iniciales para el avatar (2 letras, sin artículo). */
+export function initials(nick: string): string {
+  const words = nick.replace(/^(el|la|los|las)\s+/i, "").split(/\s+/);
+  const a = words[0]?.[0] ?? "";
+  const b = words[1]?.[0] ?? words[0]?.[1] ?? "";
+  return (a + b).toUpperCase();
+}
+
+/** Dossier del recon (El Plano) — empleados ficticios con atributos. */
+export interface ReconEmployee {
+  name: string;
+  dept: string;
+  floor: number;
+  entry: string;
+  car: string;
+  extra: string;
+}
+
+export const RECON_EMPLOYEES: ReconEmployee[] = [
+  {
+    name: "Karen Cuilla",
+    dept: "Finanzas",
+    floor: 4,
+    entry: "06:00",
+    car: "Seat León gris",
+    extra: "hija: Lucía",
+  },
+  {
+    name: "Roberto Salas",
+    dept: "IT",
+    floor: 2,
+    entry: "09:00",
+    car: "Audi A3 negro",
+    extra: "jefe: Karen",
+  },
+  {
+    name: "Marta Venta",
+    dept: "Legal",
+    floor: 5,
+    entry: "08:30",
+    car: "Mini rojo",
+    extra: "turno de tarde",
+  },
+  {
+    name: "Luis Prado",
+    dept: "Seguridad",
+    floor: 1,
+    entry: "22:00",
+    car: "furgoneta blanca",
+    extra: "ronda nocturna",
+  },
+  {
+    name: "Ana Ruiz",
+    dept: "RRHH",
+    floor: 3,
+    entry: "07:45",
+    car: "Clio azul",
+    extra: "llaves del archivo",
+  },
+  {
+    name: "Dani Mota",
+    dept: "Limpieza",
+    floor: 0,
+    entry: "05:30",
+    car: "moto",
+    extra: "accede a todo",
+  },
+];
+
+export interface ReconQuestion {
+  text: string;
+  options: string[];
+  correctIndex: number;
+}
+
+export const RECON_QUESTIONS: ReconQuestion[] = [
+  {
+    text: mtText("¿Quién conduce el Seat León gris?", "Who drives the grey Seat León?"),
+    options: ["Karen Cuilla", "Roberto Salas", "Marta Venta", "Luis Prado"],
+    correctIndex: 0,
+  },
+  {
+    text: mtText("¿En qué planta trabaja Legal?", "Which floor is Legal on?"),
+    options: ["Planta 2", "Planta 5", "Planta 3", "Planta 1"],
+    correctIndex: 1,
+  },
+  {
+    text: mtText("¿Quién entra más temprano?", "Who clocks in earliest?"),
+    options: ["Karen", "Dani Mota", "Ana Ruiz", "Luis Prado"],
+    correctIndex: 1,
+  },
+  {
+    text: mtText("¿Quién tiene las llaves del archivo?", "Who holds the archive keys?"),
+    options: ["Marta Venta", "Ana Ruiz", "Roberto Salas", "Dani Mota"],
+    correctIndex: 1,
+  },
+  {
+    text: mtText("¿Quién hace la ronda nocturna?", "Who does the night round?"),
+    options: ["Dani Mota", "Roberto Salas", "Luis Prado", "Karen Cuilla"],
+    correctIndex: 2,
+  },
+];
+
+// Helper usable en nivel de módulo (mt() lee locale en runtime; aquí fijamos al evaluar).
+function mtText(es: string, en: string): string {
+  return mt(es, en);
+}
+
+export const HEIST_PITCH = {
+  es: "El Serena IV. Mar abierto, un magnate dormido y una caja en el camarote de proa.",
+  en: "The Serena IV. Open sea, a sleeping tycoon and a safe in the forward cabin.",
+};
