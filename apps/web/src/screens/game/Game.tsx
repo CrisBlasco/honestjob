@@ -1,10 +1,11 @@
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { useGameAction, useRoom } from "@/hooks/useRoom";
+import { clearActiveRoom, saveActiveRoom } from "@/lib/activeRoom";
 import { ApiError } from "@/lib/api";
 import type { RoomView } from "@repo/contract";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Conclave } from "./Conclave";
 import { Dawn } from "./Dawn";
@@ -30,6 +31,14 @@ export function Game() {
   // El gate de reveal se fuerza re-render al confirmar (fija flag en localStorage).
   const [revealDone, setRevealDone] = useState(false);
 
+  // Re-entrada: recuerda esta sala como la activa mientras la partida está en curso; al terminar, la olvida
+  // (para no rebotar al jugador a una partida ya cerrada). Ver lib/activeRoom + Landing.
+  useEffect(() => {
+    if (!room) return;
+    if (room.phase === "finished") clearActiveRoom();
+    else saveActiveRoom(code);
+  }, [room, code]);
+
   if (isLoading) {
     return (
       <Screen className="justify-center">
@@ -52,7 +61,14 @@ export function Game() {
           <p role="alert" className="text-destructive">
             {message}
           </p>
-          <Button onClick={() => navigate("/")}>{mt("Ir al inicio", "Go to start")}</Button>
+          <Button
+            onClick={() => {
+              clearActiveRoom(); // sala inaccesible → olvídala para no rebotar aquí desde la landing
+              navigate("/");
+            }}
+          >
+            {mt("Ir al inicio", "Go to start")}
+          </Button>
         </div>
       </Screen>
     );

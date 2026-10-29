@@ -663,7 +663,43 @@ El **suelo de ruido** (que honrados fallen ~20–30 %) depende de este ritmo: po
 feedback **no revela la respuesta** — si pudieras parar a buscar el dato, el sabotaje del buitre quedaría
 siempre expuesto.
 
-### F.2 Fase de estudio — El Plano a pantalla completa (sin reloj)
+### F.2 Reveal del golpe — poner en ambiente (antes de estudiar)
+**Primer contacto de la ronda** (decisión 2026-10-29): antes de soltar el dossier, una pantalla corta que
+**mete en situación** — dice **de qué va el golpe de esta noche**, **qué se busca** y por qué estudiar el
+Plano. Es puro ambiente (voz de El Perista), **sin datos que memorizar todavía**: al pulsar
+**[Preparar el golpe]** se pasa a la fase de estudio (F.3).
+
+```
+┌ Ronda 3 · EL GOLPE DE ESTA NOCHE ····· ¿Cómo se juega? ┐
+│                                                        │
+│   🌙  EL SERENA IV                                     │
+│                                                        │
+│  «Mar abierto, un magnate dormido y una caja en el     │
+│   camarote de proa. Dentro, el botín de esta noche.»   │
+│                          (objetivoDelGolpe, en voz)    │
+│                                                        │
+│  Lo que buscamos: esa caja. Para llegar hay que        │
+│  conocer a la tripulación — quién entra, cuándo y con  │
+│  qué llave. Eso es lo que vas a estudiar en El Plano.  │
+│                                 (recon-reveal, en voz) │
+│                                                        │
+│  La banda entra junta: lo que no sepas, lo paga todo   │
+│  el mundo.                                             │
+│                                                        │
+│            [ Preparar el golpe ]  →  F.3               │
+└────────────────────────────────────────────────────────┘
+```
+- **Contenido = por pack + fijo:** el titular y la línea atmosférica salen del **`objetivoDelGolpe` del pack**
+  (ya redactado por pack en `../ideation/Contenido-Recon-Packs.md` §4–§5, voz en `Voz-El-Perista.md §5`); la
+  línea de "qué buscamos / por qué estudiar" es **copy fijo** `recon-reveal` (5 variantes).
+- **Sin dossier aquí:** ni fichas de empleados ni el reloj; **no hay nada que memorizar** — solo tono. El dato
+  llega en F.3. (Así el reveal no "regala" estudio ni presiona: estudiar sigue siendo asíncrono.)
+- **CTA única:** **[Preparar el golpe]** → F.3 (estudio). No hay [Elegir a quién vigilar] aquí (esa tarjeta
+  del Vigía vive en la fase de estudio, F.3, justo antes de [Empezar]).
+- **🙈 nada secreto:** el reveal es idéntico para honrado, buitre y vigía; no revela rol, coartada ni nitidez.
+- Copy: `recon-reveal`. El botón, `ui.recon.prepararGolpe`.
+
+### F.3 Fase de estudio — El Plano a pantalla completa (sin reloj)
 El dossier es **dato estructurado**: 8 empleados con atributos (depto, horarios, planta, talla, clave,
 coche, relaciones…) + algunas salas. Se presenta como **fichas tipo dossier** (no párrafo), navegable.
 
@@ -689,7 +725,7 @@ coche, relaciones…) + algunas salas. Se presenta como **fichas tipo dossier** 
 - El **deadline en horas** (asíncrono) es para *empezar*; el reloj por pregunta solo corre **dentro del test**.
 - Copy de apertura: `recon-abrir`.
 
-### F.3 Fase de test — pregunta a pantalla completa + cajón del Plano
+### F.4 Fase de test — pregunta a pantalla completa + cajón del Plano
 Cada pregunta ocupa la pantalla; **El Plano se tira hacia arriba** (cajón) para consultarlo **sin salir** de
 la pregunta. **5 seguidas, ~10 s c/u, sin pausa.**
 
@@ -717,14 +753,14 @@ la pregunta. **5 seguidas, ~10 s c/u, sin pausa.**
   pregunta normal). El icono 🙈 de este doc es nota interna, **no** UI.
 - Copys: `recon-en-marcha` (al arrancar el test) · `recon-enviar` (al cerrar la tanda).
 
-### F.4 Buitre y Vigía — misma UI, distinto dilema
+### F.5 Buitre y Vigía — misma UI, distinto dilema
 - **Misma interfaz para todos.** El buitre **no** tiene indicadores extra: su dilema (acertar da botín/
   coartada pero **nitidez** que delata su tajada; fallar esconde pero deja rastro en el Tablón) es **decisión
   suya**, se juega con el dial en S12 — **no aquí**.
 - El **Vigía** usa la misma UI de test; lo único propio es la tarjeta **[Elegir a quién vigilar]** de la fase
   de estudio (S15).
 
-### F.5 Qué muestra / qué NUNCA muestra (por rol)
+### F.6 Qué muestra / qué NUNCA muestra (por rol)
 | | Todos (honrado/buitre/vigía) |
 |---|---|
 | **🌐 / compartido** | El Plano (dossier), idéntico para toda la sala; las **preguntas son por jugador** (misma base, tandas distintas → anti-copia) |
@@ -735,7 +771,7 @@ la pregunta. **5 seguidas, ~10 s c/u, sin pausa.**
 > feedback de color **no** implica conocer la respuesta correcta: marca únicamente *tu* opción como acierto/
 > fallo, y como no revela cuál era la buena, **no se puede filtrar por chat** la solución.
 
-### F.6 Mini "¿Cómo se juega?" por rol (transversal §0)
+### F.7 Mini "¿Cómo se juega?" por rol (transversal §0)
 **honrado** `ayuda-recon-honrado` · **buitre** 🔒 `ayuda-recon-buitre` (habla del dilema nitidez/rastro) ·
 **vigía** 🔒 `ayuda-recon-vigia` (recuerda elegir a quién vigilar antes de entrar).
 

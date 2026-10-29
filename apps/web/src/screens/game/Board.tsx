@@ -130,7 +130,7 @@ function Timeline({ board }: { board: BoardView }) {
                 key={`${e.round}-${e.timestamp}-${e.type}`}
                 className="text-sm text-muted-foreground"
               >
-                {e.summary}
+                {mt(e.summary, e.summaryEn)}
               </li>
             ))}
           </ul>

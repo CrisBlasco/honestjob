@@ -1,4 +1,4 @@
-import type { D1Database } from "@cloudflare/workers-types";
+import type { D1Database, Fetcher } from "@cloudflare/workers-types";
 import { type ClientAction, clientAction, loginInput, registerInput } from "@repo/contract";
 import {
   MIN_PLAYERS,
@@ -63,6 +63,13 @@ export interface Env {
   VAPID_PRIVATE_KEY?: string;
   /** Contacto del remitente VAPID (`mailto:...`). `wrangler secret put VAPID_SUBJECT`. */
   VAPID_SUBJECT?: string;
+  /**
+   * Static Assets: la SPA del front servida por el PROPIO Worker (mismo origen, sin dominio) en los
+   * entornos remotos (dev/pro) que declaran `[assets]` en wrangler.toml. OPCIONAL a propósito: en local
+   * (`wrangler dev`) y en los tests NO se monta — el front lo sirve Vite y aquí solo vive la API, así que
+   * este binding queda `undefined` y el `fetch` cae al comportamiento de siempre ("honor-server: ok").
+   */
+  ASSETS?: Fetcher;
 }
 
 /**
@@ -73,15 +80,36 @@ export interface Env {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/auth/")) return handleAuth(request, env, url);
-    // Chat en vivo: upgrade a WebSocket en `/room/:code/ws` (conclave y ajuste). El resto por POST JSON.
-    const wsMatch = url.pathname.match(/^\/room\/([A-Za-z0-9]+)\/ws$/);
-    if (wsMatch && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
-      return handleRoomWs(request, env, wsMatch[1] as string);
+    // `/auth/*` y `/room/:code` son A LA VEZ endpoints del Worker (llamadas de DATOS, fetch JSON) y rutas
+    // de la SPA (NAVEGACIONES de página: /auth/verify del enlace mágico, /room/:code al entrar). Igual que
+    // el proxy de Vite en dev local: una navegación (Accept: text/html) sirve la SPA; el resto es API.
+    const isNavigation = (request.headers.get("Accept") ?? "").includes("text/html");
+
+    if (!isNavigation) {
+      if (url.pathname.startsWith("/auth/")) return handleAuth(request, env, url);
+      // Chat en vivo: upgrade a WebSocket en `/room/:code/ws` (conclave y ajuste). El resto por POST JSON.
+      const wsMatch = url.pathname.match(/^\/room\/([A-Za-z0-9]+)\/ws$/);
+      if (wsMatch && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
+        return handleRoomWs(request, env, wsMatch[1] as string);
+      }
+      const match = url.pathname.match(/^\/room\/([A-Za-z0-9]+)/);
+      if (match) return handleRoom(request, env, match[1] as string);
     }
-    const match = url.pathname.match(/^\/room\/([A-Za-z0-9]+)/);
-    if (!match) return new Response("honor-server: ok", { status: 200 });
-    return handleRoom(request, env, match[1] as string);
+
+    // Sin API que atender. Si este entorno monta la SPA (dev/pro con `[assets]`), la servimos nosotros
+    // (mismo origen): las navegaciones a rutas de cliente van al index.html; el resto, al asset pedido.
+    // Los ficheros estáticos (JS/CSS/íconos) ya los sirve la plataforma antes de llegar aquí.
+    if (env.ASSETS) {
+      if (isNavigation) {
+        // Pedimos la raíz `/` (no `/index.html`): el servidor de assets redirige (307) `/index.html`→`/`
+        // por las URL "limpias", así que pedir el index directamente rebotaría. `/` devuelve el shell 200.
+        return env.ASSETS.fetch(new Request(new URL("/", url), request));
+      }
+      return env.ASSETS.fetch(request);
+    }
+
+    // Local/test: aquí solo vive la API (el front lo sirve Vite). Comportamiento de siempre.
+    return new Response("honor-server: ok", { status: 200 });
   },
 } satisfies ExportedHandler<Env>;
 

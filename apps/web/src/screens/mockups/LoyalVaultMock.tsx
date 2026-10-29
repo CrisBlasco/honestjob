@@ -16,7 +16,7 @@ export function LoyalVaultMock() {
 
   return (
     <Screen className="justify-between">
-      <MockTopBar title="Bóveda · honrado · S11" />
+      <MockTopBar title="Bóveda · honrado · S11" steps="vault" />
 
       <header className="rounded-xl border border-primary/20 bg-card/70 p-4">
         <div className="mb-1 flex items-center justify-between">

@@ -44,6 +44,79 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Detalle de cuenta + modelo de notificaciones + una partida a la vez (2026-10-29).** (1) **Pantalla de
+  cuenta** simplificada: se **elimina el bloque "Tus datos"** (info RGPD + enlace a privacidad; el enlace
+  legal sigue en el footer) y queda **solo "Borrar cuenta"**, que debe ir **siempre al final** de la página
+  (lo que se añada, encima). (2) **Notificaciones:** la selección se queda **en el Lobby** (no en la cuenta);
+  el **email NO es opcional** — es el **respaldo permanente**; lo único opcional es **activar las push**
+  (ya era así en el código, se deja como regla explícita). (3) **MVP = una partida a la vez por usuario:** se
+  **descarta "mis partidas"** en MVP (investigación guardada en post-MVP, al final del doc); el usuario juega
+  una sola y **al volver entra al estado de la partida en curso**. **Docs/código:**
+  `apps/web/src/screens/Account.tsx` (+ `lib/i18n.ts`, claves `seccionDatos`/`derechos` retiradas).
+
+- **Implementado (2026-10-29) — email siempre-respaldo + re-entrada a la sala activa.** Cierra los dos
+  flecos de la decisión anterior. **(A) Email = respaldo permanente:** se **quitó el checkbox de opt-in** del
+  alta (`Signup.tsx`) y se **eliminó el gate** `emailOptIn !== 1` en `notify/index.ts` → el email de respaldo
+  se envía **siempre** que el push no llegó (solo cae al email tras `if (delivered) return`). La columna D1
+  `emailOptIn` queda **vestigial** (sin uso; eliminarla requeriría migración → limpieza post-MVP); el copy
+  legal (`legalContent.ts`, ES/EN) se corrigió para describir el email como respaldo, no como opt-in; se
+  retiró la clave i18n `avisosEmail`. **(B) Re-entrada:** nuevo `lib/activeRoom.ts` (localStorage) — se guarda
+  el `code` al entrar en Lobby/Game, la **landing redirige** a la sala activa del usuario autenticado, y se
+  **limpia** al terminar la partida, al salir a casa desde un error (anti-bucle), y en logout/borrado de
+  cuenta. **Código:** `apps/web/src/{lib/activeRoom.ts(+test),screens/Landing.tsx,screens/Lobby.tsx,
+  screens/game/Game.tsx,providers/AuthProvider.tsx}`, `apps/server/src/notify/index.ts` (+ `notify-flow.test`).
+  *Verificado:* typecheck + lint + tests (reglas 124, web 126, server 84).
+
+- **Ajuste de cuentas · sin votos + tablón bilingüe + desempate aplazado (2026-10-29).** Qué pasa si **nadie
+  vota**: se mantiene la regla de diseño *"siempre cae alguien, el bloqueo no os salva"* (Reglas §5.2) →
+  `resolveReckoning` expulsa a **uno al azar entre los vivos** (ya era así). **Asimetría buscada** con la
+  noche (inacción nocturna = no cae nadie): atacar es opcional para el buitre, pero el voto es deber
+  colectivo y abstenerse en bloque no puede ser gratis (anti-estancamiento). **Arreglos:** (1) la caída
+  forzada por falta de votos ya **no se narra como "La banda expulsó a X"** (no hubo voto) sino como captura
+  de la policía ("Nadie votó a tiempo: la policía se llevó a X — era {bando}…"), revelando el bando como
+  toda caída; copy `ajuste-expulsado-sin-votos` en los bancos. (2) El **timeline del Tablón pasa a bilingüe**
+  (`BoardEvent.summaryEn` obligatorio; el front elige por locale con `mt`) — antes era solo ES; afecta a
+  todos los eventos (confidente, delación, noche tranquila, expulsión). **Aplazado:** la **segunda vuelta
+  del empate** (Reglas §5.2: revotar solo entre empatados antes del azar) **no se implementa aún** — por
+  ahora, empate → azar directo entre empatados. Se hará cuando el juego tenga **modo síncrono** (una ronda
+  de desempate en vivo no encaja en el asíncrono por ventanas). **Docs/código:** `packages/contract/src/views.ts`
+  (`summaryEn`), `packages/rules/src/board.ts` (+ `board.test.ts`), `apps/web/src/screens/game/Board.tsx`,
+  `diseno/{i18n-Strings,Copys-El-Perista-Variantes}.md`. *Verificado:* typecheck + lint + tests (reglas 124,
+  web 123).
+
+- **Tablón · fuga de secretos + noche tranquila + reloj de ventana legible (2026-10-29).** Tres arreglos
+  ligados, a raíz de probar en local (el recon "saltaba al amanecer"). **(1) Fugas cerradas:** el timeline
+  público del Tablón nombraba **el reclutamiento** ("X se unió a la banda") y la **delación bloqueada por
+  coartada** ("intentaron delatar a X…"), que son **privados** (Reglas §6.2–6.3: *"nada de esto se hace
+  público"*) → destapaban quién es buitre / que hubo soplo. Se **retiran** del tablón; sus beats siguen en
+  `serializeFor` (al afectado) y la verdad completa, en el Expediente. **(2) Noche tranquila registrada:**
+  antes, si nadie caía, la ronda quedaba **invisible** en el Tablón; ahora se registra un evento `quietNight`
+  con una línea **deliberadamente vaga** ("Noche tranquila: nadie cayó") que cubre por igual inacción,
+  coartada y reclutamiento (distinguirlos filtraría por eliminación) — es la duda que alimenta la deducción.
+  **(3) Reloj de ventana legible:** la NOCHE comparte **un reloj** para `recon→vault→conclave` (modelo async,
+  "un reloj por ventana"); el HUD añade una **tira de pasos** (Plano ▸ Golpe ▸ Conclave / Amanecer ▸ Ajuste)
+  con el actual resaltado y el texto "Cierre de la noche: el reloj es solo el tope; si actuáis todos, avanza
+  sola". Se **descartó** el timer por paso (fragmenta el asíncrono). **Porqué:** no-filtración es regla de oro,
+  y el salto al amanecer no era bug sino el reloj de ventana venciendo durante el recon, poco claro en la UI.
+  **Docs/código:** `packages/rules/src/board.ts` (+ `board.test.ts`: casos de noche tranquila y de no-fuga de
+  coartada/reclutamiento), `apps/web/src/screens/game/GameHud.tsx` (tira `WindowSteps`); corrige la entrada
+  "Día · Capa 4 · PR7 — El Tablón" más abajo. **Maquetas:** la tira de pasos se reflejó en las maquetas de
+  fase (`MockShell` → prop `steps`; Recon/Vault/Conclave/Reclutamiento/Amanecer/Ajuste) y se añadió **regla
+  de sincronización front↔maquetas** en `Convenciones-Desarrollo.md §8` (Definición de HECHO) + nuevo
+  `apps/web/src/screens/mockups/CLAUDE.md` con el mapa pantalla↔maqueta. *Verificado:* typecheck + lint +
+  tests (reglas 123, web 123).
+
+- **Recon · reveal del golpe antes de estudiar (2026-10-29).** El recon pasa a **tres beats** en vez de dos:
+  **(0) Reveal del golpe** — pantalla corta de ambiente (voz de El Perista) que dice **de qué va el golpe de
+  esta noche** y **qué se busca**, con el `objetivoDelGolpe` del pack; **sin dossier ni reloj, nada que
+  memorizar** → CTA **[Preparar el golpe]**; **(1) Estudio** (El Plano sin reloj); **(2) Test** (5 preguntas).
+  **Porqué:** meter en situación al jugador y dar peso narrativo al golpe antes de la trivia, sin tocar el
+  suelo de ruido (el reveal no adelanta datos ni presiona: estudiar sigue siendo asíncrono). **Docs:**
+  `diseno/Wireframes-Pantallas-Clave.md §F.2` (mockup nuevo + renumerado F.2→F.3…F.7),
+  `diseno/Flujo-de-Pantallas-y-Journeys.md S10`, copy `recon-reveal` (5 variantes) en
+  `diseno/Copys-El-Perista-Variantes.md` e `i18n-Strings.md` + strings `ui.recon.golpeDeHoy` /
+  `ui.recon.prepararGolpe`, `diseno/CLAUDE.md`. *(Solo diseño; el front aún no lo implementa.)*
+
 - **Legal / privacidad del MVP (RGPD + LOPDGDD) (2026-10-29).** Cierra el frente legal pendiente.
   (1) **Páginas legales bilingües** (ES/EN): Política de Privacidad y Términos de Uso como pantallas React
   (contenido-dato en `apps/web/src/lib/legalContent.ts`, componente `screens/legal/*`), en las 4 rutas
@@ -238,6 +311,9 @@
   bloqueada por coartada, reclutamiento, expulsión), **déficit por ronda** (`null` las rondas a ciegas) y
   **votos por ronda** (ya destapados). Nuevo `op:"board"` → `serializeBoard(state)`: roster público (bando
   revelado solo de los caídos) + el historial; **no necesita filtrado por rol** (ya es todo público). Estado
+  **⚠️ Corregido 2026-10-29** (ver §1 "Tablón · fuga de secretos + noche tranquila"): la **delación bloqueada
+  por coartada** y el **reclutamiento** **NO** son públicos (Reglas §6.2–6.3) → se retiraron del timeline; en
+  público una noche sin caída es siempre una línea vaga de "noche tranquila".
   += `board: BoardState`. *Verificado:* typecheck + lint + tests (reglas 108, server 33; cobertura 90 %).
   *Afecta:* `packages/rules/src/{board,night,state,machine}.ts` (+ tests), `apps/server/src/index.ts`
   (+ `test/recon-flow`), `§4`.
@@ -1164,6 +1240,16 @@
 - **Modo del MVP: ASÍNCRONO (por días).** La sincronía complica todo (coordinar jugadores a la
   vez, fases cronometradas en vivo); el asíncrono es además nuestro **mayor diferenciador** (hueco
   de mercado casi vacío). El modo síncrono queda para más adelante. *(Diseno §4.2, Competidores §4)*
+- **"Mis partidas" — lista de salas simultáneas (POST-MVP; investigado 2026-10-29).** Pantalla/sección con
+  **todas las partidas en curso de un jugador**, cada una con su **timer de ronda**, si **ya ha actuado** y un
+  **enlace para entrar**. **No entra en el MVP** (decidido 2026-10-29): en MVP cada usuario juega **una partida
+  a la vez** y al volver entra **al estado de la partida en curso**. Lo investigado para cuando se retome:
+  (1) hace falta una tabla D1 nueva **`RoomMembership`** (`userId ↔ code`, poblada al **crear y al unirse**),
+  porque `RoomIndex` solo guarda el **host**, no los participantes; (2) endpoint `GET /auth/rooms` que la
+  consulta; (3) por cada sala, pedir al Durable Object un **resumen ligero** (fase/paso, `deadline`, `¿he
+  actuado?`, ronda) → nueva op `summary` + serializador propio; (4) front: lista con polling del timer.
+  *(Relacionado: la re-entrada automática a la partida en curso tampoco está implementada aún — ver §1
+  "Detalle de cuenta…".)*
 - **Duración del bucle asíncrono: CONFIGURABLE por el host.** La cadencia la fija quien crea la
   sala, en un rango amplio: desde ~**30 min por fase** (amigos que pasan el día juntos y quieren
   ritmo) hasta ~**1 día por fase** (amigos que apenas coinciden, juegan "día por día"). *(Diseno §4.2–4.3)*

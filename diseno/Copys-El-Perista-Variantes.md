@@ -83,6 +83,13 @@
 
 ## Recon · El Plano
 
+**`recon-reveal`** *(reveal del golpe, antes de estudiar; acompaña al `objetivoDelGolpe` del pack)*
+1. "Lo que buscamos ya lo sabes. Cómo llegar, no. Para eso está el plano: quién entra, cuándo y con qué llave."
+2. "Ahí está el premio. Entre tú y él, una tripulación entera. Toca conocerla antes de entrar."
+3. "El golpe es ese. Ahora lo aburrido: nombres, turnos, descuidos. La banda entra junta; lo que no sepas, lo paga todo el mundo."
+4. "El objetivo está claro. El camino, no. Estudia a quién tienes delante antes de mover un dedo."
+5. "Eso es lo que nos llevamos esta noche. Primero, el plano — un buen golpe empieza mirando."
+
 **`recon-abrir`**
 1. "Antes del golpe, el plano. Nombres, horarios, descuidos: míralos bien."
 2. "Hora de casar el sitio. Estudia a quién tienes delante."
@@ -336,6 +343,11 @@
 3. "Indecisos hasta el final. A la poli le da igual cuál: cae {nick}."
 4. "Ni con dos vueltas. La ley echa a suertes y se lleva a {nick}. Cosas del bloqueo."
 5. "Empate otra vez. La casa gana: la policía elige por vosotros. Mala suerte, {nick}."
+
+**`ajuste-expulsado-sin-votos`** *(NADIE votó → cae uno al azar; narrado como captura forzada, revela bando)*
+1. "Nadie votó a tiempo: la policía se llevó a {nick} — era {bando}. Uno menos; centrémonos en el próximo golpe."
+2. "Silencio en la mesa y la pasma no espera: cae {nick}, {bando}. A lo que importa: el siguiente golpe."
+3. "Ni un voto. La ley se cansa de esperar y se lleva a {nick} — era {bando}. Pasemos página."
 
 ---
 

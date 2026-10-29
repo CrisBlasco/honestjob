@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { slug, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { useAuth } from "@/providers/AuthProvider";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -57,23 +57,7 @@ export function Account() {
         )}
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("ui.account.seccionDatos")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {t("ui.account.derechos")}
-          </p>
-          <a
-            href={slug("privacy")}
-            className="text-sm text-primary underline underline-offset-2 hover:text-primary/80"
-          >
-            {t("ui.common.privacidad")}
-          </a>
-        </CardContent>
-      </Card>
-
+      {/* "Borrar cuenta" va SIEMPRE al final de la página (lo último); lo que se añada arriba. */}
       <Card className="border-destructive/40">
         <CardHeader>
           <CardTitle className="text-base text-destructive">

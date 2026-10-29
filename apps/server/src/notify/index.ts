@@ -123,9 +123,11 @@ export async function notifyUser(
 
   if (delivered) return;
 
-  // Respaldo por email (solo si el usuario lo aceptó y existe en D1; los bots no existen → no se envía).
+  // Respaldo por email: SIEMPRE que el push no llegó y el usuario existe en D1 (los bots no existen → no
+  // se envía). El email es el respaldo permanente, NO opcional (decidido 2026-10-29); lo único opt-in es
+  // activar las push. Como va tras `if (delivered) return`, solo cae al email cuando el push no llegó.
   const user = await findUserById(env.DB, userId);
-  if (!user || user.emailOptIn !== 1) return;
+  if (!user) return;
   const sender = deps?.emailSender ?? selectEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM);
   try {
     await sender.sendNotification({

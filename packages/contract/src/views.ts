@@ -197,8 +197,9 @@ export interface RoomView {
 export interface BoardEvent {
   round: number;
   phase: Phase;
-  type: string; // "expulsion" | "informantCatch" | "tipOff" | "recruitment" | ...
-  summary: string; // texto público ya redactado
+  type: string; // "expulsion" | "informantCatch" | "tipOff" | "quietNight" | ...
+  summary: string; // texto público ya redactado (ES)
+  summaryEn: string; // misma línea en EN; el cliente elige por locale (siempre bilingüe)
   timestamp: number;
 }
 

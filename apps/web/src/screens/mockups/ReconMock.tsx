@@ -5,14 +5,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronUp, Eye, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { MockTopBar } from "./MockShell";
-import { HEIST_PITCH, RECON_EMPLOYEES, RECON_QUESTIONS, mt } from "./mock";
+import { HEIST_PITCH, HEIST_REVEAL, RECON_EMPLOYEES, RECON_QUESTIONS, mt } from "./mock";
 
-type Phase = "study" | "test" | "done";
+type Phase = "reveal" | "study" | "test" | "done";
 const PER_QUESTION_SECONDS = 10;
 
 /** S10 — El Plano: estudio sin reloj → test de 5 preguntas (10 s c/u) con feedback solo-color + cajón. */
 export function ReconMock() {
-  const [phase, setPhase] = useState<Phase>("study");
+  const [phase, setPhase] = useState<Phase>("reveal");
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [results, setResults] = useState<boolean[]>([]);
@@ -51,10 +51,43 @@ export function ReconMock() {
     advance(i === q.correctIndex);
   }
 
+  if (phase === "reveal") {
+    return (
+      <Screen className="justify-center">
+        <MockTopBar title="Recon · S10" />
+        <motion.div
+          className="flex flex-1 flex-col justify-center gap-5 text-center"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+            {mt("Ronda 3 · El golpe de esta noche", "Round 3 · Tonight's job")}
+          </p>
+          <h2 className="font-display text-3xl font-bold uppercase tracking-tight text-gold">
+            🌙 {mt(HEIST_REVEAL.title.es, HEIST_REVEAL.title.en)}
+          </h2>
+          <p className="text-balance text-lg text-foreground/90">
+            «{mt(HEIST_REVEAL.pitch.es, HEIST_REVEAL.pitch.en)}»
+          </p>
+          <p className="text-balance text-muted-foreground">
+            {mt(HEIST_REVEAL.framing.es, HEIST_REVEAL.framing.en)}
+          </p>
+          <p className="text-balance text-sm text-muted-foreground/80">
+            {mt(HEIST_REVEAL.note.es, HEIST_REVEAL.note.en)}
+          </p>
+        </motion.div>
+        <Button size="lg" onClick={() => setPhase("study")}>
+          {mt("Preparar el golpe", "Prep the job")}
+        </Button>
+      </Screen>
+    );
+  }
+
   if (phase === "study") {
     return (
       <Screen>
-        <MockTopBar title="Recon · S10" />
+        <MockTopBar title="Recon · S10" steps="recon" />
         <header className="flex flex-col gap-1">
           <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
             {mt("El Plano · Ronda 3", "The Blueprint · Round 3")}
@@ -92,7 +125,7 @@ export function ReconMock() {
     const hits = results.filter(Boolean).length;
     return (
       <Screen className="justify-center">
-        <MockTopBar title="Recon · S10" />
+        <MockTopBar title="Recon · S10" steps="recon" />
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <Check className="h-14 w-14 text-success" aria-hidden />
           <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-gold">
@@ -116,7 +149,7 @@ export function ReconMock() {
   const pct = (secs / PER_QUESTION_SECONDS) * 100;
   return (
     <Screen className="justify-between">
-      <MockTopBar title="Recon · S10" />
+      <MockTopBar title="Recon · S10" steps="recon" />
 
       <div className="flex items-center justify-between font-mono text-sm">
         <span className="text-muted-foreground">
@@ -248,5 +281,5 @@ function resetTo(
   setResults([]);
   setIdx(0);
   setSecs(PER_QUESTION_SECONDS);
-  setPhase("study");
+  setPhase("reveal");
 }

@@ -140,4 +140,8 @@ wrangler.toml       ← IaC de Cloudflare
 - [ ] `typecheck` + `lint` + `test` en **verde**; cobertura en objetivo.
 - [ ] **Sin secretos** en logs ni en el repo.
 - [ ] Aleatoriedad **inyectable y sembrada**.
+- [ ] **Maquetas en sync (regla):** si el cambio toca la UI de una pantalla de juego (layout, copy, un
+  elemento nuevo como la tira de pasos del HUD…), actualizar **también** su maqueta en
+  `apps/web/src/screens/mockups/` para que `/mockups/` no se desincronice del front real. Detalle y mapa
+  pantalla↔maqueta en `apps/web/src/screens/mockups/CLAUDE.md`.
 - [ ] Docs/`PENDIENTES` actualizados si cambió una decisión; glosario respetado.

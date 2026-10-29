@@ -29,11 +29,6 @@ const ui: UiDict = {
   // ui.account.* (pantalla de Cuenta: datos + borrado RGPD)
   "ui.account.titulo": { es: "Mi cuenta", en: "My account" },
   "ui.account.sesionComo": { es: "Sesión iniciada como", en: "Signed in as" },
-  "ui.account.seccionDatos": { es: "Tus datos", en: "Your data" },
-  "ui.account.derechos": {
-    es: "Puedes pedir acceso, rectificación o portabilidad de tus datos escribiendo a nuestro contacto de privacidad (ver la Política de Privacidad).",
-    en: "You can request access, rectification or portability of your data by writing to our privacy contact (see the Privacy Policy).",
-  },
   "ui.account.seccionBorrar": { es: "Borrar mi cuenta", en: "Delete my account" },
   "ui.account.borrarAviso": {
     es: "Esto elimina de forma permanente tu cuenta y todos tus datos personales (correo, nickname, sesiones y suscripciones de aviso). No se puede deshacer.",
@@ -110,7 +105,6 @@ const ui: UiDict = {
     es: "Confirmo que tengo 14 años o más",
     en: "I confirm I am 14 years old or older",
   },
-  "ui.onboarding.avisosEmail": { es: "Avísame por email", en: "Notify me by email" },
   "ui.onboarding.btnCrearCuentaVerificar": {
     es: "Crear cuenta y verificar",
     en: "Create account and verify",
