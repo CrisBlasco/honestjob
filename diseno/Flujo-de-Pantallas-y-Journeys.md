@@ -335,7 +335,10 @@ CTA pasa a "esperando" + acceso al Tablón para seguir deduciendo.
 
 Fase `RECON`. Todos (honrados y buitres) contestan la misma tanda de preguntas sobre el golpe.
 
-**Puesta en escena (decidido 2026-10-27):**
+**Puesta en escena (decidido 2026-10-27; reveal añadido 2026-10-29):**
+- **Reveal del golpe (sin reloj, sin datos):** primer contacto de la ronda — una pantalla corta que **pone
+  en ambiente**: de qué va el golpe de esta noche (el `objetivoDelGolpe` del pack) y qué se busca, en voz de
+  El Perista. **Nada que memorizar aún.** **[Preparar el golpe]** → fase de estudio. (Wireframe §F.2.)
 - **Fase de estudio (sin reloj):** El Plano se abre **visible y completo**; estudias el dossier a tu ritmo y
   pulsas **[Empezar]** cuando quieras. (El *cuándo* sigue siendo asíncrono: hay un deadline en horas para
   empezar; el reloj por pregunta solo corre dentro del test.)

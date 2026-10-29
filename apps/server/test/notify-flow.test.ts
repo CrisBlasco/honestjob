@@ -1,5 +1,5 @@
 // Respaldo por email y persistencia de los endpoints de suscripción.
-//  - fallback: sin suscripciones y emailOptIn=1 → se envía email; emailOptIn=0 → no.
+//  - fallback: sin suscripciones → SIEMPRE se envía email (respaldo permanente, no opcional).
 //  - endpoints subscribe/unsubscribe persisten/borran en D1.
 // El envío push se mockea (nunca red real).
 
@@ -99,19 +99,19 @@ describe("respaldo por email (notifyUser)", () => {
     expect(sent[0]?.title).toBe(notif.title);
   });
 
-  it("sin suscripciones y emailOptIn=0 → NO envía email", async () => {
+  it("sin suscripciones → SIEMPRE envía email de respaldo (no es opcional)", async () => {
     const id = crypto.randomUUID();
     await createUser(env.DB, {
       id,
       email: uniqueEmail(),
-      nickname: "NoOptIn",
+      nickname: "NoPush",
       createdAt: Date.now(),
       consentedTermsAt: Date.now(),
-      emailOptIn: false,
+      emailOptIn: false, // vestigial: el email es respaldo permanente, se envía igual
     });
     const { sender, sent } = stubSender();
     await notifyUser(env, id, notif, { vapid: null, emailSender: sender });
-    expect(sent).toHaveLength(0);
+    expect(sent).toHaveLength(1);
   });
 
   it("un userId inexistente (p. ej. un bot) no envía nada ni rompe", async () => {

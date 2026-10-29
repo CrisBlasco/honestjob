@@ -44,6 +44,33 @@ database_id = "local-placeholder"
 # (`wrangler d1 create honor-db-staging|-production`); no se declara aquí con id placeholder porque
 # el pool de tests fusiona los `[[d1_databases]]` de todos los entornos y colisionaría el binding "DB".
 
+# --- DEV remoto: "un solo Worker" (sirve SPA + API, mismo origen, sin dominio). Runbook en
+# ../../tecnico/Entornos-y-Despliegue.md. D1 `honor-db-dev` creada en WEUR el 2026-10-29. ---
+[env.dev]
+name = "honor-server-dev"
+# El propio Worker sirve la SPA (binding ASSETS en src/index.ts). Carpeta relativa a apps/server;
+# `pnpm build` la genera ANTES de `wrangler deploy --env dev`.
+[env.dev.assets]
+directory = "../web/dist"
+binding = "ASSETS"
+# El Worker decide SIEMPRE (src/index.ts): navegación HTML → index.html (SPA); datos → API; resto →
+# asset. Sin esto, la capa de assets intercepta las navegaciones a rutas de cliente (/room/:code) con
+# un 307 a `/` antes de llegar al Worker.
+run_worker_first = true
+[env.dev.vars]
+APP_URL = "https://honor-server-dev.cristina-blasco.workers.dev"
+EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"
+[[env.dev.durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"
+[[env.dev.migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "honor-db-dev"
+database_id = "cef21320-2752-4753-8e42-559a487c3107"
+
 [env.staging]
 name = "honor-server-staging"
 [env.staging.vars]

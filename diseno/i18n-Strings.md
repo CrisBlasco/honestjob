@@ -161,6 +161,15 @@ noir inglés ofrece vocabulario natural para cada pieza:
 
 ## 4. Recon · El Plano / Recon · The Blueprint
 
+**`recon-reveal`** *(reveal del golpe, antes de estudiar; acompaña al `objetivoDelGolpe` del pack)*
+| # | ES | EN |
+|---|---|---|
+| 1 | "Lo que buscamos ya lo sabes. Cómo llegar, no. Para eso está el plano: quién entra, cuándo y con qué llave." | "You know what we're after. Not how to reach it. That's what the blueprint's for: who goes in, when, and with which key." |
+| 2 | "Ahí está el premio. Entre tú y él, una tripulación entera. Toca conocerla antes de entrar." | "There's the prize. Between you and it, a whole crew. Get to know them before you go in." |
+| 3 | "El golpe es ese. Ahora lo aburrido: nombres, turnos, descuidos. La banda entra junta; lo que no sepas, lo paga todo el mundo." | "That's the job. Now the boring part: names, shifts, slip-ups. The crew goes in together; whatever you miss, everyone pays for." |
+| 4 | "El objetivo está claro. El camino, no. Estudia a quién tienes delante antes de mover un dedo." | "The target's clear. The way in isn't. Study who you're up against before you lift a finger." |
+| 5 | "Eso es lo que nos llevamos esta noche. Primero, el plano — un buen golpe empieza mirando." | "That's what we're walking out with tonight. First, the blueprint — a good job starts with looking." |
+
 **`recon-abrir`**
 | # | ES | EN |
 |---|---|---|
@@ -482,6 +491,13 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | 3 | "Indecisos hasta el final. A la poli le da igual cuál: cae {nick}." | "Undecided to the end. The cops don't care which: {nick} falls." |
 | 4 | "Ni con dos vueltas. La ley echa a suertes y se lleva a {nick}. Cosas del bloqueo." | "Not even after two rounds. The law draws lots and takes {nick}. That's deadlock for you." |
 | 5 | "Empate otra vez. La casa gana: la policía elige por vosotros. Mala suerte, {nick}." | "A tie again. The house wins: the police choose for you. Tough luck, {nick}." |
+
+**`ajuste-expulsado-sin-votos`** *(NADIE votó → cae uno al azar; narrado como captura forzada, revela bando)*
+| # | ES | EN |
+|---|---|---|
+| 1 | "Nadie votó a tiempo: la policía se llevó a {nick} — era {bando}. Uno menos; centrémonos en el próximo golpe." | "Nobody voted in time: the police took {nick} — {band}. One fewer; let's focus on the next job." |
+| 2 | "Silencio en la mesa y la pasma no espera: cae {nick}, {bando}. A lo que importa: el siguiente golpe." | "Silence at the table and the cops don't wait: {nick} falls, {band}. On to what matters: the next job." |
+| 3 | "Ni un voto. La ley se cansa de esperar y se lleva a {nick} — era {bando}. Pasemos página." | "Not a single vote. The law tires of waiting and takes {nick} — {band}. Let's move on." |
 
 ---
 
@@ -911,6 +927,8 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | key | ES | EN |
 |---|---|---|
 | `ui.recon.titulo` | "El Plano" | "The Blueprint" |
+| `ui.recon.golpeDeHoy` | "El golpe de esta noche" | "Tonight's job" |
+| `ui.recon.prepararGolpe` | "Preparar el golpe" | "Prep the job" |
 | `ui.recon.estudiaDossier` | "Estudia el dossier. Cuando lo tengas, empieza." | "Study the dossier. When you're ready, begin." |
 | `ui.recon.btnEmpezar` | "Empezar" | "Begin" |
 | `ui.recon.deadlineEmpezar` | "Tiempo para empezar: {tiempo}" | "Time to begin: {tiempo}" |

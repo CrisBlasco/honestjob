@@ -1,3 +1,4 @@
+import { clearActiveRoom } from "@/lib/activeRoom";
 import { ApiError, type MeResponse, api } from "@/lib/api";
 import { unsubscribeFromPush } from "@/lib/push";
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from "react";
@@ -47,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.logout();
     } finally {
+      clearActiveRoom(); // al salir, olvida la sala activa (si no, la landing rebotaría a ella)
       setUser(null);
     }
   }, []);
@@ -62,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await api.deleteAccount();
     } finally {
       // Tras borrar, la sesion ya no existe en el server (cookie limpiada); reflejamoslo en memoria.
+      clearActiveRoom();
       setUser(null);
     }
   }, []);

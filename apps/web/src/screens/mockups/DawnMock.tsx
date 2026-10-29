@@ -16,7 +16,7 @@ export function DawnMock() {
 
   return (
     <Screen className="justify-between">
-      <MockTopBar title="Amanecer · S16" />
+      <MockTopBar title="Amanecer · S16" steps="amanecer" />
 
       <button
         type="button"

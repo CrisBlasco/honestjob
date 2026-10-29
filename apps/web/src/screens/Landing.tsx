@@ -2,15 +2,24 @@ import { Logo } from "@/components/Logo";
 import { Screen } from "@/components/Screen";
 import { Reveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
+import { getActiveRoom } from "@/lib/activeRoom";
 import { t } from "@/lib/i18n";
 import { useAuth } from "@/providers/AuthProvider";
 import { KeyRound, Plus } from "lucide-react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 /** S0 — Landing / Entrada (diseno/Flujo §S0). */
 export function Landing() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+
+  // Re-entrada (MVP: una partida a la vez): si el jugador autenticado tiene una sala activa recordada, lo
+  // lleva a ella. El code se limpia al terminar/salir por error, así que una sala borrada no crea bucle.
+  useEffect(() => {
+    const active = getActiveRoom();
+    if (user && active) navigate(`/room/${active}`, { replace: true });
+  }, [user, navigate]);
 
   return (
     <Screen className="justify-center">

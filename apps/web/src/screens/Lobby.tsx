@@ -4,6 +4,7 @@ import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRoom, useSeedBots, useStartGame } from "@/hooks/useRoom";
+import { clearActiveRoom, saveActiveRoom } from "@/lib/activeRoom";
 import { ApiError } from "@/lib/api";
 import { MIN_PLAYERS } from "@/lib/constants";
 import { copy, formatPhaseDuration, t } from "@/lib/i18n";
@@ -31,6 +32,11 @@ export function Lobby() {
     setCopied(kind);
     setTimeout(() => setCopied(null), 1600);
   }
+
+  // Re-entrada: recuerda esta sala como la activa en cuanto el jugador está dentro (ver lib/activeRoom).
+  useEffect(() => {
+    if (code) saveActiveRoom(code);
+  }, [code]);
 
   // Puente: en cuanto la sala sale de `lobby` (el host empezo), todos pasan al juego vivo.
   useEffect(() => {
@@ -60,7 +66,14 @@ export function Lobby() {
             <p role="alert" className="text-destructive">
               {message}
             </p>
-            <Button onClick={() => navigate("/")}>{t("ui.started.btnVolver")}</Button>
+            <Button
+              onClick={() => {
+                clearActiveRoom(); // sala inaccesible → olvídala para no rebotar aquí desde la landing
+                navigate("/");
+              }}
+            >
+              {t("ui.started.btnVolver")}
+            </Button>
           </CardContent>
         </Card>
       </Screen>

@@ -187,3 +187,22 @@ export const HEIST_PITCH = {
   es: "El Serena IV. Mar abierto, un magnate dormido y una caja en el camarote de proa.",
   en: "The Serena IV. Open sea, a sleeping tycoon and a safe in the forward cabin.",
 };
+
+/** Reveal del golpe (S10, antes de estudiar): titular + ambiente, sin datos que memorizar. */
+export const HEIST_REVEAL = {
+  title: { es: "El Serena IV", en: "The Serena IV" },
+  // objetivoDelGolpe del pack, en voz de El Perista.
+  pitch: {
+    es: "Mar abierto, un magnate dormido y una caja en el camarote de proa. Dentro, el botín de esta noche.",
+    en: "Open sea, a sleeping tycoon and a safe in the forward cabin. Inside, tonight's haul.",
+  },
+  // recon-reveal: qué buscamos y por qué estudiar (copy fijo).
+  framing: {
+    es: "Lo que buscamos: esa caja. Para llegar hay que conocer a la tripulación — quién entra, cuándo y con qué llave. Eso es lo que vas a estudiar en El Plano.",
+    en: "What we're after: that safe. To reach it you need to know the crew — who goes in, when, and with which key. That's what you'll study in The Blueprint.",
+  },
+  note: {
+    es: "La banda entra junta: lo que no sepas, lo paga todo el mundo.",
+    en: "The crew goes in together: whatever you miss, everyone pays for.",
+  },
+};

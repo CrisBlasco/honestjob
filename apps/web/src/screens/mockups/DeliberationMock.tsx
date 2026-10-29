@@ -78,7 +78,10 @@ function Deliberation({ skin }: { skin: Skin }) {
 
   return (
     <Screen className="justify-between">
-      <MockTopBar title={isConclave ? "Conclave · S13" : "Ajuste · S17"} />
+      <MockTopBar
+        title={isConclave ? "Conclave · S13" : "Ajuste · S17"}
+        steps={isConclave ? "conclave" : "reckoning"}
+      />
 
       {/* Cabecera */}
       <div
