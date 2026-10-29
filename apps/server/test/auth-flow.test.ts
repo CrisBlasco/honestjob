@@ -33,7 +33,7 @@ describe("registro + magic link + sesión", () => {
   it("register → verify → sesión → /auth/me", async () => {
     const email = uniqueEmail();
     const reg = (await (
-      await post("/auth/register", { email, nickname: "LaViuda", consentTerms: true })
+      await post("/auth/register", { email, nickname: "LaViuda", consentTerms: true, ageOk: true })
     ).json()) as { ok: boolean; devLink?: string };
     expect(reg.ok).toBe(true);
     expect(reg.devLink).toBeTruthy(); // en test no hay Resend → el enlace vuelve para poder abrirlo
@@ -55,7 +55,12 @@ describe("registro + magic link + sesión", () => {
   it("el magic link es de UN SOLO USO", async () => {
     const email = uniqueEmail();
     const reg = (await (
-      await post("/auth/register", { email, nickname: "ElCerebro", consentTerms: true })
+      await post("/auth/register", {
+        email,
+        nickname: "ElCerebro",
+        consentTerms: true,
+        ageOk: true,
+      })
     ).json()) as { devLink: string };
     const token = tokenFromLink(reg.devLink);
 
@@ -68,6 +73,17 @@ describe("registro + magic link + sesión", () => {
       email: uniqueEmail(),
       nickname: "SinConsentir",
       consentTerms: false,
+      ageOk: true,
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("rechaza el alta sin confirmar la edad mínima (age gate 14+)", async () => {
+    const res = await post("/auth/register", {
+      email: uniqueEmail(),
+      nickname: "SinEdad",
+      consentTerms: true,
+      // ageOk ausente → debe fallar el age gate (LOPDGDD España, art. 7).
     });
     expect(res.status).toBe(400);
   });
@@ -75,7 +91,7 @@ describe("registro + magic link + sesión", () => {
   it("un token caducado no verifica", async () => {
     const email = uniqueEmail();
     // Alta para tener userId, pero insertamos a mano un token ya caducado.
-    await post("/auth/register", { email, nickname: "Tarde", consentTerms: true });
+    await post("/auth/register", { email, nickname: "Tarde", consentTerms: true, ageOk: true });
     const expiredToken = "token-caducado-de-prueba";
     await insertMagicLink(env.DB, {
       tokenHash: await hashToken(expiredToken),
@@ -90,7 +106,7 @@ describe("registro + magic link + sesión", () => {
   it("logout invalida la sesión", async () => {
     const email = uniqueEmail();
     const reg = (await (
-      await post("/auth/register", { email, nickname: "Fugaz", consentTerms: true })
+      await post("/auth/register", { email, nickname: "Fugaz", consentTerms: true, ageOk: true })
     ).json()) as { devLink: string };
     const cookie = cookieFrom(await get(`/auth/verify?token=${tokenFromLink(reg.devLink)}`));
 
@@ -102,7 +118,7 @@ describe("registro + magic link + sesión", () => {
   it("no filtra secretos: la respuesta de verify no trae el token ni el hash en el cuerpo", async () => {
     const email = uniqueEmail();
     const reg = (await (
-      await post("/auth/register", { email, nickname: "Discreta", consentTerms: true })
+      await post("/auth/register", { email, nickname: "Discreta", consentTerms: true, ageOk: true })
     ).json()) as { devLink: string };
     const token = tokenFromLink(reg.devLink);
     const verifyRes = await get(`/auth/verify?token=${token}`);

@@ -27,8 +27,12 @@ import { selectEmailSender } from "./auth/email";
 import {
   consumeMagicLink,
   createUser,
+  deleteMagicLinksByUser,
   deletePushSubscription,
+  deletePushSubscriptionsByUser,
   deleteSession,
+  deleteSessionsByUser,
+  deleteUser,
   findUserByEmail,
   findUserById,
   findValidSessionUserId,
@@ -94,6 +98,8 @@ async function handleAuth(request: Request, env: Env, url: URL): Promise<Respons
     if (method === "GET" && path === "/auth/verify") return await verify(url, env);
     if (method === "POST" && path === "/auth/logout") return await logout(request, env);
     if (method === "GET" && path === "/auth/me") return await me(request, env);
+    if (method === "POST" && path === "/auth/account/delete")
+      return await deleteAccount(request, env);
     if (method === "GET" && path === "/auth/push/key") return pushKey(env);
     if (method === "POST" && path === "/auth/push/subscribe")
       return await pushSubscribe(request, env);
@@ -217,6 +223,28 @@ async function me(request: Request, env: Env): Promise<Response> {
   const user = await findUserById(env.DB, userId);
   if (!user) return json({ error: "no autenticado" }, 401);
   return json({ userId: user.id, nickname: user.nickname }, 200);
+}
+
+/**
+ * Borrado de cuenta (RGPD art. 17 — derecho de supresión). Autenticado por sesión.
+ * Borrado REAL en cascada en D1: suscripciones push, magic links, sesiones y, por último, el `User`
+ * (se dejan los dependientes primero para no dejar huérfanos a medias). Tras borrar, se limpia la cookie
+ * de sesión. El estado de juego vivo en los Durable Objects es efímero y se purga al terminar/expirar la
+ * sala (ver tecnico/Privacidad-y-Datos.md); no se alcanza aquí en el MVP.
+ */
+async function deleteAccount(request: Request, env: Env): Promise<Response> {
+  const userId = await resolveSession(request, env);
+  if (!userId) return json({ error: "no autenticado" }, 401);
+
+  await deletePushSubscriptionsByUser(env.DB, userId);
+  await deleteMagicLinksByUser(env.DB, userId);
+  await deleteSessionsByUser(env.DB, userId);
+  await deleteUser(env.DB, userId);
+
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: { "Content-Type": "application/json", "Set-Cookie": clearSessionCookie() },
+  });
 }
 
 // --- Web Push: clave pública + alta/baja de suscripciones (autenticado por cookie de sesión) ---

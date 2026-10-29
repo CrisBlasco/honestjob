@@ -1,4 +1,5 @@
 import { RequireAuth } from "@/providers/RequireAuth";
+import { Account } from "@/screens/Account";
 import { CheckEmail } from "@/screens/CheckEmail";
 import { JoinRoom } from "@/screens/JoinRoom";
 import { Landing } from "@/screens/Landing";
@@ -7,6 +8,8 @@ import { Signup } from "@/screens/Signup";
 import { Verify } from "@/screens/Verify";
 import { Board } from "@/screens/game/Board";
 import { Game } from "@/screens/game/Game";
+import { Privacy } from "@/screens/legal/Privacy";
+import { Terms } from "@/screens/legal/Terms";
 import { BoardMock } from "@/screens/mockups/BoardMock";
 import { DawnMock } from "@/screens/mockups/DawnMock";
 import { ConclaveMock, ReckoningMock } from "@/screens/mockups/DeliberationMock";
@@ -32,6 +35,30 @@ export function App() {
         <Route path="/login" element={<Signup mode="login" />} />
         <Route path="/check-email" element={<CheckEmail />} />
         <Route path="/auth/verify" element={<Verify />} />
+
+        {/* Paginas legales (bilingues; ambas rutas resuelven a la misma pagina por locale) */}
+        <Route path="/privacidad" element={<Privacy />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terminos" element={<Terms />} />
+        <Route path="/terms" element={<Terms />} />
+
+        {/* Cuenta (requiere sesion): datos + borrado RGPD. Ambas rutas localizadas. */}
+        <Route
+          path="/cuenta"
+          element={
+            <RequireAuth>
+              <Account />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/account"
+          element={
+            <RequireAuth>
+              <Account />
+            </RequireAuth>
+          }
+        />
 
         {/* Unirse por codigo */}
         <Route path="/join" element={<JoinRoom />} />

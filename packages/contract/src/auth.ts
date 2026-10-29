@@ -13,6 +13,14 @@ export const registerInput = z.object({
   email,
   nickname,
   consentTerms: z.literal(true, { errorMap: () => ({ message: "debes aceptar los términos" }) }),
+  /**
+   * Age gate (LOPDGDD España, art. 7): edad mínima 14 años para consentir el tratamiento.
+   * Autoconfirmación obligatoria en el alta; sin verificación documental (proporcionalidad para un
+   * juego gratuito sin datos sensibles). Ver tecnico/Privacidad-y-Datos.md.
+   */
+  ageOk: z.literal(true, {
+    errorMap: () => ({ message: "debes confirmar que tienes 14 años o más" }),
+  }),
   emailOptIn: z.boolean().optional().default(false),
   /** Código de sala al que volver tras verificar (si el alta viene de un enlace de sala). */
   roomCode: z.string().optional(),

@@ -44,6 +44,7 @@ export function Signup({ mode }: { mode: Mode }) {
   const [email, setEmail] = useState("");
   const [nickname, setNickname] = useState("");
   const [consentTerms, setConsentTerms] = useState(false);
+  const [ageOk, setAgeOk] = useState(false);
   const [emailOptIn, setEmailOptIn] = useState(false);
   const [phaseDurationMinutes, setPhaseDurationMinutes] = useState<number>(480);
   const [lookoutEnabled, setLookoutEnabled] = useState(false);
@@ -104,6 +105,7 @@ export function Signup({ mode }: { mode: Mode }) {
       email,
       nickname,
       consentTerms: consentTerms as true,
+      ageOk: ageOk as true,
       emailOptIn,
       roomCode: pendingRoomCode,
     });
@@ -248,6 +250,16 @@ export function Signup({ mode }: { mode: Mode }) {
                     >
                       {t("ui.onboarding.enlacePrivacidad")}
                     </a>
+                  </Label>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id="ageOk"
+                    checked={ageOk}
+                    onCheckedChange={(v) => setAgeOk(v === true)}
+                  />
+                  <Label htmlFor="ageOk" className="leading-snug">
+                    {t("ui.onboarding.confirmoEdad")}
                   </Label>
                 </div>
                 <div className="flex items-start gap-3">

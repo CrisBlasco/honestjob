@@ -9,6 +9,7 @@ describe("registerInput (alta de cuenta)", () => {
       email: "ladron@banda.com",
       nickname: "El Cerebro",
       consentTerms: true,
+      ageOk: true,
       emailOptIn: false,
     });
     expect(res.success).toBe(true);
@@ -19,10 +20,24 @@ describe("registerInput (alta de cuenta)", () => {
       email: "ladron@banda.com",
       nickname: "El Cerebro",
       consentTerms: false,
+      ageOk: true,
     });
     expect(res.success).toBe(false);
     if (!res.success) {
       expect(res.error.issues[0]?.message).toBe("debes aceptar los términos");
+    }
+  });
+
+  it("exige confirmar la edad minima (age gate 14+)", () => {
+    const res = registerInput.safeParse({
+      email: "ladron@banda.com",
+      nickname: "El Cerebro",
+      consentTerms: true,
+      // ageOk ausente
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.issues.some((i) => i.message.includes("14 años"))).toBe(true);
     }
   });
 
@@ -49,6 +64,7 @@ describe("registerInput (alta de cuenta)", () => {
       email: "LADRON@Banda.COM",
       nickname: "El Cerebro",
       consentTerms: true,
+      ageOk: true,
     });
     expect(res.success).toBe(true);
     if (res.success) expect(res.data.email).toBe("ladron@banda.com");
