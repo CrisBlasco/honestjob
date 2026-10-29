@@ -34,8 +34,8 @@ export function Reckoning({
   const [target, setTarget] = useState<string | null>(myVote);
   const picked = target ?? myVote;
 
-  // En el ajuste se puede votar a cualquier vivo (incluido uno mismo, aunque desaconsejado — lo valida el DO).
-  const candidates = room.players.filter((p) => p.status === "alive");
+  // No autovoto (VOTO-01): se puede votar a cualquier vivo MENOS a uno mismo (el DO también lo rechaza).
+  const candidates = room.players.filter((p) => p.status === "alive" && p.id !== room.self.id);
   const targetNick = nickOf(room.players, picked);
 
   // Chat general: habilitado durante el DÍA (una ventana; el step vivo es `amanecer`, no `reckoning`).
@@ -94,7 +94,6 @@ export function Reckoning({
               {candidates.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
                   {c.nickname}
-                  {c.id === room.self.id ? mt(" (tú)", " (you)") : ""}
                 </SelectItem>
               ))}
             </SelectContent>

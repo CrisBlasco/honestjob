@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkEndgame, computeDossier } from "./dossier";
+import { checkEndgame, computeDossier, endReasonFor } from "./dossier";
 import { advanceStep } from "./night";
 import { serializeFor } from "./serialize";
 import type { MeritTally, PlayerState, RoomState } from "./state";
@@ -43,6 +43,7 @@ function base(over: Partial<RoomState>): RoomState {
     recruitmentSpent: false,
     recruitmentHappened: false,
     board: { timeline: [], votesByRound: [], deficitByRound: [] },
+    chronicle: [],
     ...over,
   };
 }
@@ -200,7 +201,57 @@ describe("integración — el ajuste que expulsa al último buitre termina la pa
     expect(finished.players.find((p) => p.id === "V")?.status).toBe("expelled");
     const view = serializeFor(finished, "L1");
     expect(view.dossier?.winner).toBe("loyals");
+    expect(view.dossier?.endReason).toBe("vulturesEliminated"); // motivo del fin (EXP-01/BUG-03)
     // El tablón también recogió la expulsión.
     expect(finished.board.timeline.some((e) => e.type === "expulsion")).toBe(true);
+    // Y la crónica completa llega al Expediente (EXP-01).
+    expect(view.dossier?.chronicle.length ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe("endReasonFor — motivo del fin de partida (EXP-01/BUG-03)", () => {
+  it("sin buitres vivos → vulturesEliminated (ganan honrados)", () => {
+    const s = base({
+      players: [mk("V", "vulture", { status: "detained" }), mk("L1", "loyal"), mk("L2", "loyal")],
+    });
+    expect(endReasonFor(s)).toBe("vulturesEliminated");
+    expect(computeDossier(s).winner).toBe("loyals");
+  });
+  it("solo quedan buitres → loyalsEliminated", () => {
+    const s = base({ players: [mk("V", "vulture"), mk("L1", "loyal", { status: "expelled" })] });
+    expect(endReasonFor(s)).toBe("loyalsEliminated");
+  });
+  it("quedan dos (un buitre, un honrado) → vulturesOutnumber", () => {
+    const s = base({
+      players: [
+        mk("V", "vulture"),
+        mk("L1", "loyal"),
+        mk("L2", "loyal", { status: "expelled" }),
+        mk("L3", "loyal", { status: "detained" }),
+      ],
+    });
+    expect(endReasonFor(s)).toBe("vulturesOutnumber");
+  });
+  it("partida en curso (mezcla, >2 vivos) → unknown", () => {
+    const s = base({ players: [mk("V", "vulture"), mk("L1", "loyal"), mk("L2", "loyal")] });
+    expect(endReasonFor(s)).toBe("unknown");
+  });
+  it("computeDossier propaga la crónica y el motivo al Expediente", () => {
+    const s = base({
+      players: [mk("V", "vulture", { status: "expelled" }), mk("L1", "loyal")],
+      chronicle: [
+        {
+          round: 1,
+          phase: "night",
+          type: "informantCatch",
+          summary: "x",
+          summaryEn: "x",
+          timestamp: 1,
+        },
+      ],
+    });
+    const d = computeDossier(s);
+    expect(d.chronicle).toHaveLength(1);
+    expect(d.endReason).toBe("vulturesEliminated");
   });
 });

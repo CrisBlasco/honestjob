@@ -174,13 +174,32 @@ export interface DossierPayout {
   total: number;
 }
 
-/** El EXPEDIENTE: el "parte del golpe" al terminar — roles revelados y reparto (Reglas §11). */
+/**
+ * Por qué terminó la partida (Reglas §11). Se revela en el Expediente para explicar el desenlace
+ * (feedback de testeo EXP-01/BUG-03: el motivo del fin debe quedar escrito).
+ */
+export type DossierEndReason =
+  | "vulturesEliminated" // no queda ningún buitre → ganan los honrados (p. ej. el confidente cazó al último)
+  | "loyalsEliminated" // no queda ningún honrado → ganan los buitres
+  | "vulturesOutnumber" // quedan 2 jugadores (al menos uno buitre) → ganan los buitres
+  | "unknown";
+
+/** El EXPEDIENTE: el "parte del golpe" al terminar — roles revelados, reparto y crónica (Reglas §11). */
 export interface DossierView {
   winner: "loyals" | "vultures";
+  /** Por qué acabó la partida (motivo del desenlace). */
+  endReason: DossierEndReason;
   /** Botín común repartido (incluye el bono de golpe limpio si ganan los honrados). */
   loot: number;
   cleanHeistBonus: number;
   payouts: DossierPayout[];
+  /**
+   * La CRÓNICA COMPLETA de la partida: todo lo que pasó, con los secretos ya revelados (tajadas de cada
+   * buitre, tiradas del confidente y su resultado, coartadas, delaciones, reclutamientos, votos/expulsiones).
+   * Al terminar ya no hay nada que ocultar, así que aquí se cuenta la verdad entera (EXP-01). Eventos
+   * redactados y bilingües (como el Tablón), ordenados por ronda.
+   */
+  chronicle: BoardEvent[];
 }
 
 /** La respuesta de serializeFor(player): público + tu verdad (+ extras si eres buitre). */

@@ -44,6 +44,58 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Lote de feedback de testeo (2026-10-30).** Correcciones y mejoras a partir del testeo en staging. Todas
+  con tests + typecheck + lint + build en verde (142 reglas, 128 web, 84 server). Afecta a `packages/rules`,
+  `packages/contract`, `apps/server` y `apps/web`. Seguimiento en `Registro-Testeo.md` (Lote 4). Detalle:
+  - **RECON-02 · +5 s por pregunta:** `RECON_TIMER_SECONDS` 10→15 en `packages/rules/src/dials.ts` (único
+    punto de ajuste; el cliente lo recibe por `recon.timerSeconds`).
+  - **VOTO-01 · no autovoto:** el motor rechaza `voterId === targetId` en `recordVote` (`day.ts`) y el front
+    no ofrece al propio jugador como opción (`Reckoning.tsx`). *Porqué:* nadie puede entregarse a sí mismo.
+  - **EXP-01 · Expediente completo:** nuevo acumulador `state.chronicle` (`BoardEvent[]`) que registra, al
+    cerrar cada ventana, la verdad ENTERA con los secretos revelados (recon%, tajada de cada buitre, tirada y
+    caza del confidente, coartada, delación/bloqueo, reclutamiento, voto/expulsión). Se vuelca en
+    `DossierView.chronicle` + `endReason` y se pinta en la pestaña «La verdad» del Expediente. *Porqué:* al
+    terminar no hay nada que ocultar; el Tablón público seguía ocultando secretos. Archivos:
+    `rules/src/{state,board,night,dossier}.ts`, `contract/src/views.ts`, `web/screens/game/Dossier.tsx`.
+  - **BUG-03 · fin de partida con 4 jugadores:** CONFIRMADO que NO es un bug cuando el confidente caza al
+    único buitre la 1ª noche (4 jug. en dev = 1 buitre → 0 buitres → ganan honrados, Reglas §11). Se añade el
+    **motivo del fin** al Expediente (`endReason`) para que quede explicado. Además, fix secundario: un buitre
+    cazado por el confidente **ya no delata** (en `resolveConclave` solo cuentan las delaciones de buitres
+    vivos) → evita una doble caída confusa la misma ronda.
+  - **DEV-01 · ventana de 2 min solo en dev:** preset `DEV_PHASE_DURATION_PRESET = 2` (contrato), ofrecido en
+    el alta solo cuando el entorno es dev (`import.meta.env.DEV` **o** nuevo `GET /auth/config → {dev: !RESEND}`
+    → funciona también en **staging**, nunca en producción). El servidor valida la duración al crear la sala
+    (`allowedPhaseDuration`): 2 min solo si no hay `RESEND_API_KEY`; cualquier otro valor raro cae a 480.
+  - **CONC-01 · cónclave con un solo buitre:** si no hay cómplices (`vulture.allyIds` vacío) no se muestra el
+    chat del cónclave (ni se abre el WebSocket), solo el selector de a quién delatar (`Conclave.tsx`).
+  - **REVEAL-01 · buitre en solitario en un paso:** el reveal del buitre sin cómplices es de un único tap; el
+    tagline pasa a **«En este golpe trabajas sin cómplices.»** (`Reveal.tsx`).
+  - **REVEAL-02/03 · reveal con más impacto e icono mayor [UX]:** efecto por bando al girar la carta (buitre:
+    temblor + halo malva; honrado: pulso + anillo verde; vigía: parpadeo del ojo + anillo azul), **respetando
+    `prefers-reduced-motion`**; iconos del rol a `h-28 w-28` (carta a `h-[22rem] w-64`). Revisado por el
+    agente de diseño.
+  - **UX-01 · banda superior del HUD [UX]:** `GameHud` pasa a header de dos filas (fase a ancho completo +
+    chips con `flex-wrap` y tamaños `text-xs` en mobile) → sin solapamientos a 360px con los textos ES largos.
+  - **UX-02 · tarjeta del Tablón [UX]:** iconos reales de lucide (`Users`/`Lock`/`UserX`) con color de token,
+    métricas en grid con el número protagonista, y «Volver» degradado a un botón-icono discreto (`Board.tsx`).
+  - **BUG-04 · recarga a mitad del test de recon:** el progreso (respuestas + pregunta actual + *deadline*
+    absoluto del reloj) se persiste en `localStorage` por sala+jugador y ronda → al recargar se reanuda en la
+    misma pregunta, con las respuestas guardadas y el tiempo coherente, sin poder repetir preguntas
+    (`Recon.tsx`).
+  - **BUG-01 · «Continuar» en el Amanecer:** fix defensivo en `useGameAction` — se cancelan los polls en
+    vuelo antes de volcar la vista nueva, para que una respuesta de polling antigua no pise el avance (el
+    servidor ya devolvía la vista avanzada; lo prueban los tests de `recon-flow`). **Pendiente de confirmar
+    en vivo** en el próximo testeo.
+  - **BUG-02 · chats:** auditado el subsistema completo (hook `useChat`, `ChatPanel`, `permissions.ts`,
+    `room-chat.ts`, upgrade WS en el Worker/DO): el flujo cliente↔servidor es correcto y gatea por `phase`
+    (coherente con el modelo de ventana única). CONC-01 cubre el caso del buitre solitario (chat "muerto").
+    **Pendiente de reproducir con 2 navegadores** (conclave con 2 buitres / general con 2 vivos) en el
+    próximo testeo para confirmar el tiempo real.
+  - **RECON-01 · feedback ✅/❌ en el test [UX]:** PENDIENTE DE DECISIÓN de la dueña (ver §2) — mostrar
+    acierto/fallo por pregunta choca con la regla de oro (el cliente no recibe `correctIndex` a propósito).
+    No implementado aún a la espera de elegir enfoque (diferido seguro vs. envío por-pregunta vs. exponer la
+    correcta). El diseño ya tiene el patrón visual de los 4 estados listo.
+
 - **Modelo de ramas → entornos + CI/CD (2026-10-29).** Dos ramas vinculadas a los dos entornos de Cloudflare,
   con **despliegue automático por GitHub Actions** (`.github/workflows/deploy.yml`): **`dev`** es la rama de
   integración → despliega al entorno **dev** (`honor-server-dev`); **`main`** es producción → despliega a

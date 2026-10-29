@@ -39,11 +39,15 @@ export function Conclave({
   const [mode, setMode] = useState<Mode>("tipOff");
   const [target, setTarget] = useState<string | null>(null);
 
+  // CONC-01: con UN SOLO buitre no hay con quién conspirar → no se muestra el chat del cónclave (ni se
+  // abre el WebSocket), solo el selector de a quién delatar. Con 2+ buitres, el chat funciona como siempre.
+  const hasAllies = allyIds.length > 0;
   // Chat del conclave: buitre vivo durante la NOCHE (una ventana; el step vivo es `recon`, no `conclave` —
   // ese solo existe transitorio en la resolución). Gatea por `phase`, igual que el servidor
   // (`isConclaveOpen = phase === "night"`), que lo revalida en cada mensaje.
   const selfAlive = room.players.find((p) => p.id === room.self.id)?.status === "alive";
-  const chatEnabled = room.self.role === "vulture" && selfAlive && room.phase === "night";
+  const chatEnabled =
+    room.self.role === "vulture" && selfAlive && room.phase === "night" && hasAllies;
   const chat = useChat(room.code, "conclave", chatEnabled);
 
   // Candidatos: honrados vivos (en el conclave solo se señala a honrados; los buitres se revelan entre sí).
@@ -81,14 +85,16 @@ export function Conclave({
         </span>
       </div>
 
-      <ChatPanel
-        skin="conclave"
-        messages={chat.messages}
-        selfId={room.self.id}
-        status={chat.status}
-        error={chat.error}
-        send={chat.send}
-      />
+      {hasAllies && (
+        <ChatPanel
+          skin="conclave"
+          messages={chat.messages}
+          selfId={room.self.id}
+          status={chat.status}
+          error={chat.error}
+          send={chat.send}
+        />
+      )}
 
       <div className="flex flex-col gap-4">
         {canRecruit && (

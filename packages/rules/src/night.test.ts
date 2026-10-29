@@ -238,6 +238,7 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
       day: null,
       meritByPlayer: {},
       board: { timeline: [], votesByRound: [], deficitByRound: [] },
+      chronicle: [],
       config: {
         vulturesCount: 2,
         lookoutEnabled: false,
@@ -380,6 +381,7 @@ describe("resolveInformant — la tirada del confidente", () => {
       day: null,
       meritByPlayer: {},
       board: { timeline: [], votesByRound: [], deficitByRound: [] },
+      chronicle: [],
       heist: {
         seed,
         dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
@@ -481,7 +483,10 @@ describe("ciclo completo del turno (noche → día → noche)", () => {
     // Votamos a un HONRADO (expulsar al buitre terminaría la partida, no habría ronda 2).
     const loyalTarget = s.players.find((p) => p.role === "loyal" && p.status === "alive")
       ?.id as string;
-    for (const id of alive) s = recordVote(s, id, loyalTarget);
+    const vultureId = s.players.find((p) => p.role === "vulture" && p.status === "alive")
+      ?.id as string;
+    // El propio objetivo no puede autovotarse (VOTO-01): vota al buitre; el resto, al honrado objetivo.
+    for (const id of alive) s = recordVote(s, id, id === loyalTarget ? vultureId : loyalTarget);
     s = driveAll(s); // todos votaron → día cerrado → noche siguiente
     expect(s.phase).toBe("night");
     expect(s.round).toBe(2);

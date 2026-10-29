@@ -37,12 +37,16 @@ export function Reveal({ room, onDone }: { room: RoomView; onDone: () => void })
   const reduce = useReducedMotion();
   const [flipped, setFlipped] = useState(false);
   const [beat, setBeat] = useState(1);
+  // REVEAL-02: al terminar el giro, dispara el "impacto" (efecto por bando). Gateado por reduced-motion.
+  const [impact, setImpact] = useState(false);
 
   const isVulture = room.self.role === "vulture";
   const isLookout = room.self.isLookout;
   const allyIds = room.vulture?.allyIds ?? [];
-  // Solo el buitre tiene segundo tiempo (los cómplices); el Vigía va en una sola carta.
-  const hasSecondBeat = isVulture;
+  // REVEAL-01: el segundo tiempo (presentar a los cómplices) SOLO existe si hay otros buitres. En
+  // solitario el reveal es de un único paso (el tagline ya dice que trabajas sin cómplices). El Vigía y el
+  // honrado también van en una sola carta.
+  const hasSecondBeat = isVulture && allyIds.length > 0;
   const atLastBeat = !hasSecondBeat || beat === 2;
 
   function onCardTap() {
@@ -69,12 +73,15 @@ export function Reveal({ room, onDone }: { room: RoomView; onDone: () => void })
           type="button"
           onClick={onCardTap}
           aria-label={mt("Tu carta, toca para girar", "Your card, tap to flip")}
-          className="relative h-80 w-60 [perspective:1200px]"
+          className="relative h-[22rem] w-64 [perspective:1200px]"
         >
           <motion.div
             className="relative h-full w-full [transform-style:preserve-3d]"
             animate={{ rotateY: flipped ? 180 : 0 }}
             transition={reduce ? { duration: 0 } : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            onAnimationComplete={() => {
+              if (flipped) setImpact(true);
+            }}
           >
             {/* Dorso */}
             <div className="absolute inset-0 grid place-items-center rounded-2xl border border-primary/30 bg-gradient-to-br from-card to-background shadow-glow-sm [backface-visibility:hidden]">
@@ -87,7 +94,12 @@ export function Reveal({ room, onDone }: { room: RoomView; onDone: () => void })
             </div>
             {/* Cara */}
             <div className="absolute inset-0 [transform:rotateY(180deg)] [backface-visibility:hidden]">
-              <RoleFace isVulture={isVulture} isLookout={isLookout} />
+              <RoleFace
+                isVulture={isVulture}
+                isLookout={isLookout}
+                impact={impact}
+                reduce={reduce ?? false}
+              />
             </div>
           </motion.div>
         </button>
@@ -119,11 +131,46 @@ export function Reveal({ room, onDone }: { room: RoomView; onDone: () => void })
   );
 }
 
-function RoleFace({ isVulture, isLookout }: { isVulture: boolean; isLookout: boolean }) {
+/**
+ * La cara de la carta con el rol. REVEAL-03: iconos grandes y protagonistas. REVEAL-02: al revelar
+ * (`impact`), cada bando tiene su "golpe de efecto" propio (buitre: temblor + halo malva; honrado: pulso
+ * + anillo verde; vigía: parpadeo del ojo + anillo azul). Todo gateado por `reduce` (prefers-reduced-motion):
+ * con reduced-motion no hay movimiento, solo el estado estático (el rol se comunica igual).
+ */
+function RoleFace({
+  isVulture,
+  isLookout,
+  impact,
+  reduce,
+}: {
+  isVulture: boolean;
+  isLookout: boolean;
+  impact: boolean;
+  reduce: boolean;
+}) {
+  const go = impact && !reduce; // solo animamos el impacto si hay movimiento permitido
+
   if (isVulture) {
     return (
-      <div className="grid h-full w-full place-items-center gap-4 rounded-2xl border border-stash/40 bg-card shadow-glow-sm">
-        <Feather className="h-16 w-16 text-stash" aria-hidden strokeWidth={1.4} />
+      <div className="relative grid h-full w-full place-items-center gap-3 rounded-2xl border border-stash/40 bg-card shadow-glow-sm">
+        {go && (
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-2xl"
+            initial={{ boxShadow: "0 0 0px hsl(var(--stash)/0)" }}
+            animate={{
+              boxShadow: [
+                "0 0 0px hsl(var(--stash)/0)",
+                "0 0 44px hsl(var(--stash)/0.6)",
+                "0 0 18px hsl(var(--stash)/0.25)",
+              ],
+            }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
+          />
+        )}
+        <motion.div animate={go ? { x: [0, -6, 6, -4, 4, 0] } : {}} transition={{ duration: 0.4 }}>
+          <Feather className="h-28 w-28 text-stash" aria-hidden strokeWidth={1.4} />
+        </motion.div>
         <span className="font-display text-3xl font-extrabold uppercase tracking-wide text-stash">
           {mt("Buitre", "Vulture")}
         </span>
@@ -134,14 +181,28 @@ function RoleFace({ isVulture, isLookout }: { isVulture: boolean; isLookout: boo
   // Vigía: UNA sola carta donde destaca el ojo (emblema intel) con sello de honrado.
   if (isLookout) {
     return (
-      <div className="grid h-full w-full place-items-center gap-4 rounded-2xl border border-intel/40 bg-card shadow-glow-sm">
+      <div className="grid h-full w-full place-items-center gap-3 rounded-2xl border border-intel/40 bg-card shadow-glow-sm">
         <div className="relative">
           <div className="absolute inset-0 rounded-full bg-intel/20 blur-xl" aria-hidden />
-          <div className="relative grid h-24 w-24 place-items-center rounded-full border border-intel/50 bg-intel/10">
-            <Eye className="h-12 w-12 text-intel" aria-hidden strokeWidth={1.5} />
+          {go && (
+            <motion.div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-full border-2 border-intel"
+              initial={{ scale: 0.7, opacity: 0.6 }}
+              animate={{ scale: 1.9, opacity: 0 }}
+              transition={{ duration: 0.9, ease: "easeOut" }}
+            />
+          )}
+          <div className="relative grid h-32 w-32 place-items-center rounded-full border border-intel/50 bg-intel/10">
+            <motion.div
+              animate={go ? { opacity: [1, 0.3, 1], scale: [1, 1.12, 1] } : {}}
+              transition={{ duration: 0.5, delay: 0.15 }}
+            >
+              <Eye className="h-16 w-16 text-intel" aria-hidden strokeWidth={1.5} />
+            </motion.div>
           </div>
-          <span className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full border border-loyal/50 bg-card">
-            <ShieldCheck className="h-5 w-5 text-loyal" aria-hidden strokeWidth={1.6} />
+          <span className="absolute -bottom-1 -right-1 grid h-11 w-11 place-items-center rounded-full border border-loyal/50 bg-card">
+            <ShieldCheck className="h-6 w-6 text-loyal" aria-hidden strokeWidth={1.6} />
           </span>
         </div>
         <div className="flex flex-col items-center gap-0.5">
@@ -156,8 +217,19 @@ function RoleFace({ isVulture, isLookout }: { isVulture: boolean; isLookout: boo
 
   // Honrado normal
   return (
-    <div className="grid h-full w-full place-items-center gap-4 rounded-2xl border border-loyal/40 bg-card shadow-glow-sm">
-      <ShieldCheck className="h-16 w-16 text-loyal" aria-hidden strokeWidth={1.4} />
+    <div className="relative grid h-full w-full place-items-center gap-3 rounded-2xl border border-loyal/40 bg-card shadow-glow-sm">
+      {go && (
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-loyal"
+          initial={{ scale: 0.6, opacity: 0.6 }}
+          animate={{ scale: 1.9, opacity: 0 }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
+        />
+      )}
+      <motion.div animate={go ? { scale: [1, 1.06, 1] } : {}} transition={{ duration: 0.35 }}>
+        <ShieldCheck className="h-28 w-28 text-loyal" aria-hidden strokeWidth={1.4} />
+      </motion.div>
       <span className="font-display text-3xl font-extrabold uppercase tracking-wide text-loyal">
         {mt("Honrado", "Loyal")}
       </span>
@@ -183,14 +255,18 @@ function beatCopy(
       "You're loyal. Pull the job, take your cut… and find whoever's skimming.",
     );
   }
-  if (beat === 1)
-    return mt(
+  if (beat === 1) {
+    const base = mt(
       "Eres BUITRE. Picotea del botín, delata, y que no te huelan.",
       "You're a VULTURE. Skim the haul, tip off, and don't get smelled out.",
     );
-  // 2º beat: cómplices reales (o "esta vez estás solo…").
-  if (allyIds.length === 0)
-    return mt("Esta vez vuelas solo… de momento.", "This time you fly alone… for now.");
+    // REVEAL-01: en solitario, el reveal es de un paso y el tagline cambia a "sin cómplices".
+    if (allyIds.length === 0) {
+      return `${base} ${mt("En este golpe trabajas sin cómplices.", "On this job you work without accomplices.")}`;
+    }
+    return base;
+  }
+  // 2º beat: solo existe con cómplices reales (REVEAL-01).
   const allyNames = allyIds.map((id) => nickOf(room.players, id)).join(" · ");
   return mt(
     `No vuelas solo: ${allyNames}. Fíate lo justo — el botín también es suyo.`,

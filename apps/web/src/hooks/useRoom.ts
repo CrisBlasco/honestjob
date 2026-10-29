@@ -61,12 +61,18 @@ export function useStartGame(code: string) {
 /**
  * Canal de acciones de juego (op:"action"). El cliente es TONTO: solo propone; el DO es la autoridad.
  * onSuccess vuelca la vista nueva en la cache de la sala (reflejo inmediato); el polling de useRoom sigue.
+ *
+ * BUG-01: antes, si un poll de `useRoom` estaba EN VUELO cuando llegaba la respuesta de la acción, al
+ * resolverse ese poll (con un estado anterior al avance) PISABA la vista recién avanzada → la pantalla no
+ * cambiaba hasta el siguiente poll o hasta recargar. Cancelamos los polls en vuelo ANTES de volcar la vista
+ * nueva, así el avance (p. ej. Amanecer → Ajuste) es inmediato y no lo revierte una respuesta antigua.
  */
 export function useGameAction(code: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (action: ClientAction) => api.action(code, action),
-    onSuccess: (view) => {
+    onSuccess: async (view) => {
+      await queryClient.cancelQueries({ queryKey: roomQueryKey(code) });
       queryClient.setQueryData(roomQueryKey(code), view);
     },
   });
@@ -80,6 +86,20 @@ export function useBoard(code: string | undefined, enabled = true) {
     enabled: Boolean(code) && enabled,
     refetchInterval: BOARD_POLL_MS,
     refetchOnWindowFocus: true,
+  });
+}
+
+/**
+ * Config pública del entorno (`{dev}`): true en local/staging, false en producción. El entorno no cambia
+ * durante la sesión → se cachea indefinidamente. La usa el alta para ofrecer la ventana de 2 min (DEV-01).
+ */
+export function useEnvConfig() {
+  return useQuery({
+    queryKey: ["env-config"],
+    queryFn: () => api.config(),
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: Number.POSITIVE_INFINITY,
+    retry: false,
   });
 }
 

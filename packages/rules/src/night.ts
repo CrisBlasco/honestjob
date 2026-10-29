@@ -2,7 +2,12 @@
 // Ciclo: recon → vault → conclave → (día: amanecer → reckoning) → siguiente noche. `advanceStep` resuelve
 // UN paso y avanza; `stepComplete` dice si el paso actual (noche o día) está listo. El día vive en day.ts.
 
-import { recordDayOutcome, recordNightOutcome } from "./board";
+import {
+  recordDayChronicle,
+  recordDayOutcome,
+  recordNightChronicle,
+  recordNightOutcome,
+} from "./board";
 import { UNIVERSAL_POOLS } from "./content/pack-vantor";
 import { pickPack } from "./content/packs";
 import { dawnComplete, openDay, reckoningComplete, resolveReckoning } from "./day";
@@ -397,7 +402,15 @@ export function resolveConclave(state: RoomState): RoomState {
   } else if (heist.recruitment) {
     delationTarget = heist.recruitment.targetId; // rechazo / sin respuesta → se le delata
   } else {
-    delationTarget = majorityTipOff(heist.tipOffByVulture);
+    // Solo cuentan las delaciones de buitres AÚN vivos: si el confidente cazó a un buitre esta misma
+    // ronda (resolveInformant corre antes), su delación ya no surte efecto (BUG-03: evita que un buitre
+    // cazado se lleve además a un honrado; con un único buitre cazado, nadie más cae por delación).
+    const aliveVultureIds = new Set(aliveVultures(state).map((p) => p.id));
+    const liveTipOffs: Record<string, string> = {};
+    for (const [vultureId, targetId] of Object.entries(heist.tipOffByVulture)) {
+      if (aliveVultureIds.has(vultureId)) liveTipOffs[vultureId] = targetId;
+    }
+    delationTarget = majorityTipOff(liveTipOffs);
   }
 
   if (delationTarget) {
@@ -452,10 +465,12 @@ export function advanceStep(state: RoomState, now: number, seed: number): RoomSt
   if (state.phase === "day") {
     // El día es UNA ventana; al cerrarse se resuelve de una vez (no hay sub-paso "reckoning").
     // La caza del confidente SUSTITUYE al ajuste: si cazó a un buitre esta ronda, se salta el voto.
-    if (state.heist?.informantCaughtId) return openRecon(advance(state, now), seed);
-    // Ajuste: expulsa (el más votado; sin votos → al azar), registra en el tablón y abre la noche
-    // siguiente (o termina la partida). `resolveReckoning` tolera votos parciales (cierre por reloj).
-    const resolved = recordDayOutcome(resolveReckoning(state, seed), now);
+    if (state.heist?.informantCaughtId) {
+      return openRecon(advance(recordDayChronicle(state, now), now), seed);
+    }
+    // Ajuste: expulsa (el más votado; sin votos → al azar), registra en el tablón y la crónica, y abre la
+    // noche siguiente (o termina la partida). `resolveReckoning` tolera votos parciales (cierre por reloj).
+    const resolved = recordDayChronicle(recordDayOutcome(resolveReckoning(state, seed), now), now);
     return checkEndgame(resolved) ? finishGame(resolved) : openRecon(advance(resolved, now), seed);
   }
   // La noche es UNA ventana (step `recon`): al cerrarse se resuelve TODO el pipeline de una vez, en orden
@@ -464,7 +479,9 @@ export function advanceStep(state: RoomState, now: number, seed: number): RoomSt
   if (state.phase === "night" && state.step === "recon" && state.heist) {
     let s = resolveRecon(state); // recon → vault (fija reconTeamScore, a-ciegas, coartada)
     s = resolveInformant(resolveVault(s)); // bóveda (economía + calor) → confidente → conclave
-    const resolved = recordNightOutcome(resolveConclave(s), now); // delación/coartada/reclutamiento → tablón
+    s = resolveConclave(s); // delación/coartada/reclutamiento
+    // Tablón (público, con secretos ocultos) + crónica (completa, para el Expediente).
+    const resolved = recordNightChronicle(recordNightOutcome(s, now), now);
     return checkEndgame(resolved) ? finishGame(resolved) : openDay(advance(resolved, now));
   }
   return advance(state, now); // transición puntual (p. ej. `reveal` de la ronda 1 antes de abrir el recon)

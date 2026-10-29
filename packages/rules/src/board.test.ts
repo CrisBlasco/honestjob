@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { recordDayOutcome, recordNightOutcome, serializeBoard } from "./board";
+import {
+  recordDayChronicle,
+  recordDayOutcome,
+  recordNightChronicle,
+  recordNightOutcome,
+  serializeBoard,
+} from "./board";
+import { resolveConclave } from "./night";
 import type { HeistState, PlayerState, RoomState } from "./state";
 
 const mk = (
@@ -65,6 +72,7 @@ function base(over: Partial<RoomState>): RoomState {
     recruitmentSpent: false,
     recruitmentHappened: false,
     board: { timeline: [], votesByRound: [], deficitByRound: [] },
+    chronicle: [],
     ...over,
   };
 }
@@ -183,5 +191,104 @@ describe("serializeBoard — vista pública del tablón", () => {
     expect(view.roster.find((p) => p.id === "L1")?.revealedRole).toBeUndefined(); // vivo → sin revelar
     expect(view.timeline).toHaveLength(1);
     expect(view.deficitByRound[0]?.totalDeficit).toBe(900);
+  });
+});
+
+describe("crónica completa (EXP-01) — secretos revelados para el Expediente", () => {
+  it("noche: recon + tajada (con cantidad) + aviso del confidente + coartada + delación", () => {
+    const s = base({
+      heist: HEIST({
+        reconTeamScore: 0.4,
+        vaultBlind: true,
+        cutByVulture: { V: 500 },
+        informantWarnedIds: ["V"],
+        alibiHolderId: "L1",
+        tipOffDetainedId: "L2",
+      }),
+    });
+    const out = recordNightChronicle(s, 1000);
+    const types = out.chronicle.map((e) => e.type);
+    expect(types).toContain("reconResult");
+    expect(types).toContain("skim");
+    expect(types).toContain("informantWarned");
+    expect(types).toContain("alibi");
+    expect(types).toContain("tipOff");
+    expect(out.chronicle.find((e) => e.type === "skim")?.summary).toContain("500"); // secreto revelado
+    expect(out.chronicle.every((e) => e.summaryEn.length > 0)).toBe(true); // bilingüe
+  });
+
+  it("noche: sin tajadas (noSkim), confidente que caza y reclutamiento aceptado", () => {
+    const s = base({
+      heist: HEIST({
+        cutByVulture: {},
+        informantCaughtId: "V",
+        recruitment: { targetId: "L2", response: "accepted" },
+        recruitedId: "L2",
+      }),
+    });
+    const types = recordNightChronicle(s, 1).chronicle.map((e) => e.type);
+    expect(types).toContain("noSkim");
+    expect(types).toContain("informantCatch");
+    expect(types).toContain("recruit");
+  });
+
+  it("noche: coartada que bloquea la delación y reclutamiento rechazado", () => {
+    const s = base({
+      heist: HEIST({
+        cutByVulture: { V: 100 },
+        tipOffFailedTargetId: "L1",
+        recruitment: { targetId: "L2", response: "rejected" },
+        recruitedId: null,
+      }),
+    });
+    const types = recordNightChronicle(s, 1).chronicle.map((e) => e.type);
+    expect(types).toContain("tipOffBlocked");
+    expect(types).toContain("recruitRejected");
+  });
+
+  it("día: expulsión con el bando revelado", () => {
+    const s = base({
+      phase: "day",
+      step: "amanecer",
+      heist: HEIST({ informantCaughtId: null }),
+      day: { dawnAckBy: [], votesByVoter: { L1: "V", L2: "V" }, expelledId: "V" },
+    });
+    expect(
+      recordDayChronicle(s, 1).chronicle.find((e) => e.type === "expulsion")?.summary,
+    ).toContain("buitre");
+  });
+
+  it("día sin votos: caída narrada por la policía", () => {
+    const s = base({
+      phase: "day",
+      step: "amanecer",
+      heist: HEIST({ informantCaughtId: null }),
+      day: { dawnAckBy: [], votesByVoter: {}, expelledId: "L1" },
+    });
+    expect(
+      recordDayChronicle(s, 1).chronicle.find((e) => e.type === "expulsion")?.summary,
+    ).toContain("Nadie votó");
+  });
+
+  it("día sin voto por caza del confidente → evento noVote", () => {
+    const s = base({
+      phase: "day",
+      step: "amanecer",
+      heist: HEIST({ informantCaughtId: "V" }),
+      day: { dawnAckBy: [], votesByVoter: {}, expelledId: null },
+    });
+    expect(recordDayChronicle(s, 1).chronicle.map((e) => e.type)).toContain("noVote");
+  });
+});
+
+describe("BUG-03 — un buitre cazado por el confidente ya no delata", () => {
+  it("resolveConclave ignora la delación de un buitre detenido esa misma ronda", () => {
+    const s = base({
+      players: [mk("V", "vulture", { status: "detained" }), mk("L1", "loyal"), mk("L2", "loyal")],
+      heist: HEIST({ informantCaughtId: "V", tipOffByVulture: { V: "L1" }, alibiHolderId: null }),
+    });
+    const out = resolveConclave(s);
+    expect(out.heist?.tipOffDetainedId).toBeNull();
+    expect(out.players.find((p) => p.id === "L1")?.status).toBe("alive");
   });
 });

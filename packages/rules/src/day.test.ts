@@ -83,6 +83,7 @@ function dayRoom(over?: {
     recruitmentSpent: false,
     recruitmentHappened: false,
     board: { timeline: [], votesByRound: [], deficitByRound: [] },
+    chronicle: [],
   };
 }
 
@@ -126,10 +127,15 @@ describe("ajuste de cuentas — voto y resolución", () => {
     expect(serializeFor(s, "L1").votes).toEqual([]); // secreto hasta cerrar
   });
 
+  it("rechaza el autovoto (VOTO-01): nadie puede votarse a sí mismo", () => {
+    expect(() => recordVote(dayRoom({ step: "reckoning" }), "L1", "L1")).toThrow(/ti mismo/);
+  });
+
   it("no está completo hasta que todos los vivos votan", () => {
     let s = dayRoom({ step: "reckoning" });
     expect(reckoningComplete(s)).toBe(false);
-    for (const p of s.players) s = recordVote(s, p.id, "V");
+    // Todos votan a alguien ≠ sí mismos (VOTO-01: no se permite el autovoto): los honrados a V, V a L1.
+    for (const p of s.players) s = recordVote(s, p.id, p.id === "V" ? "L1" : "V");
     expect(reckoningComplete(s)).toBe(true);
   });
 

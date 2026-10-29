@@ -3,7 +3,7 @@
 // alguno, si no quedan honrados, o al quedar 2 jugadores. El reparto base+mérito solo redistribuye DENTRO
 // de los honrados ganadores; los alijos ya están cobrados por quien picoteó.
 
-import type { DossierPayout, DossierView } from "@repo/contract";
+import type { DossierEndReason, DossierPayout, DossierView } from "@repo/contract";
 import {
   CLEAN_HEIST_BONUS_PREMIUM,
   LOOT_PER_ALIVE_PLAYER,
@@ -54,9 +54,24 @@ const payoutFor = (p: PlayerState, payout: number): DossierPayout => ({
   total: p.stashTotal + payout,
 });
 
+/**
+ * Por qué terminó la partida (Reglas §11; mismo orden de comprobación que `checkEndgame`). Se incluye en
+ * el Expediente para explicar el desenlace (EXP-01/BUG-03).
+ */
+export function endReasonFor(state: RoomState): DossierEndReason {
+  const aliveP = alive(state);
+  const aliveVultures = aliveP.filter((p) => p.role === "vulture");
+  if (aliveVultures.length === 0) return "vulturesEliminated";
+  if (aliveVultures.length === aliveP.length) return "loyalsEliminated";
+  if (aliveP.length <= 2) return "vulturesOutnumber";
+  return "unknown";
+}
+
 /** Calcula el Expediente final (reparto del botín común). Puro: se deriva del estado terminado. */
 export function computeDossier(state: RoomState): DossierView {
   const winner = alive(state).some((p) => p.role === "vulture") ? "vultures" : "loyals";
+  const endReason = endReasonFor(state);
+  const chronicle = state.chronicle;
 
   if (winner === "vultures") {
     const survivors = alive(state).filter((p) => p.role === "vulture");
@@ -64,7 +79,7 @@ export function computeDossier(state: RoomState): DossierView {
     const payouts = state.players.map((p) =>
       payoutFor(p, p.role === "vulture" && p.status === "alive" ? share : 0),
     );
-    return { winner, loot: state.loot, cleanHeistBonus: 0, payouts };
+    return { winner, endReason, loot: state.loot, cleanHeistBonus: 0, payouts, chronicle };
   }
 
   // Ganan los honrados: base igual + mérito, sobre el botín + bono de golpe limpio.
@@ -105,5 +120,5 @@ export function computeDossier(state: RoomState): DossierView {
   // Los buitres (perdedores) no cobran del botín común, pero conservan su alijo.
   for (const p of state.players.filter((p) => p.role === "vulture")) payouts.push(payoutFor(p, 0));
 
-  return { winner, loot: total, cleanHeistBonus: bonus, payouts };
+  return { winner, endReason, loot: total, cleanHeistBonus: bonus, payouts, chronicle };
 }

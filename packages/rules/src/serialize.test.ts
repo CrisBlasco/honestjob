@@ -30,6 +30,7 @@ const state: RoomState = {
   recruitmentSpent: false,
   recruitmentHappened: false,
   board: { timeline: [], votesByRound: [], deficitByRound: [] },
+  chronicle: [],
   config: { vulturesCount: 2, lookoutEnabled: true, crewsEnabled: false, phaseDurationMinutes: 60 },
   players: [
     player({ id: "p1", role: "vulture", heatTotal: 30, stashTotal: 80 }),

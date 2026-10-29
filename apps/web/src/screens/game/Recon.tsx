@@ -11,11 +11,54 @@ import { cn } from "@/lib/utils";
 import type { ReconDossierView, ReconQuestionView, RoomView } from "@repo/contract";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronUp, Eye } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { GameHud } from "./GameHud";
 import { mt, nickOf } from "./gameCopy";
 
 type LocalPhase = "study" | "test" | "submitting";
+
+// BUG-04: persistencia del progreso del test en localStorage, para que una recarga NO reinicie el
+// reconocimiento. Se guarda por sala+jugador; la ronda va dentro (progreso de otra ronda se ignora). El
+// reloj se guarda como DEADLINE absoluto → al volver, el tiempo restante es coherente (no se resetea).
+interface ReconProgress {
+  round: number;
+  phase: LocalPhase;
+  idx: number;
+  answers: { questionId: string; optionIndex: number }[];
+  deadlineAt: number | null;
+}
+
+function reconProgressKey(code: string, selfId: string): string {
+  return `ahj.recon.${code}.${selfId}`;
+}
+
+function loadReconProgress(code: string, selfId: string, round: number): ReconProgress | null {
+  try {
+    const raw = localStorage.getItem(reconProgressKey(code, selfId));
+    if (!raw) return null;
+    const p = JSON.parse(raw) as ReconProgress;
+    // Solo vale si es de ESTA ronda (una nueva ronda empieza limpia).
+    return p.round === round && p.phase !== "submitting" ? p : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveReconProgress(code: string, selfId: string, p: ReconProgress): void {
+  try {
+    localStorage.setItem(reconProgressKey(code, selfId), JSON.stringify(p));
+  } catch {
+    /* localStorage no disponible: el progreso no se retiene, inofensivo */
+  }
+}
+
+function clearReconProgress(code: string, selfId: string): void {
+  try {
+    localStorage.removeItem(reconProgressKey(code, selfId));
+  } catch {
+    /* noop */
+  }
+}
 
 /**
  * S10 — El Plano (recon). Estudio del dossier → test de preguntas (10 s c/u, cronómetro cliente).
@@ -34,22 +77,37 @@ export function Recon({
   submitting: boolean;
 }) {
   const recon = room.self.recon;
-  const [phase, setPhase] = useState<LocalPhase>("study");
-  const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState<{ questionId: string; optionIndex: number }[]>([]);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [secs, setSecs] = useState(recon?.timerSeconds ?? 10);
-
+  const code = room.code;
+  const selfId = room.self.id;
   const perQuestionSeconds = recon?.timerSeconds ?? 10;
-  const questions = recon?.questions ?? [];
+  const questions = useMemo(() => recon?.questions ?? [], [recon]);
+
+  // BUG-04: restaura el progreso guardado de ESTA ronda (misma pregunta, respuestas y reloj coherentes).
+  const saved = useMemo(
+    () => loadReconProgress(code, selfId, room.round),
+    [code, selfId, room.round],
+  );
+  const [phase, setPhase] = useState<LocalPhase>(saved?.phase ?? "study");
+  const [idx, setIdx] = useState(saved?.idx ?? 0);
+  const [answers, setAnswers] = useState<{ questionId: string; optionIndex: number }[]>(
+    saved?.answers ?? [],
+  );
+  const [picked, setPicked] = useState<number | null>(null);
+  // Reloj por DEADLINE absoluto (ms): sobrevive a la recarga con el tiempo restante coherente.
+  const [deadlineAt, setDeadlineAt] = useState<number | null>(saved?.deadlineAt ?? null);
+  const [now, setNow] = useState(() => Date.now());
+
   const q: ReconQuestionView | undefined = questions[idx];
+  const secs =
+    deadlineAt != null ? Math.max(0, Math.ceil((deadlineAt - now) / 1000)) : perQuestionSeconds;
 
   const finish = useCallback(
     (collected: { questionId: string; optionIndex: number }[]) => {
+      clearReconProgress(code, selfId); // test completo → no hay progreso que retener
       setPhase("submitting");
       onSubmit(collected);
     },
-    [onSubmit],
+    [code, selfId, onSubmit],
   );
 
   const advance = useCallback(
@@ -57,32 +115,50 @@ export function Recon({
       const current = questions[idx];
       if (!current) return;
       const next = [...answers, { questionId: current.id, optionIndex }];
+      const lastQuestion = idx + 1 >= questions.length;
+      const nextIdx = lastQuestion ? idx : idx + 1;
+      const nextDeadline = lastQuestion ? null : Date.now() + perQuestionSeconds * 1000;
+      // Persistimos la respuesta YA (antes del breve delay visual): una recarga no la pierde ni la repite.
+      if (lastQuestion) {
+        clearReconProgress(code, selfId);
+      } else {
+        saveReconProgress(code, selfId, {
+          round: room.round,
+          phase: "test",
+          idx: nextIdx,
+          answers: next,
+          deadlineAt: nextDeadline,
+        });
+      }
       setTimeout(() => {
         setPicked(null);
-        setSecs(perQuestionSeconds);
-        if (idx + 1 >= questions.length) {
-          setAnswers(next);
+        setAnswers(next);
+        if (lastQuestion) {
           finish(next);
         } else {
-          setAnswers(next);
-          setIdx((i) => i + 1);
+          setIdx(nextIdx);
+          setDeadlineAt(nextDeadline);
         }
       }, 350);
     },
-    [answers, idx, questions, perQuestionSeconds, finish],
+    [answers, idx, questions, perQuestionSeconds, finish, code, selfId, room.round],
   );
 
-  // Cronómetro por pregunta (solo en test, antes de responder). Al agotarse → opción 0 (no respuesta).
+  // Tick del reloj (cada 250ms) mientras se responde; `secs` se deriva del deadline absoluto.
   useEffect(() => {
-    if (phase !== "test" || picked !== null) return;
+    if (phase !== "test") return;
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [phase]);
+
+  // Al agotarse el tiempo (sin respuesta) → opción 0 (no respuesta), igual que antes.
+  useEffect(() => {
+    if (phase !== "test" || picked !== null || deadlineAt == null) return;
     if (secs <= 0) {
       setPicked(0);
       advance(0);
-      return;
     }
-    const id = setTimeout(() => setSecs((s) => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [phase, picked, secs, advance]);
+  }, [phase, picked, deadlineAt, secs, advance]);
 
   // Si el jugador ya envió esta ronda (recarga, o otros aún responden): estado de espera.
   if (!recon || recon.submitted || phase === "submitting") {
@@ -131,7 +207,22 @@ export function Recon({
 
         {room.self.isLookout && <WatchPicker room={room} onChoose={onChooseWatch} />}
 
-        <Button size="lg" onClick={() => setPhase("test")}>
+        <Button
+          size="lg"
+          onClick={() => {
+            const dl = Date.now() + perQuestionSeconds * 1000;
+            setPhase("test");
+            setDeadlineAt(dl);
+            setNow(Date.now());
+            saveReconProgress(code, selfId, {
+              round: room.round,
+              phase: "test",
+              idx,
+              answers,
+              deadlineAt: dl,
+            });
+          }}
+        >
           {mt("Empezar", "Begin")}
         </Button>
       </Screen>

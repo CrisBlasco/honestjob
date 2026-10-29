@@ -4,6 +4,29 @@
 > Novedades arriba. Estados: 🔧 en curso · ✅ hecho (y desplegado a dev) · 🕒 pendiente · 🤔 necesita decisión.
 > La fuente de verdad de las DECISIONES sigue siendo `PENDIENTES-y-Decisiones.md`; esto es seguimiento de testeo.
 
+## 2026-10-30 · Lote 4 (feedback de testeo)
+
+> Gate en verde: lint + typecheck + tests (142 reglas · 128 web · 84 server) + build. Decisión completa en
+> `PENDIENTES §1` ("Lote de feedback de testeo, 2026-10-30").
+
+| # | Área | Qué | Estado |
+|---|------|-----|--------|
+| RECON-02 | Recon | +5 s por pregunta (`RECON_TIMER_SECONDS` 10→15, único dial). | ✅ |
+| VOTO-01 | Ajuste | No autovoto: el motor lo rechaza y el front no ofrece al propio jugador. | ✅ |
+| EXP-01 | Expediente | Crónica COMPLETA con secretos revelados (tajadas, confidente, coartada, delación, reclutamiento, voto) + motivo del fin. Nueva pestaña «La verdad». | ✅ |
+| BUG-03 | Reglas | Fin con 4 jug. tras noche 1 = CORRECTO (confidente cazó al único buitre → ganan honrados). Añadido `endReason` al Expediente; fix: un buitre cazado ya no delata. | ✅ |
+| DEV-01 | Dev | Ventana de 2 min solo en dev/staging (`/auth/config`), nunca en producción (validado también en el server). | ✅ |
+| CONC-01 | Cónclave | Con 1 solo buitre no se muestra el chat, solo la selección de a quién delatar. | ✅ |
+| REVEAL-01 | Reveal | Buitre en solitario en un solo paso + tagline «En este golpe trabajas sin cómplices.» | ✅ |
+| REVEAL-02 [UX] | Reveal | Animación con impacto por bando (temblor/halo/anillo/parpadeo), respeta `prefers-reduced-motion`. | ✅ |
+| REVEAL-03 [UX] | Reveal | Icono del rol más grande (`h-28 w-28`, carta `h-[22rem]`). | ✅ |
+| UX-01 [UX] | HUD | Banda superior a dos filas → sin solapamientos a 360px con textos ES largos. | ✅ |
+| UX-02 [UX] | Tablón | Iconos reales + jerarquía invertida (info primero, «Volver» secundario). | ✅ |
+| BUG-04 | Recon | Recarga a mitad del test: reanuda misma pregunta, respuestas guardadas y reloj coherente (localStorage). | ✅ |
+| BUG-01 | Amanecer | «Continuar» no avanzaba: fix defensivo (cancelar polls en vuelo). Pendiente CONFIRMAR EN VIVO. | 🔧 |
+| BUG-02 | Chats | Subsistema auditado (flujo correcto); CONC-01 cubre el buitre solitario. Pendiente REPRODUCIR con 2 navegadores. | 🔧 |
+| RECON-01 [UX] | Recon | Feedback ✅/❌ por pregunta: choca con la regla de oro (no se envía `correctIndex`). PENDIENTE DECISIÓN de la dueña (enfoque). | 🤔 |
+
 ## 2026-10-29 · Lote 3
 
 | # | Área | Qué | Estado |

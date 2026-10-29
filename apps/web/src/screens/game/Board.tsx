@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { useBoard } from "@/hooks/useRoom";
 import { cn } from "@/lib/utils";
 import type { BoardRoundVotes, BoardView, PublicPlayer } from "@repo/contract";
-import { Loader2 } from "lucide-react";
-import { useState } from "react";
+// `Handcuffs` no existe en lucide-react 1.63.0 → usamos `Lock` para "presos/detenidos".
+import { ChevronLeft, Loader2, Lock, UserX, Users } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Segmented } from "../mockups/BoardMock";
 import { mt, nickOf } from "./gameCopy";
@@ -70,21 +71,40 @@ export function Board() {
 
   return (
     <Screen>
-      <header className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card/70 px-4 py-3">
-        <div>
+      <header className="flex flex-col gap-3 rounded-xl border border-border bg-card/70 px-4 py-3">
+        {/* Fila superior: botón atrás DISCRETO + título. La info manda sobre "volver". */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate(`/room/${code}/play`)}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
+            aria-label={mt("Volver al juego", "Back to the game")}
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+          </button>
           <span className="font-display text-sm uppercase tracking-[0.2em] text-primary">
             {mt("El Tablón", "The Board")}
           </span>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">
-            {mt(
-              `●${alive} vivos · ⛓${detained} presos · ✖${out} fuera`,
-              `●${alive} alive · ⛓${detained} held · ✖${out} out`,
-            )}
-          </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => navigate(`/room/${code}/play`)}>
-          {mt("Volver", "Back")}
-        </Button>
+
+        {/* Métricas: icono + número protagonista + etiqueta textual (no solo color). */}
+        <div className="grid grid-cols-3 gap-2">
+          <BoardStat
+            icon={<Users className="h-4 w-4 text-loyal" aria-hidden />}
+            value={alive}
+            label={mt("vivos", "alive")}
+          />
+          <BoardStat
+            icon={<Lock className="h-4 w-4 text-intel" aria-hidden />}
+            value={detained}
+            label={mt("presos", "held")}
+          />
+          <BoardStat
+            icon={<UserX className="h-4 w-4 text-destructive" aria-hidden />}
+            value={out}
+            label={mt("fuera", "out")}
+          />
+        </div>
       </header>
 
       <Segmented
@@ -98,6 +118,27 @@ export function Board() {
       {lens === "band" && <BandList roster={board.roster} />}
       {lens === "box" && <Box board={board} />}
     </Screen>
+  );
+}
+
+/** Métrica de la tarjeta superior: icono + número protagonista + etiqueta textual (AA, no solo color). */
+function BoardStat({
+  icon,
+  value,
+  label,
+}: {
+  icon: ReactNode;
+  value: number;
+  label: string;
+}) {
+  return (
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
+      {icon}
+      <div className="flex min-w-0 flex-col leading-tight">
+        <span className="tabular text-base font-semibold text-foreground">{value}</span>
+        <span className="text-[11px] text-muted-foreground">{label}</span>
+      </div>
+    </div>
   );
 }
 

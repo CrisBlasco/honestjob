@@ -40,6 +40,8 @@ export function recordVote(state: RoomState, voterId: string, targetId: string):
   if (state.heist?.informantCaughtId) throw new Error("hoy no hay votación (cazó el confidente)");
   const voter = state.players.find((p) => p.id === voterId);
   if (!voter || voter.status !== "alive") throw new Error("solo un jugador vivo puede votar");
+  // No autovoto (feedback de testeo VOTO-01): nadie puede entregarse a sí mismo en el ajuste.
+  if (voterId === targetId) throw new Error("no puedes votarte a ti mismo");
   const target = state.players.find((p) => p.id === targetId);
   if (!target || target.status !== "alive")
     throw new Error("solo se puede votar a un jugador vivo");

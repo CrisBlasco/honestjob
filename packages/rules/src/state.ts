@@ -130,4 +130,10 @@ export interface RoomState {
   recruitmentHappened: boolean;
   /** El tablón: historial público de la partida. */
   board: BoardState;
+  /**
+   * Crónica COMPLETA (🙈 mientras la partida corre; solo sale en el Expediente al terminar): todos los
+   * desenlaces con los secretos revelados (tajadas, confidente, coartada, delación, reclutamiento, voto).
+   * Se acumula al cerrar cada ventana, en paralelo al `board` público pero SIN ocultar nada (EXP-01).
+   */
+  chronicle: BoardEvent[];
 }

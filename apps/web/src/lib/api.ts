@@ -108,6 +108,9 @@ export const api = {
 
   me: () => request<MeResponse>("/auth/me", { method: "GET" }),
 
+  /** Config pública del entorno: `{dev}` (true en local/staging, false en producción). Para atajos de testeo. */
+  config: () => request<{ dev: boolean }>("/auth/config", { method: "GET" }),
+
   // --- WEB PUSH --- (autenticado por cookie de sesion, como el resto)
   /** Clave publica VAPID; `{publicKey:null}` si el push NO esta configurado en el servidor. */
   pushKey: () => request<PushKeyResponse>("/auth/push/key", { method: "GET" }),

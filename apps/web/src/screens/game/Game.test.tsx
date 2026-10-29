@@ -163,8 +163,10 @@ describe("GameRouter — enrutado por phase/step/self", () => {
         loot: 3300,
         dossier: {
           winner: "loyals",
+          endReason: "vulturesEliminated",
           loot: 3300,
           cleanHeistBonus: 0,
+          chronicle: [],
           payouts: [
             {
               playerId: "u1",

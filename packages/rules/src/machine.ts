@@ -33,6 +33,7 @@ export function createRoom(args: {
     recruitmentSpent: false,
     recruitmentHappened: false,
     board: { timeline: [], votesByRound: [], deficitByRound: [] },
+    chronicle: [],
   };
 }
 

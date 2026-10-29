@@ -12,14 +12,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useCreateRoom } from "@/hooks/useRoom";
+import { useCreateRoom, useEnvConfig } from "@/hooks/useRoom";
 import { ApiError, api, devVerifyHref } from "@/lib/api";
 import { LOOKOUT_MIN_PLAYERS } from "@/lib/constants";
 import { formatPhaseDuration, slug, t } from "@/lib/i18n";
 import { type PendingRoom, savePendingRoom } from "@/lib/pendingRoom";
 import { generateRoomCode } from "@/lib/roomCode";
 import { useAuth } from "@/providers/AuthProvider";
-import { PHASE_DURATION_PRESETS, loginInput, registerInput } from "@repo/contract";
+import {
+  DEV_PHASE_DURATION_PRESET,
+  PHASE_DURATION_PRESETS,
+  loginInput,
+  registerInput,
+} from "@repo/contract";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -45,6 +50,13 @@ export function Signup({ mode }: { mode: Mode }) {
   const [nickname, setNickname] = useState("");
   const [consentTerms, setConsentTerms] = useState(false);
   const [phaseDurationMinutes, setPhaseDurationMinutes] = useState<number>(480);
+  // DEV-01: en dev (local o staging, señal del servidor `/auth/config` o build de Vite) ofrecemos una
+  // ventana de 2 min para probar las fases rápido. NUNCA en producción (el server también lo rechaza).
+  const envConfig = useEnvConfig();
+  const isDevEnv = import.meta.env.DEV || envConfig.data?.dev === true;
+  const durationPresets: number[] = isDevEnv
+    ? [DEV_PHASE_DURATION_PRESET, ...PHASE_DURATION_PRESETS]
+    : [...PHASE_DURATION_PRESETS];
   const [lookoutEnabled, setLookoutEnabled] = useState(false);
   // Al unirse, pedimos el nick del anfitrión (vista pública por código) para titular la pantalla.
   const [hostNickname, setHostNickname] = useState<string | null>(null);
@@ -188,9 +200,10 @@ export function Signup({ mode }: { mode: Mode }) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {PHASE_DURATION_PRESETS.map((m) => (
+                      {durationPresets.map((m) => (
                         <SelectItem key={m} value={String(m)}>
                           {formatPhaseDuration(m)}
+                          {m === DEV_PHASE_DURATION_PRESET ? " · dev" : ""}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -344,16 +344,14 @@ describe("flujo del día (Capa 4 · PR6)", () => {
     expect(midDay.self.reckoningToday).toBe(true);
 
     // Votar a un HONRADO vivo (expulsar al buitre terminaría la partida, no habría ronda 2).
-    const loyal = (
-      await Promise.all(alive1.map(async (c) => ({ c, v: await view(code, c) })))
-    ).find((x) => x.v.self.role === "loyal");
+    const views1 = await Promise.all(alive1.map(async (c) => ({ c, v: await view(code, c) })));
+    const loyal = views1.find((x) => x.v.self.role === "loyal");
     const voteTarget = loyal?.v.self.id as string;
-    for (const c of alive1) {
-      await post(
-        `/room/${code}`,
-        { op: "action", action: { type: "castVote", targetPlayerId: voteTarget } },
-        c,
-      );
+    // VOTO-01: el propio objetivo no puede autovotarse → vota a cualquier otro vivo (el resto, al objetivo).
+    const otherId = views1.find((x) => x.v.self.id !== voteTarget)?.v.self.id as string;
+    for (const { c, v } of views1) {
+      const targetPlayerId = v.self.id === voteTarget ? otherId : voteTarget;
+      await post(`/room/${code}`, { op: "action", action: { type: "castVote", targetPlayerId } }, c);
     }
     const after = await view(code, alive1[0] as string);
     expect(after.phase).toBe("night");
@@ -368,16 +366,14 @@ describe("flujo del día (Capa 4 · PR6)", () => {
       await post(`/room/${code}`, { op: "action", action: { type: "acknowledgeDawn" } }, c);
     }
     // Identificar al buitre (por su propia vista) y votarlo entre todos.
-    const vulture = (
-      await Promise.all(alive.map(async (c) => ({ c, v: await view(code, c) })))
-    ).find((x) => x.v.self.role === "vulture");
+    const viewsAll = await Promise.all(alive.map(async (c) => ({ c, v: await view(code, c) })));
+    const vulture = viewsAll.find((x) => x.v.self.role === "vulture");
     const vultureId = vulture?.v.self.id as string;
-    for (const c of alive) {
-      await post(
-        `/room/${code}`,
-        { op: "action", action: { type: "castVote", targetPlayerId: vultureId } },
-        c,
-      );
+    // VOTO-01: el buitre no puede autovotarse → vota a un honrado (los demás, al buitre → cae igual).
+    const aLoyalId = viewsAll.find((x) => x.v.self.role === "loyal")?.v.self.id as string;
+    for (const { c, v } of viewsAll) {
+      const targetPlayerId = v.self.id === vultureId ? aLoyalId : vultureId;
+      await post(`/room/${code}`, { op: "action", action: { type: "castVote", targetPlayerId } }, c);
     }
     const end = (await (
       await post(`/room/${code}`, { op: "view" }, alive[0] as string)

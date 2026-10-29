@@ -85,6 +85,142 @@ export function recordDayOutcome(state: RoomState, now: number): RoomState {
   };
 }
 
+// ----------------------------------------------------------------------------
+// CRÓNICA COMPLETA (EXP-01) — el relato con los SECRETOS revelados. A diferencia del tablón público
+// (que oculta tajadas, coartadas, reclutamiento y la identidad de los vivos), aquí se cuenta TODO: solo
+// sale en el Expediente, cuando la partida ha terminado y ya no hay nada que proteger.
+// ----------------------------------------------------------------------------
+
+/** Registra en la crónica el desenlace COMPLETO de la noche resuelta (tajadas, confidente, coartada, delación…). */
+export function recordNightChronicle(state: RoomState, now: number): RoomState {
+  const heist = state.heist;
+  if (!heist) return state;
+  const round = state.round;
+  const events: BoardEvent[] = [];
+  const ev = (type: string, summary: string, summaryEn: string) =>
+    events.push({ round, phase: "night", type, summary, summaryEn, timestamp: now });
+
+  // Resultado del recon (revelado).
+  const pct = Math.round((heist.reconTeamScore ?? 0) * 100);
+  ev(
+    "reconResult",
+    `Reconocimiento: la banda procesó bien el ${pct}% del plano. La bóveda quedó ${heist.vaultBlind ? "a ciegas" : "clara"}.`,
+    `Recon: the crew processed ${pct}% of the blueprint right. The vault was ${heist.vaultBlind ? "blind" : "clear"}.`,
+  );
+
+  // Tajadas (SECRETO revelado): quién picoteó y cuánto.
+  const skimmers = state.players.filter((p) => (heist.cutByVulture[p.id] ?? 0) > 0);
+  if (skimmers.length > 0) {
+    for (const p of skimmers) {
+      const cut = heist.cutByVulture[p.id] as number;
+      ev(
+        "skim",
+        `${p.nickname} picoteó ${cut} del botín.`,
+        `${p.nickname} skimmed ${cut} from the haul.`,
+      );
+    }
+  } else {
+    ev("noSkim", "Ningún buitre metió el pico esta noche.", "No vulture skimmed tonight.");
+  }
+
+  // Confidente (tirada y resultado).
+  if (heist.informantCaughtId) {
+    const n = nick(state, heist.informantCaughtId);
+    ev(
+      "informantCatch",
+      `El confidente cazó a ${n} (buitre): la policía le confiscó parte del alijo.`,
+      `The informant caught ${n} (vulture): the police confiscated part of their stash.`,
+    );
+  }
+  for (const id of heist.informantWarnedIds) {
+    const n = nick(state, id);
+    ev(
+      "informantWarned",
+      `${n} estuvo a punto de ser cazado por el confidente.`,
+      `${n} nearly got caught by the informant.`,
+    );
+  }
+
+  // Coartada (quién la tuvo esta noche).
+  if (heist.alibiHolderId) {
+    const n = nick(state, heist.alibiHolderId);
+    ev("alibi", `${n} tenía coartada esta noche.`, `${n} had an alibi tonight.`);
+  }
+
+  // Delación y su resultado.
+  if (heist.tipOffDetainedId) {
+    const n = nick(state, heist.tipOffDetainedId);
+    ev("tipOff", `Los buitres delataron a ${n}; cayó.`, `The vultures ratted out ${n}; they fell.`);
+  }
+  if (heist.tipOffFailedTargetId) {
+    const n = nick(state, heist.tipOffFailedTargetId);
+    ev(
+      "tipOffBlocked",
+      `Los buitres intentaron delatar a ${n}, pero su coartada lo bloqueó.`,
+      `The vultures tried to rat out ${n}, but their alibi blocked it.`,
+    );
+  }
+
+  // Reclutamiento.
+  if (heist.recruitment) {
+    const n = nick(state, heist.recruitment.targetId);
+    if (heist.recruitedId) {
+      ev("recruit", `${n} aceptó unirse a la banda.`, `${n} accepted joining the crew.`);
+    } else if (heist.recruitment.response === "rejected") {
+      ev(
+        "recruitRejected",
+        `Ofrecieron a ${n} unirse a la banda; rechazó.`,
+        `${n} was offered to join the crew; refused.`,
+      );
+    }
+  }
+
+  return { ...state, chronicle: [...state.chronicle, ...events] };
+}
+
+/** Registra en la crónica el desenlace del DÍA (voto completo o "sin voto" por caza del confidente). */
+export function recordDayChronicle(state: RoomState, now: number): RoomState {
+  const round = state.round;
+  const mk = (type: string, summary: string, summaryEn: string): BoardEvent => ({
+    round,
+    phase: "day",
+    type,
+    summary,
+    summaryEn,
+    timestamp: now,
+  });
+
+  // Día sin ajuste: el confidente ya se había llevado a un buitre esa ronda → no hubo votación.
+  if (state.heist?.informantCaughtId) {
+    return {
+      ...state,
+      chronicle: [
+        ...state.chronicle,
+        mk(
+          "noVote",
+          "Ese día no hubo votación: el confidente ya se había llevado a un buitre.",
+          "No vote that day: the informant had already taken a vulture.",
+        ),
+      ],
+    };
+  }
+
+  const day = state.day;
+  if (!day || day.expelledId == null) return state;
+  const expelled = state.players.find((p) => p.id === day.expelledId);
+  const bandEs = expelled?.role === "vulture" ? "buitre" : "honrado";
+  const bandEn = expelled?.role === "vulture" ? "vulture" : "loyal";
+  const n = nick(state, day.expelledId);
+  const noVotes = Object.keys(day.votesByVoter).length === 0;
+  const summary = noVotes
+    ? `Nadie votó: la policía se llevó a ${n} (era ${bandEs}).`
+    : `El ajuste expulsó a ${n} (era ${bandEs}).`;
+  const summaryEn = noVotes
+    ? `Nobody voted: the police took ${n} (${bandEn}).`
+    : `The reckoning voted out ${n} (${bandEn}).`;
+  return { ...state, chronicle: [...state.chronicle, mk("expulsion", summary, summaryEn)] };
+}
+
 /** La vista del tablón: roster público + historial. No filtra por rol (ya es todo público). */
 export function serializeBoard(state: RoomState): BoardView {
   const roster: PublicPlayer[] = state.players.map((p) => {

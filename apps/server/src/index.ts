@@ -1,5 +1,12 @@
 import type { D1Database, Fetcher } from "@cloudflare/workers-types";
-import { type ClientAction, clientAction, loginInput, registerInput } from "@repo/contract";
+import {
+  type ClientAction,
+  DEV_PHASE_DURATION_PRESET,
+  PHASE_DURATION_PRESETS,
+  clientAction,
+  loginInput,
+  registerInput,
+} from "@repo/contract";
 import {
   type RoomState,
   addPlayer,
@@ -132,6 +139,7 @@ async function handleAuth(request: Request, env: Env, url: URL): Promise<Respons
     if (method === "GET" && path === "/auth/me") return await me(request, env);
     if (method === "POST" && path === "/auth/account/delete")
       return await deleteAccount(request, env);
+    if (method === "GET" && path === "/auth/config") return envConfig(env);
     if (method === "GET" && path === "/auth/push/key") return pushKey(env);
     if (method === "POST" && path === "/auth/push/subscribe")
       return await pushSubscribe(request, env);
@@ -277,6 +285,17 @@ async function deleteAccount(request: Request, env: Env): Promise<Response> {
     status: 200,
     headers: { "Content-Type": "application/json", "Set-Cookie": clearSessionCookie() },
   });
+}
+
+// --- Config pública del entorno (sin sesión): el front sabe si es dev para mostrar atajos de testeo ---
+
+/**
+ * Señal de entorno: `dev=true` cuando NO hay `RESEND_API_KEY` (local y staging), `false` en producción.
+ * Es la MISMA señal que gobierna los bots y la sala de 4 (`devSmallGame`). La usa el front para ofrecer
+ * la ventana de 2 min (DEV-01) solo en dev. No expone secretos (solo un booleano del entorno).
+ */
+function envConfig(env: Env): Response {
+  return json({ dev: !env.RESEND_API_KEY }, 200);
 }
 
 // --- Web Push: clave pública + alta/baja de suscripciones (autenticado por cookie de sesión) ---
@@ -481,6 +500,8 @@ export class GameRoom {
       switch (body.op) {
         case "create": {
           if (state) return json({ error: "la sala ya existe" }, 409);
+          // Solo DEV (sin Resend, igual que seedBots): permite empezar con 4 jugadores y la ventana de 2 min.
+          const devSmallGame = !this.env.RESEND_API_KEY;
           state = createRoom({
             code,
             hostUserId: userId,
@@ -489,10 +510,11 @@ export class GameRoom {
               vulturesCount: 0,
               lookoutEnabled: body.lookoutEnabled ?? false,
               crewsEnabled: false,
-              phaseDurationMinutes: body.phaseDurationMinutes ?? 480,
-              // Solo DEV (sin Resend, igual que seedBots): permite empezar con 4 jugadores. En producción
-              // (con Resend) queda `false` → mínimo normal de 5.
-              devSmallGame: !this.env.RESEND_API_KEY,
+              // Valida la duración: un preset de producción, o el preset dev de 2 min SOLO en dev (DEV-01).
+              // Cualquier otra cosa (incluido 2 min en producción) cae al default seguro de 480.
+              phaseDurationMinutes: allowedPhaseDuration(body.phaseDurationMinutes, devSmallGame),
+              // En producción (con Resend) queda `false` → mínimo normal de 5, sin ventana de 2 min.
+              devSmallGame,
             },
           });
           state = addPlayer(state, { id: userId, userId, nickname });
@@ -683,6 +705,18 @@ function botNickname(index: number): string {
 
 function firstIssue(error: { issues: Array<{ message: string }> }): string {
   return error.issues[0]?.message ?? "entrada inválida";
+}
+
+/**
+ * Duración de fase válida para crear una sala: un preset de producción, o el preset DEV de 2 min SOLO si el
+ * entorno es dev (sin Resend; DEV-01). Cualquier otro valor (p. ej. 2 min en producción, o uno inventado)
+ * cae al default seguro de 480 min. Garantiza que la ventana de 2 min NUNCA se cuele en producción.
+ */
+function allowedPhaseDuration(requested: number | undefined, dev: boolean): number {
+  if (requested == null) return 480;
+  if ((PHASE_DURATION_PRESETS as readonly number[]).includes(requested)) return requested;
+  if (dev && requested === DEV_PHASE_DURATION_PRESET) return requested;
+  return 480;
 }
 
 function json(body: unknown, status: number): Response {
