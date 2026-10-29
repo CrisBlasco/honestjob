@@ -5,13 +5,22 @@
 
 export interface EmailSender {
   sendMagicLink(args: { to: string; link: string }): Promise<void>;
+  /**
+   * Aviso de respaldo del juego ("te toca"), cuando el usuario no tiene push o todas sus suscripciones
+   * fallaron. El cuerpo NUNCA lleva secretos (ver notify/index.ts · buildNotification): solo texto
+   * genérico + enlace a la sala.
+   */
+  sendNotification(args: { to: string; title: string; body: string; url: string }): Promise<void>;
 }
 
-/** Dev/test: no envía; deja el enlace en el log para poder abrirlo a mano. */
+/** Dev/test: no envía; deja el mensaje en el log para poder verlo a mano. */
 export const consoleEmailSender: EmailSender = {
   async sendMagicLink({ to, link }) {
     // No registrar tokens en producción; aquí es intencional (stub local).
     console.log(`[email:stub] magic link para ${to}: ${link}`);
+  },
+  async sendNotification({ to, title, body, url }) {
+    console.log(`[email:stub] aviso para ${to}: ${title} — ${body} (${url})`);
   },
 };
 
@@ -45,6 +54,26 @@ export function resendEmailSender(
       if (!res.ok) {
         // Incluye el cuerpo de error de Resend para diagnóstico (p. ej. dominio no verificado);
         // nunca registra el enlace ni el token (no son parte del error de Resend).
+        const detail = await res.text().catch(() => "");
+        throw new Error(`Resend respondió ${res.status}${detail ? `: ${detail}` : ""}`);
+      }
+    },
+    async sendNotification({ to, title, body, url }) {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from,
+          to,
+          subject: title,
+          // Cuerpo genérico, sin secretos del juego: texto + enlace a la sala.
+          text: `${body}\n\nAbre la partida:\n${url}`,
+        }),
+      });
+      if (!res.ok) {
         const detail = await res.text().catch(() => "");
         throw new Error(`Resend respondió ${res.status}${detail ? `: ${detail}` : ""}`);
       }

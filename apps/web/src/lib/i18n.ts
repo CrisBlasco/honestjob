@@ -132,6 +132,24 @@ const ui: UiDict = {
   "ui.lobby.vaEmpezar": { es: "La sala va a empezar.", en: "The room is about to start." },
   "ui.lobby.tuMarca": { es: "(tú)", en: "(you)" },
 
+  // ui.push.* (avisos / Web Push). `ui.perfil.activarPush` es la etiqueta canonica del boton
+  // (i18n-Strings.md §13.15); el resto son microcopys de estado de la tarjeta de activacion.
+  "ui.perfil.activarPush": { es: "Activar notificaciones", en: "Enable notifications" },
+  "ui.push.btnActivar": { es: "Activar avisos", en: "Turn on alerts" },
+  "ui.push.activando": { es: "Activando…", en: "Turning on…" },
+  "ui.push.activado": {
+    es: "Avisos activados. Te aviso cuando te toque.",
+    en: "Alerts on. I'll ping you when it's your turn.",
+  },
+  "ui.push.denegado": {
+    es: "Avisos bloqueados. Habilítalos en los ajustes del navegador y vuelve a intentarlo.",
+    en: "Alerts blocked. Enable them in your browser settings and try again.",
+  },
+  "ui.push.error": {
+    es: "No se pudieron activar los avisos. Reintenta.",
+    en: "Couldn't turn on alerts. Try again.",
+  },
+
   // ui.fase.* (duracion presets + nombres)
   "ui.fase.lobby": { es: "Sala de espera", en: "Waiting room" },
 
@@ -236,6 +254,22 @@ const copys: CopyDict = {
       "That pass has gone cold. Get them to send a fresh one.",
       "Expired. Ask for another invite.",
       "Nothing to do with this link. Get a fresh one.",
+    ],
+  },
+  "push-activar": {
+    es: [
+      "Enciende las notificaciones para que te avise cuando te toque — un ladrón ausente no cobra.",
+      "Activa los avisos y sabrás cuándo entrar al golpe. Nada de secretos por el camino.",
+      "Pon los avisos: te aviso cuando sea tu turno, sin spoilers.",
+      "Deja que te toque el hombro cuando haya jugada. Activa los avisos.",
+      "Un buen ladrón no se duerme. Activa los avisos y no pierdas tu turno.",
+    ],
+    en: [
+      "Turn on alerts so I can ping you when it's your turn — an absent thief doesn't get paid.",
+      "Turn on alerts and you'll know when to step in. No secrets along the way.",
+      "Switch on alerts: I'll ping you when it's your turn, no spoilers.",
+      "Let me tap your shoulder when there's a move to make. Turn on alerts.",
+      "A good thief doesn't sleep through a job. Turn on alerts, don't miss your turn.",
     ],
   },
   "ayuda-lobby-todos": {

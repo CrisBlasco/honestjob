@@ -44,6 +44,33 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Notificaciones "te toca" = Web Push (VAPID) + email de respaldo (2026-10-29).** Implementado el aviso del
+  juego asíncrono, sin filtrar secretos.
+  (1) **Backend** (`apps/server`): tabla D1 `PushSubscription` (migración `0002_push.sql`); endpoints
+  autenticados `GET /auth/push/key`, `POST /auth/push/{subscribe,unsubscribe}`; **cifrado y VAPID con
+  WebCrypto puro** (`src/notify/push.ts`, **sin dependencias**): cuerpo RFC 8291 `aes128gcm` + JWT ES256
+  RFC 8292 — validado con un **test de round-trip real** (cifrar→descifrar con la clave de la suscripción).
+  `notifyUser`/`notifyUsers` con **fallback a email** (Resend) solo si `emailOptIn=1`; `buildNotification`
+  produce copy genérico (title/body/url con roomCode+ronda) y un test asegura que **nunca** incluye
+  role/cut/stash/correctIndex/alibi/heat. **Disparadores en el DO** (`notifyTransitions`, vía
+  `ctx.waitUntil` en `fetch` y `alarm`) por transición de ventana: noche nueva/amanecer → vivos; oferta de
+  reclutamiento → el objetivo; fin de partida → todos.
+  (2) **Frontend** (`apps/web`): service worker **custom** (`src/sw.ts`, VitePWA pasa a `injectManifest`)
+  con handlers `push`/`notificationclick` (precache del shell conservado); `lib/push.ts` (permiso +
+  suscripción + baja, se oculta si no hay soporte o `publicKey` null); componente `EnableNotifications`
+  (en el Lobby) y baja en el `logout`.
+  (3) **Dependencia nueva** (registrada por la regla de "no introducir stack sin anotar"):
+  **`workbox-precaching`** (devDep de `apps/web`) — necesaria para el SW `injectManifest` (ya venía
+  transitiva de `vite-plugin-pwa`; con pnpm estricto hay que declararla directa).
+  (4) **Pendiente operativo de la dueña** (no automatizable): generar claves VAPID y
+  `wrangler secret put VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/VAPID_SUBJECT` por entorno (en iOS el push exige
+  PWA instalada). Runbook en `tecnico/Notificaciones.md`.
+  *Verificado:* typecheck + lint (150) + tests (contract 6, rules 119, web 103, server 55) + build
+  (SW `injectManifest` OK). *Afecta:* `apps/server/{migrations/0002_push.sql,src/notify/*,src/auth/{email,
+  repository}.ts,src/index.ts,wrangler.toml,test/notify-*}`, `apps/web/{vite.config.ts,src/sw.ts,
+  src/lib/{api,push}.ts,src/components/EnableNotifications.tsx,src/providers/AuthProvider.tsx,
+  src/lib/i18n.ts,package.json}`, `tecnico/Notificaciones.md`, `tecnico/CLAUDE.md`, `§4`.
+
 - **Email de producción (Resend) listo para activar + remitente de marca (2026-10-29).** Se deja el envío de
   correo **production-ready** (el adaptador Resend-by-fetch ya existía desde el auth del 2026-10-28):
   (1) **Remitente alineado a la marca y configurable:** se retira el placeholder `theinsidejob.io`; el default

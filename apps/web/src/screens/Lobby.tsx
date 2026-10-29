@@ -1,3 +1,4 @@
+import { EnableNotifications } from "@/components/EnableNotifications";
 import { HelpNote } from "@/components/HelpNote";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
@@ -191,6 +192,9 @@ export function Lobby() {
         phaseDurationMinutes={room.config.phaseDurationMinutes}
         lookoutEnabled={room.config.lookoutEnabled}
       />
+
+      {/* Avisos Web Push: se oculta solo si no procede (no soportado / sin clave / ya suscrito). */}
+      <EnableNotifications />
 
       {/* Atajo de testing: solo en dev (import.meta.env.DEV); se elimina del build de produccion. */}
       {import.meta.env.DEV && isHost && (

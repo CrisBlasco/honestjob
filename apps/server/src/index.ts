@@ -27,6 +27,7 @@ import { selectEmailSender } from "./auth/email";
 import {
   consumeMagicLink,
   createUser,
+  deletePushSubscription,
   deleteSession,
   findUserByEmail,
   findUserById,
@@ -37,8 +38,10 @@ import {
   insertSession,
   markEmailVerified,
   setRoomStatus,
+  upsertPushSubscription,
 } from "./auth/repository";
 import { MAGIC_LINK_TTL_MS, SESSION_TTL_MS, generateToken, hashToken } from "./auth/tokens";
+import { notifyTransitions } from "./notify";
 
 export interface Env {
   GAME_ROOM: DurableObjectNamespace;
@@ -48,6 +51,13 @@ export interface Env {
   RESEND_API_KEY?: string;
   /** Remitente del correo (dominio verificado en Resend); opcional, usa el default de email.ts si falta. */
   EMAIL_FROM?: string;
+  // --- Web Push (VAPID). Secretos (`wrangler secret put`); si falta alguno, push DESACTIVADO (solo email). ---
+  /** Clave pública VAPID (base64url). `wrangler secret put VAPID_PUBLIC_KEY`. */
+  VAPID_PUBLIC_KEY?: string;
+  /** Clave privada VAPID (base64url). `wrangler secret put VAPID_PRIVATE_KEY`. */
+  VAPID_PRIVATE_KEY?: string;
+  /** Contacto del remitente VAPID (`mailto:...`). `wrangler secret put VAPID_SUBJECT`. */
+  VAPID_SUBJECT?: string;
 }
 
 /**
@@ -78,6 +88,11 @@ async function handleAuth(request: Request, env: Env, url: URL): Promise<Respons
     if (method === "GET" && path === "/auth/verify") return await verify(url, env);
     if (method === "POST" && path === "/auth/logout") return await logout(request, env);
     if (method === "GET" && path === "/auth/me") return await me(request, env);
+    if (method === "GET" && path === "/auth/push/key") return pushKey(env);
+    if (method === "POST" && path === "/auth/push/subscribe")
+      return await pushSubscribe(request, env);
+    if (method === "POST" && path === "/auth/push/unsubscribe")
+      return await pushUnsubscribe(request, env);
     return json({ error: "ruta no encontrada" }, 404);
   } catch (err) {
     return json({ error: err instanceof Error ? err.message : "error de auth" }, 500);
@@ -198,6 +213,58 @@ async function me(request: Request, env: Env): Promise<Response> {
   return json({ userId: user.id, nickname: user.nickname }, 200);
 }
 
+// --- Web Push: clave pública + alta/baja de suscripciones (autenticado por cookie de sesión) ---
+
+/** La clave pública VAPID (base64url) o `null` si el push no está configurado (el front oculta la UI). */
+function pushKey(env: Env): Response {
+  return json({ publicKey: env.VAPID_PUBLIC_KEY ?? null }, 200);
+}
+
+async function pushSubscribe(request: Request, env: Env): Promise<Response> {
+  const userId = await resolveSession(request, env);
+  if (!userId) return json({ error: "no autenticado" }, 401);
+  const parsed = parsePushSubscription(await request.json().catch(() => null));
+  if (!parsed) return json({ error: "suscripción inválida" }, 400);
+  await upsertPushSubscription(env.DB, {
+    userId,
+    endpoint: parsed.endpoint,
+    p256dh: parsed.keys.p256dh,
+    auth: parsed.keys.auth,
+    createdAt: Date.now(),
+  });
+  return json({ ok: true }, 200);
+}
+
+async function pushUnsubscribe(request: Request, env: Env): Promise<Response> {
+  const userId = await resolveSession(request, env);
+  if (!userId) return json({ error: "no autenticado" }, 401);
+  const body = (await request.json().catch(() => null)) as { endpoint?: unknown } | null;
+  const endpoint = typeof body?.endpoint === "string" ? body.endpoint : null;
+  if (!endpoint) return json({ error: "falta el endpoint" }, 400);
+  await deletePushSubscription(env.DB, endpoint);
+  return json({ ok: true }, 200);
+}
+
+/** Validación de forma de una suscripción Web Push, sin dependencias (zod local a mano). */
+function parsePushSubscription(
+  input: unknown,
+): { endpoint: string; keys: { p256dh: string; auth: string } } | null {
+  if (typeof input !== "object" || input === null) return null;
+  const obj = input as { endpoint?: unknown; keys?: unknown };
+  if (typeof obj.endpoint !== "string" || obj.endpoint.length === 0) return null;
+  // El endpoint debe ser una URL absoluta (de ahí sale el `aud` del JWT de VAPID).
+  try {
+    new URL(obj.endpoint);
+  } catch {
+    return null;
+  }
+  if (typeof obj.keys !== "object" || obj.keys === null) return null;
+  const keys = obj.keys as { p256dh?: unknown; auth?: unknown };
+  if (typeof keys.p256dh !== "string" || keys.p256dh.length === 0) return null;
+  if (typeof keys.auth !== "string" || keys.auth.length === 0) return null;
+  return { endpoint: obj.endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } };
+}
+
 /** Resuelve la cookie de sesión → `userId` verificado, o `null`. */
 async function resolveSession(request: Request, env: Env): Promise<string | null> {
   const token = parseSessionCookie(request.headers.get("Cookie"));
@@ -294,6 +361,8 @@ export class GameRoom {
 
     try {
       let state = (await this.ctx.storage.get<RoomState>("room")) ?? null;
+      // Instantánea del estado ANTES del avance: los disparadores comparan before/after (notifyTransitions).
+      const before = state;
 
       switch (body.op) {
         case "create": {
@@ -358,6 +427,11 @@ export class GameRoom {
       }
 
       await this.ctx.storage.put("room", state);
+      // Avisos "te toca" por transición de ventana (noche/día/reclutamiento/fin). `before` puede ser null
+      // (sala recién creada); solo hay transiciones que notificar si antes ya existía el estado.
+      if (before && state) {
+        this.ctx.waitUntil(notifyTransitions(this.env, before, state));
+      }
       return Response.json(serializeFor(state, userId));
     } catch (err) {
       return json({ error: err instanceof Error ? err.message : "solicitud inválida" }, 400);
@@ -420,6 +494,8 @@ export class GameRoom {
     }
     await this.ctx.storage.put("room", next);
     await this.scheduleAlarm(next);
+    // La alarma también avanza ventanas (noche→día, fin de partida…): emite sus avisos "te toca".
+    this.ctx.waitUntil(notifyTransitions(this.env, state, next));
   }
 
   private newSeed(): number {
