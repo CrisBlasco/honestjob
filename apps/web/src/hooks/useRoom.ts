@@ -3,13 +3,18 @@
 
 import { api } from "@/lib/api";
 import { createRoomWithRetry } from "@/lib/roomCode";
-import type { RoomView } from "@repo/contract";
+import type { BoardView, ClientAction, RoomView } from "@repo/contract";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 const ROOM_POLL_MS = 2500;
+const BOARD_POLL_MS = 5000;
 
 export function roomQueryKey(code: string) {
   return ["room", code] as const;
+}
+
+export function boardQueryKey(code: string) {
+  return ["board", code] as const;
 }
 
 /** Vista de la sala por rol (serializeFor). Polling mientras la pantalla esta montada. */
@@ -50,6 +55,31 @@ export function useStartGame(code: string) {
     onSuccess: (view) => {
       queryClient.setQueryData(roomQueryKey(code), view);
     },
+  });
+}
+
+/**
+ * Canal de acciones de juego (op:"action"). El cliente es TONTO: solo propone; el DO es la autoridad.
+ * onSuccess vuelca la vista nueva en la cache de la sala (reflejo inmediato); el polling de useRoom sigue.
+ */
+export function useGameAction(code: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (action: ClientAction) => api.action(code, action),
+    onSuccess: (view) => {
+      queryClient.setQueryData(roomQueryKey(code), view);
+    },
+  });
+}
+
+/** El Tablón (historial público); polling lento mientras la vista esta montada. */
+export function useBoard(code: string | undefined, enabled = true) {
+  return useQuery<BoardView>({
+    queryKey: boardQueryKey(code ?? ""),
+    queryFn: () => api.viewBoard(code as string),
+    enabled: Boolean(code) && enabled,
+    refetchInterval: BOARD_POLL_MS,
+    refetchOnWindowFocus: true,
   });
 }
 

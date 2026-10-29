@@ -3,7 +3,7 @@
 // - base URL por env (VITE_API_URL); por defecto RELATIVA (mismo origen: dev via proxy de Vite, prod Pages+Workers).
 // - manejo uniforme de errores {error} del Worker y del 401 (sesion ausente/caducada).
 
-import type { RegisterInput, RoomView } from "@repo/contract";
+import type { BoardView, ClientAction, RegisterInput, RoomView } from "@repo/contract";
 
 const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 
@@ -117,6 +117,20 @@ export const api = {
     request<RoomView>(`/room/${code}`, {
       method: "POST",
       body: JSON.stringify({ op: "view" }),
+    }),
+
+  /** Propone una accion de juego (op:"action"). El DO valida fase/paso/rol/vivo y devuelve la vista nueva. */
+  action: (code: string, action: ClientAction) =>
+    request<RoomView>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "action", action }),
+    }),
+
+  /** El Tablón (historial público); lectura sin filtrado por rol. */
+  viewBoard: (code: string) =>
+    request<BoardView>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "board" }),
     }),
 
   /** Solo DEV: rellena la sala con jugadores de pega (hasta el minimo, o `count`). El backend lo bloquea en prod. */

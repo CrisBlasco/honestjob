@@ -5,7 +5,6 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GameStarted } from "./GameStarted";
 import { Landing } from "./Landing";
 
 const navigate = vi.fn();
@@ -48,14 +47,6 @@ describe("Landing", () => {
     authState = { user: { userId: "u1", nickname: "El Cerebro" }, loading: false, logout: vi.fn() };
     renderWithProviders(<Landing />, { route: "/" });
     expect(screen.getByText(/El Cerebro/)).toBeInTheDocument();
-  });
-});
-
-describe("GameStarted", () => {
-  it("muestra el mensaje puente y el codigo", () => {
-    renderWithProviders(<GameStarted />, { route: "/room/AB9Z4Q/started" });
-    expect(screen.getByText("La partida ha empezado")).toBeInTheDocument();
-    expect(screen.getByText("AB9Z4Q")).toBeInTheDocument();
   });
 });
 

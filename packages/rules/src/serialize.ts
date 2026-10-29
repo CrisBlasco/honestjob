@@ -78,8 +78,35 @@ function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView |
   if (state.phase !== "night" || state.step !== "recon" || !state.heist) return undefined;
   const questions = state.heist.questionsByPlayer[playerId];
   if (!questions) return undefined;
+  const d = state.heist.dossier;
   return {
+    // El cliente SOLO recibe {id, text, options}; `correctIndex`/`especial` nunca se serializan.
     questions: questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
+    // El Plano: verdad compartida (todos leen lo mismo). Se mapea campo a campo (regla de oro:
+    // enviar solo lo previsto), aunque el `Employee` no tenga hoy campos 🙈.
+    dossier: {
+      roleLabel: d.roleLabel,
+      floorLabel: d.floorLabel,
+      employees: d.employees.map((e) => ({
+        id: e.id,
+        name: e.name,
+        lastName: e.lastName,
+        department: e.department,
+        entryTime: e.entryTime,
+        exitTime: e.exitTime,
+        floor: e.floor,
+        size: e.size,
+        clave: e.clave,
+        carModel: e.carModel,
+        carColor: e.carColor,
+        plate: e.plate,
+        accessLevel: e.accessLevel,
+        seniority: e.seniority,
+        ...(e.familiar ? { familiar: { kind: e.familiar.kind, name: e.familiar.name } } : {}),
+        ...(e.managerId ? { managerId: e.managerId } : {}),
+      })),
+      rooms: d.rooms.map((r) => ({ name: r.name, floor: r.floor })),
+    },
     timerSeconds: RECON_TIMER_SECONDS,
     submitted: state.heist.reconSubmitted.includes(playerId),
   };

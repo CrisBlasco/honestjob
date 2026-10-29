@@ -116,6 +116,86 @@ describe("serializeFor — bordes", () => {
   });
 });
 
+describe("serializeFor — recon: El Plano (dossier) sin filtrar secretos", () => {
+  const reconState: RoomState = {
+    ...state,
+    step: "recon",
+    heist: {
+      seed: 1,
+      dossier: {
+        pack: "vantor",
+        roleLabel: "departamento",
+        floorLabel: "planta",
+        employees: [
+          {
+            id: "e0",
+            name: "Karen",
+            lastName: "Cuilla",
+            department: "Finanzas",
+            entryTime: "06:00",
+            exitTime: "14:00",
+            floor: 4,
+            size: "M",
+            clave: "cuilla42",
+            carModel: "Seat León",
+            carColor: "gris",
+            plate: "1234ABC",
+            accessLevel: 3,
+            seniority: 7,
+            familiar: { kind: "hija", name: "Lucía" },
+          },
+        ],
+        rooms: [{ name: "Archivo", floor: 1 }],
+      },
+      questionsByPlayer: {
+        p3: [
+          {
+            id: "q1",
+            operator: "lookup",
+            attribute: "carModel",
+            text: "¿Qué coche conduce Karen?",
+            options: ["Seat León", "Audi A3", "Mini", "Clio"],
+            correctIndex: 0,
+            especial: true,
+          },
+        ],
+      },
+      reconAnswers: {},
+      reconSubmitted: [],
+      watchTargetByLookout: {},
+      reconTeamScore: null,
+      vaultBlind: null,
+      reconMeritByPlayer: null,
+      alibiEligibleIds: null,
+      cutByVulture: {},
+      skimmedTotal: null,
+      informantCaughtId: null,
+      informantWarnedIds: [],
+      tipOffByVulture: {},
+      recruitment: null,
+      alibiHolderId: null,
+      tipOffDetainedId: null,
+      tipOffFailedTargetId: null,
+      recruitedId: null,
+    },
+  };
+
+  it("entrega El Plano (dossier compartido) para estudiar durante el recon", () => {
+    const recon = serializeFor(reconState, "p3").self.recon;
+    expect(recon?.dossier.employees[0]?.name).toBe("Karen");
+    expect(recon?.dossier.roleLabel).toBe("departamento");
+    expect(recon?.questions).toHaveLength(1);
+  });
+
+  it("NUNCA serializa `correctIndex` ni `especial` (regla de oro)", () => {
+    const recon = serializeFor(reconState, "p3").self.recon;
+    expect(Object.keys(recon?.questions[0] ?? {})).toEqual(["id", "text", "options"]);
+    const raw = JSON.stringify(serializeFor(reconState, "p3"));
+    expect(raw).not.toContain("correctIndex");
+    expect(raw).not.toContain("especial");
+  });
+});
+
 describe("serializeFor — bóveda (vault): dial, confidente y déficit", () => {
   function vaultState(over?: { vaultBlind?: boolean }): RoomState {
     return {

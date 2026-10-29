@@ -1,11 +1,12 @@
 import { RequireAuth } from "@/providers/RequireAuth";
 import { CheckEmail } from "@/screens/CheckEmail";
-import { GameStarted } from "@/screens/GameStarted";
 import { JoinRoom } from "@/screens/JoinRoom";
 import { Landing } from "@/screens/Landing";
 import { Lobby } from "@/screens/Lobby";
 import { Signup } from "@/screens/Signup";
 import { Verify } from "@/screens/Verify";
+import { Board } from "@/screens/game/Board";
+import { Game } from "@/screens/game/Game";
 import { BoardMock } from "@/screens/mockups/BoardMock";
 import { DawnMock } from "@/screens/mockups/DawnMock";
 import { ConclaveMock, ReckoningMock } from "@/screens/mockups/DeliberationMock";
@@ -46,10 +47,18 @@ export function App() {
           }
         />
         <Route
-          path="/room/:code/started"
+          path="/room/:code/play"
           element={
             <RequireAuth>
-              <GameStarted />
+              <Game />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/room/:code/board"
+          element={
+            <RequireAuth>
+              <Board />
             </RequireAuth>
           }
         />

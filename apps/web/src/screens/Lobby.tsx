@@ -31,10 +31,10 @@ export function Lobby() {
     setTimeout(() => setCopied(null), 1600);
   }
 
-  // Puente: en cuanto la sala sale de `lobby` (el host empezo), todos pasan a la pantalla de arranque.
+  // Puente: en cuanto la sala sale de `lobby` (el host empezo), todos pasan al juego vivo.
   useEffect(() => {
     if (room && room.phase !== "lobby") {
-      navigate(`/room/${code}/started`, { replace: true });
+      navigate(`/room/${code}/play`, { replace: true });
     }
   }, [room, code, navigate]);
 
@@ -77,7 +77,7 @@ export function Lobby() {
     setStartError(null);
     try {
       await startGame.mutateAsync();
-      // onSuccess actualiza la cache; el efecto redirige a /started.
+      // onSuccess actualiza la cache; el efecto redirige a /play.
     } catch (err) {
       // P.ej. Vigia ON con N<8 -> el backend devuelve un error que mostramos tal cual.
       setStartError(err instanceof ApiError && err.status !== 0 ? err.message : t("ui.error.red"));

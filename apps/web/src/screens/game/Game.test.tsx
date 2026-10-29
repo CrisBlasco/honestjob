@@ -1,0 +1,203 @@
+import { setLocale } from "@/lib/i18n";
+import { renderWithProviders } from "@/test/renderWithProviders";
+import type { RoomView } from "@repo/contract";
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GameRouter } from "./Game";
+import { revealFlagKey } from "./Reveal";
+import { makeRecon, makeRoomView } from "./testFixtures";
+
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+  return { ...actual, useNavigate: () => vi.fn(), useParams: () => ({ code: "AB9Z4Q" }) };
+});
+
+const mutate = vi.fn();
+/** Stub del objeto que devuelve useGameAction (solo lo que el router usa). */
+function fakeAction() {
+  return { mutate, isPending: false } as unknown as ReturnType<
+    typeof import("@/hooks/useRoom").useGameAction
+  >;
+}
+
+function renderRouter(room: RoomView, revealDone = true) {
+  return renderWithProviders(
+    <GameRouter room={room} action={fakeAction()} revealDone={revealDone} onRevealDone={vi.fn()} />,
+    { route: "/room/AB9Z4Q/play" },
+  );
+}
+
+beforeEach(() => {
+  setLocale("es");
+  mutate.mockReset();
+  try {
+    localStorage.clear();
+  } catch {
+    /* noop */
+  }
+});
+
+afterEach(() => vi.clearAllMocks());
+
+describe("GameRouter — enrutado por phase/step/self", () => {
+  it("roleAssignment → espera de reparto", () => {
+    renderRouter(makeRoomView({ phase: "roleAssignment", step: null, round: 1 }));
+    expect(screen.getByText(/El Perista reparte/)).toBeInTheDocument();
+  });
+
+  it("night/recon → pinta El Plano (dossier)", () => {
+    renderRouter(
+      makeRoomView({ step: "recon", self: { ...makeRoomView().self, recon: makeRecon() } }),
+    );
+    expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
+    expect(screen.getByText(/Karen Cuilla/)).toBeInTheDocument();
+  });
+
+  it("night/vault con self.vault (buitre) → dial de tajada", () => {
+    renderRouter(
+      makeRoomView({
+        step: "vault",
+        self: {
+          ...makeRoomView().self,
+          role: "vulture",
+          vault: { cutMax: 1000, cut: null },
+        },
+        vulture: { allyIds: [], canRecruit: false },
+      }),
+    );
+    expect(screen.getByText(/¿Cuánto te llevas?/)).toBeInTheDocument();
+  });
+
+  it("night/vault honrado vivo → bóveda informativa (sin dial)", () => {
+    renderRouter(makeRoomView({ step: "vault" }));
+    expect(screen.getByText(/Aportas tu parte entera/)).toBeInTheDocument();
+    expect(screen.queryByText(/¿Cuánto te llevas?/)).not.toBeInTheDocument();
+  });
+
+  it("night/conclave con recruitmentOffer → pantalla de reclutamiento", () => {
+    renderRouter(
+      makeRoomView({
+        step: "conclave",
+        self: { ...makeRoomView().self, recruitmentOffer: true },
+      }),
+    );
+    expect(screen.getByText(/Una propuesta/)).toBeInTheDocument();
+  });
+
+  it("night/conclave buitre vivo → panel de delación", () => {
+    renderRouter(
+      makeRoomView({
+        step: "conclave",
+        self: { ...makeRoomView().self, role: "vulture" },
+        vulture: { allyIds: ["u2"], canRecruit: false },
+      }),
+    );
+    expect(screen.getByText(/A quién entregamos/)).toBeInTheDocument();
+  });
+
+  it("night/conclave honrado → espera 'la banda conspira'", () => {
+    renderRouter(makeRoomView({ step: "conclave" }));
+    expect(screen.getByText(/La banda conspira/)).toBeInTheDocument();
+  });
+
+  it("day/amanecer → Dawn", () => {
+    renderRouter(makeRoomView({ phase: "day", step: "amanecer", round: 2 }));
+    expect(screen.getByText(/Recuento/)).toBeInTheDocument();
+  });
+
+  it("day/reckoning vivo → votación", () => {
+    renderRouter(makeRoomView({ phase: "day", step: "reckoning", round: 2 }));
+    expect(screen.getByText(/secreto hasta el cierre/)).toBeInTheDocument();
+  });
+
+  it("finished → Expediente", () => {
+    renderRouter(
+      makeRoomView({
+        phase: "finished",
+        step: null,
+        round: 3,
+        loot: 3300,
+        dossier: {
+          winner: "loyals",
+          loot: 3300,
+          cleanHeistBonus: 0,
+          payouts: [
+            {
+              playerId: "u1",
+              nickname: "Jugador 1",
+              role: "loyal",
+              status: "alive",
+              stash: 0,
+              payout: 600,
+              total: 600,
+            },
+          ],
+        },
+      }),
+    );
+    expect(screen.getByText(/Expediente/)).toBeInTheDocument();
+    expect(screen.getByText(/Honrados GANAN/)).toBeInTheDocument();
+  });
+});
+
+describe("Gate de reveal (flag en localStorage)", () => {
+  it("1ª noche sin flag → muestra el reveal en vez del paso", () => {
+    renderRouter(makeRoomView({ step: "recon", round: 1 }), false);
+    expect(screen.getByText(/El Perista reparte/)).toBeInTheDocument();
+    // No debería mostrar aún el paso de recon.
+    expect(screen.queryByText(/Estudia el dossier/)).not.toBeInTheDocument();
+  });
+
+  it("1ª noche con flag en localStorage → salta el reveal y va al paso", () => {
+    localStorage.setItem(revealFlagKey("AB9Z4Q", "u1"), "1");
+    renderRouter(
+      makeRoomView({
+        step: "recon",
+        round: 1,
+        self: { ...makeRoomView().self, recon: makeRecon() },
+      }),
+      false,
+    );
+    expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
+  });
+
+  it("ronda > 1 no muestra el reveal aunque no haya flag", () => {
+    renderRouter(
+      makeRoomView({
+        step: "recon",
+        round: 3,
+        self: { ...makeRoomView().self, recon: makeRecon() },
+      }),
+      false,
+    );
+    expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
+  });
+});
+
+describe("Recon — envía submitRecon", () => {
+  it("responde las preguntas y propone submitRecon", async () => {
+    const user = userEvent.setup();
+    renderRouter(
+      makeRoomView({
+        step: "recon",
+        round: 3,
+        self: { ...makeRoomView().self, recon: makeRecon() },
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Empezar" }));
+    // 2 preguntas en la fixture: respondemos ambas.
+    await user.click(screen.getByText("Ana"));
+    await screen.findByText("5"); // 2ª pregunta visible
+    await user.click(screen.getByText("5"));
+    // Tras la última, se envía.
+    await vi.waitFor(() =>
+      expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ type: "submitRecon" })),
+    );
+    const call = mutate.mock.calls.at(-1)?.[0];
+    expect(call.answers).toEqual([
+      { questionId: "q1", optionIndex: 0 },
+      { questionId: "q2", optionIndex: 1 },
+    ]);
+  });
+});

@@ -27,9 +27,45 @@ export interface ReconQuestionView {
   options: string[];
 }
 
+/**
+ * 🌐 Un empleado del dossier (El Plano) tal como lo ve el cliente. Verdad COMPARTIDA: todos leen el
+ * mismo Plano (Recon §1 "gana quien lo procesa, no quien sabe cultura general"). No hay secreto aquí:
+ * los únicos campos 🙈 (correctIndex/especial) viven en la pregunta, no en el empleado.
+ */
+export interface ReconEmployeeView {
+  id: string;
+  name: string;
+  lastName: string;
+  department: string;
+  entryTime: string;
+  exitTime: string;
+  floor: number;
+  size: string;
+  clave: string;
+  carModel: string;
+  carColor: string;
+  plate: string;
+  accessLevel: number;
+  seniority: number;
+  familiar?: { kind: string; name: string };
+  managerId?: string;
+}
+
+/** 🌐 El Plano de la ronda (dossier compartido): el briefing que el cliente estudia para responder. */
+export interface ReconDossierView {
+  /** Etiqueta del puesto/departamento según el pack (oficina = "departamento", casino = "puesto"…). */
+  roleLabel: string;
+  /** Etiqueta del eje vertical según el pack (oficina = "planta", banco = "nivel", hotel = "piso"…). */
+  floorLabel: string;
+  employees: ReconEmployeeView[];
+  rooms: Array<{ name: string; floor: number }>;
+}
+
 /** 🔒 La tanda de recon del propio jugador (por usuario; defensa anti-copia). */
 export interface ReconSelfView {
   questions: ReconQuestionView[];
+  /** El Plano (dossier compartido) que se estudia durante el recon; visible mientras se responde (S10). */
+  dossier: ReconDossierView;
   timerSeconds: number;
   /** `true` cuando este jugador ya envió sus respuestas esta ronda. */
   submitted: boolean;
