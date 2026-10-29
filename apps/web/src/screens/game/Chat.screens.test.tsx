@@ -37,7 +37,10 @@ afterEach(() => vi.restoreAllMocks());
 describe("Conclave con chat", () => {
   function vultureRoom(): RoomView {
     return makeRoomView({
-      step: "conclave",
+      // Ventana viva de la noche: el step real es `recon` (conclave solo es transitorio en la resolución).
+      // El chat del conclave se habilita por `phase === "night"`, no por el step.
+      phase: "night",
+      step: "recon",
       self: {
         id: "u1",
         role: "vulture",
@@ -79,7 +82,11 @@ describe("Reckoning con chat", () => {
       ]),
     );
     renderWithProviders(
-      <Reckoning room={makeRoomView({ step: "reckoning" })} onVote={vi.fn()} pending={false} />,
+      <Reckoning
+        room={makeRoomView({ phase: "day", step: "amanecer" })}
+        onVote={vi.fn()}
+        pending={false}
+      />,
     );
     expect(useChatSpy).toHaveBeenCalledWith("AB9Z4Q", "general", true);
     expect(screen.getByText("voto a nadie")).toBeInTheDocument();

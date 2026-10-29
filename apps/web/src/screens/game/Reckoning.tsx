@@ -38,9 +38,11 @@ export function Reckoning({
   const candidates = room.players.filter((p) => p.status === "alive");
   const targetNick = nickOf(room.players, picked);
 
-  // Chat general: habilitado en el paso reckoning. Los caídos leen en modo solo lectura.
+  // Chat general: habilitado durante el DÍA (una ventana; el step vivo es `amanecer`, no `reckoning`).
+  // Gatea por `phase`, igual que el servidor (`isReckoningOpen = phase === "day"`), que revalida el envío
+  // (solo vivos envían; los caídos leen en modo solo lectura).
   const selfAlive = room.players.find((p) => p.id === room.self.id)?.status === "alive";
-  const chatEnabled = room.step === "reckoning";
+  const chatEnabled = room.phase === "day";
   const chat = useChat(room.code, "general", chatEnabled);
 
   return (

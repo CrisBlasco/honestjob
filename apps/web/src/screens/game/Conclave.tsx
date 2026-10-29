@@ -39,9 +39,11 @@ export function Conclave({
   const [mode, setMode] = useState<Mode>("tipOff");
   const [target, setTarget] = useState<string | null>(null);
 
-  // Chat del conclave: solo si eres buitre vivo y estamos en el paso conclave (lo revalida el DO).
+  // Chat del conclave: buitre vivo durante la NOCHE (una ventana; el step vivo es `recon`, no `conclave` —
+  // ese solo existe transitorio en la resolución). Gatea por `phase`, igual que el servidor
+  // (`isConclaveOpen = phase === "night"`), que lo revalida en cada mensaje.
   const selfAlive = room.players.find((p) => p.id === room.self.id)?.status === "alive";
-  const chatEnabled = room.self.role === "vulture" && selfAlive && room.step === "conclave";
+  const chatEnabled = room.self.role === "vulture" && selfAlive && room.phase === "night";
   const chat = useChat(room.code, "conclave", chatEnabled);
 
   // Candidatos: honrados vivos (en el conclave solo se señala a honrados; los buitres se revelan entre sí).
