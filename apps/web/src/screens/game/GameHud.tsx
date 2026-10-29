@@ -7,25 +7,21 @@ import { formatCountdown, mt } from "./gameCopy";
 
 /** Nombre legible de la fase/paso actual (el "dónde estamos" del juego). */
 function phaseLabel(room: RoomView): string {
-  const { phase, step } = room;
+  const { phase } = room;
   if (phase === "finished") return mt("Fin de partida", "Game over");
   if (phase === "roleAssignment") return mt("Repartiendo papeles", "Dealing roles");
   if (phase === "night") {
-    switch (step) {
-      case "reveal":
-        return mt("Reparto de rol", "Role reveal");
-      case "recon":
-        return mt("Reconocimiento", "Recon");
+    // La noche es UNA ventana; el "dónde estás" se deriva del progreso propio (no de un paso global).
+    switch (currentStep(room)) {
       case "vault":
         return mt("La Bóveda", "The Vault");
       case "conclave":
         return mt("El Conclave", "The Roost");
       default:
-        return mt("La noche", "Night");
+        return mt("Reconocimiento", "Recon");
     }
   }
   if (phase === "day") {
-    // El día es UNA ventana; el "dónde estás" se deriva del progreso propio (no de un paso global).
     if (!room.self.dawnAcked) return mt("El amanecer", "Dawn");
     if (room.self.reckoningToday) return mt("Ajuste de cuentas", "The Reckoning");
     return mt("El día", "Day");
@@ -33,8 +29,17 @@ function phaseLabel(room: RoomView): string {
   return "";
 }
 
-/** Paso EFECTIVO para resaltar en la tira: en el día se deriva por jugador (amanecer → ajuste). */
+/**
+ * Paso EFECTIVO para resaltar en la tira, derivado por JUGADOR (una ventana por fase):
+ * - noche: recon → (buitre) bóveda → conclave, según lo que ya ha hecho; honrado se queda en recon.
+ * - día: amanecer → ajuste, según si ya reconoció.
+ */
 function currentStep(room: RoomView): string {
+  if (room.phase === "night") {
+    if (room.self.recon && !room.self.recon.submitted) return "recon";
+    if (room.self.vault) return room.self.vault.cut == null ? "vault" : "conclave";
+    return "recon";
+  }
   if (room.phase === "day") return room.self.dawnAcked ? "reckoning" : "amanecer";
   return room.step ?? "";
 }

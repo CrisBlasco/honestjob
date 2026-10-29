@@ -4,6 +4,12 @@
 > Novedades arriba. Estados: 🔧 en curso · ✅ hecho (y desplegado a dev) · 🕒 pendiente · 🤔 necesita decisión.
 > La fuente de verdad de las DECISIONES sigue siendo `PENDIENTES-y-Decisiones.md`; esto es seguimiento de testeo.
 
+## 2026-10-29 · Lote 3
+
+| # | Área | Qué | Estado |
+|---|------|-----|--------|
+| 10 | Flujo (NOCHE) ⭐ | Rediseño de la NOCHE al modelo por-jugador (como el día): UNA ventana, UN reloj. Cada jugador fluye recon → (buitre) bóveda → conclave a su ritmo, sin esperar al resto; la noche se resuelve al cierre (recon+bóveda+conclave de todos, o vence el reloj) corriendo el pipeline entero. El buitre fija su tajada SIN saber si la bóveda quedará a ciegas (apuesta). Chat del conclave abierto toda la noche (y el general todo el día). Con esto **el carril B (rediseño de fases noche+día) queda COMPLETO.** | ✅ |
+
 ## 2026-10-29 · Lote 2
 
 | # | Área | Qué | Estado |

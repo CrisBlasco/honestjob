@@ -133,7 +133,29 @@ export function GameRouter({
   }
 
   if (room.phase === "night") {
-    if (room.step === "recon") {
+    // Caídos: fuera del golpe; miran desde la barrera.
+    if (!alive) {
+      return (
+        <Waiting
+          room={room}
+          title={mt("Estás fuera del golpe", "You're out of the job")}
+          body={mt("Observa cómo se desarrolla la noche.", "Watch the night unfold.")}
+        />
+      );
+    }
+    // La noche es UNA ventana y cada jugador fluye a su ritmo (sin esperar al resto); se resuelve al cierre.
+    // Oferta de reclutamiento pendiente para mí (honrado): tiene prioridad.
+    if (room.self.recruitmentOffer) {
+      return (
+        <Recruitment
+          room={room}
+          pending={action.isPending}
+          onRespond={(accept) => action.mutate({ type: "respondRecruitment", accept })}
+        />
+      );
+    }
+    // 1) Reconocimiento (todos los vivos).
+    if (room.self.recon && !room.self.recon.submitted) {
       return (
         <Recon
           room={room}
@@ -145,17 +167,9 @@ export function GameRouter({
         />
       );
     }
-    if (room.step === "vault") {
-      if (!alive) {
-        return (
-          <Waiting
-            room={room}
-            title={mt("Estás fuera del golpe", "You're out of the job")}
-            body={mt("Observa cómo se desarrolla la noche.", "Watch the night unfold.")}
-          />
-        );
-      }
-      if (room.self.vault) {
+    // 2) Buitres: bóveda (dial de tajada) → 3) conclave (delación / reclutamiento).
+    if (room.self.vault) {
+      if (room.self.vault.cut == null) {
         return (
           <Vault
             room={room}
@@ -164,19 +178,7 @@ export function GameRouter({
           />
         );
       }
-      return <LoyalVault room={room} />;
-    }
-    if (room.step === "conclave") {
-      if (room.self.recruitmentOffer) {
-        return (
-          <Recruitment
-            room={room}
-            pending={action.isPending}
-            onRespond={(accept) => action.mutate({ type: "respondRecruitment", accept })}
-          />
-        );
-      }
-      if (room.self.role === "vulture" && alive) {
+      if (!room.self.conclaveDone) {
         return (
           <Conclave
             room={room}
@@ -188,17 +190,20 @@ export function GameRouter({
           />
         );
       }
+      // Buitre que ya cerró su conclave: espera al amanecer.
       return (
         <Waiting
           room={room}
           title={mt("La banda conspira…", "The crew is scheming…")}
           body={mt(
-            "En la sombra se decide a quién entregar. Lo sabrás al amanecer.",
-            "In the dark they decide who to hand over. You'll know at dawn.",
+            "Ya has echado tus cartas. El resto, al amanecer.",
+            "Your cards are down. The rest, at dawn.",
           )}
         />
       );
     }
+    // Honrados (recon hecho): el golpe se da mientras esperas al amanecer (pantalla de la bóveda honrada).
+    return <LoyalVault room={room} />;
   }
 
   if (room.phase === "day") {

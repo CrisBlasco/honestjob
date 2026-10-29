@@ -67,9 +67,11 @@ function buildVotes(state: RoomState): VoteView[] {
   }));
 }
 
-/** El dial de tajada del buitre, solo durante el paso `vault` y solo si es buitre vivo. */
+/** El dial de tajada del buitre durante la ventana de la noche (solo buitre vivo). */
 function buildVaultSelfView(state: RoomState, me: PlayerState): VaultSelfView | undefined {
-  if (state.phase !== "night" || state.step !== "vault" || !state.heist) return undefined;
+  // Toda la ventana de la noche (step `recon`): el buitre fija su tajada cuando quiera. NO se expone si la
+  // bóveda quedará "a ciegas" (aún sin resolver): el buitre APUESTA; la detección se ve en el amanecer.
+  if (state.phase !== "night" || state.step !== "recon" || !state.heist) return undefined;
   if (me.role !== "vulture" || me.status !== "alive") return undefined;
   return { cutMax: CUT_MAX_PER_NIGHT, cut: state.heist.cutByVulture[me.id] ?? null };
 }
@@ -142,12 +144,17 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     const h = state.heist;
     if (h.alibiHolderId === me.id) self.hasAlibiTonight = true;
     if (h.tipOffFailedTargetId === me.id) self.tipOffSurvived = true;
+    // Oferta de reclutamiento pendiente para MÍ (honrado), durante la ventana de la noche.
     if (
-      state.step === "conclave" &&
+      state.phase === "night" &&
       h.recruitment?.targetId === me.id &&
       h.recruitment.response === "pending"
     ) {
       self.recruitmentOffer = true;
+    }
+    // Buitre: si ya cerró su conclave (delató, o gastó el reclutamiento) → el cliente lo deja en espera.
+    if (state.phase === "night" && me.role === "vulture") {
+      self.conclaveDone = h.tipOffByVulture[me.id] != null || h.recruitment != null;
     }
   }
   // Vigía: a quién vigila (en la noche) y, en el amanecer, su informe (¿picoteó el vigilado?).
@@ -201,10 +208,9 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
   // Extras SOLO para buitres vivos (jamás un honrado).
   if (me.role === "vulture" && me.status === "alive") {
     const aliveVultures = state.players.filter((p) => p.role === "vulture" && p.status === "alive");
-    // Puede reclutar si empezó con ≥2 buitres, es el único vivo y no se ha gastado (solo en el conclave).
+    // Puede reclutar si empezó con ≥2 buitres, es el único vivo y no se ha gastado (durante la noche).
     const canRecruit =
       state.phase === "night" &&
-      state.step === "conclave" &&
       state.config.vulturesCount >= 2 &&
       aliveVultures.length === 1 &&
       !state.recruitmentSpent;

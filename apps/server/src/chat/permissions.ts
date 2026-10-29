@@ -1,10 +1,11 @@
 // Lógica PURA de autorización del chat (sin I/O ni API de Cloudflare → testeable sin workerd).
 // La regla de oro vive aquí: QUIÉN puede ENVIAR y QUIÉN puede RECIBIR cada canal, leído del estado vivo.
 //
-//   - `conclave`: SOLO buitres vivos, y solo con la sala en night/step `conclave`. Un honrado o un caído
-//     NUNCA puede enviar ni recibir el conclave (🙈 — autorización de rol en el servidor).
-//   - `general`: enviar solo los VIVOS, con la sala en day/step `reckoning`. Los CAÍDOS pueden RECIBIRLO
-//     (siguen viendo la partida, PENDIENTES §1.12) pero no enviar.
+//   - `conclave`: SOLO buitres vivos, y solo con la sala en la NOCHE (una ventana; los buitres coordinan
+//     la delación mientras la noche está abierta). Un honrado o un caído NUNCA puede enviar ni recibir el
+//     conclave (🙈 — autorización de rol en el servidor).
+//   - `general`: enviar solo los VIVOS, con la sala en el DÍA (una ventana; el debate del ajuste). Los
+//     CAÍDOS pueden RECIBIRLO (siguen viendo la partida, PENDIENTES §1.12) pero no enviar.
 
 import type { ChatChannel } from "@repo/contract";
 import type { PlayerState, RoomState } from "@repo/rules";
@@ -24,14 +25,14 @@ export function isAliveVulture(player: PlayerState | null): boolean {
   return isAlive(player) && player?.role === "vulture";
 }
 
-/** ¿La sala está en la ventana del conclave (night · step `conclave`)? */
+/** ¿La sala está en la ventana del conclave? La noche es UNA ventana: abierto durante toda la noche. */
 export function isConclaveOpen(state: RoomState): boolean {
-  return state.phase === "night" && state.step === "conclave";
+  return state.phase === "night";
 }
 
-/** ¿La sala está en la ventana del ajuste de cuentas (day · step `reckoning`)? */
+/** ¿La sala está en la ventana del ajuste? El día es UNA ventana: el debate está abierto todo el día. */
 export function isReckoningOpen(state: RoomState): boolean {
-  return state.phase === "day" && state.step === "reckoning";
+  return state.phase === "day";
 }
 
 /**

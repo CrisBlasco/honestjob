@@ -12,11 +12,16 @@ import type { Locale } from "@/lib/i18n";
 // muestran visiblemente entre corchetes para que sea evidente que falta completarlos.
 export const LEGAL_PLACEHOLDERS = {
   /** Nombre/razon social del responsable del tratamiento (persona fisica o entidad). */
-  controllerName: "[[NOMBRE O ENTIDAD DEL RESPONSABLE]]",
+  controllerName: "Cristina Blasco",
   /** Correo de contacto de privacidad (p. ej. privacidad@honestjob.app). */
-  privacyEmail: "[[privacidad@honestjob.app]]",
-  /** Fecha de ultima actualizacion del documento legal. */
-  lastUpdated: "[[FECHA DE ULTIMA ACTUALIZACION]]",
+  privacyEmail: "privacidad@honestjob.app",
+  /**
+   * Fecha de ultima actualizacion de los documentos legales (ISO YYYY-MM-DD).
+   * REGLA DEL PROYECTO: al modificar el contenido de privacidad o terminos en este archivo, actualizar esta
+   * fecha a la del cambio. El hook `bump-legal-lastupdated` (.claude/settings.json) lo hace automaticamente;
+   * ver tecnico/Convenciones-Desarrollo.md.
+   */
+  lastUpdated: "2026-10-29",
 } as const;
 
 export interface LegalSection {

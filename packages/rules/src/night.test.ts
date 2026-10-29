@@ -69,14 +69,18 @@ describe("openRecon — abre la noche en el paso recon con dossier", () => {
   });
 });
 
-describe("recordRecon / stepComplete (recon)", () => {
-  it("el paso recon no está completo hasta que todos los vivos envían", () => {
+describe("recordRecon / stepComplete (la noche es UNA ventana)", () => {
+  it("la noche no cierra hasta que todos han hecho SUS jugadas (recon + bóveda + conclave)", () => {
     let s = nightRoom(5);
     expect(stepComplete(s)).toBe(false);
     s = recordRecon(s, "p0", answersFor(s, "p0"));
     expect(s.heist?.reconSubmitted).toContain("p0");
-    expect(stepComplete(s)).toBe(false);
     s = submitAll(s);
+    expect(stepComplete(s)).toBe(false); // recon de todos, pero faltan tajadas/delaciones de los buitres
+    for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
+    expect(stepComplete(s)).toBe(false); // falta el conclave
+    const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
+    for (const v of aliveVultures(s)) s = recordTipOff(s, v.id, loyal);
     expect(stepComplete(s)).toBe(true);
   });
 
@@ -119,21 +123,10 @@ describe("resolveRecon → vault", () => {
 });
 
 describe("recordCut / resolveVault — la bóveda económica", () => {
-  /** Lleva la sala hasta el paso `vault` (recon resuelto). */
-  function atVault(n = 5): RoomState {
-    return drive(submitAll(nightRoom(n)));
-  }
-
-  it("el paso vault se completa cuando todos los buitres vivos fijan su tajada", () => {
-    let s = atVault();
-    expect(s.step).toBe("vault");
-    expect(stepComplete(s)).toBe(false); // ningún buitre ha decidido aún
-    for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
-    expect(stepComplete(s)).toBe(true);
-  });
-
+  // La tajada se recoge DURANTE la ventana de la noche (step `recon`); `resolveVault` resuelve la bóveda en
+  // el pipeline de cierre (tras `resolveRecon`, que deja el step en `vault`).
   it("un no-buitre no puede picotear; la tajada se acota a [0, cutMax]", () => {
-    const s = atVault();
+    const s = submitAll(nightRoom(5));
     const loyal = s.players.find((p) => p.role === "loyal")?.id as string;
     expect(() => recordCut(s, loyal, 100)).toThrow();
     const v = aliveVultures(s)[0]?.id as string;
@@ -142,10 +135,11 @@ describe("recordCut / resolveVault — la bóveda económica", () => {
   });
 
   it("resolveVault: déficit = tajada, alijo y calor suben, y el botín añade botín_ronda − déficit", () => {
-    let s = atVault();
+    let s = submitAll(nightRoom(5));
     const v = aliveVultures(s)[0] as { id: string };
     const cut = 1200;
-    s = recordCut(s, v.id, cut);
+    s = recordCut(s, v.id, cut); // tajada en la ventana (step recon)
+    s = resolveRecon(s); // pipeline: recon → vault (fija reconTeamScore)
     const r = s.heist?.reconTeamScore as number;
     const resolved = resolveVault(s);
 
@@ -160,35 +154,34 @@ describe("recordCut / resolveVault — la bóveda económica", () => {
   });
 
   it("agazaparse (tajada 0) enfría el calor un 50 %", () => {
-    let s = atVault();
+    let s = submitAll(nightRoom(5));
     const v = aliveVultures(s)[0] as { id: string };
-    // Semilla de calor previo para ver el enfriamiento.
-    s = { ...s, players: s.players.map((p) => (p.id === v.id ? { ...p, heatTotal: 4000 } : p)) };
     s = recordCut(s, v.id, 0);
+    s = resolveRecon(s); // → vault
+    // Semilla de calor previo para ver el enfriamiento en resolveVault.
+    s = { ...s, players: s.players.map((p) => (p.id === v.id ? { ...p, heatTotal: 4000 } : p)) };
     const resolved = resolveVault(s);
     expect(resolved.players.find((p) => p.id === v.id)?.heatTotal).toBe(2000);
   });
 
-  it("drive completo: recon→vault→conclave→día cuando todos actúan", () => {
-    let s = drive(submitAll(nightRoom(5))); // → vault
-    expect(s.step).toBe("vault");
+  it("drive completo: la noche se resuelve y abre el día cuando TODOS actúan", () => {
+    let s = submitAll(nightRoom(5)); // recon de todos (step recon toda la ventana)
     for (const v of aliveVultures(s)) s = recordCut(s, v.id, 500);
-    s = drive(s); // vault completo → conclave (espera la delación)
-    expect(s.step).toBe("conclave");
     const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
     for (const v of aliveVultures(s)) s = recordTipOff(s, v.id, loyal);
-    s = drive(s); // conclave completo → resolveConclave → día
+    s = drive(s); // noche completa → pipeline de cierre → día
     expect(s.phase).toBe("day");
     expect(s.step).toBe("amanecer");
   });
 });
 
 describe("resolveConclave — delación, coartada y reclutamiento", () => {
-  /** Lleva una sala hasta el paso `conclave` (recon + bóveda ya resueltos). */
+  // Noche lista para el conclave: recon enviado y tajadas puestas (step `recon`, la ventana sigue abierta).
+  // `recordTipOff`/`recordRecruitment*` actúan aquí; `resolveConclave` lee el golpe directamente (sin step).
   function atConclave(n = 5): RoomState {
-    let s = drive(submitAll(nightRoom(n)));
+    let s = submitAll(nightRoom(n));
     for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
-    return drive(s); // → conclave
+    return s;
   }
 
   it("la delación por mayoría detiene al honrado elegido", () => {
@@ -219,7 +212,7 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
     expect(() => recordTipOff(s, vulture, vulture)).toThrow();
   });
 
-  /** Sala en `conclave` con 1 buitre vivo pero `vulturesCount=2` (como si uno hubiera caído). */
+  /** Noche (ventana `recon`) con 1 buitre vivo pero `vulturesCount=2` (como si uno hubiera caído). */
   function recruitRoom(): RoomState {
     const mk = (id: string, role: "vulture" | "loyal"): PlayerState => ({
       id,
@@ -235,7 +228,7 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
       code: "X",
       hostUserId: "h",
       phase: "night",
-      step: "conclave",
+      step: "recon",
       round: 3,
       deadline: 1,
       loot: 0,
@@ -308,9 +301,7 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
   });
 
   it("el reclutamiento NO está disponible con 2 buitres vivos", () => {
-    let s = drive(submitAll(nightRoom(9))); // 9 jugadores → 2 buitres
-    for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
-    s = drive(s); // → conclave, 2 buitres vivos
+    const s = submitAll(nightRoom(9)); // 9 jugadores → 2 buitres vivos (ventana `recon`)
     const vulture = aliveVultures(s)[0]?.id as string;
     const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
     expect(() => recordRecruitmentOffer(s, vulture, loyal)).toThrow();

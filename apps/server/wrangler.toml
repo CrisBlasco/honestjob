@@ -81,11 +81,15 @@ name = "GAME_ROOM"
 class_name = "GameRoom"
 
 # --- PRODUCCIÓN: "un solo Worker" sobre el dominio honestjob.app (sirve SPA + API, mismo origen) ---
-# El dominio personalizado se adjunta en el dashboard (Worker → Settings → Domains & Routes → Add →
-# Custom Domain → honestjob.app) o con `wrangler deploy --env production` tras declarar [[routes]].
-# Runbook en ../../tecnico/Entornos-y-Despliegue.md §C.
+# El dominio se adjunta como Custom Domain vía los [[routes]] de abajo (`wrangler deploy --env production`);
+# requiere que la zona honestjob.app esté en la cuenta (Cloudflare Registrar, 2026-10-29). Cloudflare crea el
+# registro DNS y el certificado. Runbook en ../../tecnico/Entornos-y-Despliegue.md §C.
 [env.production]
 name = "honor-server-production"
+# Apex como Custom Domain del Worker (la raíz entera → este Worker; mismo origen para SPA + API).
+[[env.production.routes]]
+pattern = "honestjob.app"
+custom_domain = true
 [env.production.assets]
 directory = "../web/dist"
 binding = "ASSETS"
@@ -104,4 +108,4 @@ new_sqlite_classes = ["GameRoom"]
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "honor-db-production"
-database_id = "PEGA_AQUI_EL_ID_DE_honor-db-production"
+database_id = "548a6562-3b19-4fa3-9f03-4495b8098289"

@@ -85,20 +85,44 @@ describe("GameRouter — enrutado por phase/step/self", () => {
     expect(screen.getByText(/Una propuesta/)).toBeInTheDocument();
   });
 
-  it("night/conclave buitre vivo → panel de delación", () => {
+  it("night buitre con recon + bóveda hechos → panel de delación (conclave)", () => {
     renderRouter(
       makeRoomView({
-        step: "conclave",
-        self: { ...makeRoomView().self, role: "vulture" },
+        self: {
+          ...makeRoomView().self,
+          role: "vulture",
+          recon: { ...makeRecon(), submitted: true },
+          vault: { cutMax: 1000, cut: 0 },
+          conclaveDone: false,
+        },
         vulture: { allyIds: ["u2"], canRecruit: false },
       }),
     );
     expect(screen.getByText(/A quién entregamos/)).toBeInTheDocument();
   });
 
-  it("night/conclave honrado → espera 'la banda conspira'", () => {
-    renderRouter(makeRoomView({ step: "conclave" }));
+  it("night buitre que ya cerró su conclave → espera 'la banda conspira'", () => {
+    renderRouter(
+      makeRoomView({
+        self: {
+          ...makeRoomView().self,
+          role: "vulture",
+          recon: { ...makeRecon(), submitted: true },
+          vault: { cutMax: 1000, cut: 0 },
+          conclaveDone: true,
+        },
+      }),
+    );
     expect(screen.getByText(/La banda conspira/)).toBeInTheDocument();
+  });
+
+  it("night honrado con recon hecho → bóveda informativa (el golpe se da)", () => {
+    renderRouter(
+      makeRoomView({
+        self: { ...makeRoomView().self, recon: { ...makeRecon(), submitted: true } },
+      }),
+    );
+    expect(screen.getByText(/Aportas tu parte entera/)).toBeInTheDocument();
   });
 
   it("day sin reconocer el amanecer → Dawn", () => {

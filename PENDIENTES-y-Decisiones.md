@@ -57,9 +57,14 @@
   `apps/server/src/auth/email.ts`, `apps/web/src/lib/legalContent.ts` y tests (`email.test.ts`,
   `notify-flow.test.ts`, `notify-push.test.ts`); añadido `[env.production]` con `[assets]` + migración DO +
   binding D1 (id a pegar tras `wrangler d1 create honor-db-production`). *Verificado:* email test 5/5 verde (el
-  fallo de `recon-flow.test.ts` es del refactor en curso de la máquina de estados, ajeno a esto). **Pendiente
-  (dueña):** `wrangler login` → crear D1 pro `--location weur` + migraciones → `pnpm build` → `deploy --env
-  production` → adjuntar Custom Domain → secretos Resend (verificar `honestjob.app` DKIM/SPF) + VAPID. *Afecta:*
+  fallo de `recon-flow.test.ts` es del refactor en curso de la máquina de estados, ajeno a esto). ✅ **PRODUCCIÓN
+  DESPLEGADA Y VIVA (2026-10-29):** tras `wrangler login` (dueña), el agente creó la D1 `honor-db-production`
+  (WEUR, `548a6562-…098289`) + migraciones, `pnpm build`, `wrangler deploy --env production`, adjuntó el Custom
+  Domain `honestjob.app` vía `[[routes]] custom_domain=true` y cargó los secretos **VAPID** (push activo).
+  `https://honestjob.app` sirve SPA + API con cert válido (verificado). ✅ **Resend también HECHO (2026-10-29):**
+  dominio verificado (DKIM/SPF en `send.honestjob.app`) + `RESEND_API_KEY` como secreto de pro → magic link por
+  email (verificado end-to-end). **PRODUCCIÓN 100% OPERATIVA.** Queda solo lo legal (rellenar `controllerName`/
+  `lastUpdated` en `legalContent.ts`) antes de abrir al público. *Afecta:*
   los archivos citados + `tecnico/Entornos-y-Despliegue.md` (§mismo origen, §C, tabla y estado). Sustituye la
   mención a `anhonestjob.com` de la decisión "Email de producción (Resend)" y de §6.5.
 

@@ -200,7 +200,7 @@ describe("serializeFor — bóveda (vault): dial, confidente y déficit", () => 
   function vaultState(over?: { vaultBlind?: boolean }): RoomState {
     return {
       ...state,
-      step: "vault",
+      step: "recon", // la noche es UNA ventana: el dial de tajada se sirve durante el step `recon`
       heist: {
         seed: 1,
         dossier: {

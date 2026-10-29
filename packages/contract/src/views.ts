@@ -104,9 +104,11 @@ export interface SelfView {
   dawnAcked?: boolean;
   /** Día: si hoy hay ajuste/voto (false si el confidente cazó a un buitre → ese día no se vota). */
   reckoningToday?: boolean;
-  /** Tu tanda de recon; presente SOLO en el paso `recon` de la noche. */
+  /** Noche: buitre que ya cerró su conclave (delató o gastó el reclutamiento) → el cliente lo deja en espera. */
+  conclaveDone?: boolean;
+  /** Tu tanda de recon; presente durante toda la ventana de la noche. */
   recon?: ReconSelfView;
-  /** Tu dial de tajada; presente SOLO en el paso `vault` y solo si eres buitre vivo. */
+  /** Tu dial de tajada; presente durante la ventana de la noche y solo si eres buitre vivo. */
   vault?: VaultSelfView;
 }
 
