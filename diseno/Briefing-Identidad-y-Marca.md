@@ -181,7 +181,9 @@ Decidido el nombre, se comprobó disponibilidad del match exacto y variantes (RD
   candidato). También libres: `anhonestjob.io/.app/.game/.co/.net/.org/.gg`, `honestjob.io/.app`,
   `thehonestjob.com/.io`, `playanhonestjob.com`, `anhonest.io`.
 - **Ocupado:** `honestjob.com` (con artículo "an" sí está libre).
-- **Recomendación:** registrar **`anhonestjob.com`** (y defensivamente `.io`).
+- **Recomendación (original):** registrar **`anhonestjob.com`**.
+- ✅ **Decisión final (2026-10-29): se compró `honestjob.app`** (Cloudflare Registrar), no `anhonestjob.com`.
+  Es el **dominio canónico** del proyecto. Ver `PENDIENTES §1` "Dominio canónico = `honestjob.app`".
 
 ⚠️ **Antes de comprar:** confirmar **precio** en un registrador y hacer **búsqueda de marca registrada**
 ("An Honest Job" es una expresión común, con obras/medios homónimos) — RDAP solo dice si el dominio está

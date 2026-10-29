@@ -41,10 +41,11 @@ En **dev** (sin `RESEND_API_KEY`) el enlace vuelve en la respuesta (`devLink`) y
 El código ya está listo: `selectEmailSender(RESEND_API_KEY, EMAIL_FROM)` usa Resend por `fetch` si existe
 la clave, y cae al **stub de consola** si no (dev/test). Para activarlo en real (pasos de la dueña, por
 Wrangler/panel; el agente no puede registrar dominios ni crear la clave):
-1. **Dominio + DKIM/SPF.** Registrar el dominio de marca (`anhonestjob.com`, pendiente) y **verificarlo en
-   Resend**: añadir en el DNS los registros **DKIM** y **SPF** (y DMARC recomendado) que Resend indica. Sin
-   dominio verificado, Resend rechaza el envío (el error se propaga con su cuerpo → fácil de diagnosticar).
-2. **Remitente.** `EMAIL_FROM` (en `wrangler.toml [vars]`, hoy `An Honest Job <login@anhonestjob.com>`) debe
+1. **Dominio + DKIM/SPF.** El dominio de marca `honestjob.app` ya está **comprado** (Cloudflare Registrar);
+   **verificarlo en Resend**: añadir en el DNS (Cloudflare) los registros **DKIM** y **SPF** (y DMARC
+   recomendado) que Resend indica. Sin dominio verificado, Resend rechaza el envío (el error se propaga con su
+   cuerpo → fácil de diagnosticar).
+2. **Remitente.** `EMAIL_FROM` (en `wrangler.toml [vars]`, hoy `An Honest Job <login@honestjob.app>`) debe
    ser una dirección **de ese dominio verificado**. Se puede cambiar por entorno sin tocar código.
 3. **Clave como secreto** (NUNCA en el repo): `wrangler secret put RESEND_API_KEY --env production`
    (y `--env staging`). En cuanto exista, el Worker envía por Resend y el enlace **deja de volver** en

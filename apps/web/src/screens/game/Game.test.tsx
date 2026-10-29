@@ -101,14 +101,33 @@ describe("GameRouter — enrutado por phase/step/self", () => {
     expect(screen.getByText(/La banda conspira/)).toBeInTheDocument();
   });
 
-  it("day/amanecer → Dawn", () => {
+  it("day sin reconocer el amanecer → Dawn", () => {
     renderRouter(makeRoomView({ phase: "day", step: "amanecer", round: 2 }));
     expect(screen.getByText(/Recuento/)).toBeInTheDocument();
   });
 
-  it("day/reckoning vivo → votación", () => {
-    renderRouter(makeRoomView({ phase: "day", step: "reckoning", round: 2 }));
+  it("day tras reconocer el amanecer y con ajuste → votación", () => {
+    renderRouter(
+      makeRoomView({
+        phase: "day",
+        step: "amanecer",
+        round: 2,
+        self: { ...makeRoomView().self, dawnAcked: true, reckoningToday: true },
+      }),
+    );
     expect(screen.getByText(/secreto hasta el cierre/)).toBeInTheDocument();
+  });
+
+  it("day sin ajuste (cazó el confidente), ya reconocido → espera", () => {
+    renderRouter(
+      makeRoomView({
+        phase: "day",
+        step: "amanecer",
+        round: 2,
+        self: { ...makeRoomView().self, dawnAcked: true, reckoningToday: false },
+      }),
+    );
+    expect(screen.getByText(/no hay votación/)).toBeInTheDocument();
   });
 
   it("finished → Expediente", () => {

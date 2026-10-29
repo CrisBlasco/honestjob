@@ -172,7 +172,7 @@ describe("VAPID JWT (RFC 8292)", () => {
     return {
       publicKey: bytesToBase64Url(publicRaw),
       privateKey: jwk.d as string,
-      subject: "mailto:ops@anhonestjob.com",
+      subject: "mailto:ops@honestjob.app",
       verifyKey: pair.publicKey,
     };
   }
@@ -190,7 +190,7 @@ describe("VAPID JWT (RFC 8292)", () => {
     expect(decode(parts[0] as string)).toEqual({ alg: "ES256", typ: "JWT" });
     const claims = decode(parts[1] as string);
     expect(claims.aud).toBe("https://push.example.com");
-    expect(claims.sub).toBe("mailto:ops@anhonestjob.com");
+    expect(claims.sub).toBe("mailto:ops@honestjob.app");
     expect(claims.exp).toBe(Math.floor(now / 1000) + 12 * 60 * 60);
   });
 

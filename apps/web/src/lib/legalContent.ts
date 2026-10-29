@@ -13,8 +13,8 @@ import type { Locale } from "@/lib/i18n";
 export const LEGAL_PLACEHOLDERS = {
   /** Nombre/razon social del responsable del tratamiento (persona fisica o entidad). */
   controllerName: "[[NOMBRE O ENTIDAD DEL RESPONSABLE]]",
-  /** Correo de contacto de privacidad (p. ej. privacidad@anhonestjob.com). */
-  privacyEmail: "[[privacidad@anhonestjob.com]]",
+  /** Correo de contacto de privacidad (p. ej. privacidad@honestjob.app). */
+  privacyEmail: "[[privacidad@honestjob.app]]",
   /** Fecha de ultima actualizacion del documento legal. */
   lastUpdated: "[[FECHA DE ULTIMA ACTUALIZACION]]",
 } as const;

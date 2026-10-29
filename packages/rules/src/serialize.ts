@@ -161,9 +161,12 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
       };
     }
   }
-  // Tu voto actual en el ajuste (secreto; cada uno solo ve el suyo).
-  if (state.phase === "day" && state.step === "reckoning" && state.day) {
-    self.myVote = state.day.votesByVoter[me.id] ?? null;
+  // Día (UNA ventana): progreso propio para que el cliente enrute por jugador (amanecer → ajuste), sin
+  // esperar al resto. `reckoningToday` es false si el confidente cazó a un buitre (ese día no se vota).
+  if (state.phase === "day" && state.day) {
+    self.dawnAcked = state.day.dawnAckBy.includes(me.id);
+    self.reckoningToday = !state.heist?.informantCaughtId;
+    self.myVote = state.day.votesByVoter[me.id] ?? null; // secreto; cada uno solo ve el suyo
   }
 
   const players: PublicPlayer[] = state.players.map((p) => {

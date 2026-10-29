@@ -4,6 +4,15 @@
 > Novedades arriba. Estados: 🔧 en curso · ✅ hecho (y desplegado a dev) · 🕒 pendiente · 🤔 necesita decisión.
 > La fuente de verdad de las DECISIONES sigue siendo `PENDIENTES-y-Decisiones.md`; esto es seguimiento de testeo.
 
+## 2026-10-29 · Lote 2
+
+| # | Área | Qué | Estado |
+|---|------|-----|--------|
+| 8 | Flujo (DÍA) ⭐ | Rediseño del DÍA al modelo por-jugador: una ventana con un reloj; cada jugador ve el amanecer y vota a su ritmo (sin esperar al resto); la ventana cierra al votar todos (o al reconocer todos, en día sin ajuste por caza del confidente) o al vencer el reloj. Quitado el paso global "reckoning"; el cliente enruta por `self.dawnAcked`/`reckoningToday`. **El rediseño de la NOCHE (recon→bóveda→conclave) sigue pendiente.** | ✅ |
+| 9 | Auth (dev) | Reportado: "tengo que validar correo, no puedo continuar directamente con el enlace". Backend verificado OK (devuelve `devLink`, `verify` da 200 + cookie). No reproducido en navegador (extensión no conectada). Falta confirmar qué se ve en "revisa tu correo" (¿aparece el enlace azul de dev?). | 🤔 |
+
+> El proyecto se renombró `getinside` → `honestjob` (carpeta y repo GitHub) durante esta sesión; nada se perdió.
+
 ## 2026-10-29 · Lote 1 (primer testeo en dev remoto)
 
 | # | Área | Qué | Estado |
