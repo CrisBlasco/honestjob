@@ -164,7 +164,27 @@ Monorepo **pnpm** (requiere Node 20+ y pnpm 9+; `corepack enable`). Desde la ra�
 - Desarrollo local: `pnpm dev:web` (cliente, Vite) · `pnpm dev:server` (backend, `wrangler dev`)
 - Tests: `pnpm test` (Vitest, recursivo) · Build del front: `pnpm build`
 - Typecheck: `pnpm typecheck` · Lint/formato: `pnpm lint` (Biome) · `pnpm format`
-- Desplegar: `pnpm --filter @repo/server deploy` (`--env staging|production`); front por git-push a Pages.
+- Desplegar (**normalmente automático por rama**, ver abajo). Manual si hace falta:
+  `pnpm build && pnpm --filter @repo/server exec wrangler deploy --env dev|production` (el Worker sirve SPA + API).
+
+---
+
+## Ramas y despliegue (reglas — obligatorias)
+
+Dos ramas = dos entornos de Cloudflare, con **despliegue automático** vía GitHub Actions
+(`.github/workflows/deploy.yml`). Runbook y configuración en `tecnico/Entornos-y-Despliegue.md §D`.
+
+- **`dev` = rama de integración.** Todo el trabajo va aquí (commit directo para cambios pequeños, o rama
+  de feature → PR a `dev`). **Cada push a `dev` despliega al entorno DEV** (`honor-server-dev.workers.dev`).
+- **`main` = producción.** Solo recibe **promociones desde `dev`** (PR `dev → main`) cuando todo está OK.
+  **Cada push a `main` despliega a PRODUCCIÓN** (`honestjob.app`). **Nunca** commitear/mergear a `main` algo
+  que no haya pasado antes por `dev`.
+- **Puerta de calidad:** el workflow corre `lint + typecheck + test` **antes** de desplegar (y en cada PR).
+  Si algo falla, no despliega.
+- **Flujo de una mejora:** trabajar en `dev` → probar en el entorno dev → cuando esté OK, **PR `dev → main`**
+  (squash) → se despliega a producción.
+- **Migraciones de esquema D1:** NO las aplica el CI; se aplican a mano por entorno (runbook
+  `tecnico/Entornos-y-Despliegue.md`). `wrangler deploy` sí aplica la migración de la clase del Durable Object.
 
 ---
 

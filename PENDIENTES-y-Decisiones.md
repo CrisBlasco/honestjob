@@ -44,6 +44,17 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Modelo de ramas → entornos + CI/CD (2026-10-29).** Dos ramas vinculadas a los dos entornos de Cloudflare,
+  con **despliegue automático por GitHub Actions** (`.github/workflows/deploy.yml`): **`dev`** es la rama de
+  integración → despliega al entorno **dev** (`honor-server-dev`); **`main`** es producción → despliega a
+  **`honestjob.app`**. Se trabaja en `dev` (commit directo o feature→PR a dev); a `main` solo se promociona
+  desde `dev` vía PR cuando está OK (nunca código que no haya pasado por dev). El workflow corre
+  `lint+typecheck+test` como **puerta** antes de desplegar. *Por qué GitHub Actions (y no el git-integration
+  nativo de Cloudflare):* encaja con los **entornos nombrados** (`[env.dev]`/`[env.production]` = Workers
+  distintos) y el monorepo, y añade la puerta de tests. **Config manual de la dueña:** secretos
+  `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` en GitHub, `dev` como rama por defecto y protección de
+  `main`. **Docs:** `CLAUDE.md` "Ramas y despliegue", `tecnico/Entornos-y-Despliegue.md §D`.
+
 - **Dominio canónico = `honestjob.app` + despliegue pro vía Worker único con Custom Domain (2026-10-29).**
   La dueña **compró `honestjob.app`** en **Cloudflare Registrar** (la zona queda en la cuenta → **sin cambiar
   nameservers**). **Porqué:** era el dominio registrado; `anhonestjob.com` nunca se llegó a comprar. **Qué se

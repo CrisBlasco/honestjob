@@ -159,6 +159,34 @@ el id (2026-10-29). Lo que en dev era opcional, aquí es obligatorio. Pasos:
 
 ---
 
+## D. CI/CD por ramas (GitHub Actions) — `dev` → dev · `main` → producción
+
+Modelo de trabajo (reglas en `CLAUDE.md` "Ramas y despliegue"): se trabaja en **`dev`** (entorno dev) y, cuando
+todo está OK, se promociona a **`main`** (producción) con un PR `dev → main`. El despliegue es **automático**.
+
+**Workflow:** `.github/workflows/deploy.yml`. En cada push/PR a `dev` o `main` corre la **puerta de calidad**
+(`pnpm lint + typecheck + test`); en cada **push** (no en PR) despliega: `dev` → `wrangler deploy --env dev`,
+`main` → `wrangler deploy --env production`. El `pnpm build` genera la SPA que el Worker sirve como assets.
+Las **migraciones de esquema D1 NO se aplican en CI** (se hacen a mano por entorno, §B.2/§C); `wrangler deploy`
+sí aplica la migración de la clase del Durable Object.
+
+### Configuración (una sola vez — la hace la dueña)
+1. **Token de Cloudflare:** Cloudflare → **My Profile → API Tokens → Create Token → plantilla "Edit Cloudflare
+   Workers"** (acceso a la cuenta). Copiar el token (se ve una sola vez).
+2. **Secretos en GitHub:** repo → **Settings → Secrets and variables → Actions → New repository secret**:
+   - `CLOUDFLARE_API_TOKEN` = el token del paso 1.
+   - `CLOUDFLARE_ACCOUNT_ID` = `72d9a4c1907a1b2a086c90fd24d8a563`.
+   *(Alternativa por CLI, sin dashboard: `! gh secret set CLOUDFLARE_API_TOKEN` y `! gh secret set
+   CLOUDFLARE_ACCOUNT_ID` desde el chat.)*
+3. **Rama por defecto + protección:** poner **`dev` como rama por defecto** (Settings → General → Default
+   branch, o `gh repo edit --default-branch dev`) y **proteger `main`** (Settings → Branches → Add rule:
+   requerir PR y que pase el job *Calidad*). Así nada entra a producción sin pasar por `dev` y los tests.
+
+> Sin el paso 2, el workflow corre la puerta de calidad pero el despliegue falla (falta el token). El despliegue
+> por CLI (`wrangler deploy --env …`) sigue disponible como respaldo/manual.
+
+---
+
 ## Reparto de tareas: agente (automatizable) vs. dueña (manual)
 
 | Puede hacerlo el agente (código/CLI) | Solo la dueña (cuenta/decisiones) |
