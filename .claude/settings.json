@@ -14,6 +14,18 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{ f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *apps/web/src/lib/legalContent.ts) TODAY=$(date +%F) perl -i -pe 's/(lastUpdated:\\s*\")\\d{4}-\\d{2}-\\d{2}(\")/$1$ENV{TODAY}$2/' \"$f\";; esac; } 2>/dev/null || true",
+            "statusMessage": "Actualizando fecha legal…"
+          }
+        ]
+      }
     ]
   }
 }

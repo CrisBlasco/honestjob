@@ -74,8 +74,18 @@
   Domain `honestjob.app` vía `[[routes]] custom_domain=true` y cargó los secretos **VAPID** (push activo).
   `https://honestjob.app` sirve SPA + API con cert válido (verificado). ✅ **Resend también HECHO (2026-10-29):**
   dominio verificado (DKIM/SPF en `send.honestjob.app`) + `RESEND_API_KEY` como secreto de pro → magic link por
-  email (verificado end-to-end). **PRODUCCIÓN 100% OPERATIVA.** Queda solo lo legal (rellenar `controllerName`/
-  `lastUpdated` en `legalContent.ts`) antes de abrir al público. *Afecta:*
+  email (verificado end-to-end). **PRODUCCIÓN 100% OPERATIVA.** ✅ **STAGING + CI/CD (2026-10-29):** el entorno
+  `dev` pasa a servirse en **`staging.honestjob.app`** (Custom Domain vía `[[env.dev.routes]] custom_domain=true`,
+  `APP_URL` actualizado; desplegado y verificado 200/cert). Flujo de ramas **ya operativo** (`.github/workflows/
+  deploy.yml` + secretos `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` en GitHub): push a `dev` → calidad +
+  deploy a `staging.honestjob.app`; PR `dev → main` → al mergear, deploy a `honestjob.app`; los PR solo corren la
+  puerta de calidad. Eliminado `ci.yml` (redundante con `deploy.yml`). Datos legales rellenados (Cristina Blasco +
+  `privacidad@honestjob.app`) y banner "plantilla" retirado; pendiente solo la revisión jurídica. **Regla dura
+  "nunca tocar pro desde este entorno" (2026-10-29):** desde local/Claude Code solo se commitea/push a `dev` (pre);
+  a producción (`main`) solo por PR `dev → main`. Protección de ramas por API bloqueada en plan gratuito+privado →
+  enforcement **soft**: gate de tests (`deploy` needs `check`) + git hooks `.githooks/pre-commit` (bloquea commit en
+  `main`) y `.githooks/pre-push` (bloquea push a `main`); activar por clon con `git config core.hooksPath .githooks`.
+  Default branch = `dev`. *Afecta:*
   los archivos citados + `tecnico/Entornos-y-Despliegue.md` (§mismo origen, §C, tabla y estado). Sustituye la
   mención a `anhonestjob.com` de la decisión "Email de producción (Resend)" y de §6.5.
 

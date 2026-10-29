@@ -48,6 +48,11 @@ database_id = "local-placeholder"
 # ../../tecnico/Entornos-y-Despliegue.md. D1 `honor-db-dev` creada en WEUR el 2026-10-29. ---
 [env.dev]
 name = "honor-server-dev"
+# Dominio de staging como Custom Domain del Worker de dev (la zona honestjob.app está en la cuenta).
+# `wrangler deploy --env dev` crea el registro DNS y el certificado. Esto desactiva la URL .workers.dev.
+[[env.dev.routes]]
+pattern = "staging.honestjob.app"
+custom_domain = true
 # El propio Worker sirve la SPA (binding ASSETS en src/index.ts). Carpeta relativa a apps/server;
 # `pnpm build` la genera ANTES de `wrangler deploy --env dev`.
 [env.dev.assets]
@@ -58,7 +63,7 @@ binding = "ASSETS"
 # un 307 a `/` antes de llegar al Worker.
 run_worker_first = true
 [env.dev.vars]
-APP_URL = "https://honor-server-dev.cristina-blasco.workers.dev"
+APP_URL = "https://staging.honestjob.app"
 EMAIL_FROM = "An Honest Job <login@honestjob.app>"
 [[env.dev.durable_objects.bindings]]
 name = "GAME_ROOM"

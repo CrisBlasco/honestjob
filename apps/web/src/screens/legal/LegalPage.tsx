@@ -6,8 +6,8 @@ import { useNavigate } from "react-router-dom";
 
 /**
  * Pantalla generica para documentos legales (Politica de Privacidad / Terminos de Uso).
- * Renderiza el contenido bilingue (ya resuelto por locale) como texto: titulo, aviso de plantilla,
- * fecha de actualizacion y secciones con parrafos y vinetas. El contenido vive en lib/legalContent.ts.
+ * Renderiza el contenido bilingue (ya resuelto por locale) como texto: titulo, fecha de actualizacion
+ * y secciones con parrafos y vinetas. El contenido vive en lib/legalContent.ts.
  */
 export function LegalPage({ doc }: { doc: LegalDoc }) {
   const navigate = useNavigate();
@@ -23,14 +23,6 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         </h1>
         <p className="text-xs text-muted-foreground">{doc.lastUpdatedLabel}</p>
       </header>
-
-      {/* Aviso visible: plantilla a revisar por un profesional antes de produccion. */}
-      <div
-        role="note"
-        className="rounded-md border border-primary/40 bg-primary/10 px-4 py-3 text-sm text-foreground"
-      >
-        {doc.draftNotice}
-      </div>
 
       <div className="flex flex-col gap-6">
         {doc.sections.map((section) => (

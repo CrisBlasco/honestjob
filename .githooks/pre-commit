@@ -1,0 +1,16 @@
+#!/bin/sh
+# Impide commits directos en `main`. Regla del proyecto (CLAUDE.md "Ramas y despliegue"):
+# se trabaja en `dev` y se promociona a producción con un PR `dev → main`. `main` NUNCA recibe
+# commits que no hayan pasado antes por `dev` + la puerta de calidad del CI.
+#
+# Activación (una vez por clon):  git config core.hooksPath .githooks
+# Excepción puntual (bajo tu responsabilidad):  git commit --no-verify
+
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+if [ "$branch" = "main" ]; then
+  echo "⛔ Commit directo en 'main' bloqueado."
+  echo "   Trabaja en 'dev' y promociona con un PR 'dev → main' (ver CLAUDE.md «Ramas y despliegue»)."
+  echo "   Excepción puntual: git commit --no-verify"
+  exit 1
+fi
+exit 0

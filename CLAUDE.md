@@ -174,11 +174,18 @@ Monorepo **pnpm** (requiere Node 20+ y pnpm 9+; `corepack enable`). Desde la ra�
 Dos ramas = dos entornos de Cloudflare, con **despliegue automático** vía GitHub Actions
 (`.github/workflows/deploy.yml`). Runbook y configuración en `tecnico/Entornos-y-Despliegue.md §D`.
 
+> 🔴 **REGLA DURA — nunca tocar producción desde este entorno.** Desde local / Claude Code **SOLO** se
+> commitea y se hace push a **`dev`** (pre = `staging.honestjob.app`). **NUNCA** se commitea en `main` ni se
+> hace push a `main` (pro) desde aquí. El paso a producción es **SIEMPRE** vía **PR `dev → main`** (se *solicita*
+> el PR; el merge que despliega pro es una acción deliberada). Esto está **forzado** por dos git hooks en
+> `.githooks/` (`pre-commit` bloquea commits en `main`; `pre-push` bloquea push a `main`); activar en cada clon
+> con `git config core.hooksPath .githooks`.
+
 - **`dev` = rama de integración.** Todo el trabajo va aquí (commit directo para cambios pequeños, o rama
-  de feature → PR a `dev`). **Cada push a `dev` despliega al entorno DEV** (`honor-server-dev.workers.dev`).
+  de feature → PR a `dev`). **Cada push a `dev` despliega al entorno de STAGING** (`staging.honestjob.app`).
 - **`main` = producción.** Solo recibe **promociones desde `dev`** (PR `dev → main`) cuando todo está OK.
   **Cada push a `main` despliega a PRODUCCIÓN** (`honestjob.app`). **Nunca** commitear/mergear a `main` algo
-  que no haya pasado antes por `dev`.
+  que no haya pasado antes por `dev` (ver regla dura de arriba).
 - **Puerta de calidad:** el workflow corre `lint + typecheck + test` **antes** de desplegar (y en cada PR).
   Si algo falla, no despliega.
 - **Flujo de una mejora:** trabajar en `dev` → probar en el entorno dev → cuando esté OK, **PR `dev → main`**

@@ -129,6 +129,12 @@ wrangler.toml       ← IaC de Cloudflare
 - **Migraciones D1 versionadas** por Wrangler; nunca cambios manuales en producción.
 - **Secretos** por `wrangler secret` / variables de entorno; **jamás en el repo** ni en logs.
 - **Observabilidad:** logs estructurados **sin secretos**; errores a Sentry (free); `wrangler tail` para depurar.
+- **Fecha de los documentos legales (regla + automatización).** Al modificar el contenido de la **Política de
+  Privacidad** o los **Términos de Uso** (ambos en `apps/web/src/lib/legalContent.ts`), su **fecha de última
+  actualización** (`LEGAL_PLACEHOLDERS.lastUpdated`, formato ISO `YYYY-MM-DD`) debe reflejar el cambio. Está
+  **automatizado** con un hook `PostToolUse` (matcher `Write|Edit`) en `.claude/settings.json`: cada vez que se
+  edita ese archivo, pone `lastUpdated` a la fecha de hoy. Si se edita a mano fuera de Claude Code, actualizarla
+  manualmente.
 
 ---
 
