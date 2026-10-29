@@ -1,6 +1,6 @@
 import { Backdrop } from "@/components/Backdrop";
 import { PageTransition } from "@/components/motion";
-import { t } from "@/lib/i18n";
+import { slug, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
@@ -25,15 +25,15 @@ function ScreenFooter() {
   return (
     <footer className="mx-auto w-full max-w-md px-6 pb-8 pt-4">
       <nav className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <a className="hover:text-foreground" href="/como-se-juega">
+        <a className="hover:text-foreground" href={slug("howToPlay")}>
           {t("ui.common.comoSeJuega")}
         </a>
         <span aria-hidden>·</span>
-        <a className="hover:text-foreground" href="/terminos">
+        <a className="hover:text-foreground" href={slug("terms")}>
           {t("ui.common.terminos")}
         </a>
         <span aria-hidden>·</span>
-        <a className="hover:text-foreground" href="/privacidad">
+        <a className="hover:text-foreground" href={slug("privacy")}>
           {t("ui.common.privacidad")}
         </a>
       </nav>

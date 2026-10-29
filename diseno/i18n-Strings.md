@@ -813,9 +813,11 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.landing.misPartidas` | "Mis partidas" | "My games" |
 | `ui.landing.yaTengoCuenta` | "Ya tengo cuenta — entrar" | "I already have an account — sign in" |
 | `ui.onboarding.tituloCrear` | "Crear partida" | "Create game" |
+| `ui.onboarding.legendConfig` | "Personaliza tu golpe" | "Customize your heist" |
 | `ui.onboarding.campoNombreSala` | "Nombre de la sala" | "Room name" |
 | `ui.onboarding.campoNumJugadores` | "Nº de jugadores" | "Number of players" |
 | `ui.onboarding.campoDuracionFase` | "Duración de fase" | "Phase duration" |
+| `ui.onboarding.ayudaDuracionFase` | "Cuánto dura cada fase (día o noche) antes de cerrarse sola. Más tiempo = partida más pausada." | "How long each phase (day or night) stays open before it auto-closes. Longer = a more relaxed pace." |
 | `ui.onboarding.campoVigia` | "Vigía" | "Lookout" |
 | `ui.onboarding.vigiaNoDisponible` | "No disponible en bandas pequeñas" | "Not available in small crews" |
 | `ui.onboarding.vigiaOpcional` | "opcional" | "optional" |
@@ -826,6 +828,10 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.onboarding.campoEmail` | "Email" | "Email" |
 | `ui.onboarding.campoNick` | "Nickname" | "Nickname" |
 | `ui.onboarding.aceptoTerminos` | "Acepto los términos y la privacidad" | "I accept the terms and privacy policy" |
+| `ui.onboarding.aceptoPre` | "Acepto los " | "I accept the " |
+| `ui.onboarding.enlaceTerminos` | "términos" | "terms" |
+| `ui.onboarding.aceptoMid` | " y la " | " and " |
+| `ui.onboarding.enlacePrivacidad` | "privacidad" | "privacy policy" |
 | `ui.onboarding.avisosEmail` | "Avísame por email" | "Notify me by email" |
 | `ui.onboarding.btnCrearCuenta` | "Crear cuenta" | "Create account" |
 | `ui.onboarding.btnCrearCuentaVerificar` | "Crear cuenta y verificar" | "Create account and verify" |
@@ -835,6 +841,12 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.onboarding.cambiarCorreo` | "Cambiar de correo" | "Change email" |
 | `ui.onboarding.verificado` | "Verificado. Reparte el código." | "Verified. Hand out the code." |
 | `ui.onboarding.btnEnviarNuevo` | "Enviar uno nuevo" | "Send a new one" |
+
+> **Nota (2026-10-29):** el consentimiento se compone en el label con **"términos" y "privacidad"
+> enlazables** (`aceptoPre` + enlace `enlaceTerminos` + `aceptoMid` + enlace `enlacePrivacidad`); el
+> nombre accesible resultante es idéntico a `aceptoTerminos`. Los enlaces van a los slugs localizados
+> (`/terminos`·`/privacidad` en ES, `/terms`·`/privacy` en EN). **Creación con sesión ya iniciada:** no
+> se piden email/nick/consentimiento (la sala se crea directa); ese bloque solo aparece en el alta.
 
 ### 13.3 Unirse a sala (`ui.join.*`)
 | key | ES | EN |
@@ -852,12 +864,15 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.lobby.titulo` | "Sala de espera" | "Waiting room" |
 | `ui.lobby.esperando` | "Esperando banda ({n}/{total})" | "Waiting for crew ({n}/{total})" |
 | `ui.lobby.btnCompartir` | "Compartir enlace" | "Share link" |
+| `ui.lobby.copiarCodigo` | "Copiar código" | "Copy code" |
+| `ui.lobby.copiado` | "Código copiado" | "Code copied" |
+| `ui.lobby.enlaceCopiado` | "Enlace copiado" | "Link copied" |
 | `ui.lobby.estadoConectado` | "conectado" | "connected" |
 | `ui.lobby.estadoEsperando` | "esperando" | "waiting" |
 | `ui.lobby.reglasDuracion` | "Duración de fase: {dur}" | "Phase duration: {dur}" |
 | `ui.lobby.reglasVigiaOn` | "Vigía: sí" | "Lookout: yes" |
 | `ui.lobby.reglasVigiaOff` | "Vigía: no" | "Lookout: no" |
-| `ui.lobby.reglasTopos` | "La banda tendrá topos." | "The crew will have moles." |
+| `ui.lobby.reglasTopos` | "La banda tendrá buitres." | "The crew will have vultures." |
 | `ui.lobby.btnEmpezar` | "Empezar partida" | "Start game" |
 | `ui.lobby.avisoFaltan` | "Faltan jugadores para empezar." | "Not enough players to start yet." |
 | `ui.lobby.vaEmpezar` | "La sala va a empezar." | "The room is about to start." |

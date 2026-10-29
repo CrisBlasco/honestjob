@@ -60,10 +60,23 @@ const ui: UiDict = {
   },
   "ui.onboarding.campoEmail": { es: "Email", en: "Email" },
   "ui.onboarding.campoNick": { es: "Nickname", en: "Nickname" },
+  // Config de la sala (fieldset dentro de "Crear partida"): da nombre propio al bloque
+  // para no repetir el título de la tarjeta.
+  "ui.onboarding.legendConfig": { es: "Personaliza tu golpe", en: "Customize your heist" },
+  "ui.onboarding.ayudaDuracionFase": {
+    es: "Cuánto dura cada fase (día o noche) antes de cerrarse sola. Más tiempo = partida más pausada.",
+    en: "How long each phase (day or night) stays open before it auto-closes. Longer = a more relaxed pace.",
+  },
+  // Consentimiento con "términos" y "privacidad" enlazables (se componen en el label; el
+  // nombre accesible resultante es "Acepto los términos y la privacidad").
   "ui.onboarding.aceptoTerminos": {
     es: "Acepto los términos y la privacidad",
     en: "I accept the terms and privacy policy",
   },
+  "ui.onboarding.aceptoPre": { es: "Acepto los ", en: "I accept the " },
+  "ui.onboarding.enlaceTerminos": { es: "términos", en: "terms" },
+  "ui.onboarding.aceptoMid": { es: " y la ", en: " and " },
+  "ui.onboarding.enlacePrivacidad": { es: "privacidad", en: "privacy policy" },
   "ui.onboarding.avisosEmail": { es: "Avísame por email", en: "Notify me by email" },
   "ui.onboarding.btnCrearCuentaVerificar": {
     es: "Crear cuenta y verificar",
@@ -101,10 +114,12 @@ const ui: UiDict = {
   },
   "ui.lobby.btnCompartir": { es: "Compartir enlace", en: "Share link" },
   "ui.lobby.copiado": { es: "Código copiado", en: "Code copied" },
+  "ui.lobby.enlaceCopiado": { es: "Enlace copiado", en: "Link copied" },
+  "ui.lobby.copiarCodigo": { es: "Copiar código", en: "Copy code" },
   "ui.lobby.reglasDuracion": { es: "Duración de fase: {dur}", en: "Phase duration: {dur}" },
   "ui.lobby.reglasVigiaOn": { es: "Vigía: sí", en: "Lookout: yes" },
   "ui.lobby.reglasVigiaOff": { es: "Vigía: no", en: "Lookout: no" },
-  "ui.lobby.reglasTopos": { es: "La banda tendrá topos.", en: "The crew will have moles." },
+  "ui.lobby.reglasTopos": { es: "La banda tendrá buitres.", en: "The crew will have vultures." },
   "ui.lobby.btnEmpezar": { es: "Empezar partida", en: "Start game" },
   "ui.lobby.avisoFaltan": {
     es: "Faltan jugadores para empezar (mínimo {min}).",
@@ -244,6 +259,20 @@ export function setLocale(locale: Locale): void {
 
 export function getLocale(): Locale {
   return currentLocale;
+}
+
+/**
+ * Rutas de páginas estáticas, localizadas por idioma (el slug acompaña al idioma de la app).
+ * Las páginas aún no existen (enlaces "pendientes"), pero el slug ya es coherente con el locale.
+ */
+const staticSlugs = {
+  howToPlay: { es: "/como-se-juega", en: "/how-to-play" },
+  terms: { es: "/terminos", en: "/terms" },
+  privacy: { es: "/privacidad", en: "/privacy" },
+} as const;
+
+export function slug(key: keyof typeof staticSlugs): string {
+  return staticSlugs[key][currentLocale];
 }
 
 function interpolate(text: string, params?: Record<string, string | number>): string {

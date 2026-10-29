@@ -23,8 +23,13 @@ export function Lobby() {
   const startGame = useStartGame(code);
   const seedBots = useSeedBots(code);
 
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<null | "code" | "link">(null);
   const [startError, setStartError] = useState<string | null>(null);
+
+  function flashCopied(kind: "code" | "link") {
+    setCopied(kind);
+    setTimeout(() => setCopied(null), 1600);
+  }
 
   // Puente: en cuanto la sala sale de `lobby` (el host empezo), todos pasan a la pantalla de arranque.
   useEffect(() => {
@@ -79,6 +84,18 @@ export function Lobby() {
     }
   }
 
+  // El chip del código copia SOLO el código (lo intuitivo al tocar el número).
+  async function handleCopyCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      flashCopied("code");
+    } catch {
+      /* clipboard no disponible */
+    }
+  }
+
+  // El botón de compartir usa el share nativo (móvil) con la URL de invitación;
+  // en web (sin share nativo) copia la URL completa al portapapeles.
   async function handleShare() {
     const url = `${window.location.origin}/join/${code}`;
     const shareText = copy("compartir-enlace", undefined, 0);
@@ -87,13 +104,12 @@ export function Lobby() {
         await navigator.share({ title: "An Honest Job", text: shareText, url });
         return;
       } catch {
-        /* usuario cancelo el share nativo: caemos a copiar */
+        /* usuario canceló el share nativo: caemos a copiar la URL */
       }
     }
     try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      await navigator.clipboard.writeText(url);
+      flashCopied("link");
     } catch {
       /* clipboard no disponible */
     }
@@ -109,14 +125,14 @@ export function Lobby() {
         {/* Codigo de sala: pieza protagonista, laton sobre carbon con halo tenue. */}
         <button
           type="button"
-          onClick={handleShare}
+          onClick={handleCopyCode}
           className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-primary/30 bg-card/80 px-6 py-4 shadow-glow-sm transition-colors hover:border-primary/60"
-          aria-label={t("ui.lobby.btnCompartir")}
+          aria-label={t("ui.lobby.copiarCodigo")}
         >
           <span className="tabular text-3xl font-bold tracking-[0.3em] text-gold motion-safe:animate-shimmer">
             {code}
           </span>
-          {copied ? (
+          {copied === "code" ? (
             <Check className="h-5 w-5 text-success" aria-hidden />
           ) : (
             <Copy
@@ -133,7 +149,7 @@ export function Lobby() {
               exit={{ opacity: 0 }}
               className="text-xs text-success"
             >
-              {t("ui.lobby.copiado")}
+              {copied === "code" ? t("ui.lobby.copiado") : t("ui.lobby.enlaceCopiado")}
             </motion.span>
           )}
         </AnimatePresence>

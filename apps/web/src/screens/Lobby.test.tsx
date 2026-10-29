@@ -116,7 +116,7 @@ describe("Lobby — gating del boton Empezar", () => {
     expect(screen.getByText("Vigía: sí")).toBeInTheDocument();
     // El nº de buitres (2) no debe aparecer en ningun sitio.
     expect(screen.queryByText("2")).not.toBeInTheDocument();
-    expect(screen.getByText("La banda tendrá topos.")).toBeInTheDocument();
+    expect(screen.getByText("La banda tendrá buitres.")).toBeInTheDocument();
   });
 
   it("navega a /started cuando la sala sale de lobby", () => {
