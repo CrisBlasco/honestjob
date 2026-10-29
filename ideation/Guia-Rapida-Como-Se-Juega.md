@@ -1,4 +1,4 @@
-# Honor entre Ladrones — Guía rápida: cómo se juega
+# An Honest Job — Guía rápida: cómo se juega
 
 > Para jugadores que no han jugado nunca. Se explica todo desde cero, en el orden en
 > que ocurren las cosas en una partida.

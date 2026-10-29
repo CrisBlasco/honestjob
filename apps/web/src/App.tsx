@@ -6,6 +6,17 @@ import { Landing } from "@/screens/Landing";
 import { Lobby } from "@/screens/Lobby";
 import { Signup } from "@/screens/Signup";
 import { Verify } from "@/screens/Verify";
+import { BoardMock } from "@/screens/mockups/BoardMock";
+import { DawnMock } from "@/screens/mockups/DawnMock";
+import { ConclaveMock, ReckoningMock } from "@/screens/mockups/DeliberationMock";
+import { DossierMock } from "@/screens/mockups/DossierMock";
+import { LookoutMock } from "@/screens/mockups/LookoutMock";
+import { LoyalVaultMock } from "@/screens/mockups/LoyalVaultMock";
+import { MockupsIndex } from "@/screens/mockups/MockupsIndex";
+import { ReconMock } from "@/screens/mockups/ReconMock";
+import { RecruitmentMock } from "@/screens/mockups/RecruitmentMock";
+import { RevealMock } from "@/screens/mockups/RevealMock";
+import { VaultMock } from "@/screens/mockups/VaultMock";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 export function App() {
@@ -42,6 +53,20 @@ export function App() {
             </RequireAuth>
           }
         />
+
+        {/* Maquetas de pantallas (primera versión visual; datos mock, sin backend) */}
+        <Route path="/mockups" element={<MockupsIndex />} />
+        <Route path="/mockups/reveal" element={<RevealMock />} />
+        <Route path="/mockups/recon" element={<ReconMock />} />
+        <Route path="/mockups/lookout" element={<LookoutMock />} />
+        <Route path="/mockups/vault-loyal" element={<LoyalVaultMock />} />
+        <Route path="/mockups/vault" element={<VaultMock />} />
+        <Route path="/mockups/conclave" element={<ConclaveMock />} />
+        <Route path="/mockups/reckoning" element={<ReckoningMock />} />
+        <Route path="/mockups/recruitment" element={<RecruitmentMock />} />
+        <Route path="/mockups/dawn" element={<DawnMock />} />
+        <Route path="/mockups/board" element={<BoardMock />} />
+        <Route path="/mockups/dossier" element={<DossierMock />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

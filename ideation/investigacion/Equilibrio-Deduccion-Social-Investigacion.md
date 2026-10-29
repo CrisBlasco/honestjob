@@ -4,7 +4,7 @@
 > cambia con ellas. El diseño vivo está en la raíz del proyecto y la fuente de verdad de decisiones es
 > [`../PENDIENTES-y-Decisiones.md`](../../PENDIENTES-y-Decisiones.md). Usa términos genéricos
 > (traidores/fieles, vidente); su equivalente temático, en el glosario de
-> [`../Tematica-Honor-Entre-Ladrones.md`](../Tematica-Honor-Entre-Ladrones.md) §2.
+> [`../Tematica-An-Honest-Job.md`](../Tematica-An-Honest-Job.md) §2.
 
 > Revisión de estudios académicos sobre **qué bando gana y con qué frecuencia** en los
 > juegos de deducción social (Mafia, Hombres Lobo, The Traitors), y qué palancas de diseño

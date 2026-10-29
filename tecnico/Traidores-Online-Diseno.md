@@ -1,14 +1,14 @@
-# Honor entre Ladrones — Diseño general y arquitectura
+# An Honest Job — Diseño general y arquitectura
 
 > Documento base: **raíces del género** (investigación de *The Traitors* / *El pueblo duerme*),
 > **traducción a producto online**, **arquitectura técnica** y **alcance del MVP**.
 >
-> ⚠️ **Nota de vigencia:** el juego evolucionó a un universo propio, **"Honor entre Ladrones"**
+> ⚠️ **Nota de vigencia:** el juego evolucionó a un universo propio, **"An Honest Job"**
 > (temática heist). Las **§1–§5** describen el **género genérico** del que partimos (traidores/fieles,
-> asesinato, Mesa Redonda, escudo…); para el **diseño actual** usa `Tematica-Honor-Entre-Ladrones.md`,
+> asesinato, Mesa Redonda, escudo…); para el **diseño actual** usa `Tematica-An-Honest-Job.md`,
 > `Mecanica-Huella-Confidente.md`, `Balance-Economia-Recompensa.md` y `Reglas-del-Juego.md`, con la
 > **fuente de verdad** de decisiones en `PENDIENTES-y-Decisiones.md`. La **§6 (arquitectura)** y la
-> **§8 (MVP)** sí están actualizadas a "Honor entre Ladrones".
+> **§8 (MVP)** sí están actualizadas a "An Honest Job".
 >
 > Fecha: 2026-10-25
 
@@ -106,7 +106,7 @@ Tras la última Mesa Redonda, los supervivientes votan: **"terminar el juego" o 
   - **Solo quedan Fieles →** reparten el bote.
   - **Queda algún Traidor →** el/los traidor(es) se lleva(n) **todo** el bote.
 
-> ⚠️ **En "Honor entre Ladrones" el endgame cambió:** no hay voto de "terminar/seguir". La partida acaba
+> ⚠️ **En "An Honest Job" el endgame cambió:** no hay voto de "terminar/seguir". La partida acaba
 > cuando **no queda ningún Buitre** (ganan Honrados), cuando **todos los vivos son Buitres** (ganan Buitres)
 > o cuando **quedan solo 2 jugadores** (ganan Buitres). **No** se corta por paridad: mientras quede algún
 > honrado y haya >2 vivos, sigue (los buitres engordan su alijo/ranking). El reparto es por ronda y los
@@ -176,7 +176,7 @@ Los otros modos quedan para más adelante: **síncrono / tiempo real** (replica 
 
 - **Desayuno:** animación/anuncio de quién fue asesinado (y, en su caso, "el escudo
    salvó a alguien, no hubo víctima").
-- **Misión:** minijuego cooperativo que suma al bote. *(En "Honor entre Ladrones": el recon "El
+- **Misión:** minijuego cooperativo que suma al bote. *(En "An Honest Job": el recon "El
    Plano" de día + el golpe "La Bóveda" de noche; la **coartada** se sortea vía una pregunta especial
    del recon, no es un escudo aleatorio suelto — ver `Tematica §4`, `Mecanica §2`.)*
 - **Mesa Redonda:** chat de debate con tiempo límite → **votación secreta durante la fase, revelada al
@@ -236,7 +236,7 @@ de cuadrilla (§6.4).
 *(Supersede el stack genérico anterior —Node/Redis/Postgres/Socket.IO— que describía el patrón general del
 género, no esta implementación.)*
 
-### 6.3 Máquina de estados de la sala — "Honor entre Ladrones"
+### 6.3 Máquina de estados de la sala — "An Honest Job"
 
 Orden canónico del ciclo (coincide con `../ideation/Guia-Rapida-Como-Se-Juega.md`). Hay **dos ventanas con
 reloj por ronda** —**NOCHE** y **DÍA**— y el anfitrión temporiza **cada ventana**. Dentro de cada una, las
@@ -287,7 +287,7 @@ tras `resolveNight` (mostrado en el amanecer) **y** tras `resolveDay`; (c) **rec
 baja (alarga la partida); (d) **abandono** (inactivo una ronda entera) lo resuelve el servidor en la
 transición. (El antiguo `ENDGAME_VOTE` de "terminar/seguir" queda descartado.)
 
-### 6.4 Entidades y propiedades — "Honor entre Ladrones"
+### 6.4 Entidades y propiedades — "An Honest Job"
 
 Leyenda de visibilidad: 🌐 **público** · 🔒 **privado** (solo su dueño) · 🙈 **secreto de servidor** (no se
 serializa a ningún cliente hasta el Expediente final). Nombres según convención **todo el código en inglés**

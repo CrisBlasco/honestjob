@@ -1,0 +1,56 @@
+import { Screen } from "@/components/Screen";
+import { Button } from "@/components/ui/button";
+import { ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { MockTopBar } from "./MockShell";
+import { HEIST_PITCH, mt } from "./mock";
+
+const SHARE = 500; // tu parte esperada
+
+/**
+ * S11 — La Bóveda del HONRADO: solo "aporta tu parte". Sin dial, sin alijo, sin olfato,
+ * sin conclave (ese panel no existe en el cliente del honrado; §B.5).
+ */
+export function LoyalVaultMock() {
+  const [confirmed, setConfirmed] = useState(false);
+
+  return (
+    <Screen className="justify-between">
+      <MockTopBar title="Bóveda · honrado · S11" />
+
+      <header className="rounded-xl border border-primary/20 bg-card/70 p-4">
+        <div className="mb-1 flex items-center justify-between">
+          <span className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+            {mt("Ronda 3 · La Bóveda", "Round 3 · The Vault")}
+          </span>
+          <span className="tabular text-sm text-muted-foreground">⏱ 5:48</span>
+        </div>
+        <p className="text-balance text-sm text-muted-foreground">
+          {mt(HEIST_PITCH.es, HEIST_PITCH.en)}
+        </p>
+      </header>
+
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+        <ShieldCheck className="h-14 w-14 text-loyal" strokeWidth={1.4} aria-hidden />
+        <div>
+          <p className="text-muted-foreground">
+            {mt("Aportas tu parte entera", "You hand in your full share")}
+          </p>
+          <p className="tabular font-display text-5xl font-extrabold text-gold">{SHARE}</p>
+        </div>
+        <p className="max-w-xs text-balance text-sm text-muted-foreground">
+          {mt(
+            "Esta noche no decides nada más. Mañana tocará señalar a quien metió el pico.",
+            "Nothing else to decide tonight. Tomorrow you point at whoever skimmed.",
+          )}
+        </p>
+      </div>
+
+      <Button size="lg" onClick={() => setConfirmed(true)} disabled={confirmed}>
+        {confirmed
+          ? mt("Parte aportada — vuelve al amanecer", "Share handed in — see you at dawn")
+          : mt("Aportar mi parte", "Hand in my share")}
+      </Button>
+    </Screen>
+  );
+}

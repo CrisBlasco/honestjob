@@ -1,4 +1,4 @@
-# Honor entre Ladrones — Reglas del juego
+# An Honest Job — Reglas del juego
 
 > *Un juego de robos, deducción y traición para 5 a 20 ladrones.*
 >

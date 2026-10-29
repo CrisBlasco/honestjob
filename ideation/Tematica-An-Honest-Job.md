@@ -1,4 +1,4 @@
-# Temática: "Honor entre Ladrones"
+# Temática: "An Honest Job"
 
 > Marco narrativo del juego. Una cuadrilla de ladrones da golpes cada noche para construir un
 > **botín común**… pero algunos **traidores picotean de cada golpe** y planean fugarse con todo.
@@ -209,7 +209,7 @@ El eslogan lo resume: *un pájaro en mano… o dos volando*. El detalle fino y l
 ## 9. Decisiones
 
 **Cerradas:**
-- **Nombre del juego:** *Honor entre Ladrones* ✔ (de momento).
+- **Nombre del juego:** *An Honest Job* ✔ (decidido 2026-10-29; marca única EN).
 - **Orden del día:** amanecer → **ajuste de cuentas** → **reconocimiento** ✔ (§3).
 - **Nombre del bando sin honor:** **Los Buitres** ✔ (confirmado).
 

@@ -1,4 +1,4 @@
-# Honor entre Ladrones — Decisiones y pendientes
+# An Honest Job — Decisiones y pendientes
 
 > **Archivo de estado para retomar el proyecto.** Reúne lo ya decidido, lo que queda abierto
 > (con mi recomendación y dónde se discute cada cosa) y los parámetros a calibrar. Punto de
@@ -19,7 +19,7 @@
 |-----------|-----------|
 | `ideation/Reglas-del-Juego.md` | **Manual del jugador** (estilo reglamento de mesa): mecánica y normas, por temas. |
 | `ideation/Guia-Rapida-Como-Se-Juega.md` | **Manual del jugador, cronológico**: el juego desde cero en el orden en que ocurre (reconocimiento → golpe → resultado → voto). |
-| `ideation/Tematica-Honor-Entre-Ladrones.md` | Temática: pitch, glosario mecánica→tema, ciclo, roles, tono. |
+| `ideation/Tematica-An-Honest-Job.md` | Temática: pitch, glosario mecánica→tema, ciclo, roles, tono. |
 | `ideation/Mecanica-Huella-Confidente.md` | La Bóveda, tajada, huellas, confidente, coartada (núcleo mecánico). |
 | `ideation/Balance-Economia-Recompensa.md` | Matemática del balance: economía por ronda, alijo, reparto base+mérito. |
 | `ideation/Configuracion-Equilibrio-MVP.md` | Nº de buitres/roles por tamaño de sala + spec JSON. |
@@ -43,6 +43,42 @@
 ---
 
 ## 1. Decisiones CERRADAS
+
+- **Frontend — pase visual y de movimiento del onboarding + lobby (on-brand) (2026-10-29).** Primer pase de
+  "front excelente" sobre el vertical slice ya existente (login→lobby), **sin tocar flujo, copy ni contrato**:
+  solo presentación y motion, respetando `diseno/Identidad-Visual.md` (oro-sobre-carbón, tipografía, AA) y
+  `prefers-reduced-motion`. (1) **Capa de atmósfera** reutilizable: `Backdrop` (foco de luz cálido + viñeta +
+  grano SVG, todo CSS → ligero) detrás de cada `Screen`. (2) **Primitivas de movimiento**
+  (`components/motion.tsx`): `PageTransition`, `Reveal`, `Stagger` (Framer Motion; todas con *fallback* a
+  reduced-motion). (3) **Extensión del sistema de diseño** en Tailwind/CSS: sombras `glow`/`glow-sm`
+  (resplandor latón para CTAs), keyframes `shimmer`/`pulse-glow`/`float`, utilidad `.text-gold` (degradado
+  latón con barrido de luz). (4) **Pantallas**: Landing (hero con entrada escalonada, isotipo flotando sobre
+  halo, wordmark "Job" con barrido oro), Lobby (jugadores que entran animados con `AnimatePresence`, código
+  con brillo oro, estado "esperando" latente), GameStarted (reveal del golpe); los formularios
+  (Signup/CheckEmail/Verify/JoinRoom) heredan backdrop + transición vía `Screen`. (5) **Botón** con
+  micro-interacción táctil (press-scale) y glow al hover. *Verificado:* typecheck + lint + tests (web 71) +
+  build OK. *Pendiente:* code-split del bundle (aviso de >500 kB, preexistente: framer + react-query);
+  screenshot/validación visual en navegador. *Afecta:* `apps/web/src/index.css`,
+  `apps/web/src/components/{Backdrop,motion,Logo,Screen,ui/button}.tsx`,
+  `apps/web/src/screens/{Landing,Lobby,GameStarted}.tsx`, `apps/web/tailwind.config.js`.
+
+- **Renombrado de marca → *An Honest Job* (2026-10-29).** Se cierra el **nombre internacional** (abierto desde
+  2026-10-27; §2 #1 y §6.2/§6.5) y se **renombra todo el proyecto** de *Honor entre Ladrones* a **_An Honest
+  Job_**. **Marca única, igual en ES y EN** (los nombres de marca no se traducen); **el isotipo v1 se mantiene**
+  (bóveda/mira) — solo cambia el *wordmark* (dos líneas: `An Honest` / **`Job`**, la 2.ª en oro; guiño *heist*:
+  "a job" = el golpe). *Porqué:* nombre **corto, en inglés, pronunciable e internacional** (lo que pedía
+  `Briefing §10`) con **ironía heist** (una banda llamando "trabajo honrado" a su golpe) que conecta con el
+  bando **Honrado/Loyal** y con "honor among thieves"; además **resuelve la metáfora** eligiendo la **opción (b)**
+  de §2 #1 (mantener **Buitres**, nombre sin rata). **Dominio:** `anhonestjob.com` **LIBRE** (match exacto en
+  `.com`, algo que el research previo no logró) — pendiente de registrar + verificar **precio** y **marca
+  registrada** (es una expresión común). *Alcance (renombrado total):* nombre sustituido en **todos los docs**
+  (`CLAUDE.md`, `PENDIENTES`, `README`, `ideation/`, `diseno/`, `tecnico/`), configs de **agentes/skills**
+  (`.claude/`) y **strings de cara al usuario del front** (título HTML, manifest PWA, share, email, wordmark
+  `i18n`). Fichero `ideation/Tematica-Honor-Entre-Ladrones.md` → **`Tematica-An-Honest-Job.md`** (+ refs).
+  *Pendiente:* registrar dominio; alinear el **dominio del remitente de email** (hoy `theinsidejob.io` en
+  `apps/server/src/auth/email.ts`) y el **repo de GitHub** (`insidejob`) con el nombre nuevo; diseñar el
+  **lockup horizontal** del wordmark; comprobación de marca. *Afecta:* ~24 `.md` + 5 ficheros de front/back;
+  `diseno/Briefing §10/§10.2`, `diseno/Identidad-Visual.md`, `diseno/i18n-Strings.md`, §2 #1 (cerrada), §6.2/§6.5.
 
 - **Día · Capa 4 · PR8 — Fin de partida + Expediente (2026-10-29).** Cierra la Capa 4: la partida **termina** y
   se reparte. `dossier.ts` nuevo:
@@ -835,8 +871,8 @@
   encargo con contexto y dirección, dejando libertad creativa en el territorio visual (inspiración: Heist,
   Ocean's Eleven, Ahora me ves, El Golpe, neo-noir). Incluye research de dominios (§10.1). *Docs:* `diseno/`
   nuevo; `PENDIENTES §6.2` y `§6.5` actualizados. *(Sustituye la idea previa de carpeta `diseño/` con acento.)*
-- **Temática:** "Honor entre Ladrones" — cuadrilla de ladrones; golpes nocturnos; botín común.
-- **Nombre del juego:** *Honor entre Ladrones* (provisional pero en uso).
+- **Temática:** atraco / *heist* — cuadrilla de ladrones; golpes nocturnos; botín común.
+- **Nombre del juego:** *An Honest Job* (marca única EN; decidido 2026-10-29, ver §1 "Renombrado de marca").
 - **IP propia** (no usar la marca "The Traitors"); tema y ambientación originales.
 - **Bandos:** **Honrados** (fieles) vs **Buitres** (traidores). *Nombre confirmado.*
 - **Todo en puntos** de momento; miniaportaciones/premios reales, más adelante.
@@ -1001,17 +1037,10 @@
 ## 2. Decisiones ABIERTAS (pendientes de cerrar)
 
 ### Para el MVP
-1. **Nombre internacional + metáfora de los traidores (abierta 2026-10-27).** Se busca marca EN fácil para
-   no nativos (ver §6.2/§6.5). Candidatos favoritos con dominio libre: **`ratcrew`** / **`ratheist`**
-   (línea "grupo + traición"). **Decisión acoplada:** esos nombres usan la **rata** como figura del
-   traidor, pero la ambientación actual usa **Buitres** (`vulture`, que *picotean* el botín). Opciones:
-   **(a)** migrar la metáfora de traidor **buitre → rata** en copy/arte (el **código** apenas cambia:
-   `vulture`→`rat`, `skim` "picotear" seguiría valiendo o pasaría a "roer/mordisquear"; afecta `diseno/`
-   copys/voz/identidad, glosario ES↔EN de `CLAUDE.md`, i18n); **(b)** mantener Buitres y elegir un nombre
-   sin rata (p. ej. `thehaul`/`theheist.io`, ver §6.5); **(c)** convivencia: "rata" = **el acto de
-   delatar** (ya existe `ratOut`), Buitre = el **rol/figura** — un nombre con *rat* aludiría a la traición,
-   no al bicho (requiere que copy/arte no choquen). *Recomendación pendiente de la dueña.* *Docs al cerrar:*
-   `CLAUDE.md` (glosario), `diseno/*` (identidad/voz/copys), `diseno/i18n-Strings.md`, §1/§6.2/§6.5.
+1. ✅ **CERRADA (2026-10-29) — Nombre internacional + metáfora de los traidores.** Resuelta con el renombrado
+   a **_An Honest Job_** → **opción (b)**: se mantienen los **Buitres** y se elige un nombre **sin rata**, así
+   que el acoplamiento buitre↔rata queda **descartado** (el nombre no usa ningún animal). Ver §1 "Renombrado
+   de marca → *An Honest Job*".
 
 > El **reclutamiento** (lo último de mecánica que quedaba) quedó **cerrado** el 2026-10-25 → ver §1.
 > Siguiente paso de build: arquitectura/modelo de datos (§4).
@@ -1229,9 +1258,25 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
 
 ### 6.5 Técnicos pendientes 🟡 (→ subagente `backend-cloudflare`)
 - **Dominio** (registrarlo — único coste recurrente; necesario para email DKIM/SPF, marca, ads).
+  - ✅ **RESUELTO (2026-10-29): nombre = _An Honest Job_ → dominio objetivo `anhonestjob.com` (LIBRE).** Ver §1
+    "Renombrado de marca" y `diseno/Briefing §10.2`. Los candidatos de abajo (`ratcrew`/`ratheist`/
+    `theinsidejob.io`/`getinside`…) quedan **descartados**. **Pendiente:** registrar `anhonestjob.com`
+    (+ `.io` defensivo), verificar precio y **marca registrada**; actualizar el **remitente de email**
+    (hoy `theinsidejob.io`) y el **repo de GitHub** (`insidejob`) al nombre nuevo.
   - **Research de disponibilidad hecho (2026-10-26, vía RDAP; detalle en `diseno/Briefing… §10.1`).** Palabras cortas sueltas en `.com` **agotadas**. Candidatos **libres** (a confirmar precio/marca): `themole.io`, `heistly.io`, `perista.io`, `thefence.io`, `honorthieves.com`+`.io`, `skimorsplit.com`, `loyalorgreedy.com`, `nocleanhands.com`. **Pendiente:** elegir nombre → verificar precio → registrar.
   - **Candidatos favoritos (línea "grupo + traición", verificado por `whois` 2026-10-27):** **`ratcrew`** (*crew* = grupo · *rat* = traidor; dos palabras globales fáciles para no nativos y coherente con el verbo `ratOut` del glosario) — `.io` **libre**, `.com` ocupado, `.gg`/`.game` sin verificar. **`ratheist`** (traición + golpe) — `.com` **y** `.io` **libres**. Alternativa con `.com` exacto: `crewofrats.com`+`.io` (más largo). *(Nota: RDAP resultó NO fiable para `.io`/`.gg` —devuelve 404 hasta para dominios registrados—; usar `whois` para esos TLDs.)* **Tensión a decidir:** los traidores son **Buitres** (`vulture`), no ratas → ver pregunta abierta en §2 (¿migrar la metáfora a ratas?). **Pendiente:** cerrar nombre → verificar precio/`.gg`/`.game` → registrar.
   - **Candidato favorito SIN rata (no toca la identidad buitre; verificado por `whois` 2026-10-27):** **`theinsidejob.io`** (libre) — *inside job* = "el golpe lo da alguien de dentro": dice el juego entero (banda con traidores dentro), término heist universal, clarísimo para no nativos y **no mete animal que choque con los Buitres**. Es el favorito del camino "mantener identidad v1" (opción (b) de §2.1). Otros libres de esa veta: `dirtybirds.io` (ave/buitre, tono ligero), `heistandseek.io` (pun deducción), `themole.io` (el topo/infiltrado), **`getinside.io`** (corto, *"get inside"* = infiltrarse; `getinside.gg`/`getinsidejob.io` también libres; `.com` ocupado; `.app` sin verificar). *(El repo de GitHub se renombró a **`insidejob`** el 2026-10-28; la dueña aún NO ha cerrado el nombre al 100 % — §2.1 sigue abierta.)*
+- 🟡 **Alineado del renombrado pendiente (anotado 2026-10-29).** Dos frentes que NO entran en el renombrado de
+  marca a *An Honest Job* (ver §1) y se abordan por separado:
+  1. **Nombre legacy "Traidores Online":** placeholder anterior y distinto de *Honor entre Ladrones*. Incluye el
+     fichero `tecnico/Traidores-Online-Diseno.md` (+ sus refs) y la terminología genérica *traidores/fieles* que
+     varios docs usan **a propósito** como "género del que partimos" (= Buitres/Honrados). Decidir si se limpia
+     y hasta dónde (el framing genérico de `§1–5` de ese doc es intencional).
+  2. **Identificadores internos de infra** (tienen coste de despliegue, no es solo texto): Worker `honor-server`,
+     D1 `honor-db`, clave `honor:pendingRoom`, **dominio del remitente de email** `theinsidejob.io`
+     (`apps/server/src/auth/email.ts`), **repo de GitHub** `insidejob` y remoto `…/traidores-online.git`.
+     Alinear a `anhonestjob` de forma deliberada (renombrar Worker/D1 ya desplegados no es gratis; las skills
+     `test-local`/`stop-local` referencian `honor-db`/`honor-server`).
 - ✅ **Git + GitHub resuelto (2026-10-26):** ya es repo git con remoto `git@github.com:CrisBlasco/traidores-online.git` (SSH) y `gh` autenticado (cuenta `CrisBlasco`, scope `repo`).
 - ✅ **Auth resuelto (backend) (2026-10-28):** formato de token **cerrado** (opaco + hasheado SHA-256; magic
   link de un solo uso 24 h; sesión ≈ 2 semanas por cookie HttpOnly) e implementado en D1 — ver §1 "Auth magic

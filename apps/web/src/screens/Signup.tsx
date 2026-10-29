@@ -12,11 +12,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { useCreateRoom } from "@/hooks/useRoom";
 import { ApiError, api, devVerifyHref } from "@/lib/api";
 import { LOOKOUT_MIN_PLAYERS } from "@/lib/constants";
-import { formatPhaseDuration, t } from "@/lib/i18n";
+import { formatPhaseDuration, slug, t } from "@/lib/i18n";
 import { type PendingRoom, savePendingRoom } from "@/lib/pendingRoom";
 import { generateRoomCode } from "@/lib/roomCode";
+import { useAuth } from "@/providers/AuthProvider";
 import { PHASE_DURATION_PRESETS, loginInput, registerInput } from "@repo/contract";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -31,8 +33,13 @@ type Mode = "create" | "join" | "login";
  */
 export function Signup({ mode }: { mode: Mode }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const createRoom = useCreateRoom();
   const [searchParams] = useSearchParams();
   const roomCodeFromQuery = searchParams.get("code")?.toUpperCase() || undefined;
+
+  // Si ya hay sesión y se va a CREAR, no re-pedimos identidad: creamos la sala directa.
+  const authedCreate = mode === "create" && Boolean(user);
 
   const [email, setEmail] = useState("");
   const [nickname, setNickname] = useState("");
@@ -50,9 +57,28 @@ export function Signup({ mode }: { mode: Mode }) {
 
   const title = isLogin ? t("ui.onboarding.tituloEntrar") : t("ui.onboarding.tituloCrear");
 
+  async function handleCreateAuthed() {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const code = await createRoom.mutateAsync({ phaseDurationMinutes, lookoutEnabled });
+      navigate(`/room/${code}`);
+    } catch (err) {
+      setError(err instanceof ApiError && err.status !== 0 ? err.message : t("ui.error.red"));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    // Usuario ya autenticado creando sala: sin alta, creación directa.
+    if (authedCreate) {
+      await handleCreateAuthed();
+      return;
+    }
 
     if (isLogin) {
       const parsed = loginInput.safeParse({ email, roomCode: roomCodeFromQuery });
@@ -115,14 +141,16 @@ export function Signup({ mode }: { mode: Mode }) {
       <Card>
         <CardHeader>
           <CardTitle>{title}</CardTitle>
-          {!isLogin && <CardDescription>{t("ui.onboarding.notaCorreo")}</CardDescription>}
+          {!isLogin && !authedCreate && (
+            <CardDescription>{t("ui.onboarding.notaCorreo")}</CardDescription>
+          )}
         </CardHeader>
         <CardContent>
           <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
             {isCreate && (
               <fieldset className="flex flex-col gap-4 rounded-md border border-border p-4">
                 <legend className="px-1 font-display text-sm uppercase tracking-wide text-muted-foreground">
-                  {t("ui.onboarding.tituloCrear")}
+                  {t("ui.onboarding.legendConfig")}
                 </legend>
 
                 <div className="flex flex-col gap-2">
@@ -131,7 +159,7 @@ export function Signup({ mode }: { mode: Mode }) {
                     value={String(phaseDurationMinutes)}
                     onValueChange={(v) => setPhaseDurationMinutes(Number(v))}
                   >
-                    <SelectTrigger id="phaseDuration">
+                    <SelectTrigger id="phaseDuration" aria-describedby="phaseDurationHelp">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -142,6 +170,9 @@ export function Signup({ mode }: { mode: Mode }) {
                       ))}
                     </SelectContent>
                   </Select>
+                  <p id="phaseDurationHelp" className="text-xs leading-snug text-muted-foreground">
+                    {t("ui.onboarding.ayudaDuracionFase")}
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
@@ -161,20 +192,22 @@ export function Signup({ mode }: { mode: Mode }) {
               </fieldset>
             )}
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">{t("ui.onboarding.campoEmail")}</Label>
-              <Input
-                id="email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
+            {!authedCreate && (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="email">{t("ui.onboarding.campoEmail")}</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+            )}
 
-            {!isLogin && (
+            {!isLogin && !authedCreate && (
               <div className="flex flex-col gap-2">
                 <Label htmlFor="nickname">{t("ui.onboarding.campoNick")}</Label>
                 <Input
@@ -188,7 +221,7 @@ export function Signup({ mode }: { mode: Mode }) {
               </div>
             )}
 
-            {!isLogin && (
+            {!isLogin && !authedCreate && (
               <div className="flex flex-col gap-3">
                 <div className="flex items-start gap-3">
                   <Checkbox
@@ -197,7 +230,24 @@ export function Signup({ mode }: { mode: Mode }) {
                     onCheckedChange={(v) => setConsentTerms(v === true)}
                   />
                   <Label htmlFor="consentTerms" className="leading-snug">
-                    {t("ui.onboarding.aceptoTerminos")}
+                    {t("ui.onboarding.aceptoPre")}
+                    <a
+                      href={slug("terms")}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-primary underline underline-offset-2 hover:text-primary/80"
+                    >
+                      {t("ui.onboarding.enlaceTerminos")}
+                    </a>
+                    {t("ui.onboarding.aceptoMid")}
+                    <a
+                      href={slug("privacy")}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-primary underline underline-offset-2 hover:text-primary/80"
+                    >
+                      {t("ui.onboarding.enlacePrivacidad")}
+                    </a>
                   </Label>
                 </div>
                 <div className="flex items-start gap-3">
@@ -220,7 +270,11 @@ export function Signup({ mode }: { mode: Mode }) {
             )}
 
             <Button type="submit" size="lg" disabled={submitting}>
-              {isLogin ? t("ui.onboarding.btnEntrar") : t("ui.onboarding.btnCrearCuentaVerificar")}
+              {isLogin
+                ? t("ui.onboarding.btnEntrar")
+                : authedCreate
+                  ? t("ui.landing.btnCrear")
+                  : t("ui.onboarding.btnCrearCuentaVerificar")}
             </Button>
 
             {devLink && (

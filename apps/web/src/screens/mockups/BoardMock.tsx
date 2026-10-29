@@ -1,0 +1,239 @@
+import { Screen } from "@/components/Screen";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { MockTopBar } from "./MockShell";
+import { PLAYERS, type PlayerStatus, initials, mt } from "./mock";
+
+type Lens = "timeline" | "votes" | "band" | "box";
+
+/** S19 — El Tablón del detective: verdad pública/revelada en 4 lentes. */
+export function BoardMock() {
+  const [lens, setLens] = useState<Lens>("timeline");
+
+  const lenses: { id: Lens; label: string }[] = [
+    { id: "timeline", label: mt("Línea", "Timeline") },
+    { id: "votes", label: mt("Votos", "Votes") },
+    { id: "band", label: mt("Banda", "Crew") },
+    { id: "box", label: mt("La caja", "The box") },
+  ];
+
+  return (
+    <Screen>
+      <MockTopBar title="Tablón · S19" />
+
+      <header className="rounded-xl border border-border bg-card/70 p-4">
+        <div className="flex items-center justify-between">
+          <span className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+            {mt("El Tablón", "The Board")}
+          </span>
+          <span className="font-mono text-xs text-muted-foreground">
+            {mt("Ronda ◀ 3 ▶ / 5", "Round ◀ 3 ▶ / 5")}
+          </span>
+        </div>
+        <p className="mt-1 font-mono text-xs text-muted-foreground">
+          {mt(
+            "Banda: ●5 vivos · ⛓2 presos · ✖1 fuera (de 8)",
+            "Crew: ●5 alive · ⛓2 held · ✖1 out (of 8)",
+          )}
+        </p>
+      </header>
+
+      <Segmented
+        items={lenses.map((l) => ({ id: l.id, label: l.label }))}
+        active={lens}
+        onChange={(id) => setLens(id as Lens)}
+      />
+
+      {lens === "timeline" && <Timeline />}
+      {lens === "votes" && <Votes />}
+      {lens === "band" && <BandList />}
+      {lens === "box" && <Box />}
+    </Screen>
+  );
+}
+
+export function Segmented({
+  items,
+  active,
+  onChange,
+}: {
+  items: { id: string; label: string }[];
+  active: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <div className="flex gap-1 overflow-x-auto rounded-lg border border-border bg-muted/30 p-1">
+      {items.map((it) => (
+        <button
+          key={it.id}
+          type="button"
+          onClick={() => onChange(it.id)}
+          className={cn(
+            "whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition-colors",
+            active === it.id
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {it.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Timeline() {
+  const rounds = [
+    {
+      n: 3,
+      events: [
+        mt("🔦 Recon de la banda: FLOJO → bóveda A CIEGAS", "🔦 Crew recon: WEAK → blind vault"),
+        mt(
+          "💰 El golpe: potencial 1.200 · faltó ¿? (a ciegas)",
+          "💰 The job: potential 1,200 · short ? (blind)",
+        ),
+        mt(
+          "🚔 Amanecer: El Fontanero detenido (delación) → era HONRADO",
+          "🚔 Dawn: El Fontanero held (tip-off) → was LOYAL",
+        ),
+      ],
+    },
+    {
+      n: 2,
+      events: [
+        mt("🔦 Recon de la banda: BUENO → bóveda CLARA", "🔦 Crew recon: GOOD → clear vault"),
+        mt("💰 El golpe: faltó 180 (visible)", "💰 The job: short 180 (visible)"),
+        mt(
+          "🗳️ Expulsado: El Nene → era HONRADO (4 votos)",
+          "🗳️ Voted out: El Nene → was LOYAL (4 votes)",
+        ),
+      ],
+    },
+  ];
+  return (
+    <div className="flex flex-col gap-4">
+      {rounds.map((r) => (
+        <div key={r.n}>
+          <p className="mb-1 font-display text-sm uppercase tracking-wide text-muted-foreground">
+            ▌ {mt("Ronda", "Round")} {r.n}
+          </p>
+          <ul className="flex flex-col gap-1.5 border-l border-border pl-3">
+            {r.events.map((e) => (
+              <li key={e} className="text-sm text-muted-foreground">
+                {e}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Votes() {
+  const rows = [
+    {
+      target: "El Nene",
+      count: 4,
+      voters: "Gata · Chófer · Sombra · Relojero",
+      out: mt("EXPULSADO · HONRADO", "VOTED OUT · LOYAL"),
+    },
+    { target: "La Viuda", count: 2, voters: "Relojero · Cerebro", out: "" },
+    { target: "La Gata", count: 1, voters: "Nene", out: "" },
+  ];
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="font-mono text-xs text-muted-foreground">
+        {mt("VOTOS · RONDA 2", "VOTES · ROUND 2")}
+      </p>
+      {rows.map((r) => (
+        <div key={r.target} className="rounded-lg border border-border bg-card px-4 py-3">
+          <div className="flex items-center justify-between">
+            <span className="font-medium">{r.target}</span>
+            <span className="tabular text-sm text-primary">◄ {r.count}</span>
+          </div>
+          <p className="mt-0.5 font-mono text-xs text-muted-foreground">{r.voters}</p>
+          {r.out && <p className="mt-1 text-xs font-semibold text-loyal">→ {r.out}</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const STATUS_META: Record<PlayerStatus, { icon: string; label: string }> = {
+  alive: { icon: "●", label: "vivo" },
+  detained: { icon: "⛓", label: "preso" },
+  "voted-out": { icon: "✖", label: "fuera" },
+};
+
+function BandList() {
+  return (
+    <ul className="flex flex-col gap-2">
+      {PLAYERS.map((p) => {
+        const revealed = p.status !== "alive";
+        return (
+          <li
+            key={p.id}
+            className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3"
+          >
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-border bg-gradient-to-br from-secondary to-muted font-display text-xs">
+              {initials(p.nick)}
+            </span>
+            <div className="flex-1">
+              <p className="font-medium">
+                {STATUS_META[p.status].icon} {p.nick}
+              </p>
+              <p className="font-mono text-xs text-muted-foreground">
+                recon {p.reconHits}/{p.reconAsked}
+                {revealed && (
+                  <span className={p.band === "vulture" ? "text-stash" : "text-loyal"}>
+                    {" · "}
+                    {p.band === "vulture" ? "🦅 BUITRE" : "🛡 HONRADO"}
+                  </span>
+                )}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Box() {
+  const rows = [
+    { n: 1, recon: mt("CLARA", "CLEAR"), deficit: "−120", acc: "1.080" },
+    { n: 2, recon: mt("CLARA", "CLEAR"), deficit: "−180", acc: "2.100" },
+    { n: 3, recon: mt("A CIEGAS", "BLIND"), deficit: "¿?", acc: "~3.300" },
+  ];
+  return (
+    <div className="overflow-hidden rounded-xl border border-border">
+      <table className="w-full text-sm">
+        <thead className="bg-muted/40 font-mono text-xs text-muted-foreground">
+          <tr>
+            <th className="px-3 py-2 text-left">{mt("Ronda", "Round")}</th>
+            <th className="px-3 py-2 text-left">Recon</th>
+            <th className="px-3 py-2 text-left">{mt("Déficit", "Deficit")}</th>
+            <th className="px-3 py-2 text-right">{mt("Botín", "Haul")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.n} className="border-t border-border">
+              <td className="px-3 py-2">{r.n}</td>
+              <td className="px-3 py-2">{r.recon}</td>
+              <td className="tabular px-3 py-2 text-destructive">{r.deficit}</td>
+              <td className="tabular px-3 py-2 text-right">{r.acc}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="px-3 py-2 text-xs italic text-muted-foreground">
+        {mt(
+          "En juego: ~3.300 · el déficit es la MAGNITUD sisada, nunca por persona",
+          "In play: ~3,300 · deficit is the skimmed MAGNITUDE, never per person",
+        )}
+      </p>
+    </div>
+  );
+}

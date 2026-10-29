@@ -1,4 +1,4 @@
-# Tabla de configuración de equilibrio — *Honor entre Ladrones* (MVP)
+# Tabla de configuración de equilibrio — *An Honest Job* (MVP)
 
 > Preajustes concretos de **nº de buitres y roles por tamaño de sala**, derivados de la
 > evidencia en [`Equilibrio-Deduccion-Social-Investigacion.md`](./investigacion/Equilibrio-Deduccion-Social-Investigacion.md).

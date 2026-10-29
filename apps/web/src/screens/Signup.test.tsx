@@ -11,6 +11,10 @@ vi.mock("react-router-dom", async () => {
   return { ...actual, useNavigate: () => navigate };
 });
 
+// Sin sesión: aquí se prueba el flujo de alta (email + nick + consentimiento).
+// La creación directa con sesión ya iniciada (authedCreate) es otra ruta del componente.
+vi.mock("@/providers/AuthProvider", () => ({ useAuth: () => ({ user: null }) }));
+
 const register = vi.fn();
 const login = vi.fn();
 vi.mock("@/lib/api", async () => {

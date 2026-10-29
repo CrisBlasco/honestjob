@@ -67,6 +67,9 @@ export default {
       },
       boxShadow: {
         heist: "0 8px 24px #00000033",
+        // Resplandor laton para CTAs y piezas destacadas (oro sobre carbon, Identidad-Visual §6).
+        glow: "0 0 0 1px hsl(var(--primary) / 0.25), 0 8px 30px -6px hsl(var(--primary) / 0.35)",
+        "glow-sm": "0 0 20px -6px hsl(var(--primary) / 0.45)",
       },
       keyframes: {
         "accordion-down": {
@@ -77,10 +80,28 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        // Barrido de luz dorada (wordmark, codigo de sala): la "mira" pasando por encima.
+        shimmer: {
+          "0%": { backgroundPosition: "-150% 0" },
+          "100%": { backgroundPosition: "250% 0" },
+        },
+        // Latido tenue del halo (estado "esperando a la banda").
+        "pulse-glow": {
+          "0%, 100%": { opacity: "0.55", transform: "scale(1)" },
+          "50%": { opacity: "1", transform: "scale(1.04)" },
+        },
+        // Flotacion sutil (isotipo en reposo).
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        shimmer: "shimmer 3.5s ease-in-out infinite",
+        "pulse-glow": "pulse-glow 2.8s ease-in-out infinite",
+        float: "float 6s ease-in-out infinite",
       },
     },
   },

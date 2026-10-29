@@ -1,4 +1,4 @@
-# Briefing de Identidad y Marca — *Honor entre Ladrones*
+# Briefing de Identidad y Marca — *An Honest Job*
 
 > **Para:** equipo de diseño / subagente `diseno-marca`.
 > **De:** dirección de producto.
@@ -10,7 +10,7 @@
 
 ## 1. El producto en una cápsula
 
-**Honor entre Ladrones** es un **juego web de deducción social** (familia de *The Traitors* / "el pueblo
+**An Honest Job** es un **juego web de deducción social** (familia de *The Traitors* / "el pueblo
 duerme") con **temática atraco / heist**. Una cuadrilla de ladrones da **golpes** cada noche para llenar un
 **botín común**; entre ellos se esconden unos **Buitres** que **picotean** del botín y **delatan** a los
 **Honrados**. Todos juegan por descubrir quién traiciona antes de quedarse sin banda.
@@ -126,9 +126,12 @@ picoteó) · **Cuadrilla** (subgrupo del golpe) · **Reclutamiento** · **Expedi
 
 ## 10. Naming y dominio
 
-El **nombre interno** es *Honor entre Ladrones*; el **nombre comercial internacional está por decidir** y el
-equipo puede proponer. Debe ser **corto, en inglés, pronunciable e internacional**, y sostener logotipo e
-icono de app con solvencia.
+**Nombre DECIDIDO (2026-10-29): _An Honest Job_.** Nombre único de marca — **mismo en ES y EN** (los nombres
+de marca no se traducen) — que **sustituye** al nombre interno histórico *Honor entre Ladrones*. Cumple lo
+que pedía este briefing (**corto, en inglés, pronunciable e internacional**) y sostiene logotipo e icono con
+el **isotipo v1** (bóveda/mira) ya aprobado, que se **mantiene**. Ironía *heist*: una banda de ladrones
+llamando "trabajo honrado" a su golpe — conecta con el bando **Honrado/Loyal** y con "honor among thieves".
+El research de nombres/dominios de §10.1 queda como **histórico** (candidatos previos descartados).
 
 ### 10.1 Research de dominios (2026-10-26)
 
@@ -169,6 +172,20 @@ enamorarse** de él (las palabras sueltas en `.com` ya no existen).
 
 **Pendiente:** registrar el dominio elegido en `PENDIENTES §6.5` una vez decidido el nombre y verificado el
 precio.
+
+### 10.2 Dominios de *An Honest Job* (2026-10-29)
+
+Decidido el nombre, se comprobó disponibilidad del match exacto y variantes (RDAP, mismo método que §10.1):
+
+- **`anhonestjob.com` — LIBRE** ✅ (match exacto de marca en `.com`; lo que §10.1 no logró con ningún
+  candidato). También libres: `anhonestjob.io/.app/.game/.co/.net/.org/.gg`, `honestjob.io/.app`,
+  `thehonestjob.com/.io`, `playanhonestjob.com`, `anhonest.io`.
+- **Ocupado:** `honestjob.com` (con artículo "an" sí está libre).
+- **Recomendación:** registrar **`anhonestjob.com`** (y defensivamente `.io`).
+
+⚠️ **Antes de comprar:** confirmar **precio** en un registrador y hacer **búsqueda de marca registrada**
+("An Honest Job" es una expresión común, con obras/medios homónimos) — RDAP solo dice si el dominio está
+registrado, no si pisa una marca.
 
 ## 11. Restricciones y "qué NO hacer"
 

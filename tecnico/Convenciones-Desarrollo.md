@@ -1,4 +1,4 @@
-# Convenciones de desarrollo — "Honor entre Ladrones"
+# Convenciones de desarrollo — "An Honest Job"
 
 > **Objetivo:** que cualquier **sesión** o **subagente** trabaje de forma coherente, sin reinventar
 > patrones ni contradecir decisiones. Este documento es de **lectura obligatoria antes de tocar código**.

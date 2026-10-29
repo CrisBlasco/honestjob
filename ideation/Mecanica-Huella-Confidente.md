@@ -63,7 +63,7 @@ esperado es, por definición, la tajada**. De ahí salen dos tipos de rastro:
   error es grande → una tajada por debajo **se esconde en el ruido**. Así el equipo honrado, jugando
   bien el recon, **baja su propio suelo de ruido** y detecta tajadas más finas. *(De equipo en el MVP;
   por cuadrilla = iteración, solo con sentido en grupos grandes — ver
-  [`Tematica-Honor-Entre-Ladrones.md`](./Tematica-Honor-Entre-Ladrones.md) §4.2.)*
+  [`Tematica-An-Honest-Job.md`](./Tematica-An-Honest-Job.md) §4.2.)*
   - **En el MVP el umbral es BINARIO** (bóveda *clara* / *a ciegas*); rangos difusos = iteración.
   - **Dónde ponerlo:** los buitres solo pueden forzar como mucho una fracción **`T/N`** de los
     fallos (el nº de preguntas por persona se cancela). Umbral **`U = m · T/N`** con `m = 1,5` →
@@ -105,7 +105,7 @@ esperado es, por definición, la tajada**. De ahí salen dos tipos de rastro:
   elimina **como mucho a 1** (confidente *o* voto, nunca ambos) → el ritmo de bajas queda acotado y
   el nº de rondas ≈ jugadores. *Tradeoff a vigilar: ese día una captura (en parte aleatoria)
   desplaza la votación deliberada; se asume porque los honrados se llevan un buitre confirmado
-  gratis.* *(Ver [`Tematica-Honor-Entre-Ladrones.md`](./Tematica-Honor-Entre-Ladrones.md) §3.)*
+  gratis.* *(Ver [`Tematica-An-Honest-Job.md`](./Tematica-An-Honest-Job.md) §3.)*
 - **Visualización para el jugador:** el buitre ve **en todo momento su probabilidad actual de
   que le pillen** (un medidor que sube con cada tajada **y baja si te agazapas**, §2.3). Es deliberado: convierte el dilema en una
   decisión legible y tensa — *"voy al 18 %… si picoteo esta noche subo al 35 %, ¿me arriesgo?"*.

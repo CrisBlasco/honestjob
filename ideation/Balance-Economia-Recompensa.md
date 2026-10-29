@@ -9,7 +9,7 @@
 > largo plazo**, y que **picotear y no picotear sean ambas jugadas viables**.
 >
 > Complementa: [`Equilibrio-Deduccion-Social-Investigacion.md`](./investigacion/Equilibrio-Deduccion-Social-Investigacion.md)
-> (equilibrio de *tasa de victoria*) · [`Tematica-Honor-Entre-Ladrones.md`](./Tematica-Honor-Entre-Ladrones.md) §5.
+> (equilibrio de *tasa de victoria*) · [`Tematica-An-Honest-Job.md`](./Tematica-An-Honest-Job.md) §5.
 >
 > Fecha: 2026-10-25 · *bono de golpe limpio añadido 2026-10-27 (§7)*
 
