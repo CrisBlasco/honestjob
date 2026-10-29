@@ -1,0 +1,226 @@
+import { Screen } from "@/components/Screen";
+import { Button } from "@/components/ui/button";
+import { useGameAction, useRoom } from "@/hooks/useRoom";
+import { ApiError } from "@/lib/api";
+import type { RoomView } from "@repo/contract";
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Conclave } from "./Conclave";
+import { Dawn } from "./Dawn";
+import { Dossier } from "./Dossier";
+import { LoyalVault } from "./LoyalVault";
+import { Reckoning } from "./Reckoning";
+import { Recon } from "./Recon";
+import { Recruitment } from "./Recruitment";
+import { Reveal, hasSeenReveal } from "./Reveal";
+import { Vault } from "./Vault";
+import { Waiting } from "./Waiting";
+import { mt } from "./gameCopy";
+
+/**
+ * Shell vivo del juego. Hace polling de RoomView (useRoom) y enruta a la pantalla del paso según
+ * phase/step/self. El cliente es TONTO: solo propone acciones (useGameAction) y pinta la vista por rol.
+ */
+export function Game() {
+  const navigate = useNavigate();
+  const { code = "" } = useParams();
+  const { data: room, isLoading, isError, error } = useRoom(code);
+  const action = useGameAction(code);
+  // El gate de reveal se fuerza re-render al confirmar (fija flag en localStorage).
+  const [revealDone, setRevealDone] = useState(false);
+
+  if (isLoading) {
+    return (
+      <Screen className="justify-center">
+        <div className="flex flex-col items-center gap-3 text-muted-foreground">
+          <Loader2 className="h-7 w-7 animate-spin text-primary" aria-hidden />
+          <p>{mt("Cargando…", "Loading…")}</p>
+        </div>
+      </Screen>
+    );
+  }
+
+  if (isError || !room) {
+    const message =
+      error instanceof ApiError && error.status !== 0
+        ? error.message
+        : mt("Error de red", "Network error");
+    return (
+      <Screen className="justify-center">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <p role="alert" className="text-destructive">
+            {message}
+          </p>
+          <Button onClick={() => navigate("/")}>{mt("Ir al inicio", "Go to start")}</Button>
+        </div>
+      </Screen>
+    );
+  }
+
+  // Si el host no ha empezado (todavía en lobby), devolvemos al lobby.
+  if (room.phase === "lobby") {
+    navigate(`/room/${code}`, { replace: true });
+    return null;
+  }
+
+  return (
+    <GameRouter
+      room={room}
+      action={action}
+      revealDone={revealDone}
+      onRevealDone={() => setRevealDone(true)}
+    />
+  );
+}
+
+/** Enrutado puro por phase/step/self (separado para testearlo con un RoomView mockeado). */
+export function GameRouter({
+  room,
+  action,
+  revealDone,
+  onRevealDone,
+}: {
+  room: RoomView;
+  action: ReturnType<typeof useGameAction>;
+  revealDone: boolean;
+  onRevealDone: () => void;
+}) {
+  const alive = room.self
+    ? room.players.find((p) => p.id === room.self.id)?.status === "alive"
+    : false;
+
+  // Fin de partida.
+  if (room.phase === "finished") {
+    return <Dossier room={room} />;
+  }
+
+  // Reparto de papeles: aún no hay nada que hacer.
+  if (room.phase === "roleAssignment") {
+    return (
+      <Waiting
+        room={room}
+        title={mt("El Perista reparte", "The Fence deals")}
+        body={mt("En breve sabrás quién eres.", "You'll know who you are soon.")}
+      />
+    );
+  }
+
+  // Gate LOCAL de reveal (solo cliente): 1ª noche, antes de pintar el paso.
+  if (
+    room.phase === "night" &&
+    room.round === 1 &&
+    !revealDone &&
+    !hasSeenReveal(room.code, room.self.id)
+  ) {
+    return <Reveal room={room} onDone={onRevealDone} />;
+  }
+
+  if (room.phase === "night") {
+    if (room.step === "recon") {
+      return (
+        <Recon
+          room={room}
+          submitting={action.isPending}
+          onSubmit={(answers) => action.mutate({ type: "submitRecon", answers })}
+          onChooseWatch={(targetPlayerId) =>
+            action.mutate({ type: "chooseWatchTarget", targetPlayerId })
+          }
+        />
+      );
+    }
+    if (room.step === "vault") {
+      if (!alive) {
+        return (
+          <Waiting
+            room={room}
+            title={mt("Estás fuera del golpe", "You're out of the job")}
+            body={mt("Observa cómo se desarrolla la noche.", "Watch the night unfold.")}
+          />
+        );
+      }
+      if (room.self.vault) {
+        return (
+          <Vault
+            room={room}
+            pending={action.isPending}
+            onSetCut={(amount) => action.mutate({ type: "setCut", amount })}
+          />
+        );
+      }
+      return <LoyalVault room={room} />;
+    }
+    if (room.step === "conclave") {
+      if (room.self.recruitmentOffer) {
+        return (
+          <Recruitment
+            room={room}
+            pending={action.isPending}
+            onRespond={(accept) => action.mutate({ type: "respondRecruitment", accept })}
+          />
+        );
+      }
+      if (room.self.role === "vulture" && alive) {
+        return (
+          <Conclave
+            room={room}
+            pending={action.isPending}
+            onTipOff={(targetPlayerId) => action.mutate({ type: "proposeTipOff", targetPlayerId })}
+            onOfferRecruitment={(targetPlayerId) =>
+              action.mutate({ type: "offerRecruitment", targetPlayerId })
+            }
+          />
+        );
+      }
+      return (
+        <Waiting
+          room={room}
+          title={mt("La banda conspira…", "The crew is scheming…")}
+          body={mt(
+            "En la sombra se decide a quién entregar. Lo sabrás al amanecer.",
+            "In the dark they decide who to hand over. You'll know at dawn.",
+          )}
+        />
+      );
+    }
+  }
+
+  if (room.phase === "day") {
+    if (room.step === "amanecer") {
+      return (
+        <Dawn
+          room={room}
+          pending={action.isPending}
+          onAcknowledge={() => action.mutate({ type: "acknowledgeDawn" })}
+        />
+      );
+    }
+    if (room.step === "reckoning") {
+      if (!alive) {
+        return (
+          <Waiting
+            room={room}
+            title={mt("Ya no votas", "You no longer vote")}
+            body={mt("Mira el ajuste desde la barrera.", "Watch the reckoning from the sidelines.")}
+          />
+        );
+      }
+      return (
+        <Reckoning
+          room={room}
+          pending={action.isPending}
+          onVote={(targetPlayerId) => action.mutate({ type: "castVote", targetPlayerId })}
+        />
+      );
+    }
+  }
+
+  // Fallback defensivo (paso desconocido): espera genérica.
+  return (
+    <Waiting
+      room={room}
+      title={mt("Un momento…", "One moment…")}
+      body={mt("La partida avanza.", "The game is moving on.")}
+    />
+  );
+}

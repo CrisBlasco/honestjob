@@ -1,0 +1,43 @@
+import { Screen } from "@/components/Screen";
+import type { RoomView } from "@repo/contract";
+import { ShieldCheck } from "lucide-react";
+import { GameHud } from "./GameHud";
+import { mt } from "./gameCopy";
+
+/**
+ * S11 — La Bóveda del HONRADO: informativo. El honrado no decide nada en la bóveda; aporta su parte
+ * y el golpe sigue. Sin acción (no hay `setCut` para honrados); la vista avanza sola.
+ */
+export function LoyalVault({ room }: { room: RoomView }) {
+  return (
+    <Screen className="justify-between">
+      <GameHud room={room} showRole />
+
+      <header className="rounded-xl border border-primary/20 bg-card/70 p-4">
+        <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+          {mt("La Bóveda", "The Vault")}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {mt("El golpe está en marcha.", "The job's underway.")}
+        </p>
+      </header>
+
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+        <ShieldCheck className="h-14 w-14 text-loyal" strokeWidth={1.4} aria-hidden />
+        <p className="max-w-xs text-balance text-muted-foreground">
+          {mt("Aportas tu parte entera.", "You hand in your full share.")}
+        </p>
+        <p className="max-w-xs text-balance text-sm text-muted-foreground">
+          {mt(
+            "Esta noche no decides nada más. Mañana tocará señalar a quien metió el pico.",
+            "Nothing else to decide tonight. Tomorrow you point at whoever skimmed.",
+          )}
+        </p>
+      </div>
+
+      <p className="text-center font-mono text-xs text-muted-foreground">
+        {mt("Espera al amanecer.", "Wait for dawn.")}
+      </p>
+    </Screen>
+  );
+}

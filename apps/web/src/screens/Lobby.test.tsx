@@ -119,11 +119,11 @@ describe("Lobby — gating del boton Empezar", () => {
     expect(screen.getByText("La banda tendrá buitres.")).toBeInTheDocument();
   });
 
-  it("navega a /started cuando la sala sale de lobby", () => {
+  it("navega a /play cuando la sala sale de lobby", () => {
     currentUser = { userId: "u1", nickname: "Jugador 1" };
     roomData = makeRoom(players(5), { phase: "night", step: "reveal", round: 1 });
     renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
 
-    expect(navigate).toHaveBeenCalledWith("/room/AB9Z4Q/started", { replace: true });
+    expect(navigate).toHaveBeenCalledWith("/room/AB9Z4Q/play", { replace: true });
   });
 });

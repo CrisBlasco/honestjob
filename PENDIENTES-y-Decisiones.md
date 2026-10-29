@@ -44,6 +44,30 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Cableado del front de juego + El Plano al contrato (2026-10-29).** Se **cablean al backend** todas las
+  pantallas de juego (hasta ahora solo maquetas): el cliente hace polling de `RoomView` (`op:view`) y propone
+  acciones (`op:action`), nunca recibe secretos.
+  (1) **Canal de acciones:** `api.action(code, action)` + `api.viewBoard(code)` (`lib/api.ts`); hooks
+  `useGameAction` (vuelca la vista nueva en la caché) y `useBoard` (`hooks/useRoom.ts`).
+  (2) **Router del juego** (`screens/game/Game.tsx`, montado en `/room/:code/play`): enruta por
+  `phase`/`step`/`self` a las pantallas vivas (`screens/game/*`): Recon (+ selector del Vigía), Vault
+  (buitre) / LoyalVault (honrado), Conclave, Recruitment, Dawn, Reckoning, Dossier, Board, Waiting. HUD común
+  con countdown y acceso al Tablón. Se sustituye el puente `GameStarted` y el Lobby redirige a `/play`.
+  (3) **Reveal de rol = gate SOLO-cliente:** el backend nunca entrega el paso `reveal` (al empezar, `openRecon`
+  lo pisa con `recon`), así que el reveal (S8) se hace en cliente con `self.role`/`isLookout`/`vulture.allyIds`
+  y un flag en `localStorage` (`ahj.reveal.<code>.<id>`), no revisitable. **Sin cambio de backend.**
+  (4) **Hueco de contrato resuelto (regla de oro):** el recon necesitaba **El Plano** (dossier) para poder
+  responder y solo se serializaban las preguntas. Se añade `ReconSelfView.dossier` (`ReconDossierView` +
+  `ReconEmployeeView`) al contrato y su mapeo **campo a campo** en `serialize.ts` (los únicos 🙈 —
+  `correctIndex`/`especial`— siguen sin salir; test de no-fuga añadido). El dossier es **verdad compartida**
+  (todos leen el mismo Plano).
+  (5) **Desviaciones forzadas por el contrato** (no son recortes de alcance): recon **sin feedback de
+  acierto/fallo** (el cliente no recibe `correctIndex`; el resultado se ve al amanecer); ajuste **sin recuento
+  en vivo** (voto secreto, `votes` vacío hasta el Tablón); **chat del conclave/ajuste diferido a su PR**
+  (WebSocket). *Verificado:* typecheck + lint (140) + tests (contract 6, rules 119, web 85, server 34) +
+  build OK. *Afecta:* `packages/contract/views.ts`, `packages/rules/src/serialize.ts` (+ test),
+  `apps/web/src/{lib/api,hooks/useRoom,hooks/useNow,screens/game/*,App,screens/Lobby}.tsx`, `§4`.
+
 - **Maquetas de pantallas de juego + ajustes de diseño (2026-10-29).** Se montó la **primera versión visual**
   (maqueta, datos mock, sin cablear) de todas las pantallas de juego en `apps/web/src/screens/mockups`
   (galería en `/mockups`): reveal, recon, bóveda (buitre y honrado), conclave, ajuste, reclutamiento,
