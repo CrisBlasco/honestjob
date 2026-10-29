@@ -156,3 +156,51 @@ export function getRoomIndex(db: D1Database, code: string): Promise<RoomIndexRow
 export async function setRoomStatus(db: D1Database, code: string, status: string): Promise<void> {
   await db.prepare("UPDATE RoomIndex SET status = ? WHERE code = ?").bind(status, code).run();
 }
+
+// --- Suscripciones Web Push (RFC 8291) ---
+// El contenido de los avisos NUNCA lleva secretos; aquí solo se guardan las claves del cliente.
+
+export interface PushSubscriptionRow {
+  userId: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  createdAt: number;
+}
+
+/** Alta o actualización por `endpoint` (re-suscribir refresca las claves y el dueño). */
+export async function upsertPushSubscription(
+  db: D1Database,
+  row: PushSubscriptionRow,
+): Promise<void> {
+  await db
+    .prepare(
+      "INSERT OR REPLACE INTO PushSubscription (userId, endpoint, p256dh, auth, createdAt) VALUES (?, ?, ?, ?, ?)",
+    )
+    .bind(row.userId, row.endpoint, row.p256dh, row.auth, row.createdAt)
+    .run();
+}
+
+/** Baja de una suscripción concreta (el usuario desactiva el push en ese dispositivo). */
+export async function deletePushSubscription(db: D1Database, endpoint: string): Promise<void> {
+  await db.prepare("DELETE FROM PushSubscription WHERE endpoint = ?").bind(endpoint).run();
+}
+
+/** Todas las suscripciones de un usuario (para avisarle en todos sus dispositivos). */
+export function listPushSubscriptionsByUser(
+  db: D1Database,
+  userId: string,
+): Promise<{ results: PushSubscriptionRow[] }> {
+  return db
+    .prepare("SELECT * FROM PushSubscription WHERE userId = ?")
+    .bind(userId)
+    .all<PushSubscriptionRow>();
+}
+
+/** Purga una suscripción obsoleta (el push service respondió 404/410 → endpoint muerto). */
+export async function deletePushSubscriptionsByEndpoint(
+  db: D1Database,
+  endpoint: string,
+): Promise<void> {
+  await db.prepare("DELETE FROM PushSubscription WHERE endpoint = ?").bind(endpoint).run();
+}

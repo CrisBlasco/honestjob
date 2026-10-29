@@ -1,4 +1,5 @@
 import { ApiError, type MeResponse, api } from "@/lib/api";
+import { unsubscribeFromPush } from "@/lib/push";
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from "react";
 
 interface AuthContextValue {
@@ -34,6 +35,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    // Best-effort: cancelamos la suscripcion push para no seguir recibiendo avisos tras salir.
+    // No debe romper el logout si falla (p. ej. sin SW o permisos).
+    try {
+      await unsubscribeFromPush();
+    } catch {
+      /* ignorar: el logout continua igualmente */
+    }
     try {
       await api.logout();
     } finally {

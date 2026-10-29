@@ -30,6 +30,11 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // SW CUSTOM (injectManifest): necesitamos manejar `push`/`notificationclick`, que `generateSW`
+      // no permite. El SW vive en src/sw.ts; Workbox le inyecta el manifest de precache en build.
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
       registerType: "autoUpdate",
       includeAssets: ["favicon-16.png", "favicon-32.png", "apple-touch-icon.png"],
       manifest: {
@@ -53,11 +58,13 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
-        // SW basico: precache del shell de la app. Las llamadas a /auth y /room NUNCA se cachean.
-        navigateFallbackDenylist: [/^\/auth/, /^\/room/],
+      // Con injectManifest, el precache del shell se configura aqui (no en `workbox`). El SW custom
+      // (src/sw.ts) hace `precacheAndRoute(self.__WB_MANIFEST)` y NO registra ninguna NavigationRoute,
+      // asi que las navegaciones a /auth y /room NUNCA se sirven desde el precache (van a red).
+      injectManifest: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
       },
+      // El push se prueba en build/produccion; en dev el SW custom queda desactivado.
       devOptions: { enabled: false },
     }),
   ],

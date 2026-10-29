@@ -11,6 +11,10 @@ compatibility_flags = ["nodejs_compat"]
 # de correo cae al stub de consola (dev/test).
 # EMAIL_FROM: remitente del magic link; DEBE ser de un dominio verificado en Resend (DKIM/SPF). En local
 # da igual (se usa el stub). Runbook en tecnico/Auth-y-Datos.md "Envío de correo (Resend) en producción".
+#
+# Web Push (VAPID): VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT son SECRETOS (`wrangler secret put`),
+# NO van aquí. Si falta alguno, el push queda desactivado y los avisos caen al email de respaldo. Generar
+# claves con `npx web-push generate-vapid-keys`. Runbook completo en tecnico/Notificaciones.md.
 [vars]
 APP_URL = "http://localhost:8787"
 EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"

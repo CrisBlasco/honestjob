@@ -72,6 +72,17 @@ export interface VerifyResponse {
   roomCode?: string;
 }
 
+/** Clave publica VAPID (base64url) para `pushManager.subscribe`. `null` = push no configurado en el server. */
+export interface PushKeyResponse {
+  publicKey: string | null;
+}
+
+/** Suscripcion Web Push tal cual la serializa el navegador (`PushSubscription.toJSON()`). */
+export interface PushSubscriptionBody {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}
+
 export const api = {
   register: (input: RegisterInput) =>
     request<AuthOkResponse>("/auth/register", {
@@ -93,6 +104,22 @@ export const api = {
   logout: () => request<{ ok: true }>("/auth/logout", { method: "POST" }),
 
   me: () => request<MeResponse>("/auth/me", { method: "GET" }),
+
+  // --- WEB PUSH --- (autenticado por cookie de sesion, como el resto)
+  /** Clave publica VAPID; `{publicKey:null}` si el push NO esta configurado en el servidor. */
+  pushKey: () => request<PushKeyResponse>("/auth/push/key", { method: "GET" }),
+
+  pushSubscribe: (body: PushSubscriptionBody) =>
+    request<{ ok: true }>("/auth/push/subscribe", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  pushUnsubscribe: (body: { endpoint: string }) =>
+    request<{ ok: true }>("/auth/push/unsubscribe", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   // --- ROOM --- (POST /room/:code con una `op`)
   createRoom: (code: string, config: { phaseDurationMinutes?: number; lookoutEnabled?: boolean }) =>
