@@ -28,10 +28,25 @@ const ENTRIES: Entry[] = [
     desc: { es: "Estudio del dossier → test contrarreloj.", en: "Study the dossier → timed quiz." },
   },
   {
+    to: "lookout",
+    code: "S15",
+    title: { es: "Vigía: elegir objetivo", en: "Lookout: pick a target" },
+    desc: { es: "A quién vigilar esta noche.", en: "Who to watch tonight." },
+  },
+  {
+    to: "vault-loyal",
+    code: "S11",
+    title: { es: "La Bóveda (honrado)", en: "The Vault (loyal)" },
+    desc: { es: "Solo aportas tu parte entera.", en: "You just hand in your full share." },
+  },
+  {
     to: "vault",
     code: "S12",
     title: { es: "La Bóveda (buitre)", en: "The Vault (vulture)" },
-    desc: { es: "El dial de tajada y el doble rastro.", en: "The cut dial and the double trail." },
+    desc: {
+      es: "El dial de tajada y el olfato del confidente.",
+      en: "The cut dial and the informant's nose.",
+    },
   },
   {
     to: "conclave",

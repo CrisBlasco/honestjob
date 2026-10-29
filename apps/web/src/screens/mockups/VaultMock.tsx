@@ -2,7 +2,7 @@ import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
-import { Coins, Flame, Lock, Users } from "lucide-react";
+import { Flame, Lock } from "lucide-react";
 import { useState } from "react";
 import { MockTopBar } from "./MockShell";
 import { HEIST_PITCH, mt } from "./mock";
@@ -102,32 +102,12 @@ export function VaultMock() {
           {mt("Rastro que dejas", "The trail you leave")}
         </span>
 
-        {/* Blando */}
-        <div className="flex items-start gap-3">
-          <Users className="mt-0.5 h-4 w-4 text-intel" aria-hidden />
-          <div className="flex-1">
-            <p className="text-sm">{mt("Blando — déficit del golpe", "Soft — heist deficit")}</p>
-            {clear ? (
-              <p className="tabular text-sm text-destructive">
-                −{cut} · {mt("VISIBLE", "VISIBLE")}
-              </p>
-            ) : (
-              <p className="text-sm italic text-muted-foreground">
-                {mt(
-                  "incierto — puede no notarse lo que te lleves",
-                  "uncertain — your cut may go unnoticed",
-                )}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Duro */}
+        {/* Olfato del confidente (el único rastro que importa decidir: el déficit ya se da por supuesto) */}
         <div className="flex items-start gap-3">
           <Flame className="mt-0.5 h-4 w-4 text-destructive" aria-hidden />
           <div className="flex-1">
             <p className="flex items-center gap-2 text-sm">
-              {mt("Duro — olfato del confidente", "Hard — informant's nose")}
+              {mt("Olfato del confidente", "The informant's nose")}
               <Lock className="h-3 w-3 text-stash" aria-hidden />
             </p>
             <div className="mt-1 flex items-center gap-2">

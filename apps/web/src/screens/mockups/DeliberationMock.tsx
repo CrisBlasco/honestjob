@@ -1,6 +1,13 @@
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { Globe, Lock, Send } from "lucide-react";
 import { useState } from "react";
@@ -130,23 +137,25 @@ function Deliberation({ skin }: { skin: Skin }) {
                 "Vote — who to hand over (secret until close)",
               )}
         </p>
-        <div className="flex flex-wrap gap-2">
-          {candidates.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setTarget(c.id)}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-sm transition-colors",
-                target === c.id
-                  ? "border-primary/60 bg-primary/10 text-primary"
-                  : "border-border text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {c.nick}
-            </button>
-          ))}
-        </div>
+        {/* Dropdown (no chips): con hasta 20 jugadores, una lista desplegable escala mejor. */}
+        <Select value={target ?? undefined} onValueChange={setTarget}>
+          <SelectTrigger
+            aria-label={
+              isConclave
+                ? mt("A quién delatar", "Who to tip off")
+                : mt("A quién votar", "Who to vote")
+            }
+          >
+            <SelectValue placeholder={mt("Elegir jugador…", "Choose a player…")} />
+          </SelectTrigger>
+          <SelectContent>
+            {candidates.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.nick}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         {isConclave ? (
           <p className="text-xs text-muted-foreground">
@@ -167,7 +176,7 @@ function Deliberation({ skin }: { skin: Skin }) {
           </p>
         )}
 
-        <Button disabled={!target} className={isConclave ? "" : ""}>
+        <Button disabled={!target}>
           {isConclave
             ? mt(`Delatar a ${targetNick ?? "…"}`, `Tip off ${targetNick ?? "…"}`)
             : mt(`Votar a ${targetNick ?? "…"}`, `Vote ${targetNick ?? "…"}`)}

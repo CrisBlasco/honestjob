@@ -1,16 +1,24 @@
 import { Screen } from "@/components/Screen";
 import { Reveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { Feather } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Feather, Hand, Mail } from "lucide-react";
 import { useState } from "react";
 import { MockTopBar } from "./MockShell";
 import { mt } from "./mock";
 
 type State = "offer" | "accepted" | "rejected";
 
-/** S14 — Oferta de reclutamiento (privada, del honrado objetivo): aceptar/rechazar + mini-reveal. */
+/** S14 — Oferta de reclutamiento (privada): carta que llega → girar → invitación → aceptar/rechazar. */
 export function RecruitmentMock() {
+  const reduce = useReducedMotion();
   const [state, setState] = useState<State>("offer");
+  const [flipped, setFlipped] = useState(false);
+
+  function replay() {
+    setFlipped(false);
+    setState("offer");
+  }
 
   if (state === "accepted") {
     return (
@@ -33,7 +41,7 @@ export function RecruitmentMock() {
               )}
             </p>
           </Reveal>
-          <Button onClick={() => setState("offer")} variant="outline">
+          <Button onClick={replay} variant="outline">
             {mt("Repetir maqueta", "Replay mockup")}
           </Button>
         </div>
@@ -58,7 +66,7 @@ export function RecruitmentMock() {
               "The tip-off resolves at dawn (unless you have an alibi).",
             )}
           </p>
-          <Button onClick={() => setState("offer")} variant="outline">
+          <Button onClick={replay} variant="outline">
             {mt("Repetir maqueta", "Replay mockup")}
           </Button>
         </div>
@@ -69,63 +77,98 @@ export function RecruitmentMock() {
   return (
     <Screen className="justify-between">
       <MockTopBar title="Reclutamiento · S14" />
-      <div className="flex flex-1 flex-col justify-center gap-6">
-        <header className="text-center">
-          <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
-            {mt("Una propuesta", "A proposition")}
-          </p>
-          <p className="mx-auto mt-2 max-w-xs text-balance text-lg text-muted-foreground">
-            {mt(
-              "Alguien de la banda te quiere dentro. Únete… o atente a lo que venga.",
-              "Someone in the crew wants you in. Join… or take what comes.",
-            )}
-          </p>
-        </header>
 
-        <div className="flex flex-col gap-3">
-          <Consequence
-            tone="good"
-            title={mt("Si aceptas", "If you accept")}
-            lines={[
-              mt(
-                "Te vuelves BUITRE (conclave, picoteas, cobras como buitre).",
-                "You become a VULTURE (roost, you skim, you're paid as one).",
-              ),
-              mt("Esta noche no cae nadie.", "No one falls tonight."),
-            ]}
-          />
-          <Consequence
-            tone="bad"
-            title={mt("Si rechazas", "If you refuse")}
-            lines={[
-              mt(
-                "Te delatan (salvo que tengas coartada esta noche).",
-                "You get tipped off (unless you hold an alibi tonight).",
-              ),
-              mt(
-                "Sigues cobrando tu parte si ganan los honrados.",
-                "You still earn your share if the loyal win.",
-              ),
-            ]}
-          />
-        </div>
-
-        <p className="text-center text-xs text-muted-foreground">
-          {mt(
-            "Tienes hasta el amanecer para decidir. (sin respuesta = rechazas)",
-            "You have until dawn to decide. (no reply = you refuse)",
-          )}
+      <div className="flex flex-1 flex-col items-center justify-center gap-6">
+        <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+          {mt("Una propuesta", "A proposition")}
         </p>
+
+        {/* Carta que llega: tap para girarla y leer la invitación (eco del reveal de rol, §G.2). */}
+        <button
+          type="button"
+          onClick={() => setFlipped(true)}
+          aria-label={mt("La invitación, toca para abrir", "The invitation, tap to open")}
+          className="relative h-72 w-56 [perspective:1200px]"
+        >
+          <motion.div
+            className="relative h-full w-full [transform-style:preserve-3d]"
+            animate={{ rotateY: flipped ? 180 : 0 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {/* Dorso: sobre lacrado que llega desde la sombra */}
+            <div className="absolute inset-0 grid place-items-center gap-3 rounded-2xl border border-stash/30 bg-gradient-to-br from-card to-background shadow-glow-sm [backface-visibility:hidden]">
+              <Mail className="h-12 w-12 text-stash" strokeWidth={1.4} aria-hidden />
+              <span className="absolute bottom-6 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                {mt("toca para abrir", "tap to open")}
+              </span>
+            </div>
+            {/* Cara: la invitación (sin revelar quién ofrece ni cuántos quedan) */}
+            <div className="absolute inset-0 grid place-items-center gap-3 rounded-2xl border border-stash/40 bg-card p-5 text-center shadow-glow-sm [backface-visibility:hidden] [transform:rotateY(180deg)]">
+              <Hand className="h-12 w-12 text-stash" strokeWidth={1.4} aria-hidden />
+              <p className="text-balance text-sm text-muted-foreground">
+                {mt(
+                  "«Alguien de la banda te quiere dentro. Únete… o atente a lo que venga.»",
+                  "«Someone in the crew wants you in. Join… or take what comes.»",
+                )}
+              </p>
+            </div>
+          </motion.div>
+        </button>
+
+        {/* Al abrir: las dos salidas y sus consecuencias */}
+        <AnimatePresence>
+          {flipped && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex w-full flex-col gap-3"
+            >
+              <Consequence
+                tone="good"
+                title={mt("Si aceptas", "If you accept")}
+                lines={[
+                  mt(
+                    "Te vuelves BUITRE (conclave, picoteas, cobras como buitre).",
+                    "You become a VULTURE (roost, you skim, you're paid as one).",
+                  ),
+                  mt("Esta noche no cae nadie.", "No one falls tonight."),
+                ]}
+              />
+              <Consequence
+                tone="bad"
+                title={mt("Si rechazas", "If you refuse")}
+                lines={[
+                  mt(
+                    "Te delatan (salvo que tengas coartada esta noche).",
+                    "You get tipped off (unless you hold an alibi tonight).",
+                  ),
+                  mt(
+                    "Sigues cobrando tu parte si ganan los honrados.",
+                    "You still earn your share if the loyal win.",
+                  ),
+                ]}
+              />
+              <p className="text-center text-xs text-muted-foreground">
+                {mt(
+                  "Tienes hasta el amanecer para decidir. (sin respuesta = rechazas)",
+                  "You have until dawn to decide. (no reply = you refuse)",
+                )}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <div className="flex items-center gap-3">
-        <Button className="flex-1" size="lg" onClick={() => setState("accepted")}>
-          {mt("Aceptar — unirme", "Accept — join")}
-        </Button>
-        <Button variant="ghost" onClick={() => setState("rejected")}>
-          {mt("Rechazar", "Refuse")}
-        </Button>
-      </div>
+      {flipped && (
+        <div className="flex items-center gap-3">
+          <Button className="flex-1" size="lg" onClick={() => setState("accepted")}>
+            {mt("Aceptar — unirme", "Accept — join")}
+          </Button>
+          <Button variant="ghost" onClick={() => setState("rejected")}>
+            {mt("Rechazar", "Refuse")}
+          </Button>
+        </div>
+      )}
     </Screen>
   );
 }

@@ -10,6 +10,8 @@ import { BoardMock } from "@/screens/mockups/BoardMock";
 import { DawnMock } from "@/screens/mockups/DawnMock";
 import { ConclaveMock, ReckoningMock } from "@/screens/mockups/DeliberationMock";
 import { DossierMock } from "@/screens/mockups/DossierMock";
+import { LookoutMock } from "@/screens/mockups/LookoutMock";
+import { LoyalVaultMock } from "@/screens/mockups/LoyalVaultMock";
 import { MockupsIndex } from "@/screens/mockups/MockupsIndex";
 import { ReconMock } from "@/screens/mockups/ReconMock";
 import { RecruitmentMock } from "@/screens/mockups/RecruitmentMock";
@@ -56,6 +58,8 @@ export function App() {
         <Route path="/mockups" element={<MockupsIndex />} />
         <Route path="/mockups/reveal" element={<RevealMock />} />
         <Route path="/mockups/recon" element={<ReconMock />} />
+        <Route path="/mockups/lookout" element={<LookoutMock />} />
+        <Route path="/mockups/vault-loyal" element={<LoyalVaultMock />} />
         <Route path="/mockups/vault" element={<VaultMock />} />
         <Route path="/mockups/conclave" element={<ConclaveMock />} />
         <Route path="/mockups/reckoning" element={<ReckoningMock />} />

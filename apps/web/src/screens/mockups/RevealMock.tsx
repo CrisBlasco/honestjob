@@ -9,14 +9,16 @@ import { mt } from "./mock";
 
 type Role = "loyal" | "lookout" | "vulture";
 
-/** S8 — Reveal de rol: carta boca abajo → tap para girar; buitre en dos tiempos; Vigía 2.º beat. */
+/** S8 — Reveal de rol: carta boca abajo → tap para girar; buitre en dos tiempos; Vigía en
+ *  una sola carta (escudo + ojo, texto doble). */
 export function RevealMock() {
   const reduce = useReducedMotion();
   const [role, setRole] = useState<Role>("vulture");
   const [flipped, setFlipped] = useState(false);
   const [beat, setBeat] = useState(1);
 
-  const hasSecondBeat = role !== "loyal";
+  // Solo el buitre tiene segundo tiempo (los cómplices); el Vigía va en una sola carta.
+  const hasSecondBeat = role === "vulture";
   const atLastBeat = !hasSecondBeat || beat === 2;
 
   function reset(next: Role) {
@@ -65,7 +67,7 @@ export function RevealMock() {
             </div>
             {/* Cara */}
             <div className="absolute inset-0 [transform:rotateY(180deg)] [backface-visibility:hidden]">
-              <RoleFace role={role} beat={beat} />
+              <RoleFace role={role} />
             </div>
           </motion.div>
         </button>
@@ -122,31 +124,51 @@ export function RevealMock() {
   );
 }
 
-function RoleFace({ role, beat }: { role: Role; beat: number }) {
-  const isVulture = role === "vulture";
-  const Icon = isVulture ? Feather : ShieldCheck;
-  const tint = isVulture ? "text-stash" : "text-loyal";
-  const border = isVulture ? "border-stash/40" : "border-loyal/40";
+function RoleFace({ role }: { role: Role }) {
+  if (role === "vulture") {
+    return (
+      <div className="grid h-full w-full place-items-center gap-4 rounded-2xl border border-stash/40 bg-card shadow-glow-sm">
+        <Feather className="h-16 w-16 text-stash" aria-hidden strokeWidth={1.4} />
+        <span className="font-display text-3xl font-extrabold uppercase tracking-wide text-stash">
+          Buitre
+        </span>
+      </div>
+    );
+  }
+
+  // Vigía: UNA sola carta donde DESTACA el ojo que vigila (emblema protagonista, en azul intel),
+  // con un sello de honrado que confirma su bando. "VIGÍA" grande, "Honrado" como subtítulo.
+  if (role === "lookout") {
+    return (
+      <div className="grid h-full w-full place-items-center gap-4 rounded-2xl border border-intel/40 bg-card shadow-glow-sm">
+        <div className="relative">
+          {/* halo del ojo */}
+          <div className="absolute inset-0 rounded-full bg-intel/20 blur-xl" aria-hidden />
+          <div className="relative grid h-24 w-24 place-items-center rounded-full border border-intel/50 bg-intel/10">
+            <Eye className="h-12 w-12 text-intel" aria-hidden strokeWidth={1.5} />
+          </div>
+          {/* sello de honrado */}
+          <span className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full border border-loyal/50 bg-card">
+            <ShieldCheck className="h-5 w-5 text-loyal" aria-hidden strokeWidth={1.6} />
+          </span>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="font-display text-3xl font-extrabold uppercase tracking-wide text-intel">
+            {mt("Vigía", "Lookout")}
+          </span>
+          <span className="text-sm font-medium text-loyal">{mt("Honrado", "Loyal")}</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Honrado normal
   return (
-    <div
-      className={cn(
-        "grid h-full w-full place-items-center gap-4 rounded-2xl border bg-card shadow-glow-sm",
-        border,
-      )}
-    >
-      <Icon className={cn("h-16 w-16", tint)} aria-hidden strokeWidth={1.4} />
-      <span className={cn("font-display text-3xl font-extrabold uppercase tracking-wide", tint)}>
-        {isVulture ? "Buitre" : "Honrado"}
+    <div className="grid h-full w-full place-items-center gap-4 rounded-2xl border border-loyal/40 bg-card shadow-glow-sm">
+      <ShieldCheck className="h-16 w-16 text-loyal" aria-hidden strokeWidth={1.4} />
+      <span className="font-display text-3xl font-extrabold uppercase tracking-wide text-loyal">
+        Honrado
       </span>
-      {role === "lookout" && beat === 2 && (
-        <motion.span
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="inline-flex items-center gap-1 rounded-full border border-intel/50 px-3 py-1 text-xs text-intel"
-        >
-          <Eye className="h-3.5 w-3.5" aria-hidden /> {mt("y además… Vigía", "…and the Lookout")}
-        </motion.span>
-      )}
     </div>
   );
 }
@@ -158,15 +180,10 @@ function beatCopy(role: Role, beat: number): string {
       "You're loyal. Pull the job, take your cut… and find whoever's skimming.",
     );
   if (role === "lookout")
-    return beat === 1
-      ? mt(
-          "Eres honrado. Das el golpe, cobras tu parte… y encuentras al que mete el pico.",
-          "You're loyal. Pull the job, take your cut… and find whoever's skimming.",
-        )
-      : mt(
-          "…y además eres el Vigía. Cada noche miras a uno y sabrás si picoteó.",
-          "…and you're the Lookout. Each night you watch one and learn if they skimmed.",
-        );
+    return mt(
+      "Eres honrado — y además, el Vigía. Das el golpe y cobras tu parte; y cada noche miras a uno para saber si picoteó.",
+      "You're loyal — and the Lookout. Pull the job and take your cut; and each night you watch one to learn if they skimmed.",
+    );
   // vulture
   return beat === 1
     ? mt(
