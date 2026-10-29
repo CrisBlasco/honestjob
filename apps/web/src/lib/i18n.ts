@@ -24,6 +24,34 @@ const ui: UiDict = {
   "ui.common.reintentar": { es: "Reintentar", en: "Retry" },
   "ui.common.host": { es: "(anfitrión)", en: "(host)" },
   "ui.common.cerrarSesion": { es: "Cerrar sesión", en: "Sign out" },
+  "ui.common.cuenta": { es: "Mi cuenta", en: "My account" },
+
+  // ui.account.* (pantalla de Cuenta: datos + borrado RGPD)
+  "ui.account.titulo": { es: "Mi cuenta", en: "My account" },
+  "ui.account.sesionComo": { es: "Sesión iniciada como", en: "Signed in as" },
+  "ui.account.seccionDatos": { es: "Tus datos", en: "Your data" },
+  "ui.account.derechos": {
+    es: "Puedes pedir acceso, rectificación o portabilidad de tus datos escribiendo a nuestro contacto de privacidad (ver la Política de Privacidad).",
+    en: "You can request access, rectification or portability of your data by writing to our privacy contact (see the Privacy Policy).",
+  },
+  "ui.account.seccionBorrar": { es: "Borrar mi cuenta", en: "Delete my account" },
+  "ui.account.borrarAviso": {
+    es: "Esto elimina de forma permanente tu cuenta y todos tus datos personales (correo, nickname, sesiones y suscripciones de aviso). No se puede deshacer.",
+    en: "This permanently deletes your account and all your personal data (email, nickname, sessions and notification subscriptions). It can't be undone.",
+  },
+  "ui.account.btnBorrar": { es: "Borrar mi cuenta", en: "Delete my account" },
+  "ui.account.dialogoTitulo": { es: "¿Borrar tu cuenta?", en: "Delete your account?" },
+  "ui.account.dialogoCuerpo": {
+    es: "Se borrarán para siempre tu correo, nickname, sesiones y avisos. Esta acción no se puede deshacer.",
+    en: "Your email, nickname, sessions and alerts will be deleted forever. This action can't be undone.",
+  },
+  "ui.account.dialogoCancelar": { es: "Cancelar", en: "Cancel" },
+  "ui.account.dialogoConfirmar": { es: "Sí, borrar mi cuenta", en: "Yes, delete my account" },
+  "ui.account.borrando": { es: "Borrando…", en: "Deleting…" },
+  "ui.account.errorBorrar": {
+    es: "No se pudo borrar la cuenta. Reintenta.",
+    en: "Couldn't delete the account. Try again.",
+  },
 
   // ui.landing.*
   "ui.landing.promesa": {
@@ -77,6 +105,11 @@ const ui: UiDict = {
   "ui.onboarding.enlaceTerminos": { es: "términos", en: "terms" },
   "ui.onboarding.aceptoMid": { es: " y la ", en: " and " },
   "ui.onboarding.enlacePrivacidad": { es: "privacidad", en: "privacy policy" },
+  // Age gate (LOPDGDD España, art. 7): confirmacion de edad minima 14, obligatoria en el alta.
+  "ui.onboarding.confirmoEdad": {
+    es: "Confirmo que tengo 14 años o más",
+    en: "I confirm I am 14 years old or older",
+  },
   "ui.onboarding.avisosEmail": { es: "Avísame por email", en: "Notify me by email" },
   "ui.onboarding.btnCrearCuentaVerificar": {
     es: "Crear cuenta y verificar",
@@ -303,6 +336,7 @@ const staticSlugs = {
   howToPlay: { es: "/como-se-juega", en: "/how-to-play" },
   terms: { es: "/terminos", en: "/terms" },
   privacy: { es: "/privacidad", en: "/privacy" },
+  account: { es: "/cuenta", en: "/account" },
 } as const;
 
 export function slug(key: keyof typeof staticSlugs): string {

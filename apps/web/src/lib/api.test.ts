@@ -46,6 +46,7 @@ describe("api client", () => {
       email: "a@b.com",
       nickname: "Nn",
       consentTerms: true,
+      ageOk: true,
       emailOptIn: false,
     });
     expect(res).toEqual({ ok: true, devLink: "http://x/verify" });

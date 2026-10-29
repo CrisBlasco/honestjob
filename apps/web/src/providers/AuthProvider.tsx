@@ -10,6 +10,8 @@ interface AuthContextValue {
   /** Fija el usuario en memoria tras verificar (evita un roundtrip extra). */
   setUser: (user: MeResponse | null) => void;
   logout: () => Promise<void>;
+  /** Borra la cuenta (RGPD art. 17): purga push, llama al endpoint y limpia la sesión en memoria. */
+  deleteAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -49,12 +51,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    // Best-effort: cancelamos la suscripcion push antes de borrar (el server tambien la purga en D1).
+    try {
+      await unsubscribeFromPush();
+    } catch {
+      /* ignorar: el borrado continua igualmente */
+    }
+    try {
+      await api.deleteAccount();
+    } finally {
+      // Tras borrar, la sesion ya no existe en el server (cookie limpiada); reflejamoslo en memoria.
+      setUser(null);
+    }
+  }, []);
+
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, refresh, setUser, logout }}>
+    <AuthContext.Provider value={{ user, loading, refresh, setUser, logout, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   );

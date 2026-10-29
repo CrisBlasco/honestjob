@@ -103,6 +103,9 @@ export const api = {
 
   logout: () => request<{ ok: true }>("/auth/logout", { method: "POST" }),
 
+  /** Borrado de cuenta (RGPD art. 17). Autenticado por sesión; el server limpia la cookie al borrar. */
+  deleteAccount: () => request<{ ok: true }>("/auth/account/delete", { method: "POST" }),
+
   me: () => request<MeResponse>("/auth/me", { method: "GET" }),
 
   // --- WEB PUSH --- (autenticado por cookie de sesion, como el resto)

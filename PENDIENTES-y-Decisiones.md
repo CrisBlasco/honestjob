@@ -44,6 +44,29 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Legal / privacidad del MVP (RGPD + LOPDGDD) (2026-10-29).** Cierra el frente legal pendiente.
+  (1) **Páginas legales bilingües** (ES/EN): Política de Privacidad y Términos de Uso como pantallas React
+  (contenido-dato en `apps/web/src/lib/legalContent.ts`, componente `screens/legal/*`), en las 4 rutas
+  localizadas (`/privacidad`·`/privacy`, `/terminos`·`/terms`) — el footer y el consentimiento del alta ya
+  enlazaban vía `slug()`. Contenido específico del proyecto: inventario de datos, bases legales, **Cloudflare
+  y Resend como encargados**, **residencia UE de D1**, retención (magic link 24 h, sesión ~2 sem, estado de
+  partida efímero en el DO, chat recortado a ~50), derechos RGPD, "solo puntos, sin dinero", IP propia (no
+  afiliado a "The Traitors"). Lleva **aviso de plantilla a revisar por profesional** + placeholders.
+  (2) **Age gate 14+** (LOPDGDD art. 7): casilla obligatoria en el alta; **cambio al contrato congelado** —
+  `registerInput.ageOk: z.literal(true)` (valida front + Worker; tests dependientes actualizados).
+  (3) **Borrado de cuenta REAL** (RGPD art. 17): endpoint autenticado `POST /auth/account/delete` con
+  **cascada D1** (push → magic links → sesiones → `User`) + limpieza de cookie; UI en `screens/Account.tsx`
+  (`/cuenta`·`/account`, enlazada desde el footer con sesión) con diálogo de confirmación → logout → landing.
+  El estado del DO es efímero (se purga al terminar la sala; documentado). Tests de borrado (filas a 0,
+  sesión invalidada, sin afectar a otras cuentas).
+  (4) **Doc** `tecnico/Privacidad-y-Datos.md` (inventario, subprocesadores, residencia, retención, borrado) +
+  **pendientes de la dueña**: datos del responsable y correo de privacidad, revisión jurídica, **DPA con
+  Cloudflare y Resend**, confirmar **región UE de D1**, y CMP de cookies/anuncios post-MVP.
+  *Verificado:* typecheck + lint (168) + tests (contract 6, rules 119, web 123, server 84) + build OK.
+  *Afecta:* `packages/contract/auth.ts`, `apps/server/src/{index.ts,auth/repository.ts}` (+ `test/account-delete`),
+  `apps/web/src/{App.tsx,components/Screen.tsx,lib/{api,i18n,legalContent}.ts,providers/AuthProvider.tsx,
+  screens/{Signup,Account,legal/*}.tsx}` (+ tests), `tecnico/Privacidad-y-Datos.md`, `tecnico/CLAUDE.md`, `§4`.
+
 - **Chat en vivo = WebSocket + Hibernation (Conclave + Ajuste) (2026-10-29).** Implementado el chat en vivo,
   el único tiempo real no-polling del MVP.
   (1) **Backend** (`apps/server/src/chat/*` + DO): upgrade `GET /room/:code/ws` (el Worker resuelve la sesión

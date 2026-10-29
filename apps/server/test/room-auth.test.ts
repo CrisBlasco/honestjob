@@ -24,7 +24,7 @@ function cookieFrom(res: Response): string {
 async function authenticate(nickname: string): Promise<string> {
   const email = uniqueEmail();
   const reg = (await (
-    await post("/auth/register", { email, nickname, consentTerms: true })
+    await post("/auth/register", { email, nickname, consentTerms: true, ageOk: true })
   ).json()) as { devLink: string };
   const token = new URL(reg.devLink).searchParams.get("token") as string;
   return cookieFrom(await SELF.fetch(`https://example.com/auth/verify?token=${token}`));

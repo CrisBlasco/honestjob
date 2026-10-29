@@ -138,6 +138,26 @@ export async function deleteSession(db: D1Database, tokenHash: string): Promise<
   await db.prepare("DELETE FROM Session WHERE tokenHash = ?").bind(tokenHash).run();
 }
 
+// --- Borrado de cuenta (RGPD art. 17 — supresión). Borrado REAL, no marcado. ---
+// La cuenta y todo lo personal ligado a ella se eliminan de D1 en cascada (manual: D1 no fuerza FKs
+// entre estas tablas). El estado de juego vivo en los Durable Objects es efímero y se purga al
+// terminar/expirar la sala (ver tecnico/Privacidad-y-Datos.md), fuera del alcance de D1.
+
+/** Borra la fila `User`. Hacerlo DESPUÉS de las tablas dependientes para no dejar huérfanos a medias. */
+export async function deleteUser(db: D1Database, userId: string): Promise<void> {
+  await db.prepare("DELETE FROM User WHERE id = ?").bind(userId).run();
+}
+
+/** Borra TODAS las sesiones del usuario (invalida el acceso en todos sus dispositivos). */
+export async function deleteSessionsByUser(db: D1Database, userId: string): Promise<void> {
+  await db.prepare("DELETE FROM Session WHERE userId = ?").bind(userId).run();
+}
+
+/** Borra los magic links pendientes del usuario (ningún enlace de acceso sobrevive al borrado). */
+export async function deleteMagicLinksByUser(db: D1Database, userId: string): Promise<void> {
+  await db.prepare("DELETE FROM MagicLinkToken WHERE userId = ?").bind(userId).run();
+}
+
 // --- Índice de salas ---
 
 export async function insertRoomIndex(db: D1Database, row: RoomIndexRow): Promise<void> {
@@ -203,4 +223,9 @@ export async function deletePushSubscriptionsByEndpoint(
   endpoint: string,
 ): Promise<void> {
   await db.prepare("DELETE FROM PushSubscription WHERE endpoint = ?").bind(endpoint).run();
+}
+
+/** Borra TODAS las suscripciones push del usuario (parte del borrado de cuenta RGPD). */
+export async function deletePushSubscriptionsByUser(db: D1Database, userId: string): Promise<void> {
+  await db.prepare("DELETE FROM PushSubscription WHERE userId = ?").bind(userId).run();
 }
