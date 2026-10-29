@@ -37,6 +37,24 @@
 En **dev** (sin `RESEND_API_KEY`) el enlace vuelve en la respuesta (`devLink`) y se registra por consola
 (stub de email) para poder testear; con Resend el enlace **nunca** vuelve al cliente.
 
+## Envío de correo (Resend) en producción
+El código ya está listo: `selectEmailSender(RESEND_API_KEY, EMAIL_FROM)` usa Resend por `fetch` si existe
+la clave, y cae al **stub de consola** si no (dev/test). Para activarlo en real (pasos de la dueña, por
+Wrangler/panel; el agente no puede registrar dominios ni crear la clave):
+1. **Dominio + DKIM/SPF.** Registrar el dominio de marca (`anhonestjob.com`, pendiente) y **verificarlo en
+   Resend**: añadir en el DNS los registros **DKIM** y **SPF** (y DMARC recomendado) que Resend indica. Sin
+   dominio verificado, Resend rechaza el envío (el error se propaga con su cuerpo → fácil de diagnosticar).
+2. **Remitente.** `EMAIL_FROM` (en `wrangler.toml [vars]`, hoy `An Honest Job <login@anhonestjob.com>`) debe
+   ser una dirección **de ese dominio verificado**. Se puede cambiar por entorno sin tocar código.
+3. **Clave como secreto** (NUNCA en el repo): `wrangler secret put RESEND_API_KEY --env production`
+   (y `--env staging`). En cuanto exista, el Worker envía por Resend y el enlace **deja de volver** en
+   `devLink`.
+4. **Comprobar.** Alta de prueba → debe llegar el correo; si falla, el log del Worker trae el status + cuerpo
+   de Resend.
+
+Pruebas: `apps/server/test/email.test.ts` cubre selección de emisor, remitente por defecto/por `EMAIL_FROM`,
+cabecera `Authorization` y propagación del error de Resend (sin tocar la red: `fetch` mockeado).
+
 ## Sala con identidad verificada
 El Worker resuelve la cookie → `userId` y lo **inyecta** al Durable Object por cabecera interna
 (`X-User-Id`, `X-User-Nickname`); el DO ya **no** confía en el cuerpo. `create` inserta la fila en
@@ -55,5 +73,6 @@ varios archivos colisiona el binding `DB`) y el DO puede escribir en storage. Po
 **staging/production** se añadirá al provisionar las bases reales (`wrangler d1 create …`).
 
 ## Pendiente (no en este backend)
-Front (S0–S7), Resend/D1 reales y **residencia UE**, borrado de cuenta/retención, Web Push, política de
-privacidad/términos/age-gate 14+ → frente `legal-privacidad`.
+D1 real y **residencia UE**, borrado de cuenta/retención, Web Push, política de privacidad/términos/
+age-gate 14+ → frente `legal-privacidad`. **Resend**: el código está listo; queda el **alta operativa**
+(dominio verificado + DKIM/SPF + `wrangler secret put RESEND_API_KEY`), ver "Envío de correo" arriba.

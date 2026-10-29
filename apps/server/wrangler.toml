@@ -9,8 +9,11 @@ compatibility_flags = ["nodejs_compat"]
 # URL pública del Worker (para construir el enlace del magic link). Se sobrescribe por entorno.
 # RESEND_API_KEY NO va aquí: es un secreto (`wrangler secret put RESEND_API_KEY`). Sin él, el envío
 # de correo cae al stub de consola (dev/test).
+# EMAIL_FROM: remitente del magic link; DEBE ser de un dominio verificado en Resend (DKIM/SPF). En local
+# da igual (se usa el stub). Runbook en tecnico/Auth-y-Datos.md "Envío de correo (Resend) en producción".
 [vars]
 APP_URL = "http://localhost:8787"
+EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"
 
 # --- Durable Object: la sala ---
 [[durable_objects.bindings]]
@@ -41,6 +44,7 @@ database_id = "local-placeholder"
 name = "honor-server-staging"
 [env.staging.vars]
 APP_URL = "https://honor-server-staging.workers.dev"
+EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"
 [[env.staging.durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
@@ -49,6 +53,7 @@ class_name = "GameRoom"
 name = "honor-server-production"
 [env.production.vars]
 APP_URL = "https://honor-server-production.workers.dev"
+EMAIL_FROM = "An Honest Job <login@anhonestjob.com>"
 [[env.production.durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
