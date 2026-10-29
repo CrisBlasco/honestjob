@@ -1,16 +1,21 @@
+import { Backdrop } from "@/components/Backdrop";
+import { PageTransition } from "@/components/motion";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
-/** Contenedor movil-first: columna centrada, ancho comodo, padding seguro. */
+/** Contenedor movil-first: columna centrada, ancho comodo, padding seguro, atmosfera noir. */
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <main
-        className={cn("mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-6 py-8", className)}
-      >
-        {children}
-      </main>
+    <div className="relative flex min-h-dvh flex-col">
+      <Backdrop />
+      <PageTransition className="flex flex-1 flex-col">
+        <main
+          className={cn("mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-6 py-8", className)}
+        >
+          {children}
+        </main>
+      </PageTransition>
       <ScreenFooter />
     </div>
   );

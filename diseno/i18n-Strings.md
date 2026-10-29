@@ -1,4 +1,4 @@
-# i18n — Strings ES ↔ EN (*Honor entre Ladrones* / *Honor Among Thieves*)
+# i18n — Strings ES ↔ EN (*An Honest Job*)
 
 > **Qué es:** el **inventario completo de cadenas de cara al usuario** del juego, cada una como **key** con su
 > traducción **ES** (español) e **EN** (inglés). Cubre el banco de copys de El Perista (con sus 5 variantes),
@@ -42,7 +42,7 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | ES (canónico) | EN propuesto | Nota de transcreación |
 |---|---|---|
 | **El Perista** (fence del hampa) | **The Fence** | "Fence" = perista literal en jerga criminal inglesa. Mantiene el doble sentido (compra lo robado, lo sabe todo). |
-| **Honor entre Ladrones** (título) | **Honor Among Thieves** | Modismo inglés idéntico; marca ya existente como frase hecha, sin colisión con *The Traitors*. |
+| **An Honest Job** (título) | **An Honest Job** | **Nombre de marca: no se traduce** — idéntico en ambos idiomas (decidido 2026-10-29). Ironía heist ("un trabajo honrado"); sin colisión con *The Traitors*. |
 | **Buitre** (bando oculto) | **Vulture** | Carroña literal; conserva la imaginería "pluma / nido / carroña". |
 | **Honrado** (bando limpio) | **Loyal** | Lealtad a la banda y al reparto limpio; noir sin ambigüedad. (Se descartó *Straight* por su lectura de orientación sexual; también *Honest*, más plano.) |
 | **Botín** (caja común) | **The Haul** | "The haul" = el botín de un golpe. (Alt.: *The Take*, reservado para evitar choque con tajada.) |
@@ -805,8 +805,8 @@ noir inglés ofrece vocabulario natural para cada pieza:
 ### 13.2 Landing / onboarding (`ui.landing.*`, `ui.onboarding.*`)
 | key | ES | EN |
 |---|---|---|
-| `ui.marca.wordmarkL1` | "Honor entre" | "Honor Among" |
-| `ui.marca.wordmarkL2` | "Ladrones" | "Thieves" |
+| `ui.marca.wordmarkL1` | "An Honest" | "An Honest" |
+| `ui.marca.wordmarkL2` | "Job" | "Job" |
 | `ui.landing.promesa` | "Una banda. Un botín. Alguien está picoteando." | "One crew. One haul. Someone's skimming." |
 | `ui.landing.btnCrear` | "Crear partida" | "Create game" |
 | `ui.landing.btnUnirme` | "Unirme con código" | "Join with code" |

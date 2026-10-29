@@ -33,8 +33,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon-16.png", "favicon-32.png", "apple-touch-icon.png"],
       manifest: {
-        name: "Honor entre Ladrones",
-        short_name: "Honor",
+        name: "An Honest Job",
+        short_name: "Honest Job",
         description: "Una banda. Un botín. Alguien está picoteando.",
         lang: "es",
         theme_color: "#101313",

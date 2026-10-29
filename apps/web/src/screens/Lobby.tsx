@@ -9,6 +9,7 @@ import { copy, formatPhaseDuration, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import type { PublicPlayer } from "@repo/contract";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, Crown, Loader2, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -83,7 +84,7 @@ export function Lobby() {
     const shareText = copy("compartir-enlace", undefined, 0);
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Honor entre Ladrones", text: shareText, url });
+        await navigator.share({ title: "An Honest Job", text: shareText, url });
         return;
       } catch {
         /* usuario cancelo el share nativo: caemos a copiar */
@@ -101,29 +102,41 @@ export function Lobby() {
   return (
     <Screen>
       <header className="flex flex-col items-center gap-3">
-        <p className="font-display text-sm uppercase tracking-wide text-muted-foreground">
+        <p className="font-display text-sm uppercase tracking-[0.2em] text-muted-foreground">
           {t("ui.lobby.titulo")}
         </p>
 
+        {/* Codigo de sala: pieza protagonista, laton sobre carbon con halo tenue. */}
         <button
           type="button"
           onClick={handleShare}
-          className="group flex items-center gap-3 rounded-lg border border-border bg-card px-5 py-3"
+          className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-primary/30 bg-card/80 px-6 py-4 shadow-glow-sm transition-colors hover:border-primary/60"
           aria-label={t("ui.lobby.btnCompartir")}
         >
-          <span className="font-mono text-3xl font-bold tracking-[0.25em] text-primary">
+          <span className="tabular text-3xl font-bold tracking-[0.3em] text-gold motion-safe:animate-shimmer">
             {code}
           </span>
           {copied ? (
             <Check className="h-5 w-5 text-success" aria-hidden />
           ) : (
             <Copy
-              className="h-5 w-5 text-muted-foreground group-hover:text-foreground"
+              className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary"
               aria-hidden
             />
           )}
         </button>
-        {copied && <span className="text-xs text-success">{t("ui.lobby.copiado")}</span>}
+        <AnimatePresence>
+          {copied && (
+            <motion.span
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="text-xs text-success"
+            >
+              {t("ui.lobby.copiado")}
+            </motion.span>
+          )}
+        </AnimatePresence>
 
         <Button variant="outline" size="sm" onClick={handleShare}>
           <Share2 aria-hidden />
@@ -131,18 +144,30 @@ export function Lobby() {
         </Button>
       </header>
 
-      <p className="text-center text-muted-foreground">
+      <p className="text-balance text-center text-muted-foreground">
         {copy("sala-esperando", { n: players.length, total: MIN_PLAYERS }, 0)}
       </p>
 
       <section aria-label={t("ui.lobby.esperando", { n: players.length, total: MIN_PLAYERS })}>
-        <p className="mb-2 font-mono text-sm text-muted-foreground">
+        <p className="mb-2 flex items-center gap-2 font-mono text-sm text-muted-foreground">
+          <span
+            className="inline-block h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse-glow"
+            aria-hidden
+          />
           {t("ui.lobby.esperando", { n: players.length, total: MIN_PLAYERS })}
         </p>
         <ul className="flex flex-col gap-2">
-          {players.map((p, idx) => (
-            <PlayerRow key={p.id} player={p} isHost={idx === 0} isSelf={p.id === user?.userId} />
-          ))}
+          <AnimatePresence initial={false}>
+            {players.map((p, idx) => (
+              <PlayerRow
+                key={p.id}
+                player={p}
+                index={idx}
+                isHost={idx === 0}
+                isSelf={p.id === user?.userId}
+              />
+            ))}
+          </AnimatePresence>
         </ul>
       </section>
 
@@ -190,17 +215,30 @@ export function Lobby() {
 
 function PlayerRow({
   player,
+  index,
   isHost,
   isSelf,
 }: {
   player: PublicPlayer;
+  index: number;
   isHost: boolean;
   isSelf: boolean;
 }) {
+  const reduce = useReducedMotion();
   return (
-    <li className="flex items-center gap-3 rounded-md border border-border bg-card px-4 py-3">
+    <motion.li
+      layout
+      initial={reduce ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: 8 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: reduce ? 0 : index * 0.04 }}
+      className={cn(
+        "flex items-center gap-3 rounded-md border bg-card px-4 py-3",
+        isSelf ? "border-primary/40" : "border-border",
+      )}
+    >
       <span
-        className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-display text-sm uppercase"
+        className="grid h-9 w-9 place-items-center rounded-full border border-border bg-gradient-to-br from-secondary to-muted font-display text-sm uppercase text-foreground"
         aria-hidden
       >
         {player.nickname.slice(0, 2)}
@@ -217,7 +255,7 @@ function PlayerRow({
           {t("ui.common.host")}
         </span>
       )}
-    </li>
+    </motion.li>
   );
 }
 

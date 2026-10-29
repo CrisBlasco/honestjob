@@ -15,7 +15,7 @@ export const consoleEmailSender: EmailSender = {
   },
 };
 
-const FROM_ADDRESS = "Honor entre Ladrones <login@theinsidejob.io>";
+const FROM_ADDRESS = "An Honest Job <login@theinsidejob.io>";
 
 /** Producción: envía por Resend. El cuerpo real de marca lo afinará el frente de copys. */
 export function resendEmailSender(apiKey: string): EmailSender {
@@ -30,7 +30,7 @@ export function resendEmailSender(apiKey: string): EmailSender {
         body: JSON.stringify({
           from: FROM_ADDRESS,
           to,
-          subject: "Tu acceso a Honor entre Ladrones",
+          subject: "Tu acceso a An Honest Job",
           text: `Entra con este enlace (caduca en 24 h y es de un solo uso):\n\n${link}`,
         }),
       });

@@ -1,6 +1,6 @@
-# CLAUDE.md — Honor entre Ladrones
+# CLAUDE.md — An Honest Job
 
-**Honor entre Ladrones** es un juego web de **deducción social** (versión propia de *The Traitors* /
+**An Honest Job** es un juego web de **deducción social** (versión propia de *The Traitors* /
 "el pueblo duerme"), temática **heist**: una cuadrilla de ladrones da golpes cada noche por un
 **botín común**; unos **Buitres** ocultos **picotean** del botín y **delatan** a los **Honrados**. IP
 propia (no usar la marca "The Traitors").
@@ -101,7 +101,7 @@ Los **docs y el diseño van en español** (estos términos canónicos); el **có
 
 El **copy/UI** puede usar sinónimos con sabor (*The Haul, The Reckoning, The Roost*…); el glosario EN completo y las traducciones están en `diseno/i18n-Strings.md`.
 
-Glosario ampliado en `ideation/Guia-Rapida-Como-Se-Juega.md §10` y `ideation/Tematica-Honor-Entre-Ladrones.md`.
+Glosario ampliado en `ideation/Guia-Rapida-Como-Se-Juega.md §10` y `ideation/Tematica-An-Honest-Job.md`.
 
 ---
 

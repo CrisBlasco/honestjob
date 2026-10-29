@@ -1,4 +1,4 @@
-# Honor entre Ladrones — monorepo
+# An Honest Job — monorepo
 
 Juego web de deducción social (temática heist). Stack: todo **Cloudflare**, **TypeScript** de punta a punta.
 

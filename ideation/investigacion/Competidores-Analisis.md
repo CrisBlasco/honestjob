@@ -3,7 +3,7 @@
 > 📚 **DOCUMENTO DE INVESTIGACIÓN (archivado).** Análisis de mercado que fundamentó el posicionamiento;
 > no cambia con las decisiones de diseño. El diseño vivo está en la raíz del proyecto; decisiones en
 > [`../PENDIENTES-y-Decisiones.md`](../../PENDIENTES-y-Decisiones.md). El nombre de trabajo del juego es
-> **"Honor entre Ladrones"** (aquí aparece el genérico "Traidores Online").
+> **"An Honest Job"** (aquí aparece el genérico "Traidores Online").
 
 > ¿Hay competidores? Sí, varios, pero **ninguno ocupa exactamente nuestro hueco**. Qué hacen,
 > qué podemos aprender de cada uno y dónde está la oportunidad.

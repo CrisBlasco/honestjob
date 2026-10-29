@@ -1,6 +1,6 @@
 # tecnico/ — Decisiones e implementación técnica
 
-**Objetivo:** reunir todo lo relativo a **cómo se construye** "Honor entre Ladrones" — arquitectura,
+**Objetivo:** reunir todo lo relativo a **cómo se construye** "An Honest Job" — arquitectura,
 stack, modelo de datos, máquina de estados, seguridad, notificaciones y, más adelante, el propio código.
 El **qué** del juego vive en `../ideation/`; aquí está el **cómo**.
 

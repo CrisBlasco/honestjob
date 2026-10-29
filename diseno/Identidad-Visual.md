@@ -1,4 +1,4 @@
-# Identidad visual — *Honor entre Ladrones*
+# Identidad visual — *An Honest Job*
 
 > **Qué es:** recopila los **assets de marca entregados** (logo, paleta, tipografía, iconos) a medida que se
 > cierran — a diferencia del **encargo/dirección**, que vive en `Briefing-Identidad-y-Marca.md`.
@@ -46,7 +46,11 @@ p. ej. `favicon-16.png`, `app-icon.ico`, `heist-emblem.png` — antes de cablear
 **Estado: APROBADO v1 (2026-10-27)**; se iterarán las variantes. **Entregado:** favicon/app-icon ✅ e
 iconografía ✅ (ver abajo). Pendiente:
 - **Variantes de logo restantes:** horizontal con *wordmark* y monocromo (1 tinta).
-- **Nombre internacional** que acompañe al isotipo (`Briefing §10`, aún por decidir).
+
+**Nombre de marca — RESUELTO (2026-10-29):** *An Honest Job* (ver `Briefing §10`). **El isotipo v1 se
+mantiene**; solo cambia el *wordmark*. Wordmark en **dos líneas**: `An Honest` / **`Job`** (2.ª línea en
+oro — jerga *heist*: "a job" = el golpe). Marca única, **igual en ES y EN** (no se traduce). Pendiente de
+diseñar el lockup horizontal isotipo + wordmark con el nuevo texto.
 
 ---
 

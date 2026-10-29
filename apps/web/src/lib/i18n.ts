@@ -38,10 +38,10 @@ const ui: UiDict = {
   },
   "ui.landing.saludo": { es: "De vuelta, {nick}.", en: "Back again, {nick}." },
 
-  // Wordmark de marca (i18n-Strings.md §1: "Honor entre Ladrones" / "Honor Among Thieves").
-  // Dos lineas; la 2a va en oro. ES: Honor entre / Ladrones · EN: Honor Among / Thieves.
-  "ui.marca.wordmarkL1": { es: "Honor entre", en: "Honor Among" },
-  "ui.marca.wordmarkL2": { es: "Ladrones", en: "Thieves" },
+  // Wordmark de marca (i18n-Strings.md §1: "An Honest Job" — nombre de marca, no se traduce).
+  // Dos lineas; la 2a va en oro. El oro cae en "Job" (jerga heist: "a job" = el golpe).
+  "ui.marca.wordmarkL1": { es: "An Honest", en: "An Honest" },
+  "ui.marca.wordmarkL2": { es: "Job", en: "Job" },
 
   // ui.onboarding.*
   "ui.onboarding.tituloCrear": { es: "Crear partida", en: "Create game" },
