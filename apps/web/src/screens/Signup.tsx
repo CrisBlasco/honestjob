@@ -20,7 +20,7 @@ import { type PendingRoom, savePendingRoom } from "@/lib/pendingRoom";
 import { generateRoomCode } from "@/lib/roomCode";
 import { useAuth } from "@/providers/AuthProvider";
 import { PHASE_DURATION_PRESETS, loginInput, registerInput } from "@repo/contract";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 type Mode = "create" | "join" | "login";
@@ -44,9 +44,10 @@ export function Signup({ mode }: { mode: Mode }) {
   const [email, setEmail] = useState("");
   const [nickname, setNickname] = useState("");
   const [consentTerms, setConsentTerms] = useState(false);
-  const [ageOk, setAgeOk] = useState(false);
   const [phaseDurationMinutes, setPhaseDurationMinutes] = useState<number>(480);
   const [lookoutEnabled, setLookoutEnabled] = useState(false);
+  // Al unirse, pedimos el nick del anfitrión (vista pública por código) para titular la pantalla.
+  const [hostNickname, setHostNickname] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -55,7 +56,29 @@ export function Signup({ mode }: { mode: Mode }) {
   const isLogin = mode === "login";
   const isCreate = mode === "create";
 
-  const title = isLogin ? t("ui.onboarding.tituloEntrar") : t("ui.onboarding.tituloCrear");
+  // Unirse: trae el nick del anfitrión por código (título «Únete a la banda de {nick}»). Si el código
+  // aún no existe o falla la red, se queda el título genérico.
+  useEffect(() => {
+    if (mode !== "join" || !roomCodeFromQuery) return;
+    let active = true;
+    api
+      .roomPreview(roomCodeFromQuery)
+      .then((preview) => {
+        if (active) setHostNickname(preview.hostNickname);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [mode, roomCodeFromQuery]);
+
+  const title = isLogin
+    ? t("ui.onboarding.tituloEntrar")
+    : isCreate
+      ? t("ui.onboarding.tituloCrear")
+      : hostNickname
+        ? t("ui.onboarding.tituloUnirBanda", { nick: hostNickname })
+        : t("ui.onboarding.tituloUnir");
 
   async function handleCreateAuthed() {
     setError(null);
@@ -104,7 +127,9 @@ export function Signup({ mode }: { mode: Mode }) {
       email,
       nickname,
       consentTerms: consentTerms as true,
-      ageOk: ageOk as true,
+      // La edad mínima (14+) ya está en los Términos de Uso; aceptarlos implica confirmarla (ya no hay
+      // casilla aparte). El contrato sigue exigiendo `ageOk`, así que lo derivamos del consentimiento.
+      ageOk: consentTerms as true,
       roomCode: pendingRoomCode,
     });
     if (!parsed.success) {
@@ -248,16 +273,6 @@ export function Signup({ mode }: { mode: Mode }) {
                     >
                       {t("ui.onboarding.enlacePrivacidad")}
                     </a>
-                  </Label>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Checkbox
-                    id="ageOk"
-                    checked={ageOk}
-                    onCheckedChange={(v) => setAgeOk(v === true)}
-                  />
-                  <Label htmlFor="ageOk" className="leading-snug">
-                    {t("ui.onboarding.confirmoEdad")}
                   </Label>
                 </div>
               </div>

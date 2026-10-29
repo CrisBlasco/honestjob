@@ -6,7 +6,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useRoom, useSeedBots, useStartGame } from "@/hooks/useRoom";
 import { clearActiveRoom, saveActiveRoom } from "@/lib/activeRoom";
 import { ApiError } from "@/lib/api";
-import { MIN_PLAYERS } from "@/lib/constants";
 import { copy, formatPhaseDuration, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
@@ -81,11 +80,14 @@ export function Lobby() {
   }
 
   const players = room.players;
+  // Mínimo EFECTIVO que fija el servidor (5 normal; 4 en salas dev con `devSmallGame`). El servidor es la
+  // autoridad; esto solo decide el gating de UI.
+  const minPlayers = room.config.minPlayers;
   // GAP de contrato: RoomView no expone `hostUserId` ni `isHost`. El DO añade al host como PRIMER
   // jugador tras `create`, asi que usamos players[0] para el gating de UI. El servidor es la autoridad
   // (op:start revalida); esto solo decide que boton ensenamos. Registrado en el resumen para gobernanza.
   const isHost = user?.userId === players[0]?.id;
-  const canStart = isHost && players.length >= MIN_PLAYERS;
+  const canStart = isHost && players.length >= minPlayers;
 
   async function handleStart() {
     setStartError(null);
@@ -175,16 +177,16 @@ export function Lobby() {
       </header>
 
       <p className="text-balance text-center text-muted-foreground">
-        {copy("sala-esperando", { n: players.length, total: MIN_PLAYERS }, 0)}
+        {copy("sala-esperando", { n: players.length, total: minPlayers }, 0)}
       </p>
 
-      <section aria-label={t("ui.lobby.esperando", { n: players.length, total: MIN_PLAYERS })}>
+      <section aria-label={t("ui.lobby.esperando", { n: players.length, total: minPlayers })}>
         <p className="mb-2 flex items-center gap-2 font-mono text-sm text-muted-foreground">
           <span
             className="inline-block h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse-glow"
             aria-hidden
           />
-          {t("ui.lobby.esperando", { n: players.length, total: MIN_PLAYERS })}
+          {t("ui.lobby.esperando", { n: players.length, total: minPlayers })}
         </p>
         <ul className="flex flex-col gap-2">
           <AnimatePresence initial={false}>
@@ -230,7 +232,7 @@ export function Lobby() {
           </Button>
           {!canStart && (
             <p className="text-center text-sm text-muted-foreground">
-              {t("ui.lobby.avisoFaltan", { min: MIN_PLAYERS })}
+              {t("ui.lobby.avisoFaltan", { min: minPlayers })}
             </p>
           )}
           {startError && (

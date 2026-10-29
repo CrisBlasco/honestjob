@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createRoom, startGame } from "./machine";
 import {
+  DEV_MIN_PLAYERS,
   MAX_PLAYERS,
   MIN_PLAYERS,
   assignRoles,
   createRng,
+  minPlayersFor,
   rolePresetFor,
   validateRoleSetup,
   vultureCountFor,
@@ -19,11 +21,15 @@ const baseConfig: RoomConfig = {
 };
 
 /** Sala en `roleAssignment` con `playerCount` jugadores, lista para `assignRoles`. */
-function roomReadyToAssign(playerCount: number, lookoutEnabled: boolean): RoomState {
+function roomReadyToAssign(
+  playerCount: number,
+  lookoutEnabled: boolean,
+  devSmallGame = false,
+): RoomState {
   let state = createRoom({
     code: "ABCD",
     hostUserId: "u0",
-    config: { ...baseConfig, lookoutEnabled },
+    config: { ...baseConfig, lookoutEnabled, devSmallGame },
   });
   for (let i = 0; i < playerCount; i++) {
     state = {
@@ -45,6 +51,29 @@ function roomReadyToAssign(playerCount: number, lookoutEnabled: boolean): RoomSt
   }
   return startGame(state); // valida y pasa a roleAssignment
 }
+
+describe("dev small game (devSmallGame) — mínimo 4 SOLO en dev", () => {
+  it("minPlayersFor: 5 en producción, 4 en dev", () => {
+    expect(minPlayersFor(false)).toBe(MIN_PLAYERS);
+    expect(minPlayersFor(true)).toBe(DEV_MIN_PLAYERS);
+    expect(DEV_MIN_PLAYERS).toBe(4);
+  });
+
+  it("rolePresetFor(4) lanza sin dev; en dev da 1 buitre y Vigía prohibido", () => {
+    expect(() => rolePresetFor(4)).toThrow();
+    const preset = rolePresetFor(4, true);
+    expect(preset.baseVultures).toBe(1);
+    expect(preset.vulturesWithLookout).toBeNull();
+    expect(vultureCountFor(4, false, true)).toBe(1);
+    expect(() => validateRoleSetup(4, true, true)).toThrow(); // el Vigía sigue prohibido con 4
+  });
+
+  it("assignRoles reparte exactamente 1 buitre con 4 jugadores en una sala dev", () => {
+    const state = roomReadyToAssign(4, false, true);
+    const assigned = assignRoles(state, { seed: 1 });
+    expect(assigned.players.filter((p) => p.role === "vulture")).toHaveLength(1);
+  });
+});
 
 describe("rolePresetFor / vultureCountFor (tabla — bordes)", () => {
   it("límites del rango MVP derivados de la tabla", () => {

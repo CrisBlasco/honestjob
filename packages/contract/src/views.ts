@@ -136,12 +136,22 @@ export interface VultureExtras {
   canRecruit: boolean;
 }
 
+/** Vista pública mínima de una sala por código (pantalla de "unirse", sin sesión). Sin secretos. */
+export interface RoomPreview {
+  /** Nick del anfitrión, o `null` si la cuenta ya no existe. */
+  hostNickname: string | null;
+  /** Estado de la sala en el índice (`lobby` | `active` | …). */
+  status: string;
+}
+
 /** La parte pública de la configuración de sala. */
 export interface PublicRoomConfig {
   vulturesCount: number;
   phaseDurationMinutes: number;
   crewsEnabled: boolean;
   lookoutEnabled: boolean;
+  /** Mínimo de jugadores EFECTIVO para empezar (5 normal; 4 solo en salas dev con `devSmallGame`). */
+  minPlayers: number;
 }
 
 /** La parte de un jugador en el Expediente final (reparto del golpe). */

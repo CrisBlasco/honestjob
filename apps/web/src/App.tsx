@@ -14,6 +14,7 @@ import { BoardMock } from "@/screens/mockups/BoardMock";
 import { DawnMock } from "@/screens/mockups/DawnMock";
 import { ConclaveMock, ReckoningMock } from "@/screens/mockups/DeliberationMock";
 import { DossierMock } from "@/screens/mockups/DossierMock";
+import { HudMock } from "@/screens/mockups/HudMock";
 import { LookoutMock } from "@/screens/mockups/LookoutMock";
 import { LoyalVaultMock } from "@/screens/mockups/LoyalVaultMock";
 import { MockupsIndex } from "@/screens/mockups/MockupsIndex";
@@ -92,6 +93,7 @@ export function App() {
 
         {/* Maquetas de pantallas (primera versión visual; datos mock, sin backend) */}
         <Route path="/mockups" element={<MockupsIndex />} />
+        <Route path="/mockups/hud" element={<HudMock />} />
         <Route path="/mockups/reveal" element={<RevealMock />} />
         <Route path="/mockups/recon" element={<ReconMock />} />
         <Route path="/mockups/lookout" element={<LookoutMock />} />

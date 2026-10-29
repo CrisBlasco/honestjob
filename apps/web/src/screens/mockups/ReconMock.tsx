@@ -4,8 +4,9 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronUp, Eye, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { DossierList } from "../game/Recon";
 import { MockTopBar } from "./MockShell";
-import { HEIST_PITCH, HEIST_REVEAL, RECON_EMPLOYEES, RECON_QUESTIONS, mt } from "./mock";
+import { HEIST_PITCH, HEIST_REVEAL, RECON_DOSSIER, RECON_QUESTIONS, mt } from "./mock";
 
 type Phase = "reveal" | "study" | "test" | "done";
 const PER_QUESTION_SECONDS = 10;
@@ -90,7 +91,7 @@ export function ReconMock() {
         <MockTopBar title="Recon · S10" steps="recon" />
         <header className="flex flex-col gap-1">
           <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
-            {mt("El Plano · Ronda 3", "The Blueprint · Round 3")}
+            {mt("Reconocimiento · Ronda 3", "Recon · Round 3")}
           </p>
           <p className="text-balance text-muted-foreground">{mt(HEIST_PITCH.es, HEIST_PITCH.en)}</p>
           <p className="text-sm text-muted-foreground">
@@ -101,7 +102,7 @@ export function ReconMock() {
           </p>
         </header>
 
-        <DossierList />
+        <DossierList dossier={RECON_DOSSIER} />
 
         <div className="flex flex-col gap-2">
           <Button variant="outline" className="justify-start gap-2 border-intel/40 text-intel">
@@ -129,7 +130,7 @@ export function ReconMock() {
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <Check className="h-14 w-14 text-success" aria-hidden />
           <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-gold">
-            {mt("Plano enviado", "Blueprint sent")}
+            {mt("Reconocimiento enviado", "Recon sent")}
           </h2>
           <p className="text-muted-foreground">
             {mt(
@@ -216,7 +217,7 @@ export function ReconMock() {
         className="flex items-center justify-center gap-2 rounded-t-xl border border-border bg-card py-3 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground"
       >
         <ChevronUp className="h-4 w-4" aria-hidden />{" "}
-        {mt("tirar para ver El Plano", "pull up for the Blueprint")}
+        {mt("tirar para ver el Reconocimiento", "pull up for the Recon")}
       </button>
 
       <AnimatePresence>
@@ -238,9 +239,9 @@ export function ReconMock() {
             >
               <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
               <p className="mb-3 font-display text-sm uppercase tracking-wider text-primary">
-                {mt("El Plano", "The Blueprint")}
+                {mt("Reconocimiento", "Recon")}
               </p>
-              <DossierList />
+              <DossierList dossier={RECON_DOSSIER} />
               <Button className="mt-4 w-full" variant="outline" onClick={() => setPlanoOpen(false)}>
                 {mt("Cerrar", "Close")}
               </Button>
@@ -249,26 +250,6 @@ export function ReconMock() {
         )}
       </AnimatePresence>
     </Screen>
-  );
-}
-
-function DossierList() {
-  return (
-    <ul className="flex flex-col gap-2">
-      {RECON_EMPLOYEES.map((e) => (
-        <li key={e.name} className="rounded-lg border border-border bg-card/70 px-4 py-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-medium">👤 {e.name}</span>
-            <span className="font-mono text-xs text-muted-foreground">
-              {e.dept} · {mt("pl.", "fl.")} {e.floor}
-            </span>
-          </div>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">
-            {mt("entra", "in")} {e.entry} · {e.car} · {e.extra}
-          </p>
-        </li>
-      ))}
-    </ul>
   );
 }
 

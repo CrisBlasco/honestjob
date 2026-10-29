@@ -92,7 +92,7 @@ export function Recon({
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <Check className="h-14 w-14 text-success" aria-hidden />
           <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-gold">
-            {mt("Plano enviado", "Blueprint sent")}
+            {mt("Reconocimiento enviado", "Recon sent")}
           </h2>
           <p className="max-w-xs text-balance text-muted-foreground">
             {mt(
@@ -117,7 +117,7 @@ export function Recon({
         <GameHud room={room} showRole />
         <header className="flex flex-col gap-1">
           <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
-            {mt("El Plano", "The Blueprint")}
+            {mt("Reconocimiento", "Recon")}
           </p>
           <p className="text-sm text-muted-foreground">
             {mt(
@@ -263,25 +263,56 @@ function WatchPicker({ room, onChoose }: { room: RoomView; onChoose: (id: string
   );
 }
 
-function DossierList({ dossier }: { dossier: ReconDossierView }) {
+/** Una fila etiquetada "Campo: valor" del dossier (clave para que se sepa QUÉ es cada dato). */
+function Field({ label, value }: { label: string; value: string }) {
   return (
-    <ul className="flex flex-col gap-2">
-      {dossier.employees.map((e) => (
-        <li key={e.id} className="rounded-lg border border-border bg-card/70 px-4 py-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-medium">
+    <div className="flex flex-col">
+      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground/80">{label}</dt>
+      <dd className="font-mono text-sm text-foreground">{value}</dd>
+    </div>
+  );
+}
+
+/** Primera letra en mayúscula (las etiquetas del pack llegan en minúscula: "departamento", "planta"). */
+function cap(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export function DossierList({ dossier }: { dossier: ReconDossierView }) {
+  // Mapa id→nombre para resolver el "jefe" (managerId) a un nombre legible.
+  const nameById = new Map(dossier.employees.map((e) => [e.id, e.name] as const));
+  return (
+    <ul className="flex flex-col gap-3">
+      {dossier.employees.map((e) => {
+        const manager = e.managerId ? nameById.get(e.managerId) : undefined;
+        return (
+          <li key={e.id} className="rounded-lg border border-border bg-card/70 px-4 py-3">
+            <p className="mb-2 font-display text-base font-semibold">
               👤 {e.name} {e.lastName}
-            </span>
-            <span className="font-mono text-xs text-muted-foreground">
-              {e.department} · {dossier.floorLabel} {e.floor}
-            </span>
-          </div>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">
-            {mt("entra", "in")} {e.entryTime} · {mt("sale", "out")} {e.exitTime} · {e.carColor}{" "}
-            {e.carModel} · {e.plate}
-          </p>
-        </li>
-      ))}
+            </p>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+              <Field label={cap(dossier.roleLabel)} value={e.department} />
+              <Field label={cap(dossier.floorLabel)} value={String(e.floor)} />
+              <Field label={mt("Entrada", "Clock-in")} value={e.entryTime} />
+              <Field label={mt("Salida", "Clock-out")} value={e.exitTime} />
+              <Field
+                label={mt("Coche (modelo y color)", "Car (model & color)")}
+                value={`${e.carModel} · ${e.carColor}`}
+              />
+              <Field label={mt("Matrícula", "Plate")} value={e.plate} />
+              <Field label={mt("Clave", "Keycode")} value={e.clave} />
+              <Field label={mt("Talla de uniforme", "Uniform size")} value={e.size} />
+              <Field label={mt("Nivel de acceso", "Access level")} value={String(e.accessLevel)} />
+              <Field
+                label={mt("Antigüedad", "Seniority")}
+                value={mt(`${e.seniority} años`, `${e.seniority} yrs`)}
+              />
+              {e.familiar && <Field label={cap(e.familiar.kind)} value={e.familiar.name} />}
+              {manager && <Field label={mt("Jefe", "Manager")} value={manager} />}
+            </dl>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -297,7 +328,7 @@ function PlanoDrawer({ dossier }: { dossier: ReconDossierView }) {
         className="flex items-center justify-center gap-2 rounded-t-xl border border-border bg-card py-3 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground"
       >
         <ChevronUp className="h-4 w-4" aria-hidden />{" "}
-        {mt("tirar para ver El Plano", "pull up for the Blueprint")}
+        {mt("tirar para ver el Reconocimiento", "pull up for the Recon")}
       </button>
       <AnimatePresence>
         {open && (
@@ -318,7 +349,7 @@ function PlanoDrawer({ dossier }: { dossier: ReconDossierView }) {
             >
               <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
               <p className="mb-3 font-display text-sm uppercase tracking-wider text-primary">
-                {mt("El Plano", "The Blueprint")}
+                {mt("Reconocimiento", "Recon")}
               </p>
               <DossierList dossier={dossier} />
               <Button className="mt-4 w-full" variant="outline" onClick={() => setOpen(false)}>

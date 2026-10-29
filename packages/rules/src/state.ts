@@ -22,6 +22,12 @@ export interface RoomConfig {
   lookoutEnabled: boolean;
   crewsEnabled: boolean;
   phaseDurationMinutes: number;
+  /**
+   * Solo DEV (nunca en producción): rebaja el mínimo de jugadores a `DEV_MIN_PLAYERS` (4) para poder
+   * probar el flujo con menos gente. Lo activa el servidor al crear la sala cuando NO hay `RESEND_API_KEY`
+   * (misma señal de dev que los bots). Ausente/`false` en producción → mínimo normal (`MIN_PLAYERS` = 5).
+   */
+  devSmallGame?: boolean;
 }
 
 /**

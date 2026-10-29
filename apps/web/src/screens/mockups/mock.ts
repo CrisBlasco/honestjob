@@ -3,6 +3,7 @@
 // El copy final de El Perista y los strings viven en diseno/i18n-Strings.md (se wirea al implementar).
 
 import { getLocale } from "@/lib/i18n";
+import type { ReconDossierView } from "@repo/contract";
 
 /** Mini-i18n local de las maquetas: elige ES/EN por locale sin tocar el diccionario global. */
 export function mt(es: string, en: string): string {
@@ -83,66 +84,121 @@ export function initials(nick: string): string {
   return (a + b).toUpperCase();
 }
 
-/** Dossier del recon (El Plano) — empleados ficticios con atributos. */
-export interface ReconEmployee {
-  name: string;
-  dept: string;
-  floor: number;
-  entry: string;
-  car: string;
-  extra: string;
-}
-
-export const RECON_EMPLOYEES: ReconEmployee[] = [
-  {
-    name: "Karen Cuilla",
-    dept: "Finanzas",
-    floor: 4,
-    entry: "06:00",
-    car: "Seat León gris",
-    extra: "hija: Lucía",
-  },
-  {
-    name: "Roberto Salas",
-    dept: "IT",
-    floor: 2,
-    entry: "09:00",
-    car: "Audi A3 negro",
-    extra: "jefe: Karen",
-  },
-  {
-    name: "Marta Venta",
-    dept: "Legal",
-    floor: 5,
-    entry: "08:30",
-    car: "Mini rojo",
-    extra: "turno de tarde",
-  },
-  {
-    name: "Luis Prado",
-    dept: "Seguridad",
-    floor: 1,
-    entry: "22:00",
-    car: "furgoneta blanca",
-    extra: "ronda nocturna",
-  },
-  {
-    name: "Ana Ruiz",
-    dept: "RRHH",
-    floor: 3,
-    entry: "07:45",
-    car: "Clio azul",
-    extra: "llaves del archivo",
-  },
-  {
-    name: "Dani Mota",
-    dept: "Limpieza",
-    floor: 0,
-    entry: "05:30",
-    car: "moto",
-    extra: "accede a todo",
-  },
-];
+/**
+ * Dossier del recon (Reconocimiento) con la MISMA forma que el real (`ReconDossierView`), para que la
+ * maqueta reutilice el componente `DossierList` del front y no se desincronice (regla en CLAUDE.md).
+ */
+export const RECON_DOSSIER: ReconDossierView = {
+  roleLabel: "departamento",
+  floorLabel: "planta",
+  employees: [
+    {
+      id: "e0",
+      name: "Karen",
+      lastName: "Cuilla",
+      department: "Finanzas",
+      entryTime: "06:00",
+      exitTime: "14:00",
+      floor: 4,
+      size: "M",
+      clave: "cuilla42",
+      carModel: "Seat León",
+      carColor: "gris",
+      plate: "4821",
+      accessLevel: 5,
+      seniority: 12,
+      familiar: { kind: "hija", name: "Lucía" },
+    },
+    {
+      id: "e1",
+      name: "Roberto",
+      lastName: "Salas",
+      department: "IT",
+      entryTime: "09:00",
+      exitTime: "18:00",
+      floor: 2,
+      size: "L",
+      clave: "salas17",
+      carModel: "Audi A3",
+      carColor: "negro",
+      plate: "7733",
+      accessLevel: 3,
+      seniority: 4,
+      managerId: "e0",
+    },
+    {
+      id: "e2",
+      name: "Marta",
+      lastName: "Venta",
+      department: "Legal",
+      entryTime: "08:30",
+      exitTime: "16:30",
+      floor: 5,
+      size: "S",
+      clave: "venta88",
+      carModel: "Mini",
+      carColor: "rojo",
+      plate: "1290",
+      accessLevel: 4,
+      seniority: 7,
+    },
+    {
+      id: "e3",
+      name: "Luis",
+      lastName: "Prado",
+      department: "Seguridad",
+      entryTime: "22:00",
+      exitTime: "06:00",
+      floor: 1,
+      size: "XL",
+      clave: "prado31",
+      carModel: "Furgoneta",
+      carColor: "blanca",
+      plate: "5540",
+      accessLevel: 2,
+      seniority: 9,
+    },
+    {
+      id: "e4",
+      name: "Ana",
+      lastName: "Ruiz",
+      department: "RRHH",
+      entryTime: "07:45",
+      exitTime: "15:45",
+      floor: 3,
+      size: "M",
+      clave: "ruiz55",
+      carModel: "Renault Clio",
+      carColor: "azul",
+      plate: "6612",
+      accessLevel: 4,
+      seniority: 6,
+      familiar: { kind: "hijo", name: "Mateo" },
+    },
+    {
+      id: "e5",
+      name: "Dani",
+      lastName: "Mota",
+      department: "Limpieza",
+      entryTime: "05:30",
+      exitTime: "13:30",
+      floor: 0,
+      size: "M",
+      clave: "mota23",
+      carModel: "Moto",
+      carColor: "negra",
+      plate: "0099",
+      accessLevel: 5,
+      seniority: 2,
+    },
+  ],
+  rooms: [
+    { name: "Archivo", floor: 3 },
+    { name: "Sala de servidores", floor: 2 },
+    { name: "Bóveda", floor: 0 },
+    { name: "Despacho de dirección", floor: 5 },
+  ],
+};
 
 export interface ReconQuestion {
   text: string;

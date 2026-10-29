@@ -1,7 +1,7 @@
 import { useNow } from "@/hooks/useNow";
 import { cn } from "@/lib/utils";
 import type { RoomView } from "@repo/contract";
-import { ClipboardList, Clock, Feather, Shield } from "lucide-react";
+import { ClipboardList, Clock, Eye, Feather, Shield } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { formatCountdown, mt } from "./gameCopy";
 
@@ -15,7 +15,7 @@ function phaseLabel(room: RoomView): string {
       case "reveal":
         return mt("Reparto de rol", "Role reveal");
       case "recon":
-        return mt("El Plano", "The Blueprint");
+        return mt("Reconocimiento", "Recon");
       case "vault":
         return mt("La Bóveda", "The Vault");
       case "conclave":
@@ -41,7 +41,7 @@ function phaseLabel(room: RoomView): string {
 function windowSteps(room: RoomView): { step: string; label: string }[] | null {
   if (room.phase === "night") {
     return [
-      { step: "recon", label: mt("Plano", "Blueprint") },
+      { step: "recon", label: mt("Reconocimiento", "Recon") },
       { step: "vault", label: mt("Golpe", "Heist") },
       { step: "conclave", label: mt("Conclave", "Roost") },
     ];
@@ -114,20 +114,29 @@ export function GameHud({
   const countdown = formatCountdown(room.deadline, now);
 
   const isVulture = room.self.role === "vulture";
+  const isLookout = !isVulture && room.self.isLookout;
   const roleName = isVulture
     ? mt("Buitre", "Vulture")
-    : room.self.isLookout
+    : isLookout
       ? mt("Vigía", "Lookout")
       : mt("Honrado", "Loyal");
+  const RoleIcon = isVulture ? Feather : isLookout ? Eye : Shield;
+  // Chip de rol RELLENO (no solo borde) para que cada bando se distinga de un vistazo.
+  const roleChip = isVulture
+    ? "border-stash/50 bg-stash/15 text-stash"
+    : isLookout
+      ? "border-intel/50 bg-intel/15 text-intel"
+      : "border-loyal/50 bg-loyal/15 text-loyal";
+  const lowTime = countdown != null && /^0:[0-5]?\d$/.test(countdown); // <1 min restante
 
   return (
     <>
-      <header className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card/70 px-3 py-2">
-        <div className="flex min-w-0 flex-col">
-          <span className="font-display text-sm uppercase tracking-[0.15em] text-primary">
+      <header className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card/80 px-3.5 py-2.5 shadow-sm">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-display text-base font-semibold uppercase tracking-[0.15em] text-primary">
             {phaseLabel(room)}
           </span>
-          <span className="truncate font-mono text-xs text-muted-foreground">
+          <span className="truncate font-mono text-[13px] text-muted-foreground">
             {room.round > 0 && `${mt("Ronda", "Round")} ${room.round} · `}
             {room.code}
           </span>
@@ -135,31 +144,28 @@ export function GameHud({
 
         <div className="flex shrink-0 items-center gap-2">
           {countdown && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-1 font-mono text-xs text-muted-foreground">
-              <Clock className="h-3.5 w-3.5" aria-hidden />
-              <span className="tabular" aria-label={mt("Tiempo restante", "Time left")}>
-                {countdown}
-              </span>
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-sm font-semibold tabular",
+                lowTime
+                  ? "border-destructive/50 bg-destructive/15 text-destructive motion-safe:animate-pulse"
+                  : "border-border bg-muted/50 text-foreground",
+              )}
+            >
+              <Clock className="h-4 w-4" aria-hidden />
+              <span aria-label={mt("Tiempo restante", "Time left")}>{countdown}</span>
             </span>
           )}
 
           {showRole && (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs",
-                isVulture
-                  ? "border-stash/40 text-stash"
-                  : room.self.isLookout
-                    ? "border-intel/40 text-intel"
-                    : "border-loyal/40 text-loyal",
+                "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-semibold",
+                roleChip,
               )}
               aria-label={mt(`Tu rol: ${roleName}`, `Your role: ${roleName}`)}
             >
-              {isVulture ? (
-                <Feather className="h-3.5 w-3.5" aria-hidden />
-              ) : (
-                <Shield className="h-3.5 w-3.5" aria-hidden />
-              )}
+              <RoleIcon className="h-4 w-4" aria-hidden />
               {roleName}
             </span>
           )}
@@ -168,10 +174,10 @@ export function GameHud({
             <button
               type="button"
               onClick={() => navigate(`/room/${room.code}/board`)}
-              className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-1 text-xs text-muted-foreground hover:border-primary/50 hover:text-foreground"
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground"
               aria-label={mt("Ver el Tablón", "Open the Board")}
             >
-              <ClipboardList className="h-3.5 w-3.5" aria-hidden />
+              <ClipboardList className="h-4 w-4" aria-hidden />
               {mt("Tablón", "Board")}
             </button>
           )}

@@ -18,6 +18,35 @@ function roomWith(playerCount: number): RoomState {
   return state;
 }
 
+describe("canStart / startGame — dev small game (mínimo 4 solo en dev)", () => {
+  function devRoom(playerCount: number): RoomState {
+    let state = createRoom({
+      code: "DEV4",
+      hostUserId: "u0",
+      config: { ...config, devSmallGame: true },
+    });
+    for (let i = 0; i < playerCount; i++) {
+      state = addPlayer(state, { id: `p${i}`, userId: `u${i}`, nickname: `nick${i}` });
+    }
+    return state;
+  }
+
+  it("una sala NORMAL no puede empezar con 4 jugadores", () => {
+    expect(canStart(roomWith(4))).toBe(false);
+    expect(() => startGame(roomWith(4))).toThrow();
+  });
+
+  it("una sala DEV sí puede empezar con 4 jugadores", () => {
+    expect(canStart(devRoom(4))).toBe(true);
+    expect(startGame(devRoom(4)).phase).toBe("roleAssignment");
+  });
+
+  it("ni siquiera en dev se puede empezar con 3", () => {
+    expect(canStart(devRoom(3))).toBe(false);
+    expect(() => startGame(devRoom(3))).toThrow();
+  });
+});
+
 describe("createRoom", () => {
   it("arranca en lobby, sin ronda, sin reloj y sin jugadores", () => {
     const s = createRoom({ code: "ABCD", hostUserId: "u0", config });

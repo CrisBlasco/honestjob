@@ -68,6 +68,8 @@ const ui: UiDict = {
 
   // ui.onboarding.*
   "ui.onboarding.tituloCrear": { es: "Crear partida", en: "Create game" },
+  "ui.onboarding.tituloUnir": { es: "Unirse a la partida", en: "Join game" },
+  "ui.onboarding.tituloUnirBanda": { es: "Únete a la banda de {nick}", en: "Join {nick}'s crew" },
   "ui.onboarding.tituloEntrar": { es: "Entrar", en: "Sign in" },
   "ui.onboarding.campoDuracionFase": { es: "Duración de fase", en: "Phase duration" },
   "ui.onboarding.campoVigia": { es: "Vigía", en: "Lookout" },

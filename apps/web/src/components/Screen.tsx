@@ -29,10 +29,7 @@ function ScreenFooter() {
   return (
     <footer className="mx-auto w-full max-w-md px-6 pb-8 pt-4">
       <nav className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <a className="hover:text-foreground" href={slug("howToPlay")}>
-          {t("ui.common.comoSeJuega")}
-        </a>
-        <span aria-hidden>·</span>
+        {/* "¿Cómo se juega?" retirado: la página aún no existe (enlace roto). Reponer cuando exista. */}
         <a className="hover:text-foreground" href={slug("terms")}>
           {t("ui.common.terminos")}
         </a>

@@ -31,7 +31,7 @@ export function MockTopBar({ title, steps }: { title: string; steps?: MockStep }
 }
 
 const NIGHT_STEPS: { step: MockStep; label: string }[] = [
-  { step: "recon", label: mt("Plano", "Blueprint") },
+  { step: "recon", label: mt("Reconocimiento", "Recon") },
   { step: "vault", label: mt("Golpe", "Heist") },
   { step: "conclave", label: mt("Conclave", "Roost") },
 ];

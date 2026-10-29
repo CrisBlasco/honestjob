@@ -118,7 +118,7 @@ const privacyEs: LegalDoc = {
     {
       heading: "7. Edad mínima (menores)",
       body: [
-        "Conforme a la LOPDGDD (art. 7), la edad mínima para usar An Honest Job y consentir el tratamiento de tus datos es de 14 años. Durante el alta se te pide confirmar que cumples esta edad. Si tienes menos de 14 años, no debes crear una cuenta.",
+        "Conforme a la LOPDGDD (art. 7), la edad mínima para usar An Honest Job y consentir el tratamiento de tus datos es de 14 años. Al aceptar los Términos de Uso durante el alta confirmas que cumples esta edad. Si tienes menos de 14 años, no debes crear una cuenta.",
       ],
     },
     {
@@ -205,7 +205,7 @@ const privacyEn: LegalDoc = {
     {
       heading: "7. Minimum age (minors)",
       body: [
-        "Under Spanish law (LOPDGDD, Art. 7), the minimum age to use An Honest Job and consent to the processing of your data is 14. During sign-up you are asked to confirm you meet this age. If you are under 14, you must not create an account.",
+        "Under Spanish law (LOPDGDD, Art. 7), the minimum age to use An Honest Job and consent to the processing of your data is 14. By accepting the Terms of Use during sign-up you confirm you meet this age. If you are under 14, you must not create an account.",
       ],
     },
     {
