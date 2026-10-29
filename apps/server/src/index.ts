@@ -1,13 +1,13 @@
 import type { D1Database, Fetcher } from "@cloudflare/workers-types";
 import { type ClientAction, clientAction, loginInput, registerInput } from "@repo/contract";
 import {
-  MIN_PLAYERS,
   type RoomState,
   addPlayer,
   advance,
   advanceStep,
   assignRoles,
   createRoom,
+  minPlayersFor,
   openRecon,
   recordCut,
   recordDawnAck,
@@ -92,6 +92,10 @@ export default {
       if (wsMatch && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
         return handleRoomWs(request, env, wsMatch[1] as string);
       }
+      // Vista PÚBLICA mínima de una sala por código (sin sesión): el nick del anfitrión, para la pantalla
+      // de "unirse". No expone secretos (solo nick del host + estado); va antes del match genérico.
+      const previewMatch = url.pathname.match(/^\/room\/([A-Za-z0-9]+)\/preview$/);
+      if (previewMatch) return handleRoomPreview(env, previewMatch[1] as string);
       const match = url.pathname.match(/^\/room\/([A-Za-z0-9]+)/);
       if (match) return handleRoom(request, env, match[1] as string);
     }
@@ -354,6 +358,18 @@ type RoomRequest =
  * identidad ya verificada (`X-User-Id`/`X-User-Nickname`) al reenviar el upgrade al DO, PRESERVANDO el
  * WebSocket (`new Request(request, …)` conserva la cabecera `Upgrade`). Devuelve el 101 del DO tal cual.
  */
+/**
+ * Vista pública mínima de una sala por código (SIN sesión): el nick del anfitrión y el estado. La usa la
+ * pantalla de "unirse" para titular «Únete a la banda de {nick}». No cruza ningún secreto de juego: el
+ * código ya lo tiene quien recibió la invitación, y el existir/estado ya se revela al unirse (Flujo S5).
+ */
+async function handleRoomPreview(env: Env, code: string): Promise<Response> {
+  const idx = await getRoomIndex(env.DB, code);
+  if (!idx) return json({ error: "el código no existe" }, 404);
+  const host = await findUserById(env.DB, idx.hostUserId);
+  return json({ hostNickname: host?.nickname ?? null, status: idx.status }, 200);
+}
+
 async function handleRoomWs(request: Request, env: Env, code: string): Promise<Response> {
   const userId = await resolveSession(request, env);
   if (!userId) return json({ error: "no autenticado" }, 401);
@@ -474,6 +490,9 @@ export class GameRoom {
               lookoutEnabled: body.lookoutEnabled ?? false,
               crewsEnabled: false,
               phaseDurationMinutes: body.phaseDurationMinutes ?? 480,
+              // Solo DEV (sin Resend, igual que seedBots): permite empezar con 4 jugadores. En producción
+              // (con Resend) queda `false` → mínimo normal de 5.
+              devSmallGame: !this.env.RESEND_API_KEY,
             },
           });
           state = addPlayer(state, { id: userId, userId, nickname });
@@ -506,7 +525,9 @@ export class GameRoom {
           // o `count` si se pide. Los bots viven solo en el estado del DO (no son usuarios de D1 ni
           // tienen sesión): sirven para rellenar el lobby y poder arrancar/avanzar la partida solo.
           if (!state) return json({ error: "la sala no existe" }, 404);
-          const want = body.count ?? Math.max(0, MIN_PLAYERS - state.players.length);
+          const want =
+            body.count ??
+            Math.max(0, minPlayersFor(state.config.devSmallGame ?? false) - state.players.length);
           for (let i = 0; i < want; i++) {
             const botId = crypto.randomUUID();
             // Índice basado en el total actual: al rellenar en varias tandas no se repiten alias.

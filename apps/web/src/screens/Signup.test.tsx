@@ -60,26 +60,9 @@ describe("Signup (mode=create)", () => {
     await user.type(screen.getByLabelText("Email"), "no-es-email");
     await user.type(screen.getByLabelText("Nickname"), "El Cerebro");
     await user.click(screen.getByLabelText("Acepto los términos y la privacidad"));
-    await user.click(screen.getByLabelText("Confirmo que tengo 14 años o más"));
     await user.click(screen.getByRole("button", { name: "Crear cuenta y verificar" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("email inválido");
-    expect(register).not.toHaveBeenCalled();
-  });
-
-  it("no envia el alta si no se confirma la edad minima (age gate 14+)", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<Signup mode="create" />, { route: "/signup" });
-
-    await user.type(screen.getByLabelText("Email"), "cerebro@banda.com");
-    await user.type(screen.getByLabelText("Nickname"), "El Cerebro");
-    await user.click(screen.getByLabelText("Acepto los términos y la privacidad"));
-    // NO marcamos la casilla de edad.
-    await user.click(screen.getByRole("button", { name: "Crear cuenta y verificar" }));
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "debes confirmar que tienes 14 años",
-    );
     expect(register).not.toHaveBeenCalled();
   });
 
@@ -90,8 +73,8 @@ describe("Signup (mode=create)", () => {
 
     await user.type(screen.getByLabelText("Email"), "cerebro@banda.com");
     await user.type(screen.getByLabelText("Nickname"), "El Cerebro");
+    // Una sola casilla: aceptar los Términos (que ya incluyen la edad mínima 14+) basta para el alta.
     await user.click(screen.getByLabelText("Acepto los términos y la privacidad"));
-    await user.click(screen.getByLabelText("Confirmo que tengo 14 años o más"));
     await user.click(screen.getByRole("button", { name: "Crear cuenta y verificar" }));
 
     await waitFor(() => expect(register).toHaveBeenCalledTimes(1));

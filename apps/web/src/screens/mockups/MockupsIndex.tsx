@@ -13,6 +13,15 @@ interface Entry {
 
 const ENTRIES: Entry[] = [
   {
+    to: "hud",
+    code: "HUD",
+    title: { es: "HUD (barra de juego)", en: "HUD (game bar)" },
+    desc: {
+      es: "Fase, reloj de ventana y chip de rol en los tres roles.",
+      en: "Phase, window clock and role chip across the three roles.",
+    },
+  },
+  {
     to: "reveal",
     code: "S8",
     title: { es: "Reveal de rol", en: "Role reveal" },
@@ -24,7 +33,7 @@ const ENTRIES: Entry[] = [
   {
     to: "recon",
     code: "S10",
-    title: { es: "El Plano (recon)", en: "The Blueprint" },
+    title: { es: "Reconocimiento (recon)", en: "Recon" },
     desc: { es: "Estudio del dossier → test contrarreloj.", en: "Study the dossier → timed quiz." },
   },
   {

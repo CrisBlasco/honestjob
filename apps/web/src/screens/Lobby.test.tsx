@@ -37,6 +37,7 @@ function makeRoom(players: PublicPlayer[], overrides?: Partial<RoomView>): RoomV
       phaseDurationMinutes: 480,
       crewsEnabled: false,
       lookoutEnabled: false,
+      minPlayers: 5,
     },
     loot: 0,
     self: {
@@ -108,6 +109,7 @@ describe("Lobby — gating del boton Empezar", () => {
         phaseDurationMinutes: 480,
         crewsEnabled: false,
         lookoutEnabled: true,
+        minPlayers: 5,
       },
     });
     renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });

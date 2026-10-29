@@ -44,6 +44,21 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Fases por-jugador asíncronas dentro de una ventana (aclaración + corrección, 2026-10-29).** Confirmado
+  en testeo: la NOCHE y el DÍA son **cada una UNA ventana con UN cronómetro** (el que fija el anfitrión), y
+  dentro de la ventana **cada jugador completa SUS jugadas a su ritmo, independientemente de los demás**
+  (recon → bóveda → conclave para el buitre; recon para el honrado; amanecer → ajuste en el día). La ventana
+  **se resuelve al cierre**: cuando **todos** han hecho sus jugadas **o vence el plazo**. Esto es lo que ya
+  decían el diseño (`ideation/Guia-Rapida §4`, líneas 53/66: "el resto de jugadas las haces cuando quieras
+  dentro de la ventana") y la decisión "Modelo de fases: 2 ventanas noche/día" (más abajo). **Corrección:**
+  la implementación actual trató `recon/vault/conclave` como **sub-pasos globales en lockstep** (nadie pasa a
+  la bóveda hasta que TODA la sala acaba el recon), lo que bloquea al jugador rápido ("atascado en
+  Reconocimiento enviado"). **Punto confirmado:** el buitre fija su **tajada** sin conocer aún el resultado
+  final del recon del equipo (apuesta; la detección se revela en el amanecer) — no hay dependencia entre
+  jugadas de distintos jugadores a media ventana (todo lo visible se revela en el amanecer). **A hacer
+  (carril B):** refactor de la máquina de estados (`packages/rules` night/day + DO + enrutado del cliente
+  `Game.tsx`) para recoger jugadas por jugador y resolver al cierre. Seguimiento en `Registro-Testeo.md` nº 6.
+
 - **Detalle de cuenta + modelo de notificaciones + una partida a la vez (2026-10-29).** (1) **Pantalla de
   cuenta** simplificada: se **elimina el bloque "Tus datos"** (info RGPD + enlace a privacidad; el enlace
   legal sigue en el footer) y queda **solo "Borrar cuenta"**, que debe ir **siempre al final** de la página

@@ -32,6 +32,7 @@ function roomWith(players: PublicPlayer[]): RoomView {
       phaseDurationMinutes: 480,
       crewsEnabled: false,
       lookoutEnabled: false,
+      minPlayers: 5,
     },
     loot: 0,
     self: {

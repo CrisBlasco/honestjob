@@ -3,7 +3,7 @@
 // - base URL por env (VITE_API_URL); por defecto RELATIVA (mismo origen: dev via proxy de Vite, prod Pages+Workers).
 // - manejo uniforme de errores {error} del Worker y del 401 (sesion ausente/caducada).
 
-import type { BoardView, ClientAction, RegisterInput, RoomView } from "@repo/contract";
+import type { BoardView, ClientAction, RegisterInput, RoomPreview, RoomView } from "@repo/contract";
 
 const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 
@@ -124,7 +124,11 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  // --- ROOM --- (POST /room/:code con una `op`)
+  // --- ROOM ---
+  /** Vista pública mínima por código (sin sesión): nick del anfitrión + estado. Para la pantalla de unirse. */
+  roomPreview: (code: string) => request<RoomPreview>(`/room/${code}/preview`, { method: "GET" }),
+
+  // (POST /room/:code con una `op`)
   createRoom: (code: string, config: { phaseDurationMinutes?: number; lookoutEnabled?: boolean }) =>
     request<RoomView>(`/room/${code}`, {
       method: "POST",

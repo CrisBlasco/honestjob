@@ -37,8 +37,31 @@ export const ROLE_PRESETS: readonly RolePreset[] = [
 export const MIN_PLAYERS = Math.min(...ROLE_PRESETS.map((p) => p.min));
 export const MAX_PLAYERS = Math.max(...ROLE_PRESETS.map((p) => p.max));
 
-/** La fila de la tabla para `playerCount`. Lanza si está fuera del rango MVP (5–20). */
-export function rolePresetFor(playerCount: number): RolePreset {
+/**
+ * Mínimo REBAJADO solo para DEV (`config.devSmallGame`): permite arrancar con 4 para probar el flujo con
+ * menos gente. NUNCA en producción. La tabla congelada (`ROLE_PRESETS`) y `MIN_PLAYERS` NO cambian: el 4
+ * se sirve con un preset aparte (`DEV_ROLE_PRESET`), solo visible cuando `dev` es true.
+ */
+export const DEV_MIN_PLAYERS = 4;
+const DEV_ROLE_PRESET: RolePreset = {
+  min: 4,
+  max: 4,
+  baseVultures: 1,
+  vulturesWithLookout: null,
+  lookoutPolicy: "forbidden",
+};
+
+/** El mínimo de jugadores EFECTIVO: 4 en dev (`devSmallGame`), 5 en producción. */
+export function minPlayersFor(dev: boolean): number {
+  return dev ? DEV_MIN_PLAYERS : MIN_PLAYERS;
+}
+
+/**
+ * La fila de la tabla para `playerCount`. Lanza si está fuera del rango MVP (5–20). En `dev` admite
+ * además el preset especial de 4 jugadores (`DEV_ROLE_PRESET`).
+ */
+export function rolePresetFor(playerCount: number, dev = false): RolePreset {
+  if (dev && playerCount === DEV_MIN_PLAYERS) return DEV_ROLE_PRESET;
   const preset = ROLE_PRESETS.find((p) => playerCount >= p.min && playerCount <= p.max);
   if (!preset) {
     throw new Error(
@@ -49,8 +72,8 @@ export function rolePresetFor(playerCount: number): RolePreset {
 }
 
 /** Nº de buitres DERIVADO de la tabla según N y si el Vigía está activo. */
-export function vultureCountFor(playerCount: number, lookoutEnabled: boolean): number {
-  const preset = rolePresetFor(playerCount);
+export function vultureCountFor(playerCount: number, lookoutEnabled: boolean, dev = false): number {
+  const preset = rolePresetFor(playerCount, dev);
   if (!lookoutEnabled) return preset.baseVultures;
   if (preset.vulturesWithLookout == null) {
     throw new Error(`el Vigía no está permitido con ${playerCount} jugadores`);
@@ -59,8 +82,8 @@ export function vultureCountFor(playerCount: number, lookoutEnabled: boolean): n
 }
 
 /** Valida la config de roles (N en rango y política del Vigía). Lanza error explícito si no es válida. */
-export function validateRoleSetup(playerCount: number, lookoutEnabled: boolean): void {
-  const preset = rolePresetFor(playerCount); // lanza si N fuera de rango
+export function validateRoleSetup(playerCount: number, lookoutEnabled: boolean, dev = false): void {
+  const preset = rolePresetFor(playerCount, dev); // lanza si N fuera de rango
   if (lookoutEnabled && preset.lookoutPolicy === "forbidden") {
     throw new Error(`el Vigía no está permitido con ${playerCount} jugadores`);
   }
@@ -103,8 +126,9 @@ export function assignRoles(state: RoomState, args: { seed: number }): RoomState
     throw new Error("solo se asignan roles en la fase roleAssignment");
   }
   const playerCount = state.players.length;
-  validateRoleSetup(playerCount, state.config.lookoutEnabled);
-  const vulturesCount = vultureCountFor(playerCount, state.config.lookoutEnabled);
+  const dev = state.config.devSmallGame ?? false;
+  validateRoleSetup(playerCount, state.config.lookoutEnabled, dev);
+  const vulturesCount = vultureCountFor(playerCount, state.config.lookoutEnabled, dev);
 
   const rng = createRng(args.seed);
   const shuffledIds = shuffle(

@@ -1,0 +1,27 @@
+# Registro de testeo — mejoras y correcciones
+
+> Bitácora de los pequeños ajustes y bugs detectados probando el juego, para seguir el testeo.
+> Novedades arriba. Estados: 🔧 en curso · ✅ hecho (y desplegado a dev) · 🕒 pendiente · 🤔 necesita decisión.
+> La fuente de verdad de las DECISIONES sigue siendo `PENDIENTES-y-Decisiones.md`; esto es seguimiento de testeo.
+
+## 2026-10-29 · Lote 1 (primer testeo en dev remoto)
+
+| # | Área | Qué | Estado |
+|---|------|-----|--------|
+| 1 | HUD (juego) | El bloque de tiempo de fase / rol / acceso al Tablón es plano y poco llamativo; subir tamaño de letra y jerarquía. | ✅ |
+| 2 | HUD (roles) | La diferencia visual entre roles (Buitre / Honrado / Vigía) es floja; reforzarla. Chips de rol RELLENOS por color + icono propio del Vigía (ojo). | ✅ |
+| 3 | Copy | Renombrar la sección "El Plano" → "Reconocimiento" en la UI (ES) / "Recon" (EN). | ✅ |
+| 4 | Recon (dossier) | La info del dossier no dice QUÉ es: muestra "Tesla Model 3 azul" sin titular "Modelo y color de coche". Añadidas etiquetas a cada dato. | ✅ |
+| 5 | Recon (dossier) | Se preguntan datos que NO aparecen en el dossier mostrado (cónyuge/hijo, antigüedad, clave, talla, nivel de acceso, jefe). Ahora se pintan todos con su etiqueta. | ✅ |
+| 6 | Flujo (noche) ⭐ | El jugador que termina el Reconocimiento se queda en "Plano enviado" y no avanza a la Bóveda. **Rediseño:** la noche debe ser UNA ventana con UN cronómetro y cada jugador fluye por sus jugadas independientemente (lo pide el diseño, `Guia-Rapida §4` líneas 53/66). La implementación actual hace sub-pasos globales en lockstep → hay que refactorizar la máquina de estados de la noche (recoger jugadas por jugador, resolver al cierre). Pendiente de confirmar enfoque y registrar en PENDIENTES. | 🤔 |
+| 7 | i18n (contenido) | Con el navegador en inglés, el contenido generado del recon sale en español ("azul marino Tesla Model 3", textos de pregunta). El dossier y las preguntas se generan en el servidor SIN idioma por sala. Requiere decidir enfoque (idioma por sala vs. localizar en cliente). | 🤔 |
+
+> **Maquetas (2026-10-29):** actualizadas en `/mockups` para revisar el carril A sin jugar — nueva maqueta **HUD** (`/mockups/hud`) con la barra real en los 3 roles; el **Reconocimiento** reutiliza ya el `DossierList` real (dossier con etiquetas); renombrado "Plano"→"Reconocimiento" en todas las maquetas.
+
+> **Nota (2026-10-29):** el punto 6 destapó un desajuste de fondo entre el diseño (1 cronómetro por ventana noche/día, jugadas por-jugador asíncronas) y la implementación (sub-pasos globales en lockstep). Se para el parche de "bots auto-juegan" y se replantea el modelo de fases. Cambios de código ya empezados en el tree (sin desplegar): `isBot` en PlayerState, `onlyBotsPending`, rename/HUD/dossier a medio hacer.
+
+### Notas de la nº 7 (decisión pendiente)
+El dossier es una **verdad compartida** generada una vez en el servidor (`packages/rules/src/recon.ts`) a partir de pools de contenido en español y plantillas de pregunta en español. No hay idioma por sala, y jugadores con navegadores en idiomas distintos leerían el mismo dossier. Opciones:
+- **(a)** Fijar el idioma de la sala al crearla (del host) y generar contenido + preguntas en ese idioma → requiere pools y plantillas EN paralelas.
+- **(b)** Localizar en el cliente mapeando tokens conocidos (colores, etiquetas) → frágil con nombres propios y plantillas.
+Recomendación inicial: (a). A decidir con la dueña.

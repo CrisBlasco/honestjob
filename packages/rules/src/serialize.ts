@@ -25,6 +25,7 @@ import {
 } from "./dials";
 import { computeDossier } from "./dossier";
 import { informantProbability, lootPerRound } from "./loot";
+import { minPlayersFor } from "./roles";
 import type { PlayerState, RoomState } from "./state";
 
 /** La vista del golpe en curso: solo lo público/resuelto (nunca la verdad del dossier). */
@@ -183,6 +184,7 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
       phaseDurationMinutes: state.config.phaseDurationMinutes,
       crewsEnabled: state.config.crewsEnabled,
       lookoutEnabled: state.config.lookoutEnabled,
+      minPlayers: minPlayersFor(state.config.devSmallGame ?? false),
     },
     loot: state.loot,
     self,

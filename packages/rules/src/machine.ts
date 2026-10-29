@@ -6,7 +6,7 @@
 // Capa 1 (esqueleto): transiciones + relojes, SIN mecánicas (recon/vault/voto) ni fin de partida.
 
 import type { Phase, Step } from "@repo/contract";
-import { MIN_PLAYERS, validateRoleSetup } from "./roles";
+import { minPlayersFor, validateRoleSetup } from "./roles";
 import type { PlayerState, RoomConfig, RoomState } from "./state";
 
 const MINUTE_MS = 60_000;
@@ -57,7 +57,10 @@ export function addPlayer(
 }
 
 export function canStart(state: RoomState): boolean {
-  return state.phase === "lobby" && state.players.length >= MIN_PLAYERS;
+  return (
+    state.phase === "lobby" &&
+    state.players.length >= minPlayersFor(state.config.devSmallGame ?? false)
+  );
 }
 
 /**
@@ -66,7 +69,11 @@ export function canStart(state: RoomState): boolean {
  */
 export function startGame(state: RoomState): RoomState {
   if (!canStart(state)) throw new Error("no se puede empezar la partida");
-  validateRoleSetup(state.players.length, state.config.lookoutEnabled);
+  validateRoleSetup(
+    state.players.length,
+    state.config.lookoutEnabled,
+    state.config.devSmallGame ?? false,
+  );
   return { ...state, phase: "roleAssignment", deadline: null };
 }
 
