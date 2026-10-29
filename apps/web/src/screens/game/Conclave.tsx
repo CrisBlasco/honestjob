@@ -7,10 +7,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useChat } from "@/hooks/useChat";
 import { cn } from "@/lib/utils";
 import type { RoomView } from "@repo/contract";
 import { Lock } from "lucide-react";
 import { useState } from "react";
+import { ChatPanel } from "./ChatPanel";
 import { GameHud } from "./GameHud";
 import { mt, nickOf } from "./gameCopy";
 
@@ -18,7 +20,8 @@ type Mode = "tipOff" | "recruit";
 
 /**
  * S13 — El Conclave (buitre vivo). Decisión: delatar a un honrado (proposeTipOff) o, si `canRecruit`,
- * ofrecer reclutamiento a un honrado (offerRecruitment). SIN chat en vivo (PR D): solo panel + cabecera.
+ * ofrecer reclutamiento a un honrado (offerRecruitment). Con chat en vivo del canal `conclave` (🙈):
+ * solo buitres vivos; el servidor cierra el canal por rol (no ocultamos en UI).
  */
 export function Conclave({
   room,
@@ -35,6 +38,11 @@ export function Conclave({
   const allyIds = room.vulture?.allyIds ?? [];
   const [mode, setMode] = useState<Mode>("tipOff");
   const [target, setTarget] = useState<string | null>(null);
+
+  // Chat del conclave: solo si eres buitre vivo y estamos en el paso conclave (lo revalida el DO).
+  const selfAlive = room.players.find((p) => p.id === room.self.id)?.status === "alive";
+  const chatEnabled = room.self.role === "vulture" && selfAlive && room.step === "conclave";
+  const chat = useChat(room.code, "conclave", chatEnabled);
 
   // Candidatos: honrados vivos (en el conclave solo se señala a honrados; los buitres se revelan entre sí).
   const candidates = room.players.filter(
@@ -71,7 +79,16 @@ export function Conclave({
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col justify-center gap-4">
+      <ChatPanel
+        skin="conclave"
+        messages={chat.messages}
+        selfId={room.self.id}
+        status={chat.status}
+        error={chat.error}
+        send={chat.send}
+      />
+
+      <div className="flex flex-col gap-4">
         {canRecruit && (
           <div className="flex gap-1 rounded-lg border border-border bg-muted/30 p-1">
             <ModeTab active={mode === "tipOff"} onClick={() => setMode("tipOff")}>

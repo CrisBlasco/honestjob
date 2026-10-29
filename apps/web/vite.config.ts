@@ -24,7 +24,9 @@ export default defineConfig({
   server: {
     proxy: {
       "/auth": { target: API_TARGET, changeOrigin: true, bypass: serveSpaOnNavigation },
-      "/room": { target: API_TARGET, changeOrigin: true, bypass: serveSpaOnNavigation },
+      // `ws: true`: el chat en vivo abre GET /room/:code/ws con Upgrade; el proxy debe pasar el
+      // upgrade al Worker. Las navegaciones HTML y los fetch de datos siguen con el mismo bypass.
+      "/room": { target: API_TARGET, changeOrigin: true, ws: true, bypass: serveSpaOnNavigation },
     },
   },
   plugins: [

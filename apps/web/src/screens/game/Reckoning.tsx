@@ -7,16 +7,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useChat } from "@/hooks/useChat";
 import type { RoomView } from "@repo/contract";
 import { Globe } from "lucide-react";
 import { useState } from "react";
+import { ChatPanel } from "./ChatPanel";
 import { GameHud } from "./GameHud";
 import { mt, nickOf } from "./gameCopy";
 
 /**
  * S17 — Ajuste de cuentas (voto público). El voto es SECRETO hasta el cierre: `votes` llega vacío y no
  * hay recuento en vivo (contrato). Solo mostramos tu voto (cambiable) + "se revela al cerrar".
- * SIN chat en vivo (PR D).
+ * Con chat en vivo del canal `general` (🌐): escriben los vivos; los caídos pueden LEER (el router
+ * suele mandar a los caídos a una espera, así que aquí el caso normal es un jugador vivo).
  */
 export function Reckoning({
   room,
@@ -34,6 +37,11 @@ export function Reckoning({
   // En el ajuste se puede votar a cualquier vivo (incluido uno mismo, aunque desaconsejado — lo valida el DO).
   const candidates = room.players.filter((p) => p.status === "alive");
   const targetNick = nickOf(room.players, picked);
+
+  // Chat general: habilitado en el paso reckoning. Los caídos leen en modo solo lectura.
+  const selfAlive = room.players.find((p) => p.id === room.self.id)?.status === "alive";
+  const chatEnabled = room.step === "reckoning";
+  const chat = useChat(room.code, "general", chatEnabled);
 
   return (
     <Screen className="justify-between">
@@ -58,7 +66,17 @@ export function Reckoning({
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col justify-center gap-3">
+      <ChatPanel
+        skin="reckoning"
+        messages={chat.messages}
+        selfId={room.self.id}
+        status={chat.status}
+        error={chat.error}
+        send={chat.send}
+        readOnly={!selfAlive}
+      />
+
+      <div className="flex flex-col gap-3">
         <section className="flex flex-col gap-3 rounded-xl border border-intel/30 p-4">
           <p className="font-display text-sm uppercase tracking-wide text-muted-foreground">
             {mt(
