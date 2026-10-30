@@ -147,31 +147,80 @@ function Split() {
   );
 }
 
+/** Crónica mock golpe a golpe, agrupada por ronda (EXP-01). Cada línea revela un secreto del final:
+ *  tajadas, confidente, coartada, delación, reclutamiento, voto. */
+const CHRONICLE: { round: number; lines: { es: string; en: string }[] }[] = [
+  {
+    round: 1,
+    lines: [
+      {
+        es: "💰 Tajadas: La Viuda picoteó 120 · El Chófer 60",
+        en: "💰 Skims: La Viuda took 120 · El Chófer 60",
+      },
+      {
+        es: "🐦 El confidente apuntó a La Viuda (la que más picoteó)",
+        en: "🐦 The informant pointed at La Viuda (skimmed the most)",
+      },
+      {
+        es: "🛡 Coartada: La Gata (nadie la delató esa noche)",
+        en: "🛡 Alibi: La Gata (no one tipped her off that night)",
+      },
+      {
+        es: "🚔 Delación: El Fontanero (honrado) → detenido",
+        en: "🚔 Tip-off: El Fontanero (loyal) → held",
+      },
+    ],
+  },
+  {
+    round: 2,
+    lines: [
+      {
+        es: "💰 Tajadas: El Chófer picoteó 180 (déficit visible)",
+        en: "💰 Skims: El Chófer took 180 (visible deficit)",
+      },
+      {
+        es: "🚔 Delación: La Gata (coartada activa) → la delación falló",
+        en: "🚔 Tip-off: La Gata (alibi active) → the tip-off failed",
+      },
+      {
+        es: "🗳️ Ajuste: El Nene expulsado (4 votos) → era HONRADO",
+        en: "🗳️ Reckoning: El Nene voted out (4 votes) → was LOYAL",
+      },
+    ],
+  },
+  {
+    round: 3,
+    lines: [
+      {
+        es: "🤝 Reclutamiento: El Chófer → La Sombra: ACEPTÓ (nuevo buitre)",
+        en: "🤝 Recruiting: El Chófer → La Sombra: ACCEPTED (new vulture)",
+      },
+      {
+        es: "🛡 Coartada: El Cerebro",
+        en: "🛡 Alibi: El Cerebro",
+      },
+      {
+        es: "🗳️ Ajuste: El Chófer expulsado (3 votos) → era BUITRE",
+        en: "🗳️ Reckoning: El Chófer voted out (3 votes) → was VULTURE",
+      },
+    ],
+  },
+];
+
 function Truth() {
   const rows: { label: string; value: string }[] = [
     {
       label: mt("Los buitres eran…", "The vultures were…"),
       value: "🦅 La Viuda · 🦅 El Chófer · 🦅 La Sombra (R3)",
     },
+    {
+      label: mt("Los honrados eran…", "The loyal were…"),
+      value: "🛡 El Cerebro · 🛡 El Relojero · 🛡 La Gata · 🛡 El Nene",
+    },
     { label: mt("El Vigía era…", "The Lookout was…"), value: "🛡 El Relojero" },
-    {
-      label: mt("Coartadas…", "Alibis…"),
-      value: mt("R1 La Gata · R2 nadie · R3 El Cerebro", "R1 La Gata · R2 none · R3 El Cerebro"),
-    },
-    {
-      label: mt("Reclutamientos…", "Recruiting…"),
-      value: mt("R3 El Chófer → La Sombra: ACEPTÓ", "R3 El Chófer → La Sombra: ACCEPTED"),
-    },
-    {
-      label: mt("Delaciones…", "Tip-offs…"),
-      value: mt(
-        "R1 El Fontanero (detenido) · R2 La Gata (coartada: falló)",
-        "R1 El Fontanero (held) · R2 La Gata (alibi: failed)",
-      ),
-    },
   ];
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <p className="font-mono text-xs text-muted-foreground">{mt("LA VERDAD", "THE TRUTH")}</p>
       {rows.map((r) => (
         <div key={r.label} className="rounded-lg border border-border bg-card px-4 py-3">
@@ -179,6 +228,43 @@ function Truth() {
           <p className="mt-0.5 text-sm">{r.value}</p>
         </div>
       ))}
+
+      {/* Cómo acabó: motivo del fin (EXP-01), en voz de El Perista. */}
+      <div className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
+        <p className="text-xs uppercase tracking-wide text-muted-foreground">
+          {mt("Cómo acabó", "How it ended")}
+        </p>
+        <p className="mt-0.5 text-sm">
+          {mt(
+            "No quedó ningún buitre en pie: la banda quedó limpia.",
+            "No vulture left standing: the crew came out clean.",
+          )}
+        </p>
+      </div>
+
+      {/* Crónica golpe a golpe, agrupada por ronda (EXP-01). */}
+      <div className="flex flex-col gap-3">
+        <p className="font-mono text-xs text-muted-foreground">
+          {mt("LA CRÓNICA — golpe a golpe", "THE CHRONICLE — job by job")}
+        </p>
+        {CHRONICLE.map((r) => (
+          <div key={r.round} className="rounded-lg border border-border bg-card px-4 py-3">
+            <p className="mb-1.5 font-display text-xs uppercase tracking-wide text-primary">
+              {mt(`Ronda ${r.round}`, `Round ${r.round}`)}
+            </p>
+            <ul className="flex flex-col gap-1">
+              {r.lines.map((line) => (
+                <li key={line.es} className="flex gap-2 text-sm text-muted-foreground">
+                  <span aria-hidden className="select-none text-primary/50">
+                    ·
+                  </span>
+                  <span>{mt(line.es, line.en)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

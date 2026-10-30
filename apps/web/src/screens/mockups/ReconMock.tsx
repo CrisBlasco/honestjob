@@ -8,38 +8,42 @@ import { DossierList } from "../game/Recon";
 import { MockTopBar } from "./MockShell";
 import { HEIST_PITCH, HEIST_REVEAL, RECON_DOSSIER, RECON_QUESTIONS, mt } from "./mock";
 
-type Phase = "reveal" | "study" | "test" | "done";
-const PER_QUESTION_SECONDS = 10;
+// RECON-01: tras el test se muestra el REPASO (✅/❌) y, al continuar, el "enviado".
+type Phase = "reveal" | "study" | "test" | "recap" | "done";
+// RECON-02: el temporizador por pregunta es de 15 s.
+const PER_QUESTION_SECONDS = 15;
 
-/** S10 — El Plano: estudio sin reloj → test de 5 preguntas (10 s c/u) con feedback solo-color + cajón. */
+/** S10 — El Plano: estudio sin reloj → test de 5 preguntas (15 s c/u, RECON-02) → repaso ✅/❌ (RECON-01)
+ *  → enviado. Durante el test NO hay feedback de color (como el real); el acierto/fallo se ve en el repaso. */
 export function ReconMock() {
   const [phase, setPhase] = useState<Phase>("reveal");
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
-  const [results, setResults] = useState<boolean[]>([]);
+  // Guardamos el índice elegido por pregunta (−1 si se agotó el tiempo sin responder), para el repaso.
+  const [chosen, setChosen] = useState<number[]>([]);
   const [secs, setSecs] = useState(PER_QUESTION_SECONDS);
   const [planoOpen, setPlanoOpen] = useState(false);
 
   const q = RECON_QUESTIONS[idx];
 
-  const advance = useCallback((correct: boolean) => {
-    setResults((r) => [...r, correct]);
+  const advance = useCallback((optionIndex: number) => {
+    setChosen((c) => [...c, optionIndex]);
     setTimeout(() => {
       setPicked(null);
       setSecs(PER_QUESTION_SECONDS);
       setIdx((i) => {
         const next = i + 1;
-        if (next >= RECON_QUESTIONS.length) setPhase("done");
+        if (next >= RECON_QUESTIONS.length) setPhase("recap");
         return next;
       });
-    }, 650);
+    }, 350);
   }, []);
 
   // Cronómetro por pregunta (solo en test, antes de responder).
   useEffect(() => {
     if (phase !== "test" || picked !== null) return;
     if (secs <= 0) {
-      advance(false); // se agotó sin responder → fallo
+      advance(-1); // se agotó sin responder → sin elección
       return;
     }
     const id = setTimeout(() => setSecs((s) => s - 1), 1000);
@@ -49,7 +53,7 @@ export function ReconMock() {
   function choose(i: number) {
     if (picked !== null || !q) return;
     setPicked(i);
-    advance(i === q.correctIndex);
+    advance(i);
   }
 
   if (phase === "reveal") {
@@ -122,8 +126,80 @@ export function ReconMock() {
     );
   }
 
+  const hits = chosen.filter((c, i) => c === RECON_QUESTIONS[i]?.correctIndex).length;
+
+  // RECON-01 — Repaso del test: ✅ en la correcta, ❌ en la elegida si falló, marcador y "Continuar".
+  if (phase === "recap") {
+    return (
+      <Screen className="justify-between">
+        <MockTopBar title="Recon · S10" steps="recon" />
+
+        <header className="flex flex-col gap-1">
+          <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+            {mt("Reconocimiento — repaso", "Recon — review")}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {mt(
+              `Acertaste ${hits} de ${RECON_QUESTIONS.length}.`,
+              `You got ${hits} of ${RECON_QUESTIONS.length}.`,
+            )}
+          </p>
+        </header>
+
+        <ul className="flex flex-1 flex-col gap-3 overflow-y-auto">
+          {RECON_QUESTIONS.map((question, qi) => {
+            const chosenIndex = chosen[qi] ?? -1;
+            const correctIndex = question.correctIndex;
+            const correct = chosenIndex === correctIndex;
+            return (
+              <li key={question.text} className="rounded-lg border border-border bg-card/70 p-3">
+                <div className="mb-2 flex items-start gap-2">
+                  {correct ? (
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden />
+                  ) : (
+                    <X className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden />
+                  )}
+                  <p className="text-sm font-medium">{question.text}</p>
+                  <span className="sr-only">
+                    {correct ? mt("Correcto", "Correct") : mt("Incorrecto", "Incorrect")}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  {question.options.map((opt, i) => {
+                    const isCorrect = i === correctIndex;
+                    const isChosenWrong = i === chosenIndex && !correct;
+                    return (
+                      <div
+                        key={opt}
+                        className={cn(
+                          "flex items-center justify-between rounded-md border px-3 py-2 text-sm",
+                          isCorrect
+                            ? "border-success/60 bg-success/10 text-foreground"
+                            : isChosenWrong
+                              ? "border-destructive/60 bg-destructive/10 text-foreground"
+                              : "border-border bg-card text-muted-foreground",
+                        )}
+                      >
+                        <span>{opt}</span>
+                        {isCorrect && <Check className="h-4 w-4 text-success" aria-hidden />}
+                        {isChosenWrong && <X className="h-4 w-4 text-destructive" aria-hidden />}
+                      </div>
+                    );
+                  })}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <Button size="lg" onClick={() => setPhase("done")}>
+          {mt("Continuar", "Continue")}
+        </Button>
+      </Screen>
+    );
+  }
+
   if (phase === "done") {
-    const hits = results.filter(Boolean).length;
     return (
       <Screen className="justify-center">
         <MockTopBar title="Recon · S10" steps="recon" />
@@ -138,7 +214,7 @@ export function ReconMock() {
               `You got ${hits} of ${RECON_QUESTIONS.length} right. The rest, at dawn.`,
             )}
           </p>
-          <Button variant="outline" onClick={() => resetTo(setPhase, setIdx, setResults, setSecs)}>
+          <Button variant="outline" onClick={() => resetTo(setPhase, setIdx, setChosen, setSecs)}>
             {mt("Repetir maqueta", "Replay mockup")}
           </Button>
         </div>
@@ -172,9 +248,8 @@ export function ReconMock() {
         <h2 className="text-balance text-center text-2xl font-semibold">{q?.text}</h2>
         <div className="flex flex-col gap-3">
           {q?.options.map((opt, i) => {
+            // SIN feedback de color: solo "idle" o "elegido" (el acierto/fallo se ve en el repaso).
             const isPicked = picked === i;
-            const correct = i === q.correctIndex;
-            const state = picked === null ? "idle" : isPicked ? (correct ? "ok" : "bad") : "dim";
             return (
               <button
                 key={opt}
@@ -183,15 +258,15 @@ export function ReconMock() {
                 onClick={() => choose(i)}
                 className={cn(
                   "flex items-center justify-between rounded-lg border px-4 py-4 text-left transition-colors",
-                  state === "idle" && "border-border bg-card hover:border-primary/50",
-                  state === "ok" && "border-success bg-success/10 text-success",
-                  state === "bad" && "border-destructive bg-destructive/10 text-destructive",
-                  state === "dim" && "border-border bg-card opacity-40",
+                  isPicked
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : picked === null
+                      ? "border-border bg-card hover:border-primary/50"
+                      : "border-border bg-card opacity-40",
                 )}
               >
                 <span className="font-medium">{opt}</span>
-                {state === "ok" && <Check className="h-5 w-5" aria-hidden />}
-                {state === "bad" && <X className="h-5 w-5" aria-hidden />}
+                {isPicked && <Check className="h-5 w-5 text-primary" aria-hidden />}
               </button>
             );
           })}
@@ -203,7 +278,7 @@ export function ReconMock() {
               key={qq.text}
               className={cn(
                 "h-2 w-2 rounded-full",
-                i < results.length ? "bg-primary" : i === idx ? "bg-primary/50" : "bg-secondary",
+                i < chosen.length ? "bg-primary" : i === idx ? "bg-primary/50" : "bg-secondary",
               )}
             />
           ))}
@@ -256,10 +331,10 @@ export function ReconMock() {
 function resetTo(
   setPhase: (p: Phase) => void,
   setIdx: (n: number) => void,
-  setResults: (r: boolean[]) => void,
+  setChosen: (c: number[]) => void,
   setSecs: (n: number) => void,
 ) {
-  setResults([]);
+  setChosen([]);
   setIdx(0);
   setSecs(PER_QUESTION_SECONDS);
   setPhase("reveal");

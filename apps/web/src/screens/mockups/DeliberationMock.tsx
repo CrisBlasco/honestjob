@@ -52,9 +52,12 @@ const RECKONING_CHAT: ChatMsg[] = [
   },
 ];
 
-/** S13 — Conclave del buitre (🔒). */
+/** S13 — Conclave del buitre (🔒). CONC-01: con 2+ buitres hay chat; con un buitre solitario (sin
+ *  cómplices) NO hay chat ni compositor, solo el selector de a quién delatar. La maqueta se puede
+ *  previsualizar en ambos casos. */
 export function ConclaveMock() {
-  return <Deliberation skin="conclave" />;
+  const [solo, setSolo] = useState(false);
+  return <Deliberation skin="conclave" solo={solo} onToggleSolo={() => setSolo((s) => !s)} />;
 }
 
 /** S17 — Ajuste de cuentas (🌐). */
@@ -62,8 +65,19 @@ export function ReckoningMock() {
   return <Deliberation skin="reckoning" />;
 }
 
-function Deliberation({ skin }: { skin: Skin }) {
+function Deliberation({
+  skin,
+  solo = false,
+  onToggleSolo,
+}: {
+  skin: Skin;
+  // CONC-01: buitre solitario (sin cómplices) → sin chat del cónclave.
+  solo?: boolean;
+  onToggleSolo?: () => void;
+}) {
   const isConclave = skin === "conclave";
+  // El chat solo existe con cómplices (buitre acompañado) o en el ajuste público.
+  const hasChat = isConclave ? !solo : true;
   // En el conclave solo se señala a honrados vivos; en el ajuste, a cualquier vivo.
   const candidates = PLAYERS.filter(
     (p) => p.status === "alive" && (isConclave ? p.band === "loyal" : true),
@@ -94,10 +108,12 @@ function Deliberation({ skin }: { skin: Skin }) {
           <p className="font-display text-sm uppercase tracking-[0.2em]">{title}</p>
           <p className="text-xs text-muted-foreground">
             {isConclave
-              ? mt(
-                  "🦅 La Sombra · El Chófer — 2 en la sombra",
-                  "🦅 La Sombra · El Chófer — 2 in the dark",
-                )
+              ? solo
+                ? mt("🦅 Vuelas solo, de momento.", "🦅 You fly alone, for now.")
+                : mt(
+                    "🦅 La Sombra · El Chófer — 2 en la sombra",
+                    "🦅 La Sombra · El Chófer — 2 in the dark",
+                  )
               : mt("6 vivos · 4/6 han votado", "6 alive · 4/6 voted")}
           </p>
         </div>
@@ -112,18 +128,32 @@ function Deliberation({ skin }: { skin: Skin }) {
         </span>
       </div>
 
-      {/* Río de chat */}
-      <div className="flex flex-1 flex-col justify-end gap-2 overflow-y-auto py-2">
-        {chat.map((m) => (
-          <div
-            key={m.nick}
-            className="max-w-[85%] rounded-2xl rounded-bl-sm border border-border bg-card px-3 py-2"
-          >
-            <p className="font-mono text-xs text-primary">{m.nick}</p>
-            <p className="text-sm">{mt(m.text.es, m.text.en)}</p>
-          </div>
-        ))}
-      </div>
+      {/* Río de chat — CONC-01: el buitre solitario (sin cómplices) no tiene con quién conspirar, no hay chat. */}
+      {hasChat ? (
+        <div className="flex flex-1 flex-col justify-end gap-2 overflow-y-auto py-2">
+          {chat.map((m) => (
+            <div
+              key={m.nick}
+              className="max-w-[85%] rounded-2xl rounded-bl-sm border border-border bg-card px-3 py-2"
+            >
+              <p className="font-mono text-xs text-primary">{m.nick}</p>
+              <p className="text-sm">{mt(m.text.es, m.text.en)}</p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-1 flex-col items-center justify-center gap-1 py-2 text-center">
+          <p className="text-sm text-muted-foreground">
+            {mt("Esta noche decides en silencio.", "Tonight you decide in silence.")}
+          </p>
+          <p className="font-mono text-xs text-muted-foreground/70">
+            {mt(
+              "sin cómplices, no hay conclave que susurrar",
+              "no accomplices, no roost to whisper in",
+            )}
+          </p>
+        </div>
+      )}
 
       {/* Panel de decisión */}
       <section
@@ -186,20 +216,35 @@ function Deliberation({ skin }: { skin: Skin }) {
         </Button>
       </section>
 
-      {/* Compositor */}
-      <div className="flex items-center gap-2">
-        <Input
-          placeholder={
-            isConclave
-              ? mt("escribe en la sombra…", "whisper in the dark…")
-              : mt("escribe…", "type…")
-          }
-          aria-label={mt("Mensaje", "Message")}
-        />
-        <Button size="icon" variant="secondary" aria-label={mt("Enviar", "Send")}>
-          <Send className="h-4 w-4" aria-hidden />
-        </Button>
-      </div>
+      {/* Compositor — sin chat (buitre solitario) no hay nada que escribir. */}
+      {hasChat && (
+        <div className="flex items-center gap-2">
+          <Input
+            placeholder={
+              isConclave
+                ? mt("escribe en la sombra…", "whisper in the dark…")
+                : mt("escribe…", "type…")
+            }
+            aria-label={mt("Mensaje", "Message")}
+          />
+          <Button size="icon" variant="secondary" aria-label={mt("Enviar", "Send")}>
+            <Send className="h-4 w-4" aria-hidden />
+          </Button>
+        </div>
+      )}
+
+      {/* Toggle de variante (solo maqueta del conclave): buitre acompañado ↔ solitario. */}
+      {isConclave && onToggleSolo && (
+        <button
+          type="button"
+          onClick={onToggleSolo}
+          className="self-center rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {solo
+            ? mt("ver variante: buitre con cómplices", "preview: vulture with accomplices")
+            : mt("ver variante: buitre solitario (sin chat)", "preview: lone vulture (no chat)")}
+        </button>
+      )}
     </Screen>
   );
 }

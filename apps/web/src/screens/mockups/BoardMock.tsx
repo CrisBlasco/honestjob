@@ -1,6 +1,8 @@
 import { Screen } from "@/components/Screen";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+// `Handcuffs` no existe en lucide-react 1.63.0 → usamos `Lock` para "presos/detenidos".
+import { ChevronLeft, Lock, UserX, Users } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { MockTopBar } from "./MockShell";
 import { PLAYERS, type PlayerStatus, initials, mt } from "./mock";
 
@@ -21,21 +23,39 @@ export function BoardMock() {
     <Screen>
       <MockTopBar title="Tablón · S19" />
 
-      <header className="rounded-xl border border-border bg-card/70 p-4">
-        <div className="flex items-center justify-between">
+      <header className="flex flex-col gap-3 rounded-xl border border-border bg-card/70 px-4 py-3">
+        {/* Fila superior: botón atrás DISCRETO + título. La info manda sobre "volver" (UX-02). */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
+            aria-label={mt("Volver al juego", "Back to the game")}
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+          </button>
           <span className="font-display text-sm uppercase tracking-[0.2em] text-primary">
             {mt("El Tablón", "The Board")}
           </span>
-          <span className="font-mono text-xs text-muted-foreground">
-            {mt("Ronda ◀ 3 ▶ / 5", "Round ◀ 3 ▶ / 5")}
-          </span>
         </div>
-        <p className="mt-1 font-mono text-xs text-muted-foreground">
-          {mt(
-            "Banda: ●5 vivos · ⛓2 presos · ✖1 fuera (de 8)",
-            "Crew: ●5 alive · ⛓2 held · ✖1 out (of 8)",
-          )}
-        </p>
+
+        {/* Métricas: icono + número protagonista + etiqueta textual (no solo color). */}
+        <div className="grid grid-cols-3 gap-2">
+          <BoardStat
+            icon={<Users className="h-4 w-4 text-loyal" aria-hidden />}
+            value={5}
+            label={mt("vivos", "alive")}
+          />
+          <BoardStat
+            icon={<Lock className="h-4 w-4 text-intel" aria-hidden />}
+            value={2}
+            label={mt("presos", "held")}
+          />
+          <BoardStat
+            icon={<UserX className="h-4 w-4 text-destructive" aria-hidden />}
+            value={1}
+            label={mt("fuera", "out")}
+          />
+        </div>
       </header>
 
       <Segmented
@@ -78,6 +98,27 @@ export function Segmented({
           {it.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Métrica de la tarjeta superior: icono + número protagonista + etiqueta textual (AA, no solo color). */
+function BoardStat({
+  icon,
+  value,
+  label,
+}: {
+  icon: ReactNode;
+  value: number;
+  label: string;
+}) {
+  return (
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
+      {icon}
+      <div className="flex min-w-0 flex-col leading-tight">
+        <span className="tabular text-base font-semibold text-foreground">{value}</span>
+        <span className="text-[11px] text-muted-foreground">{label}</span>
+      </div>
     </div>
   );
 }
