@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Eye, Lock, Siren, Sparkles } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { GameHud } from "./GameHud";
-import { mt, nickOf } from "./gameCopy";
+import { bandReconConsequence, mt, nickOf, reconLootEffect, reconQualityLabel } from "./gameCopy";
 
 /**
  * S16 — Amanecer: bloques en secuencia (tap para avanzar). Botín = loot; déficit magnitud =
@@ -94,6 +94,17 @@ export function Dawn({
               <p className="mt-1 font-mono text-xs text-muted-foreground">
                 {mt("Botín acumulado", "Haul so far")}: {room.loot}
               </p>
+              {/* VAULT-01: feedback del recon de BANDA (calidad + efecto en el bote + consecuencia por rol).
+                  Aquí el dato ya existe (noche resuelta) → no rompe el "a ciegas" del buitre. */}
+              {room.heist && (
+                <p className="mt-2 border-t border-border/50 pt-2 text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground">
+                    {reconQualityLabel(room.heist.reconTeamScore)}
+                  </span>{" "}
+                  · {reconLootEffect(room.heist.reconTeamScore)}{" "}
+                  {bandReconConsequence(room.heist.vaultBlind, room.self.role === "vulture")}
+                </p>
+              )}
             </Block>
           )}
 

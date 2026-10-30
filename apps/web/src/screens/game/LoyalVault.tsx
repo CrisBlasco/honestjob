@@ -2,13 +2,15 @@ import { Screen } from "@/components/Screen";
 import type { RoomView } from "@repo/contract";
 import { ShieldCheck } from "lucide-react";
 import { GameHud } from "./GameHud";
-import { mt } from "./gameCopy";
+import { mt, ownReconFeedback } from "./gameCopy";
 
 /**
  * S11 — La Bóveda del HONRADO: informativo. El honrado no decide nada en la bóveda; aporta su parte
  * y el golpe sigue. Sin acción (no hay `setCut` para honrados); la vista avanza sola.
  */
 export function LoyalVault({ room }: { room: RoomView }) {
+  // VAULT-01: feedback del recon PROPIO (según tus aciertos), sin datos de banda.
+  const ownRecon = ownReconFeedback(room.self.recon?.results, false);
   return (
     <Screen className="justify-between">
       <GameHud room={room} showRole />
@@ -33,6 +35,11 @@ export function LoyalVault({ room }: { room: RoomView }) {
             "Nothing else to decide tonight. Tomorrow you point at whoever skimmed.",
           )}
         </p>
+        {ownRecon && (
+          <p className="max-w-xs text-balance rounded-lg border border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">
+            {ownRecon}
+          </p>
+        )}
       </div>
 
       <p className="text-center font-mono text-xs text-muted-foreground">
