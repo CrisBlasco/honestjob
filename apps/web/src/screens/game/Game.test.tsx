@@ -30,6 +30,8 @@ function renderRouter(room: RoomView, revealDone = true, reconRecapDone = false)
       onRevealDone={vi.fn()}
       reconRecapDone={reconRecapDone}
       onReconRecapDone={vi.fn()}
+      expulsionRevealDone={true}
+      onExpulsionRevealDone={vi.fn()}
     />,
     { route: "/room/AB9Z4Q/play" },
   );
@@ -231,6 +233,35 @@ describe("Gate de reveal (flag en localStorage)", () => {
       false,
     );
     expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
+  });
+});
+
+describe("REVEAL-04 — reveal del expulsado al empezar la noche", () => {
+  it("noche ≥2 con lastExpulsion del ajuste anterior → muestra el reveal del bando", () => {
+    renderWithProviders(
+      <GameRouter
+        room={makeRoomView({
+          step: "recon",
+          round: 2,
+          self: { ...makeRoomView().self, recon: makeRecon() },
+          players: [
+            { id: "u1", nickname: "Jugador 1", status: "alive" },
+            { id: "x", nickname: "Reo", status: "expelled", revealedRole: "vulture" },
+          ],
+          lastExpulsion: { playerId: "x", role: "vulture", round: 1 },
+        })}
+        action={fakeAction()}
+        revealDone={true}
+        onRevealDone={vi.fn()}
+        reconRecapDone={false}
+        onReconRecapDone={vi.fn()}
+        expulsionRevealDone={false}
+        onExpulsionRevealDone={vi.fn()}
+      />,
+      { route: "/room/AB9Z4Q/play" },
+    );
+    expect(screen.getByText(/ajuste de ayer/i)).toBeInTheDocument();
+    expect(screen.getByText("Buitre")).toBeInTheDocument();
   });
 });
 

@@ -246,6 +246,12 @@ export interface RoomView {
   vulture?: VultureExtras;
   /** El Expediente final; `null` hasta que la partida termina (`phase === "finished"`). */
   dossier: DossierView | null;
+  /**
+   * Última expulsión por voto (REVEAL-04): a quién entregó la banda en el último ajuste, su bando (ya
+   * revelado al caer) y en qué ronda. El cliente lo dramatiza como reveal al empezar la noche siguiente.
+   * `null` si aún no ha habido ninguna expulsión por voto.
+   */
+  lastExpulsion?: { playerId: string; role: Role; round: number } | null;
 }
 
 // --- El TABLÓN (lectura siempre disponible salvo en lobby/roleAssignment) ---

@@ -141,6 +141,11 @@ export interface RoomState {
   /** El tablón: historial público de la partida. */
   board: BoardState;
   /**
+   * Última expulsión por voto (REVEAL-04): quién cayó en el ajuste y en qué ronda. El cliente lo usa para el
+   * beat de reveal del bando al empezar la noche siguiente. `null`/ausente hasta la primera expulsión.
+   */
+  lastExpulsion?: { round: number; playerId: string } | null;
+  /**
    * Crónica COMPLETA (🙈 mientras la partida corre; solo sale en el Expediente al terminar): todos los
    * desenlaces con los secretos revelados (tajadas, confidente, coartada, delación, reclutamiento, voto).
    * Se acumula al cerrar cada ventana, en paralelo al `board` público pero SIN ocultar nada (EXP-01).

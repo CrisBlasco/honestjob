@@ -10,6 +10,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Conclave } from "./Conclave";
 import { Dawn } from "./Dawn";
 import { Dossier } from "./Dossier";
+import { ExpulsionReveal, hasSeenExpulsionReveal } from "./ExpulsionReveal";
 import { LoyalVault } from "./LoyalVault";
 import { Reckoning } from "./Reckoning";
 import { Recon } from "./Recon";
@@ -33,6 +34,8 @@ export function Game() {
   // RECON-01: tras enviar el recon, se muestra el repaso ✅/❌ hasta que el jugador lo cierra. Se recuerda
   // por ronda (0 = ninguna cerrada aún) para no reaparecer en rondas siguientes.
   const [reconRecapRound, setReconRecapRound] = useState(0);
+  // REVEAL-04: reveal del bando del expulsado, mostrado una vez al empezar la noche (por ronda).
+  const [expulsionRevealRound, setExpulsionRevealRound] = useState(0);
 
   // Re-entrada: recuerda esta sala como la activa mientras la partida está en curso; al terminar, la olvida
   // (para no rebotar al jugador a una partida ya cerrada). Ver lib/activeRoom + Landing.
@@ -91,6 +94,8 @@ export function Game() {
       onRevealDone={() => setRevealDone(true)}
       reconRecapDone={reconRecapRound === room.round}
       onReconRecapDone={() => setReconRecapRound(room.round)}
+      expulsionRevealDone={expulsionRevealRound === room.round}
+      onExpulsionRevealDone={() => setExpulsionRevealRound(room.round)}
     />
   );
 }
@@ -103,6 +108,8 @@ export function GameRouter({
   onRevealDone,
   reconRecapDone,
   onReconRecapDone,
+  expulsionRevealDone,
+  onExpulsionRevealDone,
 }: {
   room: RoomView;
   action: ReturnType<typeof useGameAction>;
@@ -110,6 +117,8 @@ export function GameRouter({
   onRevealDone: () => void;
   reconRecapDone: boolean;
   onReconRecapDone: () => void;
+  expulsionRevealDone: boolean;
+  onExpulsionRevealDone: () => void;
 }) {
   const alive = room.self
     ? room.players.find((p) => p.id === room.self.id)?.status === "alive"
@@ -139,6 +148,18 @@ export function GameRouter({
     !hasSeenReveal(room.code, room.self.id)
   ) {
     return <Reveal room={room} onDone={onRevealDone} />;
+  }
+
+  // REVEAL-04: al empezar la noche (ronda ≥ 2), reveal del bando del expulsado en el ajuste anterior.
+  if (
+    room.phase === "night" &&
+    room.round >= 2 &&
+    room.lastExpulsion != null &&
+    room.lastExpulsion.round === room.round - 1 &&
+    !expulsionRevealDone &&
+    !hasSeenExpulsionReveal(room.code, room.round)
+  ) {
+    return <ExpulsionReveal room={room} onDone={onExpulsionRevealDone} />;
   }
 
   if (room.phase === "night") {

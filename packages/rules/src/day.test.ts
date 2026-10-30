@@ -155,6 +155,19 @@ describe("ajuste de cuentas — voto y resolución", () => {
     expect(resolved.day?.expelledId).not.toBeNull();
     expect(resolved.players.some((p) => p.status === "expelled")).toBe(true);
   });
+
+  it("REVEAL-04 · recuerda la expulsión y serialize expone el bando del expulsado", () => {
+    const resolved = resolveReckoning(
+      dayRoom({ step: "reckoning", votes: { L1: "V", L2: "V", L3: "V" } }),
+      5,
+    );
+    expect(resolved.lastExpulsion).toEqual({ round: 2, playerId: "V" });
+    expect(serializeFor(resolved, "L1").lastExpulsion).toEqual({
+      playerId: "V",
+      role: "vulture",
+      round: 2,
+    });
+  });
 });
 
 describe("VOTO-02 — contador de votos en la vista (sin revelar a quién)", () => {

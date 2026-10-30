@@ -108,5 +108,12 @@ export function resolveReckoning(state: RoomState, seed: number): RoomState {
   const players = state.players.map((p) =>
     p.id === expelledId ? { ...p, status: "expelled" as const } : p,
   );
-  return { ...state, players, meritByPlayer, day: { ...day, expelledId } };
+  // REVEAL-04: recuerda la expulsión para el beat de reveal del bando al empezar la noche siguiente.
+  return {
+    ...state,
+    players,
+    meritByPlayer,
+    day: { ...day, expelledId },
+    lastExpulsion: { round: state.round, playerId: expelledId },
+  };
 }

@@ -241,5 +241,18 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     view.reckoning = { votesCast, voterCount: aliveIds.length };
   }
 
+  // Última expulsión por voto (REVEAL-04): el bando del expulsado ya es público (cayó). El cliente lo
+  // dramatiza al empezar la noche siguiente. El rol es el real (al caer se revela, como todo caído).
+  if (state.lastExpulsion) {
+    const expelled = state.players.find((p) => p.id === state.lastExpulsion?.playerId);
+    if (expelled) {
+      view.lastExpulsion = {
+        playerId: expelled.id,
+        role: expelled.role,
+        round: state.lastExpulsion.round,
+      };
+    }
+  }
+
   return view;
 }
