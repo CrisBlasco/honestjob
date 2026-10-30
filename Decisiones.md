@@ -11,6 +11,29 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Texto "Cómo se juega" de cara al jugador (2026-10-30).** Creado `diseno/Como-Se-Juega-Jugador.md`: un
+  documento de contenido que explica **todas las mecánicas** del juego al jugador, cada una con **dos capas**
+  (como pidió la dueña): (1) **intro narrativa en voz de El Perista** dentro de la ficción heist ("🎭 En la
+  guarida") y (2) **explicación llana, sin jerga ni fórmulas** de qué efecto tiene y qué conviene ("🎮 Qué
+  hace"). Cubre: bandos y objetivo, ciclo noche/día, El Plano, La Bóveda y la tajada, botín/alijo (el dilema),
+  **el Confidente y el calor/enfriamiento** (desarrollado como mecánica clave), la huella blanda (deducción
+  social), delación, coartada, amanecer (qué es público / qué queda oculto), Vigía (8+), reclutamiento,
+  ajuste de cuentas, condiciones de victoria y reparto base+mérito con ranking. *Porqué:* la app necesita una
+  pantalla "Cómo se juega" accesible para públicos que no leerán el reglamento; se pidió sencillez móvil-first
+  y la doble capa narrativa/mecánica. *Reglas respetadas:* términos canónicos (coartada, nunca "escudo";
+  Buitres/Honrados; El Perista…), no se inventaron números (los parámetros a calibrar se dan en cualitativo:
+  "una parte", "más o menos a la mitad", "más probable"), no-filtración (texto idéntico para todos, no revela
+  roles ni cómo espiar info oculta), IP propia (nada evoca *The Traitors*). *Pendiente (no hecho a propósito):*
+  el cableado a i18n y a la pantalla real es un paso posterior. *Docs:* nuevo `diseno/Como-Se-Juega-Jugador.md`;
+  puntero añadido en `diseno/CLAUDE.md`. Se apoya en `ideation/Reglas-del-Juego.md`,
+  `ideation/Guia-Rapida-Como-Se-Juega.md`, `ideation/Mecanica-Huella-Confidente.md`,
+  `ideation/Balance-Economia-Recompensa.md` y `diseno/Voz-El-Perista.md`. *Verificación:* tras redactarlo, el
+  texto se **reconcilió contra el código implementado** (`packages/rules`) porque los docs de `ideation/`
+  podían estar desfasados; se corrigieron: rango de duración de fase (15 min–2 días, no "media hora–un día"),
+  el "preview" del olfato del confidente en la Bóveda (muestra probabilidad actual + calor, no una proyección
+  por tajada), la **coartada es siempre activa** (no una variante del host), el **empate del voto se resuelve
+  al azar directo** (no hay segunda vuelta) y varias referencias cruzadas (§reparto).
+
 - **Diálogo "El Vigía necesita más manos" en el lobby (2026-10-30).** Si el host configura el **Vigía ON** y
   pulsa **[Empezar partida]** con **menos de `LOOKOUT_MIN_PLAYERS` (8)** jugadores (hoy 5–7), en lugar del
   error rojo salta un **Dialog (shadcn)** en voz de El Perista con dos salidas: **[Seguir esperando]**

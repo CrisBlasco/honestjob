@@ -19,6 +19,13 @@ dirección de arte de las pantallas.
   opciones de cada una, journeys de onboarding (host sin cuenta, invitado con/sin cuenta) y **todas las
   bifurcaciones** del ciclo (con/sin Vigía, delación, coartada, confidente, reclutamiento aceptado/fallado,
   recon bueno/malo), con una partida de ejemplo de 8 jugadores de principio a fin. Base para los wireframes.
+- **`Como-Se-Juega-Jugador.md`** — **texto "Cómo se juega" de cara al JUGADOR**: explica **todas las
+  mecánicas** (bandos, ciclo noche/día, El Plano, La Bóveda y tajada, botín/alijo, el Confidente y el calor,
+  la huella blanda, delación, coartada, amanecer, Vigía, reclutamiento, ajuste de cuentas, condiciones de
+  victoria y reparto base+mérito) con **dos capas por mecánica**: una **intro narrativa en voz de El
+  Perista** ("🎭 En la guarida") y la **explicación llana** ("🎮 Qué hace"). Para la futura pantalla "Cómo se
+  juega" de la app (cableado a i18n pendiente). Se apoya en `Voz-El-Perista.md` y en los docs de reglas de
+  `../ideation/`.
 - **`Voz-El-Perista.md`** — guía de **tono y voz** del narrador (El Perista): quién es, principios de voz,
   **reglas duras de no-filtración** en el copy, y un **banco de microcopys** por momento del juego
   (invitación, reparto de rol, recon, bóveda, conclave, amanecer, voto, fin, push, errores) + los
