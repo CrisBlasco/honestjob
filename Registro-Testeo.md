@@ -27,6 +27,12 @@
 | BUG-02 | Chats | Subsistema auditado (flujo correcto); CONC-01 cubre el buitre solitario. Pendiente REPRODUCIR con 2 navegadores. | 🔧 |
 | RECON-01 [UX] | Recon | Feedback ✅/❌: decidido mostrarlo AL TERMINAR el test (pantalla de repaso). Seguro: el servidor revela la correcta solo tras enviar (y el reenvío se rechaza → sin trampa). Implementado. | ✅ |
 
+> **Nota (2026-10-30) · Push activado en STAGING.** Cargado un par VAPID propio de staging (independiente de
+> producción) en el Worker `honor-server-dev` (`VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT =
+> mailto:ops@honestjob.app`). `/auth/push/key` ya devuelve la clave → el botón «Activar notificaciones»
+> aparece y se puede probar la push. Avisos: en iOS exige PWA instalada; el **email de respaldo sigue OFF**
+> en staging (sin `RESEND_API_KEY`). Los secretos viven en Cloudflare, no en el repo.
+
 ## 2026-10-29 · Lote 3
 
 | # | Área | Qué | Estado |
