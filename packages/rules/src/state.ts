@@ -2,7 +2,15 @@
 // al cliente solo va la VISTA filtrada por `serializeFor` (ver serialize.ts).
 // Contiene campos 🙈/🔒 (roles, alijo, calor…) que la vista oculta según rol+fase.
 
-import type { BoardEvent, BoardRoundVotes, Phase, PlayerStatus, Role, Step } from "@repo/contract";
+import type {
+  BoardEvent,
+  BoardRoundVotes,
+  Phase,
+  PlayerStatus,
+  ReconRoundResult,
+  Role,
+  Step,
+} from "@repo/contract";
 import type { Dossier, ReconMerit, ReconQuestion } from "./recon";
 
 export interface PlayerState {
@@ -102,6 +110,8 @@ export interface BoardState {
   timeline: BoardEvent[];
   votesByRound: BoardRoundVotes[];
   deficitByRound: Array<{ round: number; totalDeficit: number | null }>;
+  /** Resultado del Reconocimiento por ronda (público al resolver la noche) — TAB-01. */
+  reconByRound: ReconRoundResult[];
 }
 
 export interface RoomState {

@@ -72,6 +72,7 @@ export function computeDossier(state: RoomState): DossierView {
   const winner = alive(state).some((p) => p.role === "vulture") ? "vultures" : "loyals";
   const endReason = endReasonFor(state);
   const chronicle = state.chronicle;
+  const reconByRound = state.board.reconByRound; // TAB-01: aciertos/total del recon por ronda en el Expediente
 
   if (winner === "vultures") {
     const survivors = alive(state).filter((p) => p.role === "vulture");
@@ -79,7 +80,15 @@ export function computeDossier(state: RoomState): DossierView {
     const payouts = state.players.map((p) =>
       payoutFor(p, p.role === "vulture" && p.status === "alive" ? share : 0),
     );
-    return { winner, endReason, loot: state.loot, cleanHeistBonus: 0, payouts, chronicle };
+    return {
+      winner,
+      endReason,
+      loot: state.loot,
+      cleanHeistBonus: 0,
+      payouts,
+      chronicle,
+      reconByRound,
+    };
   }
 
   // Ganan los honrados: base igual + mérito, sobre el botín + bono de golpe limpio.
@@ -120,5 +129,13 @@ export function computeDossier(state: RoomState): DossierView {
   // Los buitres (perdedores) no cobran del botín común, pero conservan su alijo.
   for (const p of state.players.filter((p) => p.role === "vulture")) payouts.push(payoutFor(p, 0));
 
-  return { winner, endReason, loot: total, cleanHeistBonus: bonus, payouts, chronicle };
+  return {
+    winner,
+    endReason,
+    loot: total,
+    cleanHeistBonus: bonus,
+    payouts,
+    chronicle,
+    reconByRound,
+  };
 }

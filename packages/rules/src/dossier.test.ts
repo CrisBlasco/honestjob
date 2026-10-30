@@ -42,7 +42,7 @@ function base(over: Partial<RoomState>): RoomState {
     meritByPlayer: {},
     recruitmentSpent: false,
     recruitmentHappened: false,
-    board: { timeline: [], votesByRound: [], deficitByRound: [] },
+    board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
     chronicle: [],
     ...over,
   };

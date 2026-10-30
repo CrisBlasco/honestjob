@@ -71,7 +71,7 @@ function base(over: Partial<RoomState>): RoomState {
     meritByPlayer: {},
     recruitmentSpent: false,
     recruitmentHappened: false,
-    board: { timeline: [], votesByRound: [], deficitByRound: [] },
+    board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
     chronicle: [],
     ...over,
   };
@@ -134,6 +134,40 @@ describe("recordNightOutcome — eventos de la noche en el tablón", () => {
   });
 });
 
+describe("TAB-01 — el Tablón publica el resultado del Reconocimiento", () => {
+  it("recordNightOutcome registra reconByRound (nota de banda + aciertos/total por jugador)", () => {
+    const s = base({
+      heist: HEIST({
+        reconTeamScore: 0.6,
+        reconMeritByPlayer: { V: { hits: 4, asked: 5 }, L1: { hits: 2, asked: 5 } },
+      }),
+    });
+    const r = recordNightOutcome(s, 1000);
+    expect(r.board.reconByRound).toHaveLength(1);
+    const round = r.board.reconByRound[0];
+    expect(round?.round).toBe(3);
+    expect(round?.teamScore).toBe(0.6);
+    expect(round?.byPlayer).toContainEqual({ playerId: "V", hits: 4, asked: 5 });
+    expect(round?.byPlayer).toContainEqual({ playerId: "L1", hits: 2, asked: 5 });
+    // No se filtra la respuesta correcta en el tablón público.
+    expect(JSON.stringify(r.board.reconByRound)).not.toContain("correctIndex");
+  });
+
+  it("serializeBoard expone reconByRound al cliente (vista pública)", () => {
+    const s = recordNightOutcome(
+      base({
+        heist: HEIST({ reconTeamScore: 0.4, reconMeritByPlayer: { V: { hits: 2, asked: 5 } } }),
+      }),
+      1000,
+    );
+    expect(serializeBoard(s).reconByRound[0]?.byPlayer[0]).toEqual({
+      playerId: "V",
+      hits: 2,
+      asked: 5,
+    });
+  });
+});
+
 describe("recordDayOutcome — expulsión y votos en el tablón", () => {
   it("registra la expulsión (con bando) y los votos de la ronda", () => {
     const s = base({
@@ -184,6 +218,7 @@ describe("serializeBoard — vista pública del tablón", () => {
         ],
         votesByRound: [],
         deficitByRound: [{ round: 1, totalDeficit: 900 }],
+        reconByRound: [],
       },
     });
     const view = serializeBoard(s);

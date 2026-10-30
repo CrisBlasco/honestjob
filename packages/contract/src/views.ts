@@ -215,6 +215,8 @@ export interface DossierView {
    * redactados y bilingües (como el Tablón), ordenados por ronda.
    */
   chronicle: BoardEvent[];
+  /** Resultado del Reconocimiento por ronda (aciertos/total por jugador) — TAB-01, también en el Expediente. */
+  reconByRound: ReconRoundResult[];
 }
 
 /** La respuesta de serializeFor(player): público + tu verdad (+ extras si eres buitre). */
@@ -259,10 +261,31 @@ export interface BoardRoundVotes {
   votes: VoteView[];
 }
 
+/** 🌐 Resultado del Reconocimiento de un jugador en una ronda (aciertos/total). Público tras resolver. */
+export interface ReconPlayerResult {
+  playerId: string;
+  hits: number;
+  asked: number;
+}
+
+/**
+ * 🌐 Resultado del Reconocimiento de una ronda: nota de banda (0–1) + desglose por jugador. Es PÚBLICO
+ * (se publica al resolver la noche) y alimenta la deducción (TAB-01). Señal ruidosa a propósito: los
+ * honrados también fallan. Nunca incluye las respuestas concretas ni la pregunta especial (🙈).
+ */
+export interface ReconRoundResult {
+  round: number;
+  /** `reconTeamScore` de la ronda (0–1): fracción de aciertos de toda la banda. */
+  teamScore: number;
+  byPlayer: ReconPlayerResult[];
+}
+
 export interface BoardView {
   roster: PublicPlayer[];
   timeline: BoardEvent[];
   votesByRound: BoardRoundVotes[];
   /** Déficit (magnitud) por ronda; `null` las rondas a ciegas. */
   deficitByRound: Array<{ round: number; totalDeficit: number | null }>;
+  /** Resultado del Reconocimiento por ronda (aciertos/total por jugador + nota de banda) — TAB-01. */
+  reconByRound: ReconRoundResult[];
 }

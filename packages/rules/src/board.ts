@@ -41,9 +41,28 @@ export function recordNightOutcome(state: RoomState, now: number): RoomState {
     ...state.board.deficitByRound,
     { round, totalDeficit: heist.vaultBlind ? null : (heist.skimmedTotal ?? null) },
   ];
+  // TAB-01: resultado del Reconocimiento (PÚBLICO al resolver): nota de banda + aciertos/total por jugador.
+  // El recon ya no es secreto una vez resuelto; es la pista clave para la deducción (señal ruidosa).
+  const reconByRound = [
+    ...state.board.reconByRound,
+    {
+      round,
+      teamScore: heist.reconTeamScore ?? 0,
+      byPlayer: Object.entries(heist.reconMeritByPlayer ?? {}).map(([playerId, m]) => ({
+        playerId,
+        hits: m.hits,
+        asked: m.asked,
+      })),
+    },
+  ];
   return {
     ...state,
-    board: { ...state.board, timeline: [...state.board.timeline, ...events], deficitByRound },
+    board: {
+      ...state.board,
+      timeline: [...state.board.timeline, ...events],
+      deficitByRound,
+      reconByRound,
+    },
   };
 }
 
@@ -233,5 +252,6 @@ export function serializeBoard(state: RoomState): BoardView {
     timeline: state.board.timeline,
     votesByRound: state.board.votesByRound,
     deficitByRound: state.board.deficitByRound,
+    reconByRound: state.board.reconByRound,
   };
 }

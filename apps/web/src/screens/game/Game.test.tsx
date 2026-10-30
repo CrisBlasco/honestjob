@@ -180,6 +180,7 @@ describe("GameRouter — enrutado por phase/step/self", () => {
           loot: 3300,
           cleanHeistBonus: 0,
           chronicle: [],
+          reconByRound: [],
           payouts: [
             {
               playerId: "u1",

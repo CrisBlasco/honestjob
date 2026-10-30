@@ -53,7 +53,7 @@ function room(
     meritByPlayer: {},
     recruitmentSpent: false,
     recruitmentHappened: false,
-    board: { timeline: [], votesByRound: [], deficitByRound: [] },
+    board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
     chronicle: [],
   };
 }

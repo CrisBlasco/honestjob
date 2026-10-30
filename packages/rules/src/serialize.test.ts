@@ -29,7 +29,7 @@ const state: RoomState = {
   meritByPlayer: {},
   recruitmentSpent: false,
   recruitmentHappened: false,
-  board: { timeline: [], votesByRound: [], deficitByRound: [] },
+  board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
   chronicle: [],
   config: { vulturesCount: 2, lookoutEnabled: true, crewsEnabled: false, phaseDurationMinutes: 60 },
   players: [

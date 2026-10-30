@@ -177,6 +177,27 @@ function Truth({ dossier }: { dossier: DossierView }) {
   // Crónica completa (EXP-01): todos los desenlaces con los secretos revelados, agrupados por ronda.
   const rounds = [...new Set(dossier.chronicle.map((e) => e.round))].sort((a, b) => a - b);
 
+  // Resumen del Reconocimiento por jugador (TAB-01 también en el Expediente): agrega todas las rondas.
+  const nickById = new Map(dossier.payouts.map((p) => [p.playerId, p.nickname]));
+  const reconAgg = new Map<string, { hits: number; asked: number }>();
+  for (const r of dossier.reconByRound) {
+    for (const p of r.byPlayer) {
+      const a = reconAgg.get(p.playerId) ?? { hits: 0, asked: 0 };
+      a.hits += p.hits;
+      a.asked += p.asked;
+      reconAgg.set(p.playerId, a);
+    }
+  }
+  const reconRows = [...reconAgg.entries()]
+    .map(([id, a]) => ({
+      id,
+      nick: nickById.get(id) ?? id,
+      hits: a.hits,
+      misses: a.asked - a.hits,
+      pct: a.asked > 0 ? Math.round((100 * a.hits) / a.asked) : 0,
+    }))
+    .sort((x, y) => y.pct - x.pct);
+
   return (
     <div className="flex flex-col gap-3">
       <p className="font-mono text-xs text-muted-foreground">{mt("LA VERDAD", "THE TRUTH")}</p>
@@ -193,6 +214,34 @@ function Truth({ dossier }: { dossier: DossierView }) {
         </p>
         <p className="mt-0.5 text-sm">{endReasonCopy(dossier)}</p>
       </div>
+
+      {reconRows.length > 0 && (
+        <div className="overflow-hidden rounded-lg border border-border">
+          <p className="bg-muted/30 px-4 py-2 font-mono text-xs text-muted-foreground">
+            {mt("RECONOCIMIENTO · por jugador", "RECON · per player")}
+          </p>
+          <table className="w-full text-sm">
+            <thead className="font-mono text-xs text-muted-foreground">
+              <tr>
+                <th className="px-4 py-1.5 text-left">{mt("Jugador", "Player")}</th>
+                <th className="px-2 py-1.5 text-right">{mt("Acert.", "Hits")}</th>
+                <th className="px-2 py-1.5 text-right">{mt("Fall.", "Miss")}</th>
+                <th className="px-4 py-1.5 text-right">{mt("% ac.", "Acc.")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reconRows.map((r) => (
+                <tr key={r.id} className="border-t border-border">
+                  <td className="px-4 py-1.5">{r.nick}</td>
+                  <td className="tabular px-2 py-1.5 text-right text-loyal">{r.hits}</td>
+                  <td className="tabular px-2 py-1.5 text-right text-destructive">{r.misses}</td>
+                  <td className="tabular px-4 py-1.5 text-right font-semibold">{r.pct}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {rounds.length > 0 && (
         <div className="flex flex-col gap-3">

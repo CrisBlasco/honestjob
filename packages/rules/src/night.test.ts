@@ -241,7 +241,7 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
       recruitmentHappened: false,
       day: null,
       meritByPlayer: {},
-      board: { timeline: [], votesByRound: [], deficitByRound: [] },
+      board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
       chronicle: [],
       config: {
         vulturesCount: 2,
@@ -384,7 +384,7 @@ describe("resolveInformant — la tirada del confidente", () => {
       recruitmentHappened: false,
       day: null,
       meritByPlayer: {},
-      board: { timeline: [], votesByRound: [], deficitByRound: [] },
+      board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
       chronicle: [],
       heist: {
         seed,

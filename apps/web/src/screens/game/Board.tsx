@@ -10,7 +10,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Segmented } from "../mockups/BoardMock";
 import { mt, nickOf } from "./gameCopy";
 
-type Lens = "timeline" | "votes" | "band" | "box";
+type Lens = "timeline" | "votes" | "band" | "box" | "recon";
 
 /** Iniciales para el avatar (2 letras, sin artículo). */
 function initials(nick: string): string {
@@ -58,6 +58,7 @@ export function Board() {
 
   const lenses: { id: Lens; label: string }[] = [
     { id: "timeline", label: mt("Línea", "Timeline") },
+    { id: "recon", label: mt("Recon", "Recon") },
     { id: "votes", label: mt("Votos", "Votes") },
     { id: "band", label: mt("Banda", "Crew") },
     { id: "box", label: mt("La caja", "The box") },
@@ -114,6 +115,7 @@ export function Board() {
       />
 
       {lens === "timeline" && <Timeline board={board} />}
+      {lens === "recon" && <ReconTable board={board} />}
       {lens === "votes" && <Votes board={board} />}
       {lens === "band" && <BandList roster={board.roster} />}
       {lens === "box" && <Box board={board} />}
@@ -260,6 +262,66 @@ function BandList({ roster }: { roster: PublicPlayer[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** TAB-01 — Tabla resumen del Reconocimiento por jugador (agrega todas las rondas). Señal pública ruidosa. */
+function ReconTable({ board }: { board: BoardView }) {
+  if (board.reconByRound.length === 0) {
+    return (
+      <p className="text-center text-sm text-muted-foreground">
+        {mt("Aún no hay reconocimientos.", "No recon yet.")}
+      </p>
+    );
+  }
+  // Agrega aciertos/total por jugador a lo largo de las rondas.
+  const agg = new Map<string, { hits: number; asked: number }>();
+  for (const r of board.reconByRound) {
+    for (const p of r.byPlayer) {
+      const a = agg.get(p.playerId) ?? { hits: 0, asked: 0 };
+      a.hits += p.hits;
+      a.asked += p.asked;
+      agg.set(p.playerId, a);
+    }
+  }
+  const rows = [...agg.entries()]
+    .map(([playerId, a]) => ({
+      playerId,
+      nick: nickOf(board.roster, playerId),
+      hits: a.hits,
+      misses: a.asked - a.hits,
+      pct: a.asked > 0 ? Math.round((100 * a.hits) / a.asked) : 0,
+    }))
+    .sort((x, y) => y.pct - x.pct);
+  return (
+    <div className="overflow-hidden rounded-xl border border-border">
+      <table className="w-full text-sm">
+        <thead className="bg-muted/40 font-mono text-xs text-muted-foreground">
+          <tr>
+            <th className="px-3 py-2 text-left">{mt("Jugador", "Player")}</th>
+            <th className="px-3 py-2 text-right">{mt("Acertadas", "Hits")}</th>
+            <th className="px-3 py-2 text-right">{mt("Falladas", "Misses")}</th>
+            <th className="px-3 py-2 text-right">{mt("% acierto", "Accuracy")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.playerId} className="border-t border-border">
+              <td className="px-3 py-2">{r.nick}</td>
+              <td className="tabular px-3 py-2 text-right text-loyal">{r.hits}</td>
+              <td className="tabular px-3 py-2 text-right text-destructive">{r.misses}</td>
+              <td className="tabular px-3 py-2 text-right font-semibold">{r.pct}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="px-3 py-2 text-xs italic text-muted-foreground">
+        {mt(
+          "El recon es una señal RUIDOSA: hasta los honrados fallan.",
+          "Recon is a NOISY signal: even the loyal miss.",
+        )}
+      </p>
+    </div>
   );
 }
 
