@@ -189,7 +189,7 @@ El eslogan lo resume: *un pájaro en mano… o dos volando*. El detalle fino y l
   el reparto final. Muy compartible (viralidad).
 - **Nick con carácter:** cada jugador se presenta con el **nick** que eligió al registrarse (que puede ser
   bien temático — *La Viuda*, *El Fontanero*…). *(Se descartó el alias de ladrón por partida y el ocultar la
-  cuenta hasta el final; ver `PENDIENTES §1` "Identidad: solo NICK".)*
+  cuenta hasta el final; ver `Decisiones.md §1` "Identidad: solo NICK".)*
 
 ---
 

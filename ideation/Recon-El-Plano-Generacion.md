@@ -4,7 +4,7 @@
 > **briefing/dossier ficticio generado por procedimiento** y preguntas **derivadas** de esos datos.
 >
 > **Para:** subagentes `contenido` (pools + packs + copys) y `motor-reglas`/`backend-cloudflare`
-> (generador + operadores como funciones puras). Fuente de verdad de decisiones: `../PENDIENTES-y-Decisiones.md`.
+> (generador + operadores como funciones puras). Fuente de verdad de decisiones: `../Decisiones.md`.
 > Complementa el "efecto botín/umbral" del recon en `Balance §3` y `Mecanica-Huella-Confidente.md §2.1`.
 >
 > **Estado:** formato y enfoque **decididos (2026-10-27)**; esquema y operadores aquí son el **esbozo del

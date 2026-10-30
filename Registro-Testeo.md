@@ -2,12 +2,12 @@
 
 > Bitácora de los pequeños ajustes y bugs detectados probando el juego, para seguir el testeo.
 > Novedades arriba. Estados: 🔧 en curso · ✅ hecho (y desplegado a dev) · 🕒 pendiente · 🤔 necesita decisión.
-> La fuente de verdad de las DECISIONES sigue siendo `PENDIENTES-y-Decisiones.md`; esto es seguimiento de testeo.
+> La fuente de verdad de las DECISIONES sigue siendo `Decisiones.md`; esto es seguimiento de testeo.
 
 ## 2026-10-30 · Lote 4 (feedback de testeo)
 
 > Gate en verde: lint + typecheck + tests (142 reglas · 128 web · 84 server) + build. Decisión completa en
-> `PENDIENTES §1` ("Lote de feedback de testeo, 2026-10-30").
+> `Decisiones.md §1` ("Lote de feedback de testeo, 2026-10-30").
 
 | # | Área | Qué | Estado |
 |---|------|-----|--------|
@@ -23,8 +23,8 @@
 | UX-01 [UX] | HUD | Banda superior a dos filas → sin solapamientos a 360px con textos ES largos. | ✅ |
 | UX-02 [UX] | Tablón | Iconos reales + jerarquía invertida (info primero, «Volver» secundario). | ✅ |
 | BUG-04 | Recon | Recarga a mitad del test: reanuda misma pregunta, respuestas guardadas y reloj coherente (localStorage). | ✅ |
-| BUG-01 | Amanecer | «Continuar» no avanzaba: fix defensivo (cancelar polls en vuelo). Pendiente CONFIRMAR EN VIVO. | 🔧 |
-| BUG-02 | Chats | Subsistema auditado (flujo correcto); CONC-01 cubre el buitre solitario. Pendiente REPRODUCIR con 2 navegadores. | 🔧 |
+| BUG-01 | Amanecer | «Continuar» no avanzaba: fix (cancelar polls en vuelo antes de volcar la vista). CONFIRMADO en vivo por la dueña. | ✅ |
+| BUG-02 | Chats | Chat auditado + CONC-01 (buitre solitario). CONFIRMADO en vivo por la dueña (envío/recepción en tiempo real). | ✅ |
 | RECON-01 [UX] | Recon | Feedback ✅/❌: decidido mostrarlo AL TERMINAR el test (pantalla de repaso). Seguro: el servidor revela la correcta solo tras enviar (y el reenvío se rechaza → sin trampa). Implementado. | ✅ |
 
 > **Nota (2026-10-30) · Push activado en STAGING.** Cargado un par VAPID propio de staging (independiente de
@@ -57,7 +57,7 @@
 | 3 | Copy | Renombrar la sección "El Plano" → "Reconocimiento" en la UI (ES) / "Recon" (EN). | ✅ |
 | 4 | Recon (dossier) | La info del dossier no dice QUÉ es: muestra "Tesla Model 3 azul" sin titular "Modelo y color de coche". Añadidas etiquetas a cada dato. | ✅ |
 | 5 | Recon (dossier) | Se preguntan datos que NO aparecen en el dossier mostrado (cónyuge/hijo, antigüedad, clave, talla, nivel de acceso, jefe). Ahora se pintan todos con su etiqueta. | ✅ |
-| 6 | Flujo (noche) ⭐ | El jugador que termina el Reconocimiento se queda en "Plano enviado" y no avanza a la Bóveda. **Rediseño:** la noche debe ser UNA ventana con UN cronómetro y cada jugador fluye por sus jugadas independientemente (lo pide el diseño, `Guia-Rapida §4` líneas 53/66). La implementación actual hace sub-pasos globales en lockstep → hay que refactorizar la máquina de estados de la noche (recoger jugadas por jugador, resolver al cierre). Pendiente de confirmar enfoque y registrar en PENDIENTES. | 🤔 |
+| 6 | Flujo (noche) ⭐ | El jugador que termina el Reconocimiento se queda en "Plano enviado" y no avanza a la Bóveda. **Rediseño:** la noche debe ser UNA ventana con UN cronómetro y cada jugador fluye por sus jugadas independientemente (lo pide el diseño, `Guia-Rapida §4` líneas 53/66). La implementación actual hace sub-pasos globales en lockstep → hay que refactorizar la máquina de estados de la noche (recoger jugadas por jugador, resolver al cierre). Pendiente de confirmar enfoque y registrar en `Decisiones.md`. | 🤔 |
 | 7 | i18n (contenido) | Con el navegador en inglés, el contenido generado del recon sale en español ("azul marino Tesla Model 3", textos de pregunta). El dossier y las preguntas se generan en el servidor SIN idioma por sala. Requiere decidir enfoque (idioma por sala vs. localizar en cliente). | 🤔 |
 
 > **Maquetas (2026-10-29):** actualizadas en `/mockups` para revisar el carril A sin jugar — nueva maqueta **HUD** (`/mockups/hud`) con la barra real en los 3 roles; el **Reconocimiento** reutiliza ya el `DossierList` real (dossier con etiquetas); renombrado "Plano"→"Reconocimiento" en todas las maquetas.

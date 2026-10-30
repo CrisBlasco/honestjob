@@ -3,7 +3,7 @@
 Aquí vive **todo lo que define el juego**: ambientación, modo de juego, reglas, mecánica, balance,
 configuración e investigación de apoyo. **No** contiene decisiones técnicas (esas están en `../tecnico/`).
 
-La **fuente de verdad de las decisiones** sigue siendo `../PENDIENTES-y-Decisiones.md` (raíz); estos
+La **fuente de verdad de las decisiones** sigue siendo `../Decisiones.md` (raíz); estos
 documentos desarrollan el detalle de cada tema.
 
 ## Documentos
@@ -29,7 +29,7 @@ documentos desarrollan el detalle de cada tema.
 | `investigacion/Competidores-Analisis.md` | Análisis de competidores y hueco de mercado. |
 
 ## Convenciones
-- Al cerrar una decisión, anotarla también en `../PENDIENTES-y-Decisiones.md` (índice maestro), sin dejar contradicciones entre documentos.
+- Al cerrar una decisión, anotarla también en `../Decisiones.md §1`, sin dejar contradicciones entre documentos.
 - Distinguir siempre **MVP · post-MVP · mejora futura · parámetro a calibrar con datos**.
 - Terminología cerrada: siempre **"coartada"** (nunca "escudo"); **Buitres** / **Honrados**; **El Perista** (sistema); **El Plano** (recon); **La Bóveda** (golpe).
 - Las fórmulas pueden usar símbolos matemáticos aquí; al pasar a `../tecnico/` o a código se traducen a nombres descriptivos (ver regla en `../CLAUDE.md`).

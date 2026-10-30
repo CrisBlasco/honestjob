@@ -2,7 +2,7 @@
 
 > 📚 **DOCUMENTO DE INVESTIGACIÓN (archivado).** Base de evidencia que fundamenta las decisiones; no
 > cambia con ellas. El diseño vivo está en la raíz del proyecto y la fuente de verdad de decisiones es
-> [`../PENDIENTES-y-Decisiones.md`](../../PENDIENTES-y-Decisiones.md). Usa términos genéricos
+> [`../Pendientes.md`](../../Pendientes.md). Usa términos genéricos
 > (traidores/fieles, vidente); su equivalente temático, en el glosario de
 > [`../Tematica-An-Honest-Job.md`](../Tematica-An-Honest-Job.md) §2.
 

@@ -1,6 +1,6 @@
 # CLAUDE.md — `diseno/`
 
-Carpeta del **frente de marca y diseño** (frente 6.2 de `PENDIENTES`). Aquí vive la identidad visual y
+Carpeta del **frente de marca y diseño** (frente 6.2 de `Pendientes.md`). Aquí vive la identidad visual y
 verbal del juego: briefing, guía de marca/tono, sistema de diseño (tokens), avatares, iconografía y la
 dirección de arte de las pantallas.
 
@@ -49,5 +49,5 @@ dirección de arte de las pantallas.
   delación, confidente…; ver `CLAUDE.md` raíz). *Coartada* nunca es "escudo".
 - **IP propia:** prohibido evocar la marca/estética de *The Traitors*.
 - **Móvil + modo oscuro primero**; tokens compatibles con Tailwind + shadcn/ui.
-- Toda decisión de marca que se cierre se anota en `PENDIENTES-y-Decisiones.md` (con fecha + porqué + docs
+- Toda decisión de marca que se cierre se anota en `Decisiones.md` (con fecha + porqué + docs
   afectados), como el resto del repo.

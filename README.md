@@ -2,7 +2,7 @@
 
 Juego web de deducción social (temática heist). Stack: todo **Cloudflare**, **TypeScript** de punta a punta.
 
-> Diseño y decisiones del juego en la raíz (`CLAUDE.md`, `PENDIENTES-y-Decisiones.md`, `ideation/`,
+> Diseño y decisiones del juego en la raíz (`CLAUDE.md`, `Pendientes.md`, `Decisiones.md`, `ideation/`,
 > `diseno/`, `tecnico/`). **Si eres nuevo en los conceptos, empieza por
 > `tecnico/Tutorial-Conceptos-Para-No-Tecnicos.md`.**
 

@@ -2,7 +2,7 @@
 
 > Runbook para tener la aplicación funcional en **desarrollo** y, después, en **producción (pro)**.
 > Pensado para retomar en otra sesión: marca qué es automatizable (agente/Wrangler) y qué es manual
-> (cuenta de Cloudflare / decisiones de la dueña). Fuente de las decisiones: `../PENDIENTES-y-Decisiones.md`.
+> (cuenta de Cloudflare / decisiones de la dueña). Fuente de las decisiones: `../Decisiones.md`.
 >
 > Creado 2026-10-29. Verificado contra `apps/server/wrangler.toml`, `apps/web/vite.config.ts` y
 > `apps/web/src/lib/api.ts` en esa fecha.
@@ -160,7 +160,7 @@ el id (2026-10-29). Lo que en dev era opcional, aquí es obligatorio. Pasos:
    Verificado: `GET https://honestjob.app/auth/push/key` devuelve la clave pública → push activo.
 8. **Renombrado de infra pendiente:** hoy los recursos se llaman `honor-server`/`honor-db`; decidir si se
    alinean a `honestjob-*` **antes** de crear los de producción (renombrar ya desplegado no es gratis).
-   Anotado en `PENDIENTES §6.5`.
+   Anotado en `Pendientes.md §6.5`.
 
 ---
 

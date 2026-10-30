@@ -6,7 +6,7 @@
 >
 > **Base:** `Balance-Economia-Recompensa.md` (matemática), `Mecanica-Huella-Confidente.md` (curva del
 > confidente), `Configuracion-Equilibrio-MVP.md` (tabla de buitres) y
-> `investigacion/Equilibrio-Deduccion-Social-Investigacion.md` (evidencia). Decisión en `PENDIENTES §1`.
+> `investigacion/Equilibrio-Deduccion-Social-Investigacion.md` (evidencia). Decisión en `Decisiones.md §1`.
 > Nombres de código en inglés (ver glosario en `../CLAUDE.md`).
 >
 > Fecha: 2026-10-27.

@@ -2,7 +2,7 @@
 
 > **Qué es:** recopila los **assets de marca entregados** (logo, paleta, tipografía, iconos) a medida que se
 > cierran — a diferencia del **encargo/dirección**, que vive en `Briefing-Identidad-y-Marca.md`.
-> Los ficheros están en `./assets/`. Fuente de verdad de decisiones: `../PENDIENTES-y-Decisiones.md`.
+> Los ficheros están en `./assets/`. Fuente de verdad de decisiones: `../Decisiones.md`.
 >
 > Fecha: 2026-10-27.
 
@@ -119,7 +119,7 @@ diseñar el lockup horizontal isotipo + wordmark con el nuevo texto.
   `--loyal` = `#A8C6B2` (honrado) · `--intel` = `#B7CADA` (público/recon).
 
 > **Nota de convención:** estos tokens propios (`--loot/--stash/--loyal/--intel`) están en **inglés** — y ahora
-> **coinciden con la convención del repo** (el código va en inglés desde 2026-10-27; ver `PENDIENTES §1` y
+> **coinciden con la convención del repo** (el código va en inglés desde 2026-10-27; ver `Decisiones.md §1` y
 > `../CLAUDE.md`). Ya no hace falta reconciliarlos.
 
 ### Ritmo, relieve y accesibilidad

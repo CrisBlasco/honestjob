@@ -4,7 +4,7 @@
 > que ocurren las cosas en una partida.
 >
 > Doc **de jugador, cronológico**. Complementa a `Reglas-del-Juego.md` (mismo juego,
-> organizado por temas). Fuente de verdad de las decisiones: `PENDIENTES-y-Decisiones.md`.
+> organizado por temas). Fuente de verdad de las decisiones: `Decisiones.md`.
 
 ---
 

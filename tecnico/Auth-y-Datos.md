@@ -1,7 +1,7 @@
 # Auth sin contraseña y capa de datos (D1)
 
 > Implementación del acceso **sin contraseña (magic link)** y de la persistencia duradera en **D1**.
-> Decisión en `PENDIENTES §1` "Auth magic link + capa D1 (2026-10-28)". Modelo de datos en
+> Decisión en `Decisiones.md §1` "Auth magic link + capa D1 (2026-10-28)". Modelo de datos en
 > `Traidores-Online-Diseno §6.4`; flujo de pantallas en `diseno/Flujo… S0–S7`.
 
 ## Principios
@@ -10,7 +10,7 @@
 - **Secretos fuera de la red y del repo:** tokens siempre **hasheados** en D1; `RESEND_API_KEY` por
   `wrangler secret`; nunca tokens en logs (Convenciones §3/§5).
 
-## Tokens (formato — cierra `PENDIENTES §6.5`)
+## Tokens (formato — cierra `Pendientes.md §6.5`)
 - **Opacos y aleatorios:** 32 bytes (`crypto.getRandomValues`) en base64url.
 - **Guardados hasheados** (SHA-256) en D1 → una fuga de la base no entrega tokens usables.
 - **Magic link:** de **un solo uso**, caducidad **24 h**. Se consume de forma atómica (`UPDATE … WHERE

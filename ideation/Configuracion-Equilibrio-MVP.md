@@ -6,7 +6,7 @@
 >
 > **Términos:** esta tabla usa el genérico (traidores/fieles/vidente) = **Buitres / Honrados /
 > El Vigía**. Nota clave: **El Vigía ve si el objetivo *picoteó esa noche*** (no su "bando") — ver
-> `PENDIENTES §1`.
+> `Decisiones.md §1`.
 >
 > Fecha: 2026-10-25
 
@@ -39,7 +39,7 @@ buitresConVigia     = vigiaPermitido ? buitresBase + 1 : (no aplica)
 > balance del host es el **Vigía On/Off**; el **nº de Buitres se DERIVA de esta tabla** (N + Vigía) y se
 > muestra **solo lectura**. El host también fija la **duración de fase** (presets). Los demás diales usan los
 > defaults del motor (`Diales-Motor-Arranque.md`), ocultos. Una futura versión **síncrona** podrá permitir
-> afinar más en función de la gente del lobby. *(Ver `PENDIENTES §1` "Asignación de roles (capa 2)".)*
+> afinar más en función de la gente del lobby. *(Ver `Decisiones.md §1` "Asignación de roles (capa 2)".)*
 
 ---
 
@@ -87,7 +87,7 @@ menor impacto), un paso cada vez:
 1. **±1 traidor** (impacto alto; usar solo si el desvío es grande).
 2. **Activar/desactivar Vidente** (impacto alto a favor de Fieles).
 3. **Frecuencia de la coartada** (p. ej. 1 coartada por ronda vía pregunta especial, o cada N rondas;
-   impacto medio; más coartadas → frena a traidores). *(Mecánica en Reglas §9 / PENDIENTES §1.)*
+   impacto medio; más coartadas → frena a traidores). *(Mecánica en Reglas §9 / Decisiones.md §1.)*
 4. **Frecuencia de "noches en blanco"** (sin víctima; frena a traidores).
 5. **Límite de tiempo del debate de la Mesa Redonda** (más tiempo → mejor coordinación de Fieles).
 
@@ -122,7 +122,7 @@ menor impacto), un paso cada vez:
 ```
 
 > *(Alineado 2026-10-27: la diana es **~40 % victoria Buitre** (= ~60 % Honrado), por la tajada garantizada —
-> ver `Balance §3`, `Diales-Motor-Arranque.md`, `PENDIENTES §1/§3`. Antes decía ≈0,50.)*
+> ver `Balance §3`, `Diales-Motor-Arranque.md`, `Decisiones.md §1 / Pendientes.md §3`. Antes decía ≈0,50.)*
 
 ---
 

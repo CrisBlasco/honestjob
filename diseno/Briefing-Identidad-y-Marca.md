@@ -31,13 +31,13 @@ El equipo debe proponer un **sistema de marca**, no solo un logo:
 3. **Sistema de diseño** — tokens compatibles con **Tailwind + shadcn/ui** (colores, tipografía, espaciado,
    radios, sombras), pensados para **modo oscuro primero**.
 4. **Avatares de ladrón** *(post-MVP / futuro)* — set de "máscaras" visuales para acompañar al nick. **No hay
-   alias de ladrón:** cada jugador se identifica con su **nick**; ver `PENDIENTES §1` "Identidad: solo NICK".
+   alias de ladrón:** cada jugador se identifica con su **nick**; ver `Decisiones.md §1` "Identidad: solo NICK".
 5. **Iconografía de mecánicas y roles** — botín, alijo, tajada, bóveda, coartada, delación, confidente, vigía,
    recon/El Plano, reclutamiento (ver glosario §9).
 6. **Wireframes + dirección de arte de pantallas clave** (ver §8) y de **notificaciones push**.
 7. **Guía de tono y voz** del narrador **"El Perista"** (ver §7).
 
-Formato de entrega: tablero/Figma + un documento resumen. Todo lo que se cierre se anotará en `PENDIENTES`.
+Formato de entrega: tablero/Figma + un documento resumen. Todo lo que se cierre se anotará en `Decisiones.md`.
 
 ## 3. Público y contexto de uso
 
@@ -170,7 +170,7 @@ enamorarse** de él (las palabras sueltas en `.com` ya no existen).
 `vault.com`, `thefence.com`, `cahoots.*`, `fink.*`, `getaway.*`, `themole.com`, `heistly.com`, `perista.com`,
 `tajada.io`, `ratfink.*`, `turncoat.com`, `doublecross(ed).com`.
 
-**Pendiente:** registrar el dominio elegido en `PENDIENTES §6.5` una vez decidido el nombre y verificado el
+**Pendiente:** registrar el dominio elegido en `Pendientes.md §6.5` una vez decidido el nombre y verificado el
 precio.
 
 ### 10.2 Dominios de *An Honest Job* (2026-10-29)
@@ -183,7 +183,7 @@ Decidido el nombre, se comprobó disponibilidad del match exacto y variantes (RD
 - **Ocupado:** `honestjob.com` (con artículo "an" sí está libre).
 - **Recomendación (original):** registrar **`anhonestjob.com`**.
 - ✅ **Decisión final (2026-10-29): se compró `honestjob.app`** (Cloudflare Registrar), no `anhonestjob.com`.
-  Es el **dominio canónico** del proyecto. Ver `PENDIENTES §1` "Dominio canónico = `honestjob.app`".
+  Es el **dominio canónico** del proyecto. Ver `Decisiones.md §1` "Dominio canónico = `honestjob.app`".
 
 ⚠️ **Antes de comprar:** confirmar **precio** en un registrador y hacer **búsqueda de marca registrada**
 ("An Honest Job" es una expresión común, con obras/medios homónimos) — RDAP solo dice si el dominio está
@@ -210,5 +210,5 @@ registrado, no si pisa una marca.
 
 ---
 
-*Documento de encargo. Las decisiones que se cierren se registran en `PENDIENTES-y-Decisiones.md` (frente 6.2)
+*Documento de encargo. Las decisiones que se cierren se registran en `Decisiones.md` (frente 6.2)
 y los activos finales viven en esta carpeta `diseno/`.*

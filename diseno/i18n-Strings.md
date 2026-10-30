@@ -21,7 +21,7 @@
 - **cualquier otro valor** (incluido `undefined`/vacío) → **inglés** (idioma por defecto / fallback).
 
 **Sin selector manual** en el MVP (el selector de idioma del menú S0 queda como placeholder de futuro). La
-decisión está registrada en `PENDIENTES §1`. El frontend resuelve el locale **una vez al arrancar** y carga
+decisión está registrada en `Decisiones.md §1`. El frontend resuelve el locale **una vez al arrancar** y carga
 `es.json` o `en.json`.
 
 **Convenciones de este doc:**
