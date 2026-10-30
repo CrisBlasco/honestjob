@@ -179,8 +179,8 @@ describe("recordDayOutcome — expulsión y votos en el tablón", () => {
     const r = recordDayOutcome(s, 2000);
     const ev = r.board.timeline.find((e) => e.type === "expulsion");
     expect(ev?.summary).toContain("buitre"); // era un buitre
-    expect(ev?.summary).toContain("La banda expulsó"); // voto normal, no forzado
-    expect(ev?.summaryEn).toContain("voted out");
+    expect(ev?.summary).toContain("entregó"); // voto normal (TAB-02: "la banda se reunió y entregó…")
+    expect(ev?.summaryEn).toContain("handed over");
     expect(r.board.votesByRound).toEqual([
       {
         round: 3,
@@ -201,10 +201,10 @@ describe("recordDayOutcome — expulsión y votos en el tablón", () => {
     });
     const r = recordDayOutcome(s, 2000);
     const ev = r.board.timeline.find((e) => e.type === "expulsion");
-    expect(ev?.summary).toContain("Nadie votó a tiempo");
-    expect(ev?.summary).not.toContain("La banda expulsó");
+    expect(ev?.summary).toContain("Nadie se mojó a tiempo"); // TAB-02: caída forzada por la policía
+    expect(ev?.summary).not.toContain("entregó"); // no se narra como voto de la banda
     expect(ev?.summary).toContain("honrado"); // revela el bando igualmente
-    expect(ev?.summaryEn).toContain("Nobody voted in time");
+    expect(ev?.summaryEn).toContain("Nobody committed in time");
   });
 });
 

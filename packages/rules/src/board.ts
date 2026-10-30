@@ -23,11 +23,19 @@ export function recordNightOutcome(state: RoomState, now: number): RoomState {
   // (al afectado) y la verdad completa, al Expediente. Filtrarlos en el tablón destaparía quién es buitre.
   if (heist.informantCaughtId) {
     const n = nick(state, heist.informantCaughtId);
-    ev("informantCatch", `El confidente se llevó a ${n}.`, `The informant took ${n}.`);
+    ev(
+      "informantCatch",
+      `Chivatazo nocturno: el confidente cantó y la poli se llevó a ${n}. Una pluma menos en la mesa.`,
+      `A whisper in the night: the informant sang and the cops took ${n}. One feather fewer at the table.`,
+    );
   }
   if (heist.tipOffDetainedId) {
     const n = nick(state, heist.tipOffDetainedId);
-    ev("tipOff", `Los buitres delataron a ${n}.`, `The vultures ratted out ${n}.`);
+    ev(
+      "tipOff",
+      `Alguien dio un nombre a la policía: ${n} amaneció en comisaría. Sangre fría, esa.`,
+      `Someone gave the police a name: ${n} woke up in a cell. Cold blood, that.`,
+    );
   }
 
   // Noche tranquila: nadie cayó. Se REGISTRA (antes quedaba invisible) con una línea DELIBERADAMENTE vaga:
@@ -35,7 +43,12 @@ export function recordNightOutcome(state: RoomState, now: number): RoomState {
   // que se distingan entre sí (distinguirlos filtraría por eliminación la acción oculta). Esa es la duda
   // que alimenta la deducción: ¿se agazaparon, o alguien bloqueó/fue reclutado?
   const nobodyFell = !heist.informantCaughtId && !heist.tipOffDetainedId;
-  if (nobodyFell) ev("quietNight", "Noche tranquila: nadie cayó.", "A quiet night: nobody fell.");
+  if (nobodyFell)
+    ev(
+      "quietNight",
+      "Noche tranquila: nadie faltó al recuento. Demasiado tranquila, diría yo.",
+      "A quiet night: nobody missed the count. Too quiet, I'd say.",
+    );
 
   const deficitByRound = [
     ...state.board.deficitByRound,
@@ -78,11 +91,11 @@ export function recordDayOutcome(state: RoomState, now: number): RoomState {
   // caída forzada por la policía (no como voto de la banda, que no hubo). Revela el bando como toda caída.
   const noVotes = Object.keys(day.votesByVoter).length === 0;
   const summary = noVotes
-    ? `Nadie votó a tiempo: la policía se llevó a ${n} — era ${bandEs}. Uno menos; centrémonos en el próximo golpe.`
-    : `La banda expulsó a ${n} (era ${bandEs}).`;
+    ? `Nadie se mojó a tiempo: la policía se cansó de esperar y se llevó a ${n} (${bandEs}). Uno menos; a por el próximo golpe.`
+    : `La banda se reunió y entregó a ${n} (${bandEs}). El dedo apuntó, y no hubo vuelta atrás.`;
   const summaryEn = noVotes
-    ? `Nobody voted in time: the police took ${n} — ${bandEn}. One fewer; let's focus on the next job.`
-    : `The crew voted out ${n} (${bandEn}).`;
+    ? `Nobody committed in time: the police tired of waiting and took ${n} (${bandEn}). One fewer; on to the next job.`
+    : `The crew gathered and handed over ${n} (${bandEn}). The finger pointed, and there was no turning back.`;
   const event: BoardEvent = {
     round: state.round,
     phase: "day",
