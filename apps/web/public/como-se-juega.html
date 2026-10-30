@@ -390,10 +390,10 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
   .hero { padding: 38px 0 20px; }
   /* La barra pegajosa envuelta mide ~110px: anclar las secciones por debajo. */
   html { scroll-padding-top: 116px; }
-  /* Objetivos de toque ~44px de alto */
-  .toc-menu-btn { padding: 11px 12px; }
-  .lang-toggle button { padding: 11px 14px; }
-  .topbar-search input { padding-top: 11px; padding-bottom: 11px; }
+  /* Objetivos de toque 44px de alto (Apple/WCAG) */
+  .toc-menu-btn { padding: 11px 12px; min-height: 44px; }
+  .lang-toggle button { padding: 11px 14px; min-height: 44px; }
+  .topbar-search input { padding-top: 11px; padding-bottom: 11px; min-height: 44px; }
 }
 @media (max-width: 480px) {
   .toc ol { grid-template-columns: 1fr; }
@@ -402,9 +402,9 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
   .topbar-inner { padding: 10px 16px; }
   /* Caja de ritmo noche/día: envolver en vez de recortar a media palabra (overflow). */
   pre.cycle { white-space: pre-wrap; word-break: break-word; font-size: 0.72rem; line-height: 1.55; padding: 12px 14px; }
-  /* Tablas: dejar que envuelvan (evita el scroll horizontal y la última columna oculta). */
-  table { min-width: 0; font-size: 0.82rem; }
-  th, td { padding: 9px 10px; }
+  /* Tablas: dejar que envuelvan y apretar celdas para que quepan hasta las de 4 columnas (§5). */
+  table { min-width: 0; font-size: 0.76rem; }
+  th, td { padding: 7px 8px; }
 }
 
 /* Movimiento reducido (igual que la app) */
