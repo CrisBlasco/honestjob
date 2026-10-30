@@ -130,8 +130,8 @@ h1, h2, h3 { font-family: "Big Shoulders Display", "Inter", sans-serif; font-wei
   display: flex; align-items: center; gap: 14px;
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; flex-shrink: 0; }
-.brand img { width: 34px; height: 34px; filter: drop-shadow(0 0 10px hsl(var(--primary) / 0.4)); }
-.brand .brand-name { font-family: "Big Shoulders Display", sans-serif; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.02em; line-height: 0.95; }
+.brand img { width: 44px; height: 44px; filter: drop-shadow(0 0 10px hsl(var(--primary) / 0.4)); }
+.brand .brand-name { font-family: "Big Shoulders Display", sans-serif; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
 .brand .brand-name b { color: hsl(var(--primary)); }
 
 .topbar-search { flex: 1; min-width: 0; max-width: 420px; position: relative; }
@@ -166,6 +166,16 @@ h1, h2, h3 { font-family: "Big Shoulders Display", "Inter", sans-serif; font-wei
   font-size: 0.8rem; font-family: "IBM Plex Mono", monospace;
 }
 .toc-menu-btn:focus-visible { outline: 2px solid hsl(var(--ring)); }
+
+/* Cierre del índice (solo visible cuando el índice es una hoja desplegable en móvil) */
+.toc-close {
+  display: none; position: absolute; top: 10px; right: 12px; z-index: 1;
+  width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
+  background: hsl(var(--card)); color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border)); font-size: 1rem; line-height: 1;
+  align-items: center; justify-content: center;
+}
+.toc-close:focus-visible { outline: 2px solid hsl(var(--ring)); }
 
 /* ================================= Hero ================================== */
 .hero { padding: 54px 0 30px; text-align: center; position: relative; }
@@ -360,11 +370,18 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
   .layout { grid-template-columns: 1fr; gap: 0; }
   .toc {
     position: static; max-height: none; overflow: visible;
-    display: none; padding: 0 0 16px;
-    border-bottom: 1px solid hsl(var(--border) / 0.6); margin-bottom: 24px;
+    display: none; padding: 0; margin: 0; border: none;
   }
-  .toc.open { display: block; }
+  /* Abierto = hoja desplegable sobre el contenido (visible al instante al pulsar «Índice»). */
+  .toc.open {
+    display: block; position: fixed; inset: 0; z-index: 60;
+    background: hsl(var(--background));
+    padding: 18px 18px 28px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .toc.open .toc-close { display: inline-flex; }
+  .toc .toc-title { margin-top: 2px; padding-right: 44px; }
   .toc ol { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .toc a { padding: 10px 12px; }
   .toc-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
   .topbar-inner { flex-wrap: wrap; }
   .topbar-search { order: 3; flex-basis: 100%; max-width: none; margin-top: 2px; }
@@ -400,8 +417,8 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="#top" aria-label="An Honest Job">
-      <img src="./como-se-juega/logo.png" alt="" width="34" height="34">
-      <span class="brand-name">An&nbsp;Honest<br><b>Job</b></span>
+      <img src="./como-se-juega/logo.png" alt="" width="44" height="44">
+      <span class="brand-name">An&nbsp;Honest&nbsp;<b>Job</b></span>
     </a>
 
     <button class="toc-menu-btn" id="tocMenuBtn" aria-expanded="false" aria-controls="toc">
@@ -473,6 +490,7 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
 
     <!-- --------------------------- ÍNDICE lateral ------------------------- -->
     <nav class="toc" id="toc" aria-label="Índice de contenidos">
+      <button type="button" class="toc-close" id="tocCloseBtn" aria-label="Cerrar índice / Close contents">✕</button>
       <p class="toc-title"><span class="lang-es">En esta página</span><span class="lang-en">On this page</span></p>
       <ol>
         <li><a href="#intro"><span class="n">·</span><span class="lang-es">De qué va esto</span><span class="lang-en">What this is about</span></a></li>
@@ -1422,16 +1440,23 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
   /* ===================== Menú del índice (móvil) ===================== */
   var tocMenuBtn = document.getElementById("tocMenuBtn");
   var toc = document.getElementById("toc");
+  var tocCloseBtn = document.getElementById("tocCloseBtn");
+  function closeToc() {
+    toc.classList.remove("open");
+    tocMenuBtn.setAttribute("aria-expanded", "false");
+  }
   tocMenuBtn.addEventListener("click", function () {
     var open = toc.classList.toggle("open");
     tocMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
   });
+  if (tocCloseBtn) tocCloseBtn.addEventListener("click", closeToc);
   // Al pulsar un enlace del índice en móvil, cerrarlo
   toc.addEventListener("click", function (e) {
-    if (e.target.closest("a") && window.matchMedia("(max-width: 880px)").matches) {
-      toc.classList.remove("open");
-      tocMenuBtn.setAttribute("aria-expanded", "false");
-    }
+    if (e.target.closest("a") && window.matchMedia("(max-width: 880px)").matches) closeToc();
+  });
+  // Escape cierra la hoja del índice
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && toc.classList.contains("open")) closeToc();
   });
 })();
 </script>
