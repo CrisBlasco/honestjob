@@ -92,7 +92,7 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
     expect(after.self.recon?.submitted).toBe(true);
   });
 
-  it("marca `submitted` tras enviar y es idempotente (reenviar no rompe)", async () => {
+  it("marca `submitted` tras enviar; reenviar se RECHAZA (anti-trampa RECON-01)", async () => {
     const { code, cookies } = await startedRoom(5);
     const cookie = cookies[0] as string;
     const v = await view(code, cookie);
@@ -101,7 +101,13 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
       optionIndex: 0,
     }));
     await post(`/room/${code}`, { op: "action", action: { type: "submitRecon", answers } }, cookie);
-    await post(`/room/${code}`, { op: "action", action: { type: "submitRecon", answers } }, cookie);
+    // El segundo envío se rechaza (tras enviar, la vista revela la correcta → no se puede corregir).
+    const second = await post(
+      `/room/${code}`,
+      { op: "action", action: { type: "submitRecon", answers } },
+      cookie,
+    );
+    expect(second.status).toBe(400);
     expect((await view(code, cookie)).self.recon?.submitted).toBe(true);
   });
 
@@ -351,7 +357,11 @@ describe("flujo del día (Capa 4 · PR6)", () => {
     const otherId = views1.find((x) => x.v.self.id !== voteTarget)?.v.self.id as string;
     for (const { c, v } of views1) {
       const targetPlayerId = v.self.id === voteTarget ? otherId : voteTarget;
-      await post(`/room/${code}`, { op: "action", action: { type: "castVote", targetPlayerId } }, c);
+      await post(
+        `/room/${code}`,
+        { op: "action", action: { type: "castVote", targetPlayerId } },
+        c,
+      );
     }
     const after = await view(code, alive1[0] as string);
     expect(after.phase).toBe("night");
@@ -373,7 +383,11 @@ describe("flujo del día (Capa 4 · PR6)", () => {
     const aLoyalId = viewsAll.find((x) => x.v.self.role === "loyal")?.v.self.id as string;
     for (const { c, v } of viewsAll) {
       const targetPlayerId = v.self.id === vultureId ? aLoyalId : vultureId;
-      await post(`/room/${code}`, { op: "action", action: { type: "castVote", targetPlayerId } }, c);
+      await post(
+        `/room/${code}`,
+        { op: "action", action: { type: "castVote", targetPlayerId } },
+        c,
+      );
     }
     const end = (await (
       await post(`/room/${code}`, { op: "view" }, alive[0] as string)

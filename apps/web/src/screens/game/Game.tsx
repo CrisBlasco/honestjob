@@ -30,6 +30,9 @@ export function Game() {
   const action = useGameAction(code);
   // El gate de reveal se fuerza re-render al confirmar (fija flag en localStorage).
   const [revealDone, setRevealDone] = useState(false);
+  // RECON-01: tras enviar el recon, se muestra el repaso ✅/❌ hasta que el jugador lo cierra. Se recuerda
+  // por ronda (0 = ninguna cerrada aún) para no reaparecer en rondas siguientes.
+  const [reconRecapRound, setReconRecapRound] = useState(0);
 
   // Re-entrada: recuerda esta sala como la activa mientras la partida está en curso; al terminar, la olvida
   // (para no rebotar al jugador a una partida ya cerrada). Ver lib/activeRoom + Landing.
@@ -86,6 +89,8 @@ export function Game() {
       action={action}
       revealDone={revealDone}
       onRevealDone={() => setRevealDone(true)}
+      reconRecapDone={reconRecapRound === room.round}
+      onReconRecapDone={() => setReconRecapRound(room.round)}
     />
   );
 }
@@ -96,11 +101,15 @@ export function GameRouter({
   action,
   revealDone,
   onRevealDone,
+  reconRecapDone,
+  onReconRecapDone,
 }: {
   room: RoomView;
   action: ReturnType<typeof useGameAction>;
   revealDone: boolean;
   onRevealDone: () => void;
+  reconRecapDone: boolean;
+  onReconRecapDone: () => void;
 }) {
   const alive = room.self
     ? room.players.find((p) => p.id === room.self.id)?.status === "alive"
@@ -154,8 +163,9 @@ export function GameRouter({
         />
       );
     }
-    // 1) Reconocimiento (todos los vivos).
-    if (room.self.recon && !room.self.recon.submitted) {
+    // 1) Reconocimiento (todos los vivos). Se mantiene montado tras enviar para el repaso ✅/❌ (RECON-01),
+    // hasta que el jugador lo cierra (`reconRecapDone`).
+    if (room.self.recon && !reconRecapDone) {
       return (
         <Recon
           room={room}
@@ -164,6 +174,7 @@ export function GameRouter({
           onChooseWatch={(targetPlayerId) =>
             action.mutate({ type: "chooseWatchTarget", targetPlayerId })
           }
+          onRecapDone={onReconRecapDone}
         />
       );
     }

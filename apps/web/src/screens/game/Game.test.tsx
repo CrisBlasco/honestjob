@@ -21,9 +21,16 @@ function fakeAction() {
   >;
 }
 
-function renderRouter(room: RoomView, revealDone = true) {
+function renderRouter(room: RoomView, revealDone = true, reconRecapDone = false) {
   return renderWithProviders(
-    <GameRouter room={room} action={fakeAction()} revealDone={revealDone} onRevealDone={vi.fn()} />,
+    <GameRouter
+      room={room}
+      action={fakeAction()}
+      revealDone={revealDone}
+      onRevealDone={vi.fn()}
+      reconRecapDone={reconRecapDone}
+      onReconRecapDone={vi.fn()}
+    />,
     { route: "/room/AB9Z4Q/play" },
   );
 }
@@ -97,6 +104,8 @@ describe("GameRouter — enrutado por phase/step/self", () => {
         },
         vulture: { allyIds: ["u2"], canRecruit: false },
       }),
+      true,
+      true, // recon ya enviado y repaso cerrado → el router avanza al conclave
     );
     expect(screen.getByText(/A quién entregamos/)).toBeInTheDocument();
   });
@@ -112,6 +121,8 @@ describe("GameRouter — enrutado por phase/step/self", () => {
           conclaveDone: true,
         },
       }),
+      true,
+      true,
     );
     expect(screen.getByText(/La banda conspira/)).toBeInTheDocument();
   });
@@ -121,6 +132,8 @@ describe("GameRouter — enrutado por phase/step/self", () => {
       makeRoomView({
         self: { ...makeRoomView().self, recon: { ...makeRecon(), submitted: true } },
       }),
+      true,
+      true,
     );
     expect(screen.getByText(/Aportas tu parte entera/)).toBeInTheDocument();
   });
@@ -244,5 +257,22 @@ describe("Recon — envía submitRecon", () => {
       { questionId: "q1", optionIndex: 0 },
       { questionId: "q2", optionIndex: 1 },
     ]);
+  });
+
+  it("RECON-01 · con recon enviado y results → repaso ✅/❌ y botón Continuar", () => {
+    const recon = {
+      ...makeRecon(),
+      submitted: true,
+      results: [
+        { questionId: "q1", correctIndex: 0, chosenIndex: 0 }, // acierto
+        { questionId: "q2", correctIndex: 0, chosenIndex: 1 }, // fallo
+      ],
+    };
+    renderRouter(
+      makeRoomView({ step: "recon", round: 3, self: { ...makeRoomView().self, recon } }),
+    );
+    expect(screen.getByText(/repaso/i)).toBeInTheDocument();
+    expect(screen.getByText(/Acertaste 1 de 2/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continuar" })).toBeInTheDocument();
   });
 });

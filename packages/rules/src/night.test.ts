@@ -48,7 +48,11 @@ function answersFor(state: RoomState, playerId: string) {
 
 function submitAll(state: RoomState): RoomState {
   let s = state;
-  for (const p of s.players) s = recordRecon(s, p.id, answersFor(s, p.id));
+  for (const p of s.players) {
+    // El recon se envía una sola vez (RECON-01): salta a quien ya envió, para que el helper sea idempotente.
+    if (s.heist?.reconSubmitted.includes(p.id)) continue;
+    s = recordRecon(s, p.id, answersFor(s, p.id));
+  }
   return s;
 }
 
@@ -510,5 +514,25 @@ describe("serializeFor durante el recon — NO filtra la verdad", () => {
     const json = JSON.stringify(view);
     expect(json).not.toContain("correctIndex");
     expect(json).not.toContain("especial");
+  });
+});
+
+describe("recon · resultados solo tras enviar (RECON-01) + envío único (anti-trampa)", () => {
+  it("results ausente ANTES de enviar y presente DESPUÉS; reenviar lanza", () => {
+    const s = nightRoom(5);
+    // Antes de enviar: nada de resultados (ni la respuesta correcta) cruza la red.
+    expect(serializeFor(s, "p0").self.recon?.results).toBeUndefined();
+
+    const qs = s.heist?.questionsByPlayer.p0 ?? [];
+    const answers = qs.map((q) => ({ questionId: q.id, optionIndex: 0 }));
+    const sent = recordRecon(s, "p0", answers);
+
+    // Tras enviar: el repaso trae un resultado por pregunta (con la correcta revelada).
+    const results = serializeFor(sent, "p0").self.recon?.results;
+    expect(results).toHaveLength(qs.length);
+    expect(results?.every((r) => typeof r.correctIndex === "number")).toBe(true);
+
+    // No se puede reenviar (si no, se podría corregir usando la correcta ya revelada).
+    expect(() => recordRecon(sent, "p0", answers)).toThrow(/ya enviaste/);
   });
 });

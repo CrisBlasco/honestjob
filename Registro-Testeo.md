@@ -25,7 +25,7 @@
 | BUG-04 | Recon | Recarga a mitad del test: reanuda misma pregunta, respuestas guardadas y reloj coherente (localStorage). | ✅ |
 | BUG-01 | Amanecer | «Continuar» no avanzaba: fix defensivo (cancelar polls en vuelo). Pendiente CONFIRMAR EN VIVO. | 🔧 |
 | BUG-02 | Chats | Subsistema auditado (flujo correcto); CONC-01 cubre el buitre solitario. Pendiente REPRODUCIR con 2 navegadores. | 🔧 |
-| RECON-01 [UX] | Recon | Feedback ✅/❌ por pregunta: choca con la regla de oro (no se envía `correctIndex`). PENDIENTE DECISIÓN de la dueña (enfoque). | 🤔 |
+| RECON-01 [UX] | Recon | Feedback ✅/❌: decidido mostrarlo AL TERMINAR el test (pantalla de repaso). Seguro: el servidor revela la correcta solo tras enviar (y el reenvío se rechaza → sin trampa). Implementado. | ✅ |
 
 ## 2026-10-29 · Lote 3
 

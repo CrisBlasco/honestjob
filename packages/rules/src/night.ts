@@ -100,12 +100,13 @@ export function recordRecon(
   const player = state.players.find((p) => p.id === playerId);
   if (!player || player.status !== "alive") throw new Error("jugador no válido para el recon");
   if (!heist.questionsByPlayer[playerId]) throw new Error("este jugador no tiene tanda de recon");
+  // RECON-01 (anti-trampa): el recon se envía UNA sola vez. Tras enviar, la vista revela las respuestas
+  // correctas (para el repaso ✅/❌); si se permitiera reenviar, un cliente podría corregir con esa info.
+  if (heist.reconSubmitted.includes(playerId)) throw new Error("ya enviaste el reconocimiento");
 
   const byId: Record<string, number> = {};
   for (const a of answers) byId[a.questionId] = a.optionIndex;
-  const reconSubmitted = heist.reconSubmitted.includes(playerId)
-    ? heist.reconSubmitted
-    : [...heist.reconSubmitted, playerId];
+  const reconSubmitted = [...heist.reconSubmitted, playerId];
 
   return {
     ...state,

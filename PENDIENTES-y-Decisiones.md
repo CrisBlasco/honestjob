@@ -91,10 +91,13 @@
     (coherente con el modelo de ventana única). CONC-01 cubre el caso del buitre solitario (chat "muerto").
     **Pendiente de reproducir con 2 navegadores** (conclave con 2 buitres / general con 2 vivos) en el
     próximo testeo para confirmar el tiempo real.
-  - **RECON-01 · feedback ✅/❌ en el test [UX]:** PENDIENTE DE DECISIÓN de la dueña (ver §2) — mostrar
-    acierto/fallo por pregunta choca con la regla de oro (el cliente no recibe `correctIndex` a propósito).
-    No implementado aún a la espera de elegir enfoque (diferido seguro vs. envío por-pregunta vs. exponer la
-    correcta). El diseño ya tiene el patrón visual de los 4 estados listo.
+  - **RECON-01 · feedback ✅/❌ en el test [UX]:** DECIDIDO (la dueña eligió «al terminar el test») e
+    implementado. El servidor incluye `ReconSelfView.results` (respuesta correcta + la elegida) **solo tras
+    enviar** (`serialize.ts`); antes, `correctIndex` nunca cruza la red (regla de oro). Para cerrar el vector
+    de trampa, `recordRecon` **rechaza reenviar** una vez enviado. El cliente mantiene la pantalla de Recon
+    montada tras enviar (`Game.tsx`, `reconRecapRound` por ronda) y muestra el **repaso** `ReconRecap`
+    (✅ verde la correcta, ❌ rojo la elegida si falló, marcador X/N) con un botón «Continuar». Archivos:
+    `contract/src/views.ts`, `rules/src/{serialize,night}.ts`, `web/screens/game/{Recon,Game}.tsx`.
 
 - **Modelo de ramas → entornos + CI/CD (2026-10-29).** Dos ramas vinculadas a los dos entornos de Cloudflare,
   con **despliegue automático por GitHub Actions** (`.github/workflows/deploy.yml`): **`dev`** es la rama de

@@ -8,9 +8,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import type { ReconDossierView, ReconQuestionView, RoomView } from "@repo/contract";
+import type { ReconDossierView, ReconQuestionView, ReconSelfView, RoomView } from "@repo/contract";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronUp, Eye } from "lucide-react";
+import { Check, ChevronUp, Eye, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GameHud } from "./GameHud";
 import { mt, nickOf } from "./gameCopy";
@@ -69,11 +69,14 @@ export function Recon({
   room,
   onSubmit,
   onChooseWatch,
+  onRecapDone,
   submitting,
 }: {
   room: RoomView;
   onSubmit: (answers: { questionId: string; optionIndex: number }[]) => void;
   onChooseWatch: (targetPlayerId: string) => void;
+  /** RECON-01: el jugador cierra el repaso ✅/❌ tras enviar → el router avanza a la bóveda/espera. */
+  onRecapDone: () => void;
   submitting: boolean;
 }) {
   const recon = room.self.recon;
@@ -160,8 +163,12 @@ export function Recon({
     }
   }, [phase, picked, deadlineAt, secs, advance]);
 
-  // Si el jugador ya envió esta ronda (recarga, o otros aún responden): estado de espera.
+  // Ya enviado (o enviando): si el servidor ya devolvió el resultado, mostramos el REPASO ✅/❌ (RECON-01);
+  // si aún no (transitorio), un estado de espera. En recarga tras enviar, también cae aquí (results presentes).
   if (!recon || recon.submitted || phase === "submitting") {
+    if (recon?.results && recon.results.length > 0) {
+      return <ReconRecap room={room} recon={recon} onDone={onRecapDone} />;
+    }
     return (
       <Screen className="justify-center">
         <GameHud room={room} showRole />
@@ -171,10 +178,7 @@ export function Recon({
             {mt("Reconocimiento enviado", "Recon sent")}
           </h2>
           <p className="max-w-xs text-balance text-muted-foreground">
-            {mt(
-              "Tus respuestas están echadas. El resto, al amanecer.",
-              "Your answers are in. The rest, at dawn.",
-            )}
+            {mt("Comprobando tus respuestas…", "Checking your answers…")}
           </p>
         </div>
       </Screen>
@@ -298,6 +302,90 @@ export function Recon({
           {mt("Enviando…", "Sending…")}
         </p>
       )}
+    </Screen>
+  );
+}
+
+/**
+ * RECON-01 — Repaso del test tras enviar: ✅/❌ por pregunta, resaltando la correcta (verde) y la elegida
+ * si falló (rojo). Seguro: el cliente solo recibe `correctIndex` DESPUÉS de enviar (ver serialize.ts).
+ */
+function ReconRecap({
+  room,
+  recon,
+  onDone,
+}: {
+  room: RoomView;
+  recon: ReconSelfView;
+  onDone: () => void;
+}) {
+  const byQuestion = new Map((recon.results ?? []).map((r) => [r.questionId, r]));
+  const total = recon.questions.length;
+  const hits = (recon.results ?? []).filter((r) => r.chosenIndex === r.correctIndex).length;
+
+  return (
+    <Screen className="justify-between">
+      <GameHud room={room} showRole />
+
+      <header className="flex flex-col gap-1">
+        <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+          {mt("Reconocimiento — repaso", "Recon — review")}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {mt(`Acertaste ${hits} de ${total}.`, `You got ${hits} of ${total}.`)}
+        </p>
+      </header>
+
+      <ul className="flex flex-1 flex-col gap-3 overflow-y-auto">
+        {recon.questions.map((q) => {
+          const res = byQuestion.get(q.id);
+          const correctIndex = res?.correctIndex ?? -1;
+          const chosenIndex = res?.chosenIndex ?? null;
+          const correct = chosenIndex === correctIndex;
+          return (
+            <li key={q.id} className="rounded-lg border border-border bg-card/70 p-3">
+              <div className="mb-2 flex items-start gap-2">
+                {correct ? (
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden />
+                ) : (
+                  <X className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden />
+                )}
+                <p className="text-sm font-medium">{q.text}</p>
+                <span className="sr-only">
+                  {correct ? mt("Correcto", "Correct") : mt("Incorrecto", "Incorrect")}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                {q.options.map((opt, i) => {
+                  const isCorrect = i === correctIndex;
+                  const isChosenWrong = i === chosenIndex && !correct;
+                  return (
+                    <div
+                      key={opt}
+                      className={cn(
+                        "flex items-center justify-between rounded-md border px-3 py-2 text-sm",
+                        isCorrect
+                          ? "border-success/60 bg-success/10 text-foreground"
+                          : isChosenWrong
+                            ? "border-destructive/60 bg-destructive/10 text-foreground"
+                            : "border-border bg-card text-muted-foreground",
+                      )}
+                    >
+                      <span>{opt}</span>
+                      {isCorrect && <Check className="h-4 w-4 text-success" aria-hidden />}
+                      {isChosenWrong && <X className="h-4 w-4 text-destructive" aria-hidden />}
+                    </div>
+                  );
+                })}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <Button size="lg" onClick={onDone}>
+        {mt("Continuar", "Continue")}
+      </Button>
     </Screen>
   );
 }

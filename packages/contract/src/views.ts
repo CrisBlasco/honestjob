@@ -61,6 +61,19 @@ export interface ReconDossierView {
   rooms: Array<{ name: string; floor: number }>;
 }
 
+/**
+ * 🔒→ Resultado por pregunta del PROPIO jugador, revelado SOLO tras enviar (RECON-01). La respuesta
+ * correcta (`correctIndex`) nunca viaja antes de enviar (regla de oro: evitar trampa); al enviar, el test
+ * queda cerrado y mostrar la correcta ya no permite copiar. Alimenta el repaso ✅/❌ del cliente.
+ */
+export interface ReconResultView {
+  questionId: string;
+  /** Índice de la opción correcta (revelado solo post-envío). */
+  correctIndex: number;
+  /** Lo que eligió este jugador (o `null` si no respondió / se agotó el tiempo). */
+  chosenIndex: number | null;
+}
+
 /** 🔒 La tanda de recon del propio jugador (por usuario; defensa anti-copia). */
 export interface ReconSelfView {
   questions: ReconQuestionView[];
@@ -69,6 +82,8 @@ export interface ReconSelfView {
   timerSeconds: number;
   /** `true` cuando este jugador ya envió sus respuestas esta ronda. */
   submitted: boolean;
+  /** Resultado por pregunta (acierto/fallo), presente SOLO tras enviar (RECON-01); ausente antes. */
+  results?: ReconResultView[];
 }
 
 /** 🙈→ El dial de tajada del buitre en el paso `vault` (solo buitres vivos). */

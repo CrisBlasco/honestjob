@@ -82,6 +82,17 @@ function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView |
   const questions = state.heist.questionsByPlayer[playerId];
   if (!questions) return undefined;
   const d = state.heist.dossier;
+  const submitted = state.heist.reconSubmitted.includes(playerId);
+  // RECON-01: el resultado (con la respuesta correcta) SOLO se revela tras enviar. Antes de enviar,
+  // `correctIndex` nunca cruza la red (regla de oro: nada de trampas); al enviar, el test queda cerrado.
+  const answers = state.heist.reconAnswers[playerId] ?? {};
+  const results = submitted
+    ? questions.map((q) => ({
+        questionId: q.id,
+        correctIndex: q.correctIndex,
+        chosenIndex: q.id in answers ? (answers[q.id] as number) : null,
+      }))
+    : undefined;
   return {
     // El cliente SOLO recibe {id, text, options}; `correctIndex`/`especial` nunca se serializan.
     questions: questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
@@ -111,7 +122,8 @@ function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView |
       rooms: d.rooms.map((r) => ({ name: r.name, floor: r.floor })),
     },
     timerSeconds: RECON_TIMER_SECONDS,
-    submitted: state.heist.reconSubmitted.includes(playerId),
+    submitted,
+    ...(results ? { results } : {}),
   };
 }
 
