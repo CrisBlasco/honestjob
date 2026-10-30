@@ -32,6 +32,8 @@ function renderRouter(room: RoomView, revealDone = true, reconRecapDone = false)
       onReconRecapDone={vi.fn()}
       expulsionRevealDone={true}
       onExpulsionRevealDone={vi.fn()}
+      finaleDone={true}
+      onFinaleDone={vi.fn()}
     />,
     { route: "/room/AB9Z4Q/play" },
   );
@@ -183,6 +185,7 @@ describe("GameRouter — enrutado por phase/step/self", () => {
           cleanHeistBonus: 0,
           chronicle: [],
           reconByRound: [],
+          endedInNight: false,
           payouts: [
             {
               playerId: "u1",
@@ -257,11 +260,48 @@ describe("REVEAL-04 — reveal del expulsado al empezar la noche", () => {
         onReconRecapDone={vi.fn()}
         expulsionRevealDone={false}
         onExpulsionRevealDone={vi.fn()}
+        finaleDone={true}
+        onFinaleDone={vi.fn()}
       />,
       { route: "/room/AB9Z4Q/play" },
     );
     expect(screen.getByText(/ajuste de ayer/i)).toBeInTheDocument();
     expect(screen.getByText("Buitre")).toBeInTheDocument();
+  });
+});
+
+describe("FIN-01 — secuencia de cierre por chivatazo nocturno", () => {
+  it("finished + endedInNight → muestra la secuencia antes del Expediente", () => {
+    renderWithProviders(
+      <GameRouter
+        room={makeRoomView({
+          phase: "finished",
+          step: null,
+          round: 2,
+          dossier: {
+            winner: "vultures",
+            endReason: "loyalsEliminated",
+            loot: 0,
+            cleanHeistBonus: 0,
+            chronicle: [],
+            reconByRound: [],
+            endedInNight: true,
+            payouts: [],
+          },
+        })}
+        action={fakeAction()}
+        revealDone={true}
+        onRevealDone={vi.fn()}
+        reconRecapDone={true}
+        onReconRecapDone={vi.fn()}
+        expulsionRevealDone={true}
+        onExpulsionRevealDone={vi.fn()}
+        finaleDone={false}
+        onFinaleDone={vi.fn()}
+      />,
+      { route: "/room/AB9Z4Q/play" },
+    );
+    expect(screen.getByText(/Último recuento/i)).toBeInTheDocument();
   });
 });
 

@@ -11,6 +11,7 @@ import { Conclave } from "./Conclave";
 import { Dawn } from "./Dawn";
 import { Dossier } from "./Dossier";
 import { ExpulsionReveal, hasSeenExpulsionReveal } from "./ExpulsionReveal";
+import { FinaleSequence, hasSeenFinale } from "./FinaleSequence";
 import { LoyalVault } from "./LoyalVault";
 import { Reckoning } from "./Reckoning";
 import { Recon } from "./Recon";
@@ -36,6 +37,8 @@ export function Game() {
   const [reconRecapRound, setReconRecapRound] = useState(0);
   // REVEAL-04: reveal del bando del expulsado, mostrado una vez al empezar la noche (por ronda).
   const [expulsionRevealRound, setExpulsionRevealRound] = useState(0);
+  // FIN-01: secuencia de cierre (si la partida acabó en la noche), mostrada una vez antes del Expediente.
+  const [finaleDone, setFinaleDone] = useState(false);
 
   // Re-entrada: recuerda esta sala como la activa mientras la partida está en curso; al terminar, la olvida
   // (para no rebotar al jugador a una partida ya cerrada). Ver lib/activeRoom + Landing.
@@ -96,6 +99,8 @@ export function Game() {
       onReconRecapDone={() => setReconRecapRound(room.round)}
       expulsionRevealDone={expulsionRevealRound === room.round}
       onExpulsionRevealDone={() => setExpulsionRevealRound(room.round)}
+      finaleDone={finaleDone}
+      onFinaleDone={() => setFinaleDone(true)}
     />
   );
 }
@@ -110,6 +115,8 @@ export function GameRouter({
   onReconRecapDone,
   expulsionRevealDone,
   onExpulsionRevealDone,
+  finaleDone,
+  onFinaleDone,
 }: {
   room: RoomView;
   action: ReturnType<typeof useGameAction>;
@@ -119,13 +126,19 @@ export function GameRouter({
   onReconRecapDone: () => void;
   expulsionRevealDone: boolean;
   onExpulsionRevealDone: () => void;
+  finaleDone: boolean;
+  onFinaleDone: () => void;
 }) {
   const alive = room.self
     ? room.players.find((p) => p.id === room.self.id)?.status === "alive"
     : false;
 
-  // Fin de partida.
+  // Fin de partida. Si acabó en la NOCHE (chivatazo), se reproduce la secuencia de cierre (FIN-01) una vez
+  // antes del Expediente; el resto de finales abren el Expediente directamente.
   if (room.phase === "finished") {
+    if (room.dossier?.endedInNight && !finaleDone && !hasSeenFinale(room.code)) {
+      return <FinaleSequence room={room} onDone={onFinaleDone} />;
+    }
     return <Dossier room={room} />;
   }
 

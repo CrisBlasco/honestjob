@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkEndgame, computeDossier, endReasonFor } from "./dossier";
+import { checkEndgame, computeDossier, endReasonFor, finishGame } from "./dossier";
 import { advanceStep } from "./night";
 import { serializeFor } from "./serialize";
 import type { MeritTally, PlayerState, RoomState } from "./state";
@@ -206,6 +206,17 @@ describe("integración — el ajuste que expulsa al último buitre termina la pa
     expect(finished.board.timeline.some((e) => e.type === "expulsion")).toBe(true);
     // Y la crónica completa llega al Expediente (EXP-01).
     expect(view.dossier?.chronicle.length ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe("FIN-01 — finishGame recuerda si acabó en la noche", () => {
+  it("endedInNight true si se cierra desde la noche, false desde el día", () => {
+    const night = base({ phase: "night", players: [mk("V", "vulture"), mk("L1", "loyal")] });
+    expect(finishGame(night).endedInNight).toBe(true);
+    const day = base({ phase: "day", players: [mk("V", "vulture"), mk("L1", "loyal")] });
+    expect(finishGame(day).endedInNight).toBe(false);
+    // Y el Expediente lo propaga.
+    expect(computeDossier(finishGame(night)).endedInNight).toBe(true);
   });
 });
 

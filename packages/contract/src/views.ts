@@ -217,6 +217,8 @@ export interface DossierView {
   chronicle: BoardEvent[];
   /** Resultado del Reconocimiento por ronda (aciertos/total por jugador) — TAB-01, también en el Expediente. */
   reconByRound: ReconRoundResult[];
+  /** `true` si la partida acabó en la NOCHE (chivatazo/confidente) → el cliente reproduce la secuencia FIN-01. */
+  endedInNight: boolean;
 }
 
 /** La respuesta de serializeFor(player): público + tu verdad (+ extras si eres buitre). */

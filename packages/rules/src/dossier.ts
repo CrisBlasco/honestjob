@@ -27,7 +27,14 @@ export function checkEndgame(state: RoomState): "loyals" | "vultures" | null {
 
 /** Cierra la partida. El Expediente se calcula bajo demanda en `serialize` (computeDossier). */
 export function finishGame(state: RoomState): RoomState {
-  return { ...state, phase: "finished", step: null, deadline: null };
+  // FIN-01: recuerda si acabó en la NOCHE (chivatazo/confidente) para la secuencia de cierre del cliente.
+  return {
+    ...state,
+    endedInNight: state.phase === "night",
+    phase: "finished",
+    step: null,
+    deadline: null,
+  };
 }
 
 /**
@@ -73,6 +80,7 @@ export function computeDossier(state: RoomState): DossierView {
   const endReason = endReasonFor(state);
   const chronicle = state.chronicle;
   const reconByRound = state.board.reconByRound; // TAB-01: aciertos/total del recon por ronda en el Expediente
+  const endedInNight = state.endedInNight ?? false; // FIN-01: secuencia de cierre si acabó en la noche
 
   if (winner === "vultures") {
     const survivors = alive(state).filter((p) => p.role === "vulture");
@@ -88,6 +96,7 @@ export function computeDossier(state: RoomState): DossierView {
       payouts,
       chronicle,
       reconByRound,
+      endedInNight,
     };
   }
 
@@ -137,5 +146,6 @@ export function computeDossier(state: RoomState): DossierView {
     payouts,
     chronicle,
     reconByRound,
+    endedInNight,
   };
 }
