@@ -11,6 +11,29 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Página estática bilingüe "Cómo se juega" (2026-10-30).** Creado
+  `apps/web/public/como-se-juega.html`: una página HTML **autocontenida** (CSS + JS vanilla inline, sin build
+  ni dependencias salvo el `<link>` de Google Fonts que ya usa la app) que presenta el contenido de
+  `diseno/Como-Se-Juega-Jugador.md` (ES) y `…​.en.md` (EN) — las **15 mecánicas** (con sus dos capas 🎭/🎮),
+  la intro, "el juego en tres frases" y la chuleta de términos. **Dirección de arte:** reutiliza 1:1 la
+  identidad de marca — atmósfera `heist-backdrop`/`heist-grain`/viñeta y el texto oro vivo copiados de
+  `apps/web/src/index.css`; tokens de `Identidad-Visual.md` (fondo neo-noir, oro botín, rosa buitre, verde
+  honrado, azul público); titulares **Big Shoulders Display**, etiquetas **IBM Plex Mono**, cuerpo **Inter**.
+  Las **dos capas** se distinguen de un vistazo: 🎭 "En la guarida" = tarjeta cálida con borde oro, cita de El
+  Perista en cursiva; 🎮 "Qué hace" = bloque claro escaneable con borde frío. **Funcional:** índice lateral
+  pegajoso (colapsa a menú superior en móvil) con resaltado de sección activa por `IntersectionObserver`;
+  **buscador en vivo** vanilla que filtra/resalta secciones en el idioma activo (normaliza acentos) con
+  mensaje de "sin resultados"; **conmutador ES/EN** prominente que fija `data-lang` sin recargar, recuerda la
+  elección en `localStorage` y arranca por `navigator.language` con **ES por defecto**. **Accesibilidad:**
+  skip-link, landmarks, jerarquía de headings, nav/buscador por teclado, `aria-pressed`/`aria-expanded` y
+  respeto a `prefers-reduced-motion`. Los **13 iconos de mecánica + logo + emblema** usados se copiaron de
+  `diseno/assets/` a `apps/web/public/como-se-juega/` y se referencian con rutas relativas. *Porqué:* la dueña
+  pidió una página pública "flashy", fácil de buscar y bilingüe, sin tocar el motor ni el i18n de la app; un
+  solo fichero estático sirve bajo coste y es operable por agente. **No altera mecánicas ni cifras** (texto
+  verificado contra el código; `.md` ES es la fuente de verdad). *Docs/archivos:* `apps/web/public/como-se-juega.html`,
+  `apps/web/public/como-se-juega/*.png`; fuentes `diseno/Como-Se-Juega-Jugador.md`/`.en.md`,
+  identidad `diseno/Identidad-Visual.md` + `apps/web/src/index.css`.
+
 - **Texto "Cómo se juega" de cara al jugador (2026-10-30).** Creado `diseno/Como-Se-Juega-Jugador.md`: un
   documento de contenido que explica **todas las mecánicas** del juego al jugador, cada una con **dos capas**
   (como pidió la dueña): (1) **intro narrativa en voz de El Perista** dentro de la ficción heist ("🎭 En la

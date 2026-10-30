@@ -25,7 +25,12 @@ dirección de arte de las pantallas.
   victoria y reparto base+mérito) con **dos capas por mecánica**: una **intro narrativa en voz de El
   Perista** ("🎭 En la guarida") y la **explicación llana** ("🎮 Qué hace"). Para la futura pantalla "Cómo se
   juega" de la app (cableado a i18n pendiente). Se apoya en `Voz-El-Perista.md` y en los docs de reglas de
-  `../ideation/`.
+  `../ideation/`. **Versión EN espejo en `Como-Se-Juega-Jugador.en.md`** (misma estructura; el ES es la
+  fuente de verdad verificada contra el código, para la página estática bilingüe ES/EN).
+  **Entregada esa página:** `apps/web/public/como-se-juega.html` — HTML autocontenido (CSS + JS vanilla
+  inline, sin build), bilingüe ES/EN con conmutador por `localStorage`, buscador en vivo, índice pegajoso y
+  la atmósfera/tokens de marca copiados de `apps/web/src/index.css`. Iconos en
+  `apps/web/public/como-se-juega/`. *(Decisión 2026-10-30.)*
 - **`Voz-El-Perista.md`** — guía de **tono y voz** del narrador (El Perista): quién es, principios de voz,
   **reglas duras de no-filtración** en el copy, y un **banco de microcopys** por momento del juego
   (invitación, reparto de rol, recon, bóveda, conclave, amanecer, voto, fin, push, errores) + los

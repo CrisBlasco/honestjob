@@ -112,6 +112,16 @@ export default {
     // (mismo origen): las navegaciones a rutas de cliente van al index.html; el resto, al asset pedido.
     // Los ficheros estáticos (JS/CSS/íconos) ya los sirve la plataforma antes de llegar aquí.
     if (env.ASSETS) {
+      // Páginas estáticas PROPIAS (no son rutas de la SPA): se sirven tal cual, sin reescribir al shell.
+      // P. ej. la guía bilingüe "Cómo se juega" vive como asset independiente en /como-se-juega(.html).
+      // Normalizamos barra final y extensión, y pedimos la ruta "limpia"; si el manejo de assets la sirviera
+      // con extensión, caemos a `.html` (ambos son fetch directos al binding: no reentran en el Worker).
+      const staticPage = url.pathname.replace(/\/+$/, "").replace(/\.html$/, "");
+      if (staticPage === "/como-se-juega") {
+        const clean = await env.ASSETS.fetch(new Request(new URL("/como-se-juega", url), request));
+        if (clean.status !== 404) return clean;
+        return env.ASSETS.fetch(new Request(new URL("/como-se-juega.html", url), request));
+      }
       if (isNavigation) {
         // Pedimos la raíz `/` (no `/index.html`): el servidor de assets redirige (307) `/index.html`→`/`
         // por las URL "limpias", así que pedir el index directamente rebotaría. `/` devuelve el shell 200.

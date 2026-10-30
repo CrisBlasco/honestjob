@@ -269,7 +269,6 @@ La **coartada** te protege de la **delación** por una noche.
 - **Límites:** la coartada **NO** te libra del confidente, **NI** de la votación del día. Y **no** se hace
   pública: puedes contarlo, pero los demás deciden si te creen.
 
-**Importante:** se llama **coartada**, siempre. (No es un "escudo".)
 
 **Lo que te conviene:** otra razón para **acertar la trivia**. Y si dices que te intentaron delatar pero
 tenías coartada, puede ser verdad… o un farol. Juzga la credibilidad, no la palabra.
@@ -383,7 +382,7 @@ La partida termina en cuanto pasa **una** de estas cosas:
 
 1. **No queda ningún buitre** (los habéis detenido o expulsado a todos) → **ganan los Honrados**.
 2. **Todos los vivos son buitres** (no queda ningún honrado) → **ganan los Buitres**.
-3. **Solo quedan dos jugadores** → **ganan los Buitres** (si no acabó antes por la condición 1, es que al
+3. **Solo quedan dos jugadores** → **ganan los Buitres** (si no acabó antes por la condición 1 o 2 es que al
    menos uno de los dos es buitre).
 
 > **Ojo:** mientras quede algún honrado y haya **más de dos** vivos, la partida **sigue** aunque los buitres
