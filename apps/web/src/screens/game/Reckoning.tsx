@@ -63,8 +63,13 @@ export function Reckoning({
               : mt("Aún no has votado.", "You haven't voted yet.")}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-intel/15 px-2.5 py-1 text-xs text-intel">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-intel/15 px-2.5 py-1 text-xs text-intel">
           <Globe className="h-3.5 w-3.5" aria-hidden />
+          {room.reckoning && (
+            <span className="tabular font-semibold">
+              {room.reckoning.votesCast}/{room.reckoning.voterCount} {mt("votos", "votes")}
+            </span>
+          )}
         </span>
       </div>
 

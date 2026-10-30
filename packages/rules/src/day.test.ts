@@ -157,6 +157,20 @@ describe("ajuste de cuentas — voto y resolución", () => {
   });
 });
 
+describe("VOTO-02 — contador de votos en la vista (sin revelar a quién)", () => {
+  it("expone votesCast/voterCount; cuenta solo a los vivos y no destapa objetivos", () => {
+    const s = dayRoom({ step: "reckoning", votes: { L1: "V", L2: "V" } });
+    const view = serializeFor(s, "L3");
+    expect(view.reckoning).toEqual({ votesCast: 2, voterCount: 4 }); // 4 vivos, 2 han votado
+    expect(view.votes).toEqual([]); // a quién sigue secreto hasta cerrar
+  });
+
+  it("no hay contador el día sin ajuste (el confidente ya cazó a un buitre)", () => {
+    const s = dayRoom({ heist: { informantCaughtId: "V" } });
+    expect(serializeFor(s, "L1").reckoning).toBeUndefined();
+  });
+});
+
 describe("la caza del confidente sustituye al ajuste", () => {
   it("si el confidente cazó esta ronda, del amanecer se salta directo a la noche siguiente", () => {
     const players = [

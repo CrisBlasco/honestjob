@@ -233,5 +233,13 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     view.vulture = vulture;
   }
 
+  // Progreso del ajuste (VOTO-02): conteo de votos emitidos / vivos (nunca a quién). Solo en el día CON
+  // ajuste (si el confidente cazó a un buitre, ese día no se vota). El cliente lo pinta como "X/Y votos".
+  if (state.phase === "day" && state.day && !state.heist?.informantCaughtId) {
+    const aliveIds = state.players.filter((p) => p.status === "alive").map((p) => p.id);
+    const votesCast = aliveIds.filter((id) => state.day?.votesByVoter[id] != null).length;
+    view.reckoning = { votesCast, voterCount: aliveIds.length };
+  }
+
   return view;
 }

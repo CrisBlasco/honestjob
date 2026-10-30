@@ -236,6 +236,12 @@ export interface RoomView {
   heist: HeistView | null;
   /** Vacío hasta que el ajuste (DAY) cierra; entonces se destapan todos los votos. */
   votes: VoteView[];
+  /**
+   * Progreso del ajuste de cuentas (VOTO-02): cuántos vivos han votado del total — SOLO el conteo, nunca a
+   * quién (eso sigue secreto hasta cerrar). Presente solo en el día con ajuste; la fase cierra con lo primero
+   * que ocurra (todos votan → `votesCast === voterCount`, o vence el reloj).
+   */
+  reckoning?: { votesCast: number; voterCount: number };
   /** Presente SOLO si `self.role === "vulture"` y sigue vivo. */
   vulture?: VultureExtras;
   /** El Expediente final; `null` hasta que la partida termina (`phase === "finished"`). */
