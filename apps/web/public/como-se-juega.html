@@ -385,15 +385,26 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
   .toc-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
   .topbar-inner { flex-wrap: wrap; }
   .topbar-search { order: 3; flex-basis: 100%; max-width: none; margin-top: 2px; }
-  .brand .brand-name { font-size: 0.95rem; }
+  .brand .brand-name { font-size: 1.05rem; }
   .sec-head { gap: 10px; }
   .hero { padding: 38px 0 20px; }
+  /* La barra pegajosa envuelta mide ~110px: anclar las secciones por debajo. */
+  html { scroll-padding-top: 116px; }
+  /* Objetivos de toque ~44px de alto */
+  .toc-menu-btn { padding: 11px 12px; }
+  .lang-toggle button { padding: 11px 14px; }
+  .topbar-search input { padding-top: 11px; padding-bottom: 11px; }
 }
 @media (max-width: 480px) {
   .toc ol { grid-template-columns: 1fr; }
   .layer-story, .layer-game { padding-left: 46px; }
   .wrap { padding: 0 16px; }
   .topbar-inner { padding: 10px 16px; }
+  /* Caja de ritmo noche/día: envolver en vez de recortar a media palabra (overflow). */
+  pre.cycle { white-space: pre-wrap; word-break: break-word; font-size: 0.72rem; line-height: 1.55; padding: 12px 14px; }
+  /* Tablas: dejar que envuelvan (evita el scroll horizontal y la última columna oculta). */
+  table { min-width: 0; font-size: 0.82rem; }
+  th, td { padding: 9px 10px; }
 }
 
 /* Movimiento reducido (igual que la app) */
@@ -1369,6 +1380,9 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
   }
 
   function runSearch(raw) {
+    // El idioma se aplica en el arranque ANTES de definir `searchables` (var hoisted = undefined):
+    // sin esto, `applyLang(initial)` reventaría el IIFE y dejaría muertos el menú, el buscador y el toggle.
+    if (!searchables) return;
     var query = (raw || "").trim();
     searchables.forEach(function (s) { clearMarks(s); });
 
