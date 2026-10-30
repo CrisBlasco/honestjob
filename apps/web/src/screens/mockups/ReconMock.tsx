@@ -4,9 +4,17 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronUp, Eye, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { HowToPlay } from "../game/HowToPlay";
 import { DossierList } from "../game/Recon";
 import { MockTopBar } from "./MockShell";
-import { HEIST_PITCH, HEIST_REVEAL, RECON_DOSSIER, RECON_QUESTIONS, mt } from "./mock";
+import {
+  HEIST_PITCH,
+  HEIST_REVEAL,
+  RECON_DOSSIER,
+  RECON_QUESTIONS,
+  mockHelpRoom,
+  mt,
+} from "./mock";
 
 // RECON-01: tras el test se muestra el REPASO (✅/❌) y, al continuar, el "enviado".
 type Phase = "reveal" | "study" | "test" | "recap" | "done";
@@ -105,6 +113,9 @@ export function ReconMock() {
             )}
           </p>
         </header>
+
+        {/* TIP-01: chip plegable "¿Cómo se juega?" (variante honrado). */}
+        <HowToPlay screen="recon" room={mockHelpRoom("loyal")} />
 
         <DossierList dossier={RECON_DOSSIER} />
 

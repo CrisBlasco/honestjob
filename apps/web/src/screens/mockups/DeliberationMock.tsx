@@ -11,8 +11,9 @@ import {
 import { cn } from "@/lib/utils";
 import { Globe, Lock, Send } from "lucide-react";
 import { useState } from "react";
+import { HowToPlay } from "../game/HowToPlay";
 import { MockTopBar } from "./MockShell";
-import { PLAYERS, mt } from "./mock";
+import { PLAYERS, mockHelpRoom, mt } from "./mock";
 
 type Skin = "conclave" | "reckoning";
 
@@ -117,16 +118,27 @@ function Deliberation({
               : mt("6 vivos · 4/6 han votado", "6 alive · 4/6 voted")}
           </p>
         </div>
+        {/* VOTO-02: en el ajuste, chip con el contador de votos "X/Y votos" (como `Reckoning.tsx`). */}
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs",
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs",
             isConclave ? "bg-stash/15 text-stash" : "bg-intel/15 text-intel",
           )}
         >
           {isConclave ? <Lock className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}
-          <span className="tabular">⏱ 4:12</span>
+          {isConclave ? (
+            <span className="tabular">⏱ 4:12</span>
+          ) : (
+            <span className="tabular font-semibold">3/5 {mt("votos", "votes")}</span>
+          )}
         </span>
       </div>
+
+      {/* TIP-01: chip plegable "¿Cómo se juega?" (role-aware). Conclave → buitre; Ajuste → honrado. */}
+      <HowToPlay
+        screen={isConclave ? "conclave" : "ajuste"}
+        room={mockHelpRoom(isConclave ? "vulture" : "loyal")}
+      />
 
       {/* Río de chat — CONC-01: el buitre solitario (sin cómplices) no tiene con quién conspirar, no hay chat. */}
       {hasChat ? (

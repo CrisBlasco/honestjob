@@ -4,8 +4,10 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { Eye, Lock, Siren, Sparkles } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { HowToPlay } from "../game/HowToPlay";
+import { bandReconConsequence, reconLootEffect, reconQualityLabel } from "../game/gameCopy";
 import { MockTopBar } from "./MockShell";
-import { mt } from "./mock";
+import { mockHelpRoom, mt } from "./mock";
 
 /** S16 — Amanecer: 3 bloques en secuencia (tap para avanzar); déficit nítido o emborronado. */
 export function DawnMock() {
@@ -13,10 +15,16 @@ export function DawnMock() {
   const [clear, setClear] = useState(false); // bóveda nítida vs a ciegas
 
   const next = () => setStep((s) => Math.min(s + 1, 3));
+  // VAULT-01: nota de banda. `clear` ≈ recon bueno (bóveda visible); si no, recon flojo (a ciegas).
+  const teamScore = clear ? 0.82 : 0.33;
+  const vaultBlind = !clear;
 
   return (
     <Screen className="justify-between">
       <MockTopBar title="Amanecer · S16" steps="amanecer" />
+
+      {/* TIP-01: chip plegable "¿Cómo se juega?" (variante honrado). */}
+      <HowToPlay screen="amanecer" room={mockHelpRoom("loyal")} />
 
       <button
         type="button"
@@ -85,6 +93,11 @@ export function DawnMock() {
               )}
               <p className="mt-1 font-mono text-xs text-muted-foreground">
                 {mt("Botín acumulado", "Haul so far")}: ~3.300
+              </p>
+              {/* VAULT-01: nota de banda (calidad del plano + efecto en el bote + consecuencia por rol). */}
+              <p className="mt-2 border-t border-border/50 pt-2 text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">{reconQualityLabel(teamScore)}</span>{" "}
+                · {reconLootEffect(teamScore)} {bandReconConsequence(vaultBlind, false)}
               </p>
             </Block>
           )}

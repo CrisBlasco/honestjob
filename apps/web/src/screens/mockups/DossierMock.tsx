@@ -207,6 +207,17 @@ const CHRONICLE: { round: number; lines: { es: string; en: string }[] }[] = [
   },
 ];
 
+/** TAB-01 — Resumen de recon por jugador (mock), agregado de todas las rondas, ordenado por % acierto. */
+const RECON_ROWS = [
+  { nick: "El Relojero", hits: 14, misses: 1, pct: 93 },
+  { nick: "El Cerebro", hits: 13, misses: 2, pct: 87 },
+  { nick: "La Gata", hits: 11, misses: 4, pct: 73 },
+  { nick: "La Sombra", hits: 10, misses: 5, pct: 67 },
+  { nick: "El Chófer", hits: 9, misses: 6, pct: 60 },
+  { nick: "La Viuda", hits: 9, misses: 6, pct: 60 },
+  { nick: "El Nene", hits: 5, misses: 1, pct: 83 },
+];
+
 function Truth() {
   const rows: { label: string; value: string }[] = [
     {
@@ -240,6 +251,33 @@ function Truth() {
             "No vulture left standing: the crew came out clean.",
           )}
         </p>
+      </div>
+
+      {/* TAB-01 — Resumen del Reconocimiento por jugador, también en el Expediente (agrega las rondas). */}
+      <div className="overflow-hidden rounded-lg border border-border">
+        <p className="bg-muted/30 px-4 py-2 font-mono text-xs text-muted-foreground">
+          {mt("RECONOCIMIENTO · por jugador", "RECON · per player")}
+        </p>
+        <table className="w-full text-sm">
+          <thead className="font-mono text-xs text-muted-foreground">
+            <tr>
+              <th className="px-4 py-1.5 text-left">{mt("Jugador", "Player")}</th>
+              <th className="px-2 py-1.5 text-right">{mt("Acert.", "Hits")}</th>
+              <th className="px-2 py-1.5 text-right">{mt("Fall.", "Miss")}</th>
+              <th className="px-4 py-1.5 text-right">{mt("% ac.", "Acc.")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RECON_ROWS.map((r) => (
+              <tr key={r.nick} className="border-t border-border">
+                <td className="px-4 py-1.5">{r.nick}</td>
+                <td className="tabular px-2 py-1.5 text-right text-loyal">{r.hits}</td>
+                <td className="tabular px-2 py-1.5 text-right text-destructive">{r.misses}</td>
+                <td className="tabular px-4 py-1.5 text-right font-semibold">{r.pct}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {/* Crónica golpe a golpe, agrupada por ronda (EXP-01). */}

@@ -3,17 +3,19 @@ import { cn } from "@/lib/utils";
 // `Handcuffs` no existe en lucide-react 1.63.0 → usamos `Lock` para "presos/detenidos".
 import { ChevronLeft, Lock, UserX, Users } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { HowToPlay } from "../game/HowToPlay";
 import { MockTopBar } from "./MockShell";
 import { PLAYERS, type PlayerStatus, initials, mt } from "./mock";
 
-type Lens = "timeline" | "votes" | "band" | "box";
+type Lens = "timeline" | "recon" | "votes" | "band" | "box";
 
-/** S19 — El Tablón del detective: verdad pública/revelada en 4 lentes. */
+/** S19 — El Tablón del detective: verdad pública/revelada en 5 lentes. */
 export function BoardMock() {
   const [lens, setLens] = useState<Lens>("timeline");
 
   const lenses: { id: Lens; label: string }[] = [
     { id: "timeline", label: mt("Línea", "Timeline") },
+    { id: "recon", label: mt("Recon", "Recon") },
     { id: "votes", label: mt("Votos", "Votes") },
     { id: "band", label: mt("Banda", "Crew") },
     { id: "box", label: mt("La caja", "The box") },
@@ -58,6 +60,9 @@ export function BoardMock() {
         </div>
       </header>
 
+      {/* TIP-01: chip plegable "¿Cómo se juega?". El Tablón es público (sin rol) → sin `room`. */}
+      <HowToPlay screen="tablon" />
+
       <Segmented
         items={lenses.map((l) => ({ id: l.id, label: l.label }))}
         active={lens}
@@ -65,6 +70,7 @@ export function BoardMock() {
       />
 
       {lens === "timeline" && <Timeline />}
+      {lens === "recon" && <ReconTable />}
       {lens === "votes" && <Votes />}
       {lens === "band" && <BandList />}
       {lens === "box" && <Box />}
@@ -124,29 +130,41 @@ function BoardStat({
 }
 
 function Timeline() {
+  // TAB-02: copy PÚBLICO con más flow, verbatim de packages/rules/src/board.ts
+  // (recordNightOutcome / recordDayOutcome). Solo desenlaces públicos (caídas, voto, noche tranquila).
   const rounds = [
     {
       n: 3,
       events: [
-        mt("🔦 Recon de la banda: FLOJO → bóveda A CIEGAS", "🔦 Crew recon: WEAK → blind vault"),
         mt(
-          "💰 El golpe: potencial 1.200 · faltó ¿? (a ciegas)",
-          "💰 The job: potential 1,200 · short ? (blind)",
+          "Alguien dio un nombre a la policía: El Fontanero amaneció en comisaría. Sangre fría, esa.",
+          "Someone gave the police a name: El Fontanero woke up in a cell. Cold blood, that.",
         ),
         mt(
-          "🚔 Amanecer: El Fontanero detenido (delación) → era HONRADO",
-          "🚔 Dawn: El Fontanero held (tip-off) → was LOYAL",
+          "Nadie se mojó a tiempo: la policía se cansó de esperar y se llevó a La Viuda (un buitre). Uno menos; a por el próximo golpe.",
+          "Nobody committed in time: the police tired of waiting and took La Viuda (a vulture). One fewer; on to the next job.",
         ),
       ],
     },
     {
       n: 2,
       events: [
-        mt("🔦 Recon de la banda: BUENO → bóveda CLARA", "🔦 Crew recon: GOOD → clear vault"),
-        mt("💰 El golpe: faltó 180 (visible)", "💰 The job: short 180 (visible)"),
         mt(
-          "🗳️ Expulsado: El Nene → era HONRADO (4 votos)",
-          "🗳️ Voted out: El Nene → was LOYAL (4 votes)",
+          "Noche tranquila: nadie faltó al recuento. Demasiado tranquila, diría yo.",
+          "A quiet night: nobody missed the count. Too quiet, I'd say.",
+        ),
+        mt(
+          "La banda se reunió y entregó a El Nene (un honrado). El dedo apuntó, y no hubo vuelta atrás.",
+          "The crew gathered and handed over El Nene (loyal). The finger pointed, and there was no turning back.",
+        ),
+      ],
+    },
+    {
+      n: 1,
+      events: [
+        mt(
+          "Chivatazo nocturno: el confidente cantó y la poli se llevó a La Viuda. Una pluma menos en la mesa.",
+          "A whisper in the night: the informant sang and the cops took La Viuda. One feather fewer at the table.",
         ),
       ],
     },
@@ -197,6 +215,48 @@ function Votes() {
           {r.out && <p className="mt-1 text-xs font-semibold text-loyal">→ {r.out}</p>}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** TAB-01 — Tabla resumen del Reconocimiento por jugador (agrega las rondas). Señal pública RUIDOSA. */
+function ReconTable() {
+  const rows = [...PLAYERS]
+    .map((p) => ({
+      nick: p.nick,
+      hits: p.reconHits,
+      misses: p.reconAsked - p.reconHits,
+      pct: p.reconAsked > 0 ? Math.round((100 * p.reconHits) / p.reconAsked) : 0,
+    }))
+    .sort((x, y) => y.pct - x.pct);
+  return (
+    <div className="overflow-hidden rounded-xl border border-border">
+      <table className="w-full text-sm">
+        <thead className="bg-muted/40 font-mono text-xs text-muted-foreground">
+          <tr>
+            <th className="px-3 py-2 text-left">{mt("Jugador", "Player")}</th>
+            <th className="px-3 py-2 text-right">{mt("Acertadas", "Hits")}</th>
+            <th className="px-3 py-2 text-right">{mt("Falladas", "Misses")}</th>
+            <th className="px-3 py-2 text-right">{mt("% acierto", "Accuracy")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.nick} className="border-t border-border">
+              <td className="px-3 py-2">{r.nick}</td>
+              <td className="tabular px-3 py-2 text-right text-loyal">{r.hits}</td>
+              <td className="tabular px-3 py-2 text-right text-destructive">{r.misses}</td>
+              <td className="tabular px-3 py-2 text-right font-semibold">{r.pct}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="px-3 py-2 text-xs italic text-muted-foreground">
+        {mt(
+          "El recon es una señal RUIDOSA: hasta los honrados fallan.",
+          "Recon is a NOISY signal: even the loyal miss.",
+        )}
+      </p>
     </div>
   );
 }

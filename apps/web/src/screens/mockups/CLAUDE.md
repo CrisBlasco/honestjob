@@ -28,9 +28,11 @@ si se prototipa aquí, trasladarlo al front). Si no, `/mockups/` miente sobre c�
 | night · conclave (reclutamiento) | oferta | `RecruitmentMock` | `conclave` |
 | day · amanecer | `Dawn` | `DawnMock` | `amanecer` |
 | day · reckoning | ajuste/deliberación | `DeliberationMock skin="reckoning"` | `reckoning` |
+| night · reveal expulsión | `ExpulsionReveal` (REVEAL-04) | `ExpulsionRevealMock` | — |
 | (transversal) tablón | `Board` | `BoardMock` | — (no es pantalla de fase) |
+| fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` | — |
 | fin | `Dossier`/Expediente | `DossierMock` | — |
 
 > No-filtración: las maquetas también deben respetar qué es público vs privado. El `BoardMock` solo muestra
-> eventos **públicos** (caídas, votos); nunca reclutamiento ni coartada (ver `PENDIENTES §1` "Tablón · fuga
+> eventos **públicos** (caídas, votos); nunca reclutamiento ni coartada (ver `Decisiones.md §1` "Tablón · fuga
 > de secretos").

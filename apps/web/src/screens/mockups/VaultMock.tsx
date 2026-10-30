@@ -4,8 +4,20 @@ import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { Flame, Lock } from "lucide-react";
 import { useState } from "react";
+import { HowToPlay } from "../game/HowToPlay";
+import { ownReconFeedback } from "../game/gameCopy";
 import { MockTopBar } from "./MockShell";
-import { HEIST_PITCH, mt } from "./mock";
+import { HEIST_PITCH, mockHelpRoom, mt } from "./mock";
+
+// VAULT-01: resultados mock del recon PROPIO (2/5 aciertos → recon flojo). El tono buitre lo pone
+// `ownReconFeedback` (reutilizado del front para no desincronizar el copy).
+const MOCK_RECON_RESULTS = [
+  { chosenIndex: 0, correctIndex: 0 },
+  { chosenIndex: 1, correctIndex: 1 },
+  { chosenIndex: 0, correctIndex: 2 },
+  { chosenIndex: 3, correctIndex: 1 },
+  { chosenIndex: 2, correctIndex: 0 },
+];
 
 const SHARE = 500; // tu parte esperada
 const CUT_MAX = 300; // tope de tajada
@@ -22,6 +34,8 @@ export function VaultMock() {
   const heatTonight = Math.round((cut / (cut + 260)) * 100);
   const heatCalm = 9;
   const coins = Math.min(5, Math.round(cut / 70));
+  // VAULT-01: feedback del recon PROPIO (tono buitre; apuesta "a ciegas", sin datos de banda).
+  const ownRecon = ownReconFeedback(MOCK_RECON_RESULTS, true);
 
   return (
     <Screen>
@@ -52,6 +66,16 @@ export function VaultMock() {
           <span className="opacity-60">· {mt("tocar para alternar", "tap to toggle")}</span>
         </button>
       </header>
+
+      {/* TIP-01: chip plegable "¿Cómo se juega?" (variante buitre). */}
+      <HowToPlay screen="vault" room={mockHelpRoom("vulture")} />
+
+      {/* VAULT-01: feedback del recon PROPIO (tono por rol). */}
+      {ownRecon && (
+        <p className="rounded-xl border border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">
+          {ownRecon}
+        </p>
+      )}
 
       {/* Tu parte / entregas */}
       <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm">
