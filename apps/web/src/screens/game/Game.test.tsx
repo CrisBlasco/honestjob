@@ -307,6 +307,43 @@ describe("FIN-01 — secuencia de cierre por chivatazo nocturno", () => {
     );
     expect(screen.getByText(/Último recuento/i)).toBeInTheDocument();
   });
+
+  it("finished por VOTACIÓN (no endedInNight) → reveal del ganador (S23) antes del Expediente", () => {
+    renderWithProviders(
+      <GameRouter
+        room={makeRoomView({
+          phase: "finished",
+          step: null,
+          round: 3,
+          dossier: {
+            winner: "loyals",
+            endReason: "vulturesEliminated",
+            loot: 3300,
+            cleanHeistBonus: 0,
+            chronicle: [],
+            reconByRound: [],
+            endedInNight: false,
+            payouts: [],
+          },
+        })}
+        action={fakeAction()}
+        revealDone={true}
+        onRevealDone={vi.fn()}
+        reconRecapDone={true}
+        onReconRecapDone={vi.fn()}
+        expulsionRevealDone={true}
+        onExpulsionRevealDone={vi.fn()}
+        finaleDone={false}
+        onFinaleDone={vi.fn()}
+      />,
+      { route: "/room/AB9Z4Q/play" },
+    );
+    expect(screen.getByText(/Se acabó el golpe/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ganan los honrados/i)).toBeInTheDocument();
+    // Aún no es el Expediente: hay que abrirlo con el botón.
+    expect(screen.getByRole("button", { name: /Abrir el Expediente/i })).toBeInTheDocument();
+    expect(screen.queryByText(/La verdad/)).not.toBeInTheDocument();
+  });
 });
 
 describe("Recon — envía submitRecon", () => {

@@ -29,10 +29,13 @@ function markSeen(code: string): void {
 }
 
 /**
- * FIN-01 — Secuencia de cierre cuando la partida acaba en la NOCHE (chivatazo/confidente). Build-up paso a
- * paso antes del Expediente: último recon → eventos de la noche → beat del chivatazo → reveal del ganador.
- * Tap-to-advance (patrón de `Dawn.tsx`); reveal por bando con `prefers-reduced-motion`. Lee la vista ya
- * terminada (pública) → igual para todos. Al terminar, [Continuar] va al Expediente.
+ * S23 — Fin de partida: reveal del bando ganador antes del Expediente. Dos variantes según cómo acabó:
+ * - **Noche (chivatazo/confidente, FIN-01):** build-up paso a paso — último recon → eventos de la noche →
+ *   beat del chivatazo → reveal del ganador (tap-to-advance, patrón de `Dawn.tsx`).
+ * - **Día (votación):** el día ya tuvo sus reveals (expulsado + ajuste público), así que el cierre es el
+ *   reveal directo del ganador ("Se acabó el golpe." + bando), sin beats.
+ * Reveal por bando con `prefers-reduced-motion`. Lee la vista ya terminada (pública) → igual para todos. Al
+ * terminar, [Abrir el Expediente] va al Expediente.
  */
 export function FinaleSequence({ room, onDone }: { room: RoomView; onDone: () => void }) {
   const reduce = useReducedMotion();
@@ -42,6 +45,31 @@ export function FinaleSequence({ room, onDone }: { room: RoomView; onDone: () =>
     return null;
   }
   const loyalsWin = dossier.winner === "loyals";
+
+  function confirmEnd() {
+    markSeen(room.code);
+    onDone();
+  }
+
+  // S23 — fin por VOTACIÓN (día): sin beats nocturnos, reveal directo del bando ganador.
+  if (!dossier.endedInNight) {
+    return (
+      <Screen className="justify-between">
+        <div className="flex flex-1 flex-col justify-center gap-4">
+          <header className="text-center">
+            <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+              {mt("Se acabó el golpe.", "The job is over.")}
+            </p>
+          </header>
+          <WinnerReveal loyalsWin={loyalsWin} reduce={reduce ?? false} />
+        </div>
+        <Button size="lg" onClick={confirmEnd}>
+          {mt("Abrir el Expediente", "Open the Dossier")}
+        </Button>
+      </Screen>
+    );
+  }
+
   const lastRound = room.round;
   // Eventos de la última noche (ya revelados en la crónica del Expediente), de esa ronda.
   const nightEvents = dossier.chronicle.filter((e) => e.round === lastRound && e.phase === "night");
@@ -52,11 +80,6 @@ export function FinaleSequence({ room, onDone }: { room: RoomView; onDone: () =>
   const [step, setStep] = useState(0);
   const next = () => setStep((s) => Math.min(s + 1, totalSteps));
   const done = step >= totalSteps;
-
-  function confirm() {
-    markSeen(room.code);
-    onDone();
-  }
 
   return (
     <Screen className="justify-between">
@@ -147,7 +170,7 @@ export function FinaleSequence({ room, onDone }: { room: RoomView; onDone: () =>
       </div>
 
       {done && (
-        <Button size="lg" onClick={confirm}>
+        <Button size="lg" onClick={confirmEnd}>
           {mt("Abrir el Expediente", "Open the Dossier")}
         </Button>
       )}

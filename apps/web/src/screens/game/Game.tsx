@@ -133,10 +133,10 @@ export function GameRouter({
     ? room.players.find((p) => p.id === room.self.id)?.status === "alive"
     : false;
 
-  // Fin de partida. Si acabó en la NOCHE (chivatazo), se reproduce la secuencia de cierre (FIN-01) una vez
-  // antes del Expediente; el resto de finales abren el Expediente directamente.
+  // Fin de partida (S23). Antes del Expediente se muestra una vez el reveal del bando ganador: si acabó en la
+  // NOCHE (chivatazo) es la secuencia de cierre completa (FIN-01); si acabó por VOTACIÓN, el reveal directo.
   if (room.phase === "finished") {
-    if (room.dossier?.endedInNight && !finaleDone && !hasSeenFinale(room.code)) {
+    if (room.dossier && !finaleDone && !hasSeenFinale(room.code)) {
       return <FinaleSequence room={room} onDone={onFinaleDone} />;
     }
     return <Dossier room={room} />;
