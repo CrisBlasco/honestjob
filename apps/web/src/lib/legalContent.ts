@@ -2,21 +2,26 @@
 // Contenido como DATOS (Convenciones-Desarrollo §4), nunca hardcodeado en el JSX de la pantalla.
 //
 // AVISO (importante): este texto es una PLANTILLA especifica del proyecto, redactada para RGPD/LOPDGDD
-// (Espana). NO es asesoramiento juridico: antes de produccion debe revisarlo un profesional y rellenarse
-// los PLACEHOLDERS entre [[corchetes]] (responsable del tratamiento + contacto). Ver tecnico/Privacidad-y-Datos.md.
+// (Espana). NO es asesoramiento juridico: antes de abrir al publico conviene una revision por un
+// profesional. Ver tecnico/Privacidad-y-Datos.md.
 
 import type { Locale } from "@/lib/i18n";
 
-// --- Placeholders que la DUEÑA debe rellenar antes de produccion ---
-// Datos legales reales del responsable del tratamiento. Mientras sean placeholders, las paginas los
-// muestran visiblemente entre corchetes para que sea evidente que falta completarlos.
+// --- Datos legales del responsable del tratamiento ---
+// Rellenados 2026-10-29 (persona fisica: Cristina Blasco + contacto privacidad@honestjob.app). El nombre
+// `LEGAL_PLACEHOLDERS` se mantiene por compatibilidad con los imports; ya no son placeholders.
 export const LEGAL_PLACEHOLDERS = {
   /** Nombre/razon social del responsable del tratamiento (persona fisica o entidad). */
-  controllerName: "[[NOMBRE O ENTIDAD DEL RESPONSABLE]]",
+  controllerName: "Cristina Blasco",
   /** Correo de contacto de privacidad (p. ej. privacidad@honestjob.app). */
-  privacyEmail: "[[privacidad@honestjob.app]]",
-  /** Fecha de ultima actualizacion del documento legal. */
-  lastUpdated: "[[FECHA DE ULTIMA ACTUALIZACION]]",
+  privacyEmail: "privacidad@honestjob.app",
+  /**
+   * Fecha de ultima actualizacion de los documentos legales (ISO YYYY-MM-DD).
+   * REGLA DEL PROYECTO: al modificar el contenido de privacidad o terminos en este archivo, actualizar esta
+   * fecha a la del cambio. Un hook PostToolUse (Write|Edit) en .claude/settings.json lo hace automaticamente
+   * cada vez que se edita este archivo; ver tecnico/Convenciones-Desarrollo.md §7.
+   */
+  lastUpdated: "2026-10-29",
 } as const;
 
 export interface LegalSection {
@@ -29,17 +34,10 @@ export interface LegalSection {
 
 export interface LegalDoc {
   title: string;
-  /** Aviso de plantilla a revisar por un profesional (banner visible). */
-  draftNotice: string;
   /** Linea de "ultima actualizacion" ya compuesta. */
   lastUpdatedLabel: string;
   sections: LegalSection[];
 }
-
-const DRAFT_NOTICE: Record<Locale, string> = {
-  es: "Plantilla a revisar por un profesional antes de su publicación. Los textos entre [[corchetes]] son datos pendientes de completar.",
-  en: "Template to be reviewed by a professional before publication. Text in [[brackets]] is placeholder data pending completion.",
-};
 
 const LAST_UPDATED: Record<Locale, string> = {
   es: `Última actualización: ${LEGAL_PLACEHOLDERS.lastUpdated}`,
@@ -52,7 +50,6 @@ const LAST_UPDATED: Record<Locale, string> = {
 
 const privacyEs: LegalDoc = {
   title: "Política de Privacidad",
-  draftNotice: DRAFT_NOTICE.es,
   lastUpdatedLabel: LAST_UPDATED.es,
   sections: [
     {
@@ -139,7 +136,6 @@ const privacyEs: LegalDoc = {
 
 const privacyEn: LegalDoc = {
   title: "Privacy Policy",
-  draftNotice: DRAFT_NOTICE.en,
   lastUpdatedLabel: LAST_UPDATED.en,
   sections: [
     {
@@ -230,7 +226,6 @@ const privacyEn: LegalDoc = {
 
 const termsEs: LegalDoc = {
   title: "Términos de Uso",
-  draftNotice: DRAFT_NOTICE.es,
   lastUpdatedLabel: LAST_UPDATED.es,
   sections: [
     {
@@ -290,7 +285,6 @@ const termsEs: LegalDoc = {
 
 const termsEn: LegalDoc = {
   title: "Terms of Use",
-  draftNotice: DRAFT_NOTICE.en,
   lastUpdatedLabel: LAST_UPDATED.en,
   sections: [
     {

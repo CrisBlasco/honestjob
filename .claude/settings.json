@@ -10,7 +10,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo '{\"systemMessage\":\"📌 Recuerda: registra toda decisión en PENDIENTES-y-Decisiones.md §1 (fecha + porqué + docs afectados) y actualiza el CLAUDE.md si cambió una regla estable.\"}'"
+            "command": "echo '{\"systemMessage\":\"📌 Recuerda: registra toda decisión en Decisiones.md §1 (fecha + porqué + docs afectados) y actualiza el CLAUDE.md si cambió una regla estable.\"}'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{ f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *apps/web/src/lib/legalContent.ts) TODAY=$(date +%F) perl -i -pe 's/(lastUpdated:\\s*\")\\d{4}-\\d{2}-\\d{2}(\")/$1$ENV{TODAY}$2/' \"$f\";; esac; } 2>/dev/null || true",
+            "statusMessage": "Actualizando fecha legal…"
           }
         ]
       }

@@ -35,9 +35,12 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("Conclave con chat", () => {
-  function vultureRoom(): RoomView {
+  function vultureRoom(allyIds: string[]): RoomView {
     return makeRoomView({
-      step: "conclave",
+      // Ventana viva de la noche: el step real es `recon` (conclave solo es transitorio en la resolución).
+      // El chat del conclave se habilita por `phase === "night"`, no por el step.
+      phase: "night",
+      step: "recon",
       self: {
         id: "u1",
         role: "vulture",
@@ -46,11 +49,11 @@ describe("Conclave con chat", () => {
         heatTotal: 0,
         informantProbability: 0,
       },
-      vulture: { canRecruit: false, allyIds: [] },
+      vulture: { canRecruit: false, allyIds },
     });
   }
 
-  it("monta el chat del canal conclave habilitado para buitre vivo y pinta mensajes", () => {
+  it("con cómplices: monta el chat del conclave y pinta mensajes", () => {
     useChatSpy.mockReturnValue(
       chatResult([
         msg({ id: "c1", channel: "conclave", senderNickname: "La Sombra", text: "cuidado" }),
@@ -58,7 +61,7 @@ describe("Conclave con chat", () => {
     );
     renderWithProviders(
       <Conclave
-        room={vultureRoom()}
+        room={vultureRoom(["u2"])}
         onTipOff={vi.fn()}
         onOfferRecruitment={vi.fn()}
         pending={false}
@@ -67,6 +70,22 @@ describe("Conclave con chat", () => {
     expect(useChatSpy).toHaveBeenCalledWith("AB9Z4Q", "conclave", true);
     expect(screen.getByText("cuidado")).toBeInTheDocument();
     expect(screen.getByText("La Sombra")).toBeInTheDocument();
+  });
+
+  it("CONC-01 · buitre en solitario (sin cómplices): NO se muestra el chat del conclave", () => {
+    useChatSpy.mockReturnValue(chatResult([]));
+    renderWithProviders(
+      <Conclave
+        room={vultureRoom([])}
+        onTipOff={vi.fn()}
+        onOfferRecruitment={vi.fn()}
+        pending={false}
+      />,
+    );
+    // El hook se gatea deshabilitado (no abre WebSocket) y el panel de chat no se monta.
+    expect(useChatSpy).toHaveBeenCalledWith("AB9Z4Q", "conclave", false);
+    // Sí permanece el selector de a quién delatar.
+    expect(screen.getByText("A quién entregamos esta noche")).toBeInTheDocument();
   });
 });
 
@@ -79,7 +98,11 @@ describe("Reckoning con chat", () => {
       ]),
     );
     renderWithProviders(
-      <Reckoning room={makeRoomView({ step: "reckoning" })} onVote={vi.fn()} pending={false} />,
+      <Reckoning
+        room={makeRoomView({ phase: "day", step: "amanecer" })}
+        onVote={vi.fn()}
+        pending={false}
+      />,
     );
     expect(useChatSpy).toHaveBeenCalledWith("AB9Z4Q", "general", true);
     expect(screen.getByText("voto a nadie")).toBeInTheDocument();

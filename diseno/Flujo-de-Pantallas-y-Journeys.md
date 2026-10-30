@@ -8,7 +8,7 @@
 > los wireframes de arte (briefing §8). **No** es arte final ni copy final: marca **estructura, estados y
 > transiciones**. El copy de ejemplo está en la voz de **El Perista** solo como orientación.
 >
-> **Fuentes:** `../PENDIENTES-y-Decisiones.md` (verdad), `../ideation/Guia-Rapida-Como-Se-Juega.md`,
+> **Fuentes:** `../Decisiones.md` (verdad), `../ideation/Guia-Rapida-Como-Se-Juega.md`,
 > `../ideation/Mecanica-Huella-Confidente.md`, `../tecnico/Traidores-Online-Diseno.md §6.3–6.6`
 > (máquina de estados, entidades, `serializeFor`), `./Briefing-Identidad-y-Marca.md` (tono/pantallas).
 >
@@ -29,7 +29,7 @@
   la DO Alarm**. El **tablón** se puede consultar siempre (salvo en el lobby).
 - **Mini "cómo se juega" por rol (en TODAS las pantallas):** un ayudante breve y plegable, **role-aware**
   (`serializeFor`), que recuerda qué es la pantalla y qué busca tu bando aquí. Spec en
-  `Wireframes-Pantallas-Clave.md §0`; decisión en `PENDIENTES §1`.
+  `Wireframes-Pantallas-Clave.md §0`; decisión en `Decisiones.md §1`.
 
 ### Configuración del ejemplo (partida de 8 jugadores)
 
@@ -142,7 +142,7 @@ y poder avisarte cuando te toque."*
 > **Config del host en asíncrono (decidido 2026-10-28):** las únicas elecciones reales del host son
 > **Duración de fase** y **Vigía On/Off**; el **nº de Buitres es automático** (tabla, solo lectura) y los
 > diales avanzados usan defaults del motor. Una versión **síncrona** futura podrá exponer más control según el
-> lobby. *(Ver `PENDIENTES §1` "Asignación de roles (capa 2)".)*
+> lobby. *(Ver `Decisiones.md §1` "Asignación de roles (capa 2)".)*
 
 **Rama con/sin Vigía:** aquí se decide. Afecta a S8 (hay o no rol Vigía), a S15/S18 (pantallas de Vigía
 existen o no) y al nº de buitres del ejemplo.
@@ -187,7 +187,7 @@ retoma aquí/lobby.
 ### S4 — Verificación del magic link
 
 Se llega **al abrir el enlace del correo** (host o invitado con cuenta). El servidor valida el token
-(un solo uso, caducidad corta — formato a fijar en `PENDIENTES §6.5`).
+(un solo uso, caducidad corta — formato a fijar en `Pendientes.md §6.5`).
 
 - **Éxito (host):** `emailVerified = true`, sesión creada → **S7 Lobby** del host, **ya con el enlace/código
   de compartir visible**. Toast: *"Verificado. Reparte el código."*
@@ -263,11 +263,30 @@ el invitado se une cuando quiere (aparece en la lista por polling) y recibe el a
 
 **Ramas:** host vs jugador (botonera distinta). El host **siempre juega** (no hay modo árbitro).
 
+**Diálogo "El Vigía necesita más manos" (D-S7-vigia, decidido 2026-10-30).** El Vigía solo es válido con
+**`LOOKOUT_MIN_PLAYERS` = 8** jugadores (con 5–7 la tabla de roles lo prohíbe). Si el host configuró el
+**Vigía ON** y pulsa **[Empezar partida]** teniendo **menos de 8** (hoy 5–7), en vez del error rojo salta un
+**Dialog** (shadcn) en voz de El Perista que le deja elegir:
+- **[Seguir esperando]** (primario, seguro) → cierra el diálogo, **no** empieza, mantiene el Vigía y sigue
+  esperando a que entre más gente.
+- **[Quitar el Vigía y empezar]** (secundario, `variant="outline"`) → **desactiva el Vigía** (`lookout = off`)
+  y **arranca la partida** ya.
+- **Copy** (`ui.lobby.vigiaDialogo*`, ver `i18n-Strings.md §13.4`):
+  - Título: *"El Vigía necesita más manos"*.
+  - Cuerpo: *"El Vigía solo tiene ojo con una banda de **{min}** o más; ahora sois {n}. O esperas a que
+    lleguen los que faltan, o lo dejas fuera y damos el golpe ya."* (`{min}` = 8; `{n}` = manos actuales).
+- **No-filtración:** el texto solo habla de **tamaño de banda**; no menciona ni insinúa buitres, ni el nº de
+  topos, ni nada de roles ocultos (igual que el resto de S7).
+- **Primario = esperar** por ser la opción **no destructiva** que respeta la intención original (jugar con
+  Vigía); quitar el Vigía es un cambio de reglas, por eso va en secundario `outline` (destructivo-suave, no
+  un borrado irreversible → no justifica `destructive`). *Wireframe de componente: reusa el patrón de
+  `Account.tsx` (título + descripción + footer de dos botones), invirtiendo el énfasis.*
+
 > **Nota (2026-10-28):** se retiran del lobby **‹Editar configuración›, ‹Expulsar jugador›, ‹Cerrar sala›** y
 > **‹Salir de la sala›**, y el **slider de "Nº de jugadores"** de S1. Son afordancias de gestión *en vivo* que
 > no encajan en el juego **asíncrono** de este MVP; el backend (DO) solo expone `create/join/start/view`. La
 > config del host se fija **solo al crear** (duración + Vigía) y el **N real se deriva** de quién se une. La
-> gestión de **abandonos post-arranque** sigue abierta (ver `PENDIENTES §5`), aparte de esto.
+> gestión de **abandonos post-arranque** sigue abierta (ver `Pendientes.md §5`), aparte de esto.
 
 ---
 
@@ -594,7 +613,7 @@ donde el Vigía elige a quién vigilar al inicio (S15).
 ### S18 — (eliminada: integrada en S16) 🔒
 
 El informe privado del Vigía **ya no es una pantalla independiente**: se muestra como **beat privado 🔒 del
-amanecer (S16, Bloque 3)**, en coherencia con "beats privados intercalados" (ver `PENDIENTES §1`, amanecer).
+amanecer (S16, Bloque 3)**, en coherencia con "beats privados intercalados" (ver `Decisiones.md §1`, amanecer).
 Contenido y reglas sin cambio (PICOTEÓ / no picoteó / n/a; el Vigía decide si y cómo usarlo en el ajuste S17,
 asumiendo el riesgo; va al Expediente).
 
@@ -710,7 +729,7 @@ Acciones: **[Compartir resultado]** (viralidad), **[Revancha]** (crea sala con m
 Recorre **todos** los casos pedidos. Config: **8 jugadores, Vigía ON → 2 Buitres**, fase 8 h.
 
 **Reparto (🙈 hasta el Expediente):** *(los nombres son **nicks de ejemplo** elegidos por cada jugador; ya no
-hay "alias de ladrón" del sistema — ver `PENDIENTES §1` "Identidad: solo NICK".)*
+hay "alias de ladrón" del sistema — ver `Decisiones.md §1` "Identidad: solo NICK".)*
 - Buitres: **La Viuda**, **El Chófer**.
 - Honrados: **El Cerebro**, **El Relojero** (*= Vigía*), **La Sombra**, **La Gata**, **El Nene**, **El Fontanero**.
 
@@ -814,7 +833,7 @@ se alarga (cada reclutamiento aceptado = noche sin baja).
 
 ## 9. Decisiones de flujo — RESUELTAS (2026-10-27)
 
-Todas cerradas en esta revisión (ver `PENDIENTES §1`):
+Todas cerradas en esta revisión (ver `Decisiones.md §1`):
 
 1. ✅ **Magic link — verificar ANTES de entrar (unificado host/invitado).** Quien tiene **token válido** entra
    directo; quien lo tiene caducado o no tiene cuenta **verifica primero** (recibe el mail → accede). **Se
@@ -830,5 +849,5 @@ Todas cerradas en esta revisión (ver `PENDIENTES §1`):
    poder pasa al **jugador con más pasta**; y si pasa **una ronda entera sin acciones de nadie**, la sala se
    **cierra sola**.
 
-> Todo lo cerrado aquí queda anotado en `PENDIENTES-y-Decisiones.md §1` (fecha + porqué + docs) y, si toca
+> Todo lo cerrado aquí queda anotado en `Decisiones.md §1` (fecha + porqué + docs) y, si toca
 > mecánica, reflejado en `../ideation/`.

@@ -112,6 +112,13 @@ const ui: UiDict = {
     en: "Create account and verify",
   },
   "ui.onboarding.btnEntrar": { es: "Enviar enlace de acceso", en: "Send sign-in link" },
+  // Paso de perfil (solo cuentas nuevas, tras verificar el email): nick + términos.
+  "ui.onboarding.tituloPerfil": { es: "Casi dentro", en: "Almost in" },
+  "ui.onboarding.notaPerfil": {
+    es: "Elige tu nombre y acepta los términos para entrar.",
+    en: "Pick your name and accept the terms to get in.",
+  },
+  "ui.onboarding.btnEntrarCuenta": { es: "Entrar", en: "Get in" },
   "ui.onboarding.correoEnviado": {
     es: "Enlace enviado a {email}. Ábrelo para activar tu sala.",
     en: "Link sent to {email}. Open it to activate your room.",
@@ -160,6 +167,20 @@ const ui: UiDict = {
   },
   "ui.lobby.vaEmpezar": { es: "La sala va a empezar.", en: "The room is about to start." },
   "ui.lobby.tuMarca": { es: "(tú)", en: "(you)" },
+  // Diálogo: el host pulsa Empezar con el Vigía ON pero sin llegar a LOOKOUT_MIN_PLAYERS (8).
+  "ui.lobby.vigiaDialogoTitulo": {
+    es: "El Vigía necesita más manos",
+    en: "The Lookout needs more hands",
+  },
+  "ui.lobby.vigiaDialogoCuerpo": {
+    es: "El Vigía solo tiene ojo con una banda de {min} o más; ahora sois {n}. O esperas a que lleguen los que faltan, o lo dejas fuera y damos el golpe ya.",
+    en: "The Lookout only earns its keep with a crew of {min} or more; right now you're {n}. Either you wait for the rest to show, or you drop it and we pull the job now.",
+  },
+  "ui.lobby.vigiaDialogoEsperar": { es: "Seguir esperando", en: "Keep waiting" },
+  "ui.lobby.vigiaDialogoQuitar": {
+    es: "Quitar el Vigía y empezar",
+    en: "Drop the Lookout and start",
+  },
 
   // ui.push.* (avisos / Web Push). `ui.perfil.activarPush` es la etiqueta canonica del boton
   // (i18n-Strings.md §13.15); el resto son microcopys de estado de la tarjeta de activacion.

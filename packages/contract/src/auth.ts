@@ -8,29 +8,26 @@ export const nickname = z.string().trim().min(2, "nick muy corto").max(20, "nick
 
 export const email = z.string().trim().toLowerCase().email("email inválido");
 
-/** Alta de cuenta. El consentimiento de términos (RGPD) es OBLIGATORIO; los avisos email, opcionales. */
-export const registerInput = z.object({
+/**
+ * Primer paso de TODO el onboarding (crear sala, unirse por código, login): solo el email → magic link.
+ * No distingue alta de login (la bifurcación ocurre al volver por el enlace, no aquí) → anti-enumeración.
+ */
+export const requestLinkInput = z.object({
   email,
+  /** Código de sala al que volver tras verificar (si viene de un enlace de sala). */
+  roomCode: z.string().optional(),
+});
+
+/**
+ * Completar el perfil (solo cuentas NUEVAS, tras verificar el email): nick + aceptación de términos. El
+ * consentimiento (RGPD) es OBLIGATORIO y la edad mínima (14+, LOPDGDD art. 7) va implícita en los términos
+ * (sin casilla aparte; proporcionalidad para un juego gratuito sin datos sensibles). El `token` del enlace y
+ * el `roomCode` NO van aquí: el servidor los toma del magic link que consume.
+ */
+export const completeProfileInput = z.object({
   nickname,
   consentTerms: z.literal(true, { errorMap: () => ({ message: "debes aceptar los términos" }) }),
-  /**
-   * Age gate (LOPDGDD España, art. 7): edad mínima 14 años para consentir el tratamiento.
-   * Autoconfirmación obligatoria en el alta; sin verificación documental (proporcionalidad para un
-   * juego gratuito sin datos sensibles). Ver tecnico/Privacidad-y-Datos.md.
-   */
-  ageOk: z.literal(true, {
-    errorMap: () => ({ message: "debes confirmar que tienes 14 años o más" }),
-  }),
-  emailOptIn: z.boolean().optional().default(false),
-  /** Código de sala al que volver tras verificar (si el alta viene de un enlace de sala). */
-  roomCode: z.string().optional(),
 });
 
-/** Login de cuenta existente: solo email → magic link. */
-export const loginInput = z.object({
-  email,
-  roomCode: z.string().optional(),
-});
-
-export type RegisterInput = z.infer<typeof registerInput>;
-export type LoginInput = z.infer<typeof loginInput>;
+export type RequestLinkInput = z.infer<typeof requestLinkInput>;
+export type CompleteProfileInput = z.infer<typeof completeProfileInput>;

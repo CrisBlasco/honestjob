@@ -10,6 +10,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Conclave } from "./Conclave";
 import { Dawn } from "./Dawn";
 import { Dossier } from "./Dossier";
+import { ExpulsionReveal, hasSeenExpulsionReveal } from "./ExpulsionReveal";
+import { FinaleSequence, hasSeenFinale } from "./FinaleSequence";
 import { LoyalVault } from "./LoyalVault";
 import { Reckoning } from "./Reckoning";
 import { Recon } from "./Recon";
@@ -30,6 +32,13 @@ export function Game() {
   const action = useGameAction(code);
   // El gate de reveal se fuerza re-render al confirmar (fija flag en localStorage).
   const [revealDone, setRevealDone] = useState(false);
+  // RECON-01: tras enviar el recon, se muestra el repaso ✅/❌ hasta que el jugador lo cierra. Se recuerda
+  // por ronda (0 = ninguna cerrada aún) para no reaparecer en rondas siguientes.
+  const [reconRecapRound, setReconRecapRound] = useState(0);
+  // REVEAL-04: reveal del bando del expulsado, mostrado una vez al empezar la noche (por ronda).
+  const [expulsionRevealRound, setExpulsionRevealRound] = useState(0);
+  // FIN-01: secuencia de cierre (si la partida acabó en la noche), mostrada una vez antes del Expediente.
+  const [finaleDone, setFinaleDone] = useState(false);
 
   // Re-entrada: recuerda esta sala como la activa mientras la partida está en curso; al terminar, la olvida
   // (para no rebotar al jugador a una partida ya cerrada). Ver lib/activeRoom + Landing.
@@ -86,6 +95,12 @@ export function Game() {
       action={action}
       revealDone={revealDone}
       onRevealDone={() => setRevealDone(true)}
+      reconRecapDone={reconRecapRound === room.round}
+      onReconRecapDone={() => setReconRecapRound(room.round)}
+      expulsionRevealDone={expulsionRevealRound === room.round}
+      onExpulsionRevealDone={() => setExpulsionRevealRound(room.round)}
+      finaleDone={finaleDone}
+      onFinaleDone={() => setFinaleDone(true)}
     />
   );
 }
@@ -96,18 +111,34 @@ export function GameRouter({
   action,
   revealDone,
   onRevealDone,
+  reconRecapDone,
+  onReconRecapDone,
+  expulsionRevealDone,
+  onExpulsionRevealDone,
+  finaleDone,
+  onFinaleDone,
 }: {
   room: RoomView;
   action: ReturnType<typeof useGameAction>;
   revealDone: boolean;
   onRevealDone: () => void;
+  reconRecapDone: boolean;
+  onReconRecapDone: () => void;
+  expulsionRevealDone: boolean;
+  onExpulsionRevealDone: () => void;
+  finaleDone: boolean;
+  onFinaleDone: () => void;
 }) {
   const alive = room.self
     ? room.players.find((p) => p.id === room.self.id)?.status === "alive"
     : false;
 
-  // Fin de partida.
+  // Fin de partida (S23). Antes del Expediente se muestra una vez el reveal del bando ganador: si acabó en la
+  // NOCHE (chivatazo) es la secuencia de cierre completa (FIN-01); si acabó por VOTACIÓN, el reveal directo.
   if (room.phase === "finished") {
+    if (room.dossier && !finaleDone && !hasSeenFinale(room.code)) {
+      return <FinaleSequence room={room} onDone={onFinaleDone} />;
+    }
     return <Dossier room={room} />;
   }
 
@@ -132,8 +163,43 @@ export function GameRouter({
     return <Reveal room={room} onDone={onRevealDone} />;
   }
 
+  // REVEAL-04: al empezar la noche (ronda ≥ 2), reveal del bando del expulsado en el ajuste anterior.
+  if (
+    room.phase === "night" &&
+    room.round >= 2 &&
+    room.lastExpulsion != null &&
+    room.lastExpulsion.round === room.round - 1 &&
+    !expulsionRevealDone &&
+    !hasSeenExpulsionReveal(room.code, room.round)
+  ) {
+    return <ExpulsionReveal room={room} onDone={onExpulsionRevealDone} />;
+  }
+
   if (room.phase === "night") {
-    if (room.step === "recon") {
+    // Caídos: fuera del golpe; miran desde la barrera.
+    if (!alive) {
+      return (
+        <Waiting
+          room={room}
+          title={mt("Estás fuera del golpe", "You're out of the job")}
+          body={mt("Observa cómo se desarrolla la noche.", "Watch the night unfold.")}
+        />
+      );
+    }
+    // La noche es UNA ventana y cada jugador fluye a su ritmo (sin esperar al resto); se resuelve al cierre.
+    // Oferta de reclutamiento pendiente para mí (honrado): tiene prioridad.
+    if (room.self.recruitmentOffer) {
+      return (
+        <Recruitment
+          room={room}
+          pending={action.isPending}
+          onRespond={(accept) => action.mutate({ type: "respondRecruitment", accept })}
+        />
+      );
+    }
+    // 1) Reconocimiento (todos los vivos). Se mantiene montado tras enviar para el repaso ✅/❌ (RECON-01),
+    // hasta que el jugador lo cierra (`reconRecapDone`).
+    if (room.self.recon && !reconRecapDone) {
       return (
         <Recon
           room={room}
@@ -142,20 +208,13 @@ export function GameRouter({
           onChooseWatch={(targetPlayerId) =>
             action.mutate({ type: "chooseWatchTarget", targetPlayerId })
           }
+          onRecapDone={onReconRecapDone}
         />
       );
     }
-    if (room.step === "vault") {
-      if (!alive) {
-        return (
-          <Waiting
-            room={room}
-            title={mt("Estás fuera del golpe", "You're out of the job")}
-            body={mt("Observa cómo se desarrolla la noche.", "Watch the night unfold.")}
-          />
-        );
-      }
-      if (room.self.vault) {
+    // 2) Buitres: bóveda (dial de tajada) → 3) conclave (delación / reclutamiento).
+    if (room.self.vault) {
+      if (room.self.vault.cut == null) {
         return (
           <Vault
             room={room}
@@ -164,19 +223,7 @@ export function GameRouter({
           />
         );
       }
-      return <LoyalVault room={room} />;
-    }
-    if (room.step === "conclave") {
-      if (room.self.recruitmentOffer) {
-        return (
-          <Recruitment
-            room={room}
-            pending={action.isPending}
-            onRespond={(accept) => action.mutate({ type: "respondRecruitment", accept })}
-          />
-        );
-      }
-      if (room.self.role === "vulture" && alive) {
+      if (!room.self.conclaveDone) {
         return (
           <Conclave
             room={room}
@@ -188,17 +235,20 @@ export function GameRouter({
           />
         );
       }
+      // Buitre que ya cerró su conclave: espera al amanecer.
       return (
         <Waiting
           room={room}
           title={mt("La banda conspira…", "The crew is scheming…")}
           body={mt(
-            "En la sombra se decide a quién entregar. Lo sabrás al amanecer.",
-            "In the dark they decide who to hand over. You'll know at dawn.",
+            "Ya has echado tus cartas. El resto, al amanecer.",
+            "Your cards are down. The rest, at dawn.",
           )}
         />
       );
     }
+    // Honrados (recon hecho): el golpe se da mientras esperas al amanecer (pantalla de la bóveda honrada).
+    return <LoyalVault room={room} />;
   }
 
   if (room.phase === "day") {

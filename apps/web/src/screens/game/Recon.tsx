@@ -8,14 +8,58 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import type { ReconDossierView, ReconQuestionView, RoomView } from "@repo/contract";
+import type { ReconDossierView, ReconQuestionView, ReconSelfView, RoomView } from "@repo/contract";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronUp, Eye } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Check, ChevronUp, Eye, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { GameHud } from "./GameHud";
+import { HowToPlay } from "./HowToPlay";
 import { mt, nickOf } from "./gameCopy";
 
-type LocalPhase = "study" | "test" | "submitting";
+type LocalPhase = "reveal" | "study" | "test" | "submitting";
+
+// BUG-04: persistencia del progreso del test en localStorage, para que una recarga NO reinicie el
+// reconocimiento. Se guarda por sala+jugador; la ronda va dentro (progreso de otra ronda se ignora). El
+// reloj se guarda como DEADLINE absoluto → al volver, el tiempo restante es coherente (no se resetea).
+interface ReconProgress {
+  round: number;
+  phase: LocalPhase;
+  idx: number;
+  answers: { questionId: string; optionIndex: number }[];
+  deadlineAt: number | null;
+}
+
+function reconProgressKey(code: string, selfId: string): string {
+  return `ahj.recon.${code}.${selfId}`;
+}
+
+function loadReconProgress(code: string, selfId: string, round: number): ReconProgress | null {
+  try {
+    const raw = localStorage.getItem(reconProgressKey(code, selfId));
+    if (!raw) return null;
+    const p = JSON.parse(raw) as ReconProgress;
+    // Solo vale si es de ESTA ronda (una nueva ronda empieza limpia).
+    return p.round === round && p.phase !== "submitting" ? p : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveReconProgress(code: string, selfId: string, p: ReconProgress): void {
+  try {
+    localStorage.setItem(reconProgressKey(code, selfId), JSON.stringify(p));
+  } catch {
+    /* localStorage no disponible: el progreso no se retiene, inofensivo */
+  }
+}
+
+function clearReconProgress(code: string, selfId: string): void {
+  try {
+    localStorage.removeItem(reconProgressKey(code, selfId));
+  } catch {
+    /* noop */
+  }
+}
 
 /**
  * S10 — El Plano (recon). Estudio del dossier → test de preguntas (10 s c/u, cronómetro cliente).
@@ -26,30 +70,49 @@ export function Recon({
   room,
   onSubmit,
   onChooseWatch,
+  onRecapDone,
   submitting,
 }: {
   room: RoomView;
   onSubmit: (answers: { questionId: string; optionIndex: number }[]) => void;
   onChooseWatch: (targetPlayerId: string) => void;
+  /** RECON-01: el jugador cierra el repaso ✅/❌ tras enviar → el router avanza a la bóveda/espera. */
+  onRecapDone: () => void;
   submitting: boolean;
 }) {
   const recon = room.self.recon;
-  const [phase, setPhase] = useState<LocalPhase>("study");
-  const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState<{ questionId: string; optionIndex: number }[]>([]);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [secs, setSecs] = useState(recon?.timerSeconds ?? 10);
-
+  const code = room.code;
+  const selfId = room.self.id;
   const perQuestionSeconds = recon?.timerSeconds ?? 10;
-  const questions = recon?.questions ?? [];
+  const questions = useMemo(() => recon?.questions ?? [], [recon]);
+
+  // BUG-04: restaura el progreso guardado de ESTA ronda (misma pregunta, respuestas y reloj coherentes).
+  const saved = useMemo(
+    () => loadReconProgress(code, selfId, room.round),
+    [code, selfId, room.round],
+  );
+  // Arranca en el REVEAL del golpe (ambiente), salvo que una recarga reanude en estudio/test (BUG-04).
+  const [phase, setPhase] = useState<LocalPhase>(saved?.phase ?? "reveal");
+  const [idx, setIdx] = useState(saved?.idx ?? 0);
+  const [answers, setAnswers] = useState<{ questionId: string; optionIndex: number }[]>(
+    saved?.answers ?? [],
+  );
+  const [picked, setPicked] = useState<number | null>(null);
+  // Reloj por DEADLINE absoluto (ms): sobrevive a la recarga con el tiempo restante coherente.
+  const [deadlineAt, setDeadlineAt] = useState<number | null>(saved?.deadlineAt ?? null);
+  const [now, setNow] = useState(() => Date.now());
+
   const q: ReconQuestionView | undefined = questions[idx];
+  const secs =
+    deadlineAt != null ? Math.max(0, Math.ceil((deadlineAt - now) / 1000)) : perQuestionSeconds;
 
   const finish = useCallback(
     (collected: { questionId: string; optionIndex: number }[]) => {
+      clearReconProgress(code, selfId); // test completo → no hay progreso que retener
       setPhase("submitting");
       onSubmit(collected);
     },
-    [onSubmit],
+    [code, selfId, onSubmit],
   );
 
   const advance = useCallback(
@@ -57,35 +120,57 @@ export function Recon({
       const current = questions[idx];
       if (!current) return;
       const next = [...answers, { questionId: current.id, optionIndex }];
+      const lastQuestion = idx + 1 >= questions.length;
+      const nextIdx = lastQuestion ? idx : idx + 1;
+      const nextDeadline = lastQuestion ? null : Date.now() + perQuestionSeconds * 1000;
+      // Persistimos la respuesta YA (antes del breve delay visual): una recarga no la pierde ni la repite.
+      if (lastQuestion) {
+        clearReconProgress(code, selfId);
+      } else {
+        saveReconProgress(code, selfId, {
+          round: room.round,
+          phase: "test",
+          idx: nextIdx,
+          answers: next,
+          deadlineAt: nextDeadline,
+        });
+      }
       setTimeout(() => {
         setPicked(null);
-        setSecs(perQuestionSeconds);
-        if (idx + 1 >= questions.length) {
-          setAnswers(next);
+        setAnswers(next);
+        if (lastQuestion) {
           finish(next);
         } else {
-          setAnswers(next);
-          setIdx((i) => i + 1);
+          setIdx(nextIdx);
+          setDeadlineAt(nextDeadline);
         }
       }, 350);
     },
-    [answers, idx, questions, perQuestionSeconds, finish],
+    [answers, idx, questions, perQuestionSeconds, finish, code, selfId, room.round],
   );
 
-  // Cronómetro por pregunta (solo en test, antes de responder). Al agotarse → opción 0 (no respuesta).
+  // Tick del reloj (cada 250ms) mientras se responde; `secs` se deriva del deadline absoluto.
   useEffect(() => {
-    if (phase !== "test" || picked !== null) return;
+    if (phase !== "test") return;
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [phase]);
+
+  // Al agotarse el tiempo (sin respuesta) → opción 0 (no respuesta), igual que antes.
+  useEffect(() => {
+    if (phase !== "test" || picked !== null || deadlineAt == null) return;
     if (secs <= 0) {
       setPicked(0);
       advance(0);
-      return;
     }
-    const id = setTimeout(() => setSecs((s) => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [phase, picked, secs, advance]);
+  }, [phase, picked, deadlineAt, secs, advance]);
 
-  // Si el jugador ya envió esta ronda (recarga, o otros aún responden): estado de espera.
+  // Ya enviado (o enviando): si el servidor ya devolvió el resultado, mostramos el REPASO ✅/❌ (RECON-01);
+  // si aún no (transitorio), un estado de espera. En recarga tras enviar, también cae aquí (results presentes).
   if (!recon || recon.submitted || phase === "submitting") {
+    if (recon?.results && recon.results.length > 0) {
+      return <ReconRecap room={room} recon={recon} onDone={onRecapDone} />;
+    }
     return (
       <Screen className="justify-center">
         <GameHud room={room} showRole />
@@ -95,10 +180,7 @@ export function Recon({
             {mt("Reconocimiento enviado", "Recon sent")}
           </h2>
           <p className="max-w-xs text-balance text-muted-foreground">
-            {mt(
-              "Tus respuestas están echadas. El resto, al amanecer.",
-              "Your answers are in. The rest, at dawn.",
-            )}
+            {mt("Comprobando tus respuestas…", "Checking your answers…")}
           </p>
         </div>
       </Screen>
@@ -109,6 +191,69 @@ export function Recon({
     if (picked !== null) return;
     setPicked(i);
     advance(i);
+  }
+
+  // Reveal del golpe (ambiente, antes de estudiar): de qué va el golpe de esta noche + qué se busca.
+  // Sin dossier ni reloj, nada que memorizar. [Preparar el golpe] → fase de estudio (diseño §F.2).
+  if (phase === "reveal") {
+    return (
+      <Screen className="justify-between">
+        <GameHud room={room} showRole />
+        <HowToPlay screen="recon" room={room} />
+        <motion.div
+          className="flex flex-1 flex-col justify-center gap-5 text-center"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+            {mt(
+              `Ronda ${room.round} · El golpe de esta noche`,
+              `Round ${room.round} · Tonight's job`,
+            )}
+          </p>
+          <div className="text-5xl" aria-hidden>
+            🌙
+          </div>
+          <h2 className="text-balance font-display text-xl font-bold tracking-tight text-gold">
+            «
+            {mt(
+              `Lo que buscamos: ${recon.dossier.heistTarget}.`,
+              `What we're after: ${recon.dossier.heistTarget}.`,
+            )}
+            »
+          </h2>
+          <p className="text-balance text-muted-foreground">
+            {mt(
+              "Para llegar hay que conocer el terreno — quién entra, cuándo y con qué llave. Eso es lo que vas a estudiar en el Plano.",
+              "To get there you need to know the ground — who comes in, when, and with what key. That's what you'll study in the Blueprint.",
+            )}
+          </p>
+          <p className="text-balance text-sm text-muted-foreground/80">
+            {mt(
+              "La banda entra junta: lo que no sepas, lo paga todo el mundo.",
+              "The crew goes in together: whatever you miss, everyone pays for it.",
+            )}
+          </p>
+        </motion.div>
+        <Button
+          size="lg"
+          onClick={() => {
+            setPhase("study");
+            // Persistimos el paso a estudio (BUG-04): una recarga no re-muestra el reveal.
+            saveReconProgress(code, selfId, {
+              round: room.round,
+              phase: "study",
+              idx,
+              answers,
+              deadlineAt: null,
+            });
+          }}
+        >
+          {mt("Preparar el golpe", "Prep the job")}
+        </Button>
+      </Screen>
+    );
   }
 
   if (phase === "study") {
@@ -127,11 +272,28 @@ export function Recon({
           </p>
         </header>
 
+        <HowToPlay screen="recon" room={room} />
+
         <DossierList dossier={recon.dossier} />
 
         {room.self.isLookout && <WatchPicker room={room} onChoose={onChooseWatch} />}
 
-        <Button size="lg" onClick={() => setPhase("test")}>
+        <Button
+          size="lg"
+          onClick={() => {
+            const dl = Date.now() + perQuestionSeconds * 1000;
+            setPhase("test");
+            setDeadlineAt(dl);
+            setNow(Date.now());
+            saveReconProgress(code, selfId, {
+              round: room.round,
+              phase: "test",
+              idx,
+              answers,
+              deadlineAt: dl,
+            });
+          }}
+        >
           {mt("Empezar", "Begin")}
         </Button>
       </Screen>
@@ -207,6 +369,90 @@ export function Recon({
           {mt("Enviando…", "Sending…")}
         </p>
       )}
+    </Screen>
+  );
+}
+
+/**
+ * RECON-01 — Repaso del test tras enviar: ✅/❌ por pregunta, resaltando la correcta (verde) y la elegida
+ * si falló (rojo). Seguro: el cliente solo recibe `correctIndex` DESPUÉS de enviar (ver serialize.ts).
+ */
+function ReconRecap({
+  room,
+  recon,
+  onDone,
+}: {
+  room: RoomView;
+  recon: ReconSelfView;
+  onDone: () => void;
+}) {
+  const byQuestion = new Map((recon.results ?? []).map((r) => [r.questionId, r]));
+  const total = recon.questions.length;
+  const hits = (recon.results ?? []).filter((r) => r.chosenIndex === r.correctIndex).length;
+
+  return (
+    <Screen className="justify-between">
+      <GameHud room={room} showRole />
+
+      <header className="flex flex-col gap-1">
+        <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+          {mt("Reconocimiento — repaso", "Recon — review")}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {mt(`Acertaste ${hits} de ${total}.`, `You got ${hits} of ${total}.`)}
+        </p>
+      </header>
+
+      <ul className="flex flex-1 flex-col gap-3 overflow-y-auto">
+        {recon.questions.map((q) => {
+          const res = byQuestion.get(q.id);
+          const correctIndex = res?.correctIndex ?? -1;
+          const chosenIndex = res?.chosenIndex ?? null;
+          const correct = chosenIndex === correctIndex;
+          return (
+            <li key={q.id} className="rounded-lg border border-border bg-card/70 p-3">
+              <div className="mb-2 flex items-start gap-2">
+                {correct ? (
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden />
+                ) : (
+                  <X className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden />
+                )}
+                <p className="text-sm font-medium">{q.text}</p>
+                <span className="sr-only">
+                  {correct ? mt("Correcto", "Correct") : mt("Incorrecto", "Incorrect")}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                {q.options.map((opt, i) => {
+                  const isCorrect = i === correctIndex;
+                  const isChosenWrong = i === chosenIndex && !correct;
+                  return (
+                    <div
+                      key={opt}
+                      className={cn(
+                        "flex items-center justify-between rounded-md border px-3 py-2 text-sm",
+                        isCorrect
+                          ? "border-success/60 bg-success/10 text-foreground"
+                          : isChosenWrong
+                            ? "border-destructive/60 bg-destructive/10 text-foreground"
+                            : "border-border bg-card text-muted-foreground",
+                      )}
+                    >
+                      <span>{opt}</span>
+                      {isCorrect && <Check className="h-4 w-4 text-success" aria-hidden />}
+                      {isChosenWrong && <X className="h-4 w-4 text-destructive" aria-hidden />}
+                    </div>
+                  );
+                })}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <Button size="lg" onClick={onDone}>
+        {mt("Continuar", "Continue")}
+      </Button>
     </Screen>
   );
 }

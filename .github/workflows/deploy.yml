@@ -1,0 +1,67 @@
+name: CI/CD
+
+# Modelo de ramas → entornos (ver CLAUDE.md "Ramas y despliegue"):
+#   - push a `dev`  → calidad + despliegue a STAGING de Cloudflare   (staging.honestjob.app)
+#   - push a `main` → calidad + despliegue a PRODUCCIÓN de Cloudflare (honestjob.app)
+# Los PR a dev/main solo corren la puerta de calidad (no despliegan).
+#
+# Requiere en GitHub (Settings → Secrets and variables → Actions):
+#   - CLOUDFLARE_API_TOKEN   (Cloudflare → My Profile → API Tokens → plantilla "Edit Cloudflare Workers")
+#   - CLOUDFLARE_ACCOUNT_ID  (72d9a4c1907a1b2a086c90fd24d8a563)
+# Las migraciones de ESQUEMA de D1 se aplican a mano (runbook en tecnico/Entornos-y-Despliegue.md);
+# `wrangler deploy` sí aplica la migración de la clase del Durable Object.
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+jobs:
+  check:
+    name: Calidad (lint · typecheck · tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  deploy:
+    name: Desplegar
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build # genera apps/web/dist (el Worker la sirve como Static Assets)
+
+      - name: Desplegar a DEV
+        if: github.ref == 'refs/heads/dev'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/server
+          command: deploy --env dev
+
+      - name: Desplegar a PRODUCCIÓN
+        if: github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/server
+          command: deploy --env production

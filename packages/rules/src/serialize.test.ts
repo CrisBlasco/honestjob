@@ -29,7 +29,8 @@ const state: RoomState = {
   meritByPlayer: {},
   recruitmentSpent: false,
   recruitmentHappened: false,
-  board: { timeline: [], votesByRound: [], deficitByRound: [] },
+  board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
+  chronicle: [],
   config: { vulturesCount: 2, lookoutEnabled: true, crewsEnabled: false, phaseDurationMinutes: 60 },
   players: [
     player({ id: "p1", role: "vulture", heatTotal: 30, stashTotal: 80 }),
@@ -126,6 +127,7 @@ describe("serializeFor — recon: El Plano (dossier) sin filtrar secretos", () =
         pack: "vantor",
         roleLabel: "departamento",
         floorLabel: "planta",
+        heistTarget: "la caja fuerte",
         employees: [
           {
             id: "e0",
@@ -200,13 +202,14 @@ describe("serializeFor — bóveda (vault): dial, confidente y déficit", () => 
   function vaultState(over?: { vaultBlind?: boolean }): RoomState {
     return {
       ...state,
-      step: "vault",
+      step: "recon", // la noche es UNA ventana: el dial de tajada se sirve durante el step `recon`
       heist: {
         seed: 1,
         dossier: {
           pack: "x",
           roleLabel: "departamento",
           floorLabel: "planta",
+          heistTarget: "la caja fuerte",
           employees: [],
           rooms: [],
         },

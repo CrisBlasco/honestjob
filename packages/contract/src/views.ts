@@ -57,8 +57,23 @@ export interface ReconDossierView {
   roleLabel: string;
   /** Etiqueta del eje vertical según el pack (oficina = "planta", banco = "nivel", hotel = "piso"…). */
   floorLabel: string;
+  /** El objetivo del golpe de esta noche (qué se busca), para el reveal del golpe antes de estudiar. */
+  heistTarget: string;
   employees: ReconEmployeeView[];
   rooms: Array<{ name: string; floor: number }>;
+}
+
+/**
+ * 🔒→ Resultado por pregunta del PROPIO jugador, revelado SOLO tras enviar (RECON-01). La respuesta
+ * correcta (`correctIndex`) nunca viaja antes de enviar (regla de oro: evitar trampa); al enviar, el test
+ * queda cerrado y mostrar la correcta ya no permite copiar. Alimenta el repaso ✅/❌ del cliente.
+ */
+export interface ReconResultView {
+  questionId: string;
+  /** Índice de la opción correcta (revelado solo post-envío). */
+  correctIndex: number;
+  /** Lo que eligió este jugador (o `null` si no respondió / se agotó el tiempo). */
+  chosenIndex: number | null;
 }
 
 /** 🔒 La tanda de recon del propio jugador (por usuario; defensa anti-copia). */
@@ -69,6 +84,8 @@ export interface ReconSelfView {
   timerSeconds: number;
   /** `true` cuando este jugador ya envió sus respuestas esta ronda. */
   submitted: boolean;
+  /** Resultado por pregunta (acierto/fallo), presente SOLO tras enviar (RECON-01); ausente antes. */
+  results?: ReconResultView[];
 }
 
 /** 🙈→ El dial de tajada del buitre en el paso `vault` (solo buitres vivos). */
@@ -104,9 +121,11 @@ export interface SelfView {
   dawnAcked?: boolean;
   /** Día: si hoy hay ajuste/voto (false si el confidente cazó a un buitre → ese día no se vota). */
   reckoningToday?: boolean;
-  /** Tu tanda de recon; presente SOLO en el paso `recon` de la noche. */
+  /** Noche: buitre que ya cerró su conclave (delató o gastó el reclutamiento) → el cliente lo deja en espera. */
+  conclaveDone?: boolean;
+  /** Tu tanda de recon; presente durante toda la ventana de la noche. */
   recon?: ReconSelfView;
-  /** Tu dial de tajada; presente SOLO en el paso `vault` y solo si eres buitre vivo. */
+  /** Tu dial de tajada; presente durante la ventana de la noche y solo si eres buitre vivo. */
   vault?: VaultSelfView;
 }
 
@@ -172,13 +191,36 @@ export interface DossierPayout {
   total: number;
 }
 
-/** El EXPEDIENTE: el "parte del golpe" al terminar — roles revelados y reparto (Reglas §11). */
+/**
+ * Por qué terminó la partida (Reglas §11). Se revela en el Expediente para explicar el desenlace
+ * (feedback de testeo EXP-01/BUG-03: el motivo del fin debe quedar escrito).
+ */
+export type DossierEndReason =
+  | "vulturesEliminated" // no queda ningún buitre → ganan los honrados (p. ej. el confidente cazó al último)
+  | "loyalsEliminated" // no queda ningún honrado → ganan los buitres
+  | "vulturesOutnumber" // quedan 2 jugadores (al menos uno buitre) → ganan los buitres
+  | "unknown";
+
+/** El EXPEDIENTE: el "parte del golpe" al terminar — roles revelados, reparto y crónica (Reglas §11). */
 export interface DossierView {
   winner: "loyals" | "vultures";
+  /** Por qué acabó la partida (motivo del desenlace). */
+  endReason: DossierEndReason;
   /** Botín común repartido (incluye el bono de golpe limpio si ganan los honrados). */
   loot: number;
   cleanHeistBonus: number;
   payouts: DossierPayout[];
+  /**
+   * La CRÓNICA COMPLETA de la partida: todo lo que pasó, con los secretos ya revelados (tajadas de cada
+   * buitre, tiradas del confidente y su resultado, coartadas, delaciones, reclutamientos, votos/expulsiones).
+   * Al terminar ya no hay nada que ocultar, así que aquí se cuenta la verdad entera (EXP-01). Eventos
+   * redactados y bilingües (como el Tablón), ordenados por ronda.
+   */
+  chronicle: BoardEvent[];
+  /** Resultado del Reconocimiento por ronda (aciertos/total por jugador) — TAB-01, también en el Expediente. */
+  reconByRound: ReconRoundResult[];
+  /** `true` si la partida acabó en la NOCHE (chivatazo/confidente) → el cliente reproduce la secuencia FIN-01. */
+  endedInNight: boolean;
 }
 
 /** La respuesta de serializeFor(player): público + tu verdad (+ extras si eres buitre). */
@@ -198,10 +240,22 @@ export interface RoomView {
   heist: HeistView | null;
   /** Vacío hasta que el ajuste (DAY) cierra; entonces se destapan todos los votos. */
   votes: VoteView[];
+  /**
+   * Progreso del ajuste de cuentas (VOTO-02): cuántos vivos han votado del total — SOLO el conteo, nunca a
+   * quién (eso sigue secreto hasta cerrar). Presente solo en el día con ajuste; la fase cierra con lo primero
+   * que ocurra (todos votan → `votesCast === voterCount`, o vence el reloj).
+   */
+  reckoning?: { votesCast: number; voterCount: number };
   /** Presente SOLO si `self.role === "vulture"` y sigue vivo. */
   vulture?: VultureExtras;
   /** El Expediente final; `null` hasta que la partida termina (`phase === "finished"`). */
   dossier: DossierView | null;
+  /**
+   * Última expulsión por voto (REVEAL-04): a quién entregó la banda en el último ajuste, su bando (ya
+   * revelado al caer) y en qué ronda. El cliente lo dramatiza como reveal al empezar la noche siguiente.
+   * `null` si aún no ha habido ninguna expulsión por voto.
+   */
+  lastExpulsion?: { playerId: string; role: Role; round: number } | null;
 }
 
 // --- El TABLÓN (lectura siempre disponible salvo en lobby/roleAssignment) ---
@@ -223,10 +277,31 @@ export interface BoardRoundVotes {
   votes: VoteView[];
 }
 
+/** 🌐 Resultado del Reconocimiento de un jugador en una ronda (aciertos/total). Público tras resolver. */
+export interface ReconPlayerResult {
+  playerId: string;
+  hits: number;
+  asked: number;
+}
+
+/**
+ * 🌐 Resultado del Reconocimiento de una ronda: nota de banda (0–1) + desglose por jugador. Es PÚBLICO
+ * (se publica al resolver la noche) y alimenta la deducción (TAB-01). Señal ruidosa a propósito: los
+ * honrados también fallan. Nunca incluye las respuestas concretas ni la pregunta especial (🙈).
+ */
+export interface ReconRoundResult {
+  round: number;
+  /** `reconTeamScore` de la ronda (0–1): fracción de aciertos de toda la banda. */
+  teamScore: number;
+  byPlayer: ReconPlayerResult[];
+}
+
 export interface BoardView {
   roster: PublicPlayer[];
   timeline: BoardEvent[];
   votesByRound: BoardRoundVotes[];
   /** Déficit (magnitud) por ronda; `null` las rondas a ciegas. */
   deficitByRound: Array<{ round: number; totalDeficit: number | null }>;
+  /** Resultado del Reconocimiento por ronda (aciertos/total por jugador + nota de banda) — TAB-01. */
+  reconByRound: ReconRoundResult[];
 }

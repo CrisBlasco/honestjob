@@ -2,10 +2,21 @@ import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { HowToPlay } from "../game/HowToPlay";
+import { ownReconFeedback } from "../game/gameCopy";
 import { MockTopBar } from "./MockShell";
-import { HEIST_PITCH, mt } from "./mock";
+import { HEIST_PITCH, mockHelpRoom, mt } from "./mock";
 
 const SHARE = 500; // tu parte esperada
+
+// VAULT-01: recon PROPIO del honrado (4/5 aciertos → recon bueno; tono honrado vía `ownReconFeedback`).
+const MOCK_RECON_RESULTS = [
+  { chosenIndex: 0, correctIndex: 0 },
+  { chosenIndex: 1, correctIndex: 1 },
+  { chosenIndex: 2, correctIndex: 2 },
+  { chosenIndex: 1, correctIndex: 1 },
+  { chosenIndex: 3, correctIndex: 0 },
+];
 
 /**
  * S11 — La Bóveda del HONRADO: solo "aporta tu parte". Sin dial, sin alijo, sin olfato,
@@ -13,6 +24,7 @@ const SHARE = 500; // tu parte esperada
  */
 export function LoyalVaultMock() {
   const [confirmed, setConfirmed] = useState(false);
+  const ownRecon = ownReconFeedback(MOCK_RECON_RESULTS, false);
 
   return (
     <Screen className="justify-between">
@@ -30,6 +42,9 @@ export function LoyalVaultMock() {
         </p>
       </header>
 
+      {/* TIP-01: chip plegable "¿Cómo se juega?" (variante honrado). */}
+      <HowToPlay screen="vault" room={mockHelpRoom("loyal")} />
+
       <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
         <ShieldCheck className="h-14 w-14 text-loyal" strokeWidth={1.4} aria-hidden />
         <div>
@@ -44,6 +59,12 @@ export function LoyalVaultMock() {
             "Nothing else to decide tonight. Tomorrow you point at whoever skimmed.",
           )}
         </p>
+        {/* VAULT-01: feedback del recon PROPIO (tono honrado). */}
+        {ownRecon && (
+          <p className="max-w-xs text-balance rounded-lg border border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">
+            {ownRecon}
+          </p>
+        )}
       </div>
 
       <Button size="lg" onClick={() => setConfirmed(true)} disabled={confirmed}>

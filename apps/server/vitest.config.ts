@@ -9,6 +9,10 @@ export default defineWorkersConfig(async () => {
 
   return {
     test: {
+      // WebSocket + Durable Object sobre Miniflare son lentos en CI (runner compartido): el upgrade y la
+      // reconexión del chat-ws superan a veces los 5 s por defecto. Timeout holgado para evitar flakiness.
+      testTimeout: 20000,
+      hookTimeout: 20000,
       // Aplica el esquema D1 a la base local antes de cada archivo de test.
       setupFiles: ["./test/apply-migrations.ts"],
       poolOptions: {

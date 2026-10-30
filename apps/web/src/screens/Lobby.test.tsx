@@ -2,6 +2,7 @@ import { setLocale } from "@/lib/i18n";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import type { PublicPlayer, RoomView } from "@repo/contract";
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Lobby } from "./Lobby";
 
@@ -127,5 +128,77 @@ describe("Lobby — gating del boton Empezar", () => {
     renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
 
     expect(navigate).toHaveBeenCalledWith("/room/AB9Z4Q/play", { replace: true });
+  });
+});
+
+describe("Lobby — diálogo del Vigía con banda corta (<8)", () => {
+  function roomLookoutShort() {
+    return makeRoom(players(5), {
+      config: {
+        vulturesCount: 0,
+        phaseDurationMinutes: 480,
+        crewsEnabled: false,
+        lookoutEnabled: true, // Vigía ON pero solo 5 jugadores (< LOOKOUT_MIN_PLAYERS = 8)
+        minPlayers: 5,
+      },
+    });
+  }
+
+  it("al Empezar con Vigía ON y <8 → abre el diálogo en vez de arrancar", async () => {
+    const user = userEvent.setup();
+    currentUser = { userId: "u1", nickname: "Jugador 1" };
+    roomData = roomLookoutShort();
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    await user.click(screen.getByRole("button", { name: "Empezar partida" }));
+
+    expect(screen.getByText("El Vigía necesita más manos")).toBeInTheDocument();
+    expect(screen.getByText(/una banda de 8 o más; ahora sois 5/)).toBeInTheDocument();
+    expect(startMutate).not.toHaveBeenCalled(); // aún no arranca
+  });
+
+  it("«Quitar el Vigía y empezar» → arranca con disableLookout", async () => {
+    const user = userEvent.setup();
+    currentUser = { userId: "u1", nickname: "Jugador 1" };
+    roomData = roomLookoutShort();
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    await user.click(screen.getByRole("button", { name: "Empezar partida" }));
+    await user.click(screen.getByRole("button", { name: "Quitar el Vigía y empezar" }));
+
+    expect(startMutate).toHaveBeenCalledWith({ disableLookout: true });
+  });
+
+  it("«Seguir esperando» → cierra el diálogo sin arrancar", async () => {
+    const user = userEvent.setup();
+    currentUser = { userId: "u1", nickname: "Jugador 1" };
+    roomData = roomLookoutShort();
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    await user.click(screen.getByRole("button", { name: "Empezar partida" }));
+    await user.click(screen.getByRole("button", { name: "Seguir esperando" }));
+
+    expect(startMutate).not.toHaveBeenCalled();
+    expect(screen.queryByText("El Vigía necesita más manos")).not.toBeInTheDocument();
+  });
+
+  it("con Vigía ON y 8 jugadores → arranca directo (sin diálogo)", async () => {
+    const user = userEvent.setup();
+    currentUser = { userId: "u1", nickname: "Jugador 1" };
+    roomData = makeRoom(players(8), {
+      config: {
+        vulturesCount: 0,
+        phaseDurationMinutes: 480,
+        crewsEnabled: false,
+        lookoutEnabled: true,
+        minPlayers: 5,
+      },
+    });
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    await user.click(screen.getByRole("button", { name: "Empezar partida" }));
+
+    expect(screen.queryByText("El Vigía necesita más manos")).not.toBeInTheDocument();
+    expect(startMutate).toHaveBeenCalledWith(undefined);
   });
 });

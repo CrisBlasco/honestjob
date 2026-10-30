@@ -23,11 +23,9 @@ function cookieFrom(res: Response): string {
 /** Alta + verificación → devuelve la cookie de sesión lista para usar. */
 async function authenticate(nickname: string): Promise<string> {
   const email = uniqueEmail();
-  const reg = (await (
-    await post("/auth/register", { email, nickname, consentTerms: true, ageOk: true })
-  ).json()) as { devLink: string };
+  const reg = (await (await post("/auth/request-link", { email })).json()) as { devLink: string };
   const token = new URL(reg.devLink).searchParams.get("token") as string;
-  return cookieFrom(await SELF.fetch(`https://example.com/auth/verify?token=${token}`));
+  return cookieFrom(await post("/auth/complete-profile", { token, nickname, consentTerms: true }));
 }
 
 describe("sala con identidad verificada", () => {

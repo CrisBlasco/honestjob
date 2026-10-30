@@ -3,7 +3,14 @@
 // - base URL por env (VITE_API_URL); por defecto RELATIVA (mismo origen: dev via proxy de Vite, prod Pages+Workers).
 // - manejo uniforme de errores {error} del Worker y del 401 (sesion ausente/caducada).
 
-import type { BoardView, ClientAction, RegisterInput, RoomPreview, RoomView } from "@repo/contract";
+import type {
+  BoardView,
+  ClientAction,
+  CompleteProfileInput,
+  RequestLinkInput,
+  RoomPreview,
+  RoomView,
+} from "@repo/contract";
 
 const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 
@@ -67,9 +74,12 @@ export interface MeResponse {
 }
 
 export interface VerifyResponse {
-  userId: string;
-  nickname: string;
+  /** Presentes cuando ya hay cuenta (sesión abierta). Ausentes si `needsProfile`. */
+  userId?: string;
+  nickname?: string;
   roomCode?: string;
+  /** `true` si el email no tiene cuenta todavía → el cliente pide nick + términos (completeProfile). */
+  needsProfile?: boolean;
 }
 
 /** Clave publica VAPID (base64url) para `pushManager.subscribe`. `null` = push no configurado en el server. */
@@ -84,16 +94,18 @@ export interface PushSubscriptionBody {
 }
 
 export const api = {
-  register: (input: RegisterInput) =>
-    request<AuthOkResponse>("/auth/register", {
+  /** Primer paso del onboarding (crear/unirse/login): email → magic link. */
+  requestLink: (input: RequestLinkInput) =>
+    request<AuthOkResponse>("/auth/request-link", {
       method: "POST",
       body: JSON.stringify(input),
     }),
 
-  login: (input: { email: string; roomCode?: string }) =>
-    request<AuthOkResponse>("/auth/login", {
+  /** Completa el perfil de una cuenta nueva tras verificar el email (nick + términos). */
+  completeProfile: (token: string, input: CompleteProfileInput) =>
+    request<VerifyResponse>("/auth/complete-profile", {
       method: "POST",
-      body: JSON.stringify(input),
+      body: JSON.stringify({ token, ...input }),
     }),
 
   verify: (token: string) =>
@@ -107,6 +119,9 @@ export const api = {
   deleteAccount: () => request<{ ok: true }>("/auth/account/delete", { method: "POST" }),
 
   me: () => request<MeResponse>("/auth/me", { method: "GET" }),
+
+  /** Config pública del entorno: `{dev}` (true en local/staging, false en producción). Para atajos de testeo. */
+  config: () => request<{ dev: boolean }>("/auth/config", { method: "GET" }),
 
   // --- WEB PUSH --- (autenticado por cookie de sesion, como el resto)
   /** Clave publica VAPID; `{publicKey:null}` si el push NO esta configurado en el servidor. */
@@ -141,10 +156,12 @@ export const api = {
       body: JSON.stringify({ op: "join" }),
     }),
 
-  startGame: (code: string) =>
+  // `disableLookout`: el host arranca quitando el Vigía (lo tenía ON pero no llegan a 8). El servidor sigue
+  // siendo la autoridad: apaga el Vigía en la config antes de validar y empezar.
+  startGame: (code: string, opts?: { disableLookout?: boolean }) =>
     request<RoomView>(`/room/${code}`, {
       method: "POST",
-      body: JSON.stringify({ op: "start" }),
+      body: JSON.stringify({ op: "start", disableLookout: opts?.disableLookout }),
     }),
 
   viewRoom: (code: string) =>

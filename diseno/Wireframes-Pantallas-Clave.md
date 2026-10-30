@@ -38,7 +38,7 @@ Ajuste · cualquiera:  "Debatid y votad a quién entregar. El voto es secreto
 - **Fuente de strings:** `Copys-El-Perista-Variantes.md` (una entrada por pantalla × rol; el frontend elige la
   del rol del cliente). **Accesibilidad:** botón con foco y `aria-expanded`; cierra con Esc; no atrapa el foco.
 
-> *(Pendiente de redactar los copys por pantalla×rol y de dibujarlo en cada wireframe — ver `PENDIENTES §1` y
+> *(Pendiente de redactar los copys por pantalla×rol y de dibujarlo en cada wireframe — ver `Decisiones.md §1` y
 > la prioridad de mañana en `§4`.)*
 
 ---
@@ -517,7 +517,7 @@ de aliados). El push que la anuncia **no lleva el rol** (`push-mensaje-rol`).
 > *Empezar*** — en asíncrono no hay garantía de que los demás estén mirando. Los roles se asignan al empezar
 > (`roleAssignment`, instantánea) pero la carta se muestra **al inicio de la 1ª noche**, como **caso especial
 > solo de la ronda 1**: el servidor marca el paso `reveal` (en noche, `round === 1`) y cada cliente enseña S8
-> la primera vez que abre esa noche, antes del recon. *(Ver `PENDIENTES §1` "Asignación de roles (capa 2)".)*
+> la primera vez que abre esa noche, antes del recon. *(Ver `Decisiones.md §1` "Asignación de roles (capa 2)".)*
 
 - **Reveal animado, una sola vez · NO revisitable** (decisión 2026-10-27): carta **boca abajo → tap para
   voltear**. Tras **[Entendido]** la pantalla se cierra y **no se vuelve**; a partir de ahí tu rol vive en el

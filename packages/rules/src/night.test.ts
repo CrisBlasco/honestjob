@@ -48,7 +48,11 @@ function answersFor(state: RoomState, playerId: string) {
 
 function submitAll(state: RoomState): RoomState {
   let s = state;
-  for (const p of s.players) s = recordRecon(s, p.id, answersFor(s, p.id));
+  for (const p of s.players) {
+    // El recon se envía una sola vez (RECON-01): salta a quien ya envió, para que el helper sea idempotente.
+    if (s.heist?.reconSubmitted.includes(p.id)) continue;
+    s = recordRecon(s, p.id, answersFor(s, p.id));
+  }
   return s;
 }
 
@@ -69,14 +73,18 @@ describe("openRecon — abre la noche en el paso recon con dossier", () => {
   });
 });
 
-describe("recordRecon / stepComplete (recon)", () => {
-  it("el paso recon no está completo hasta que todos los vivos envían", () => {
+describe("recordRecon / stepComplete (la noche es UNA ventana)", () => {
+  it("la noche no cierra hasta que todos han hecho SUS jugadas (recon + bóveda + conclave)", () => {
     let s = nightRoom(5);
     expect(stepComplete(s)).toBe(false);
     s = recordRecon(s, "p0", answersFor(s, "p0"));
     expect(s.heist?.reconSubmitted).toContain("p0");
-    expect(stepComplete(s)).toBe(false);
     s = submitAll(s);
+    expect(stepComplete(s)).toBe(false); // recon de todos, pero faltan tajadas/delaciones de los buitres
+    for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
+    expect(stepComplete(s)).toBe(false); // falta el conclave
+    const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
+    for (const v of aliveVultures(s)) s = recordTipOff(s, v.id, loyal);
     expect(stepComplete(s)).toBe(true);
   });
 
@@ -119,21 +127,10 @@ describe("resolveRecon → vault", () => {
 });
 
 describe("recordCut / resolveVault — la bóveda económica", () => {
-  /** Lleva la sala hasta el paso `vault` (recon resuelto). */
-  function atVault(n = 5): RoomState {
-    return drive(submitAll(nightRoom(n)));
-  }
-
-  it("el paso vault se completa cuando todos los buitres vivos fijan su tajada", () => {
-    let s = atVault();
-    expect(s.step).toBe("vault");
-    expect(stepComplete(s)).toBe(false); // ningún buitre ha decidido aún
-    for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
-    expect(stepComplete(s)).toBe(true);
-  });
-
+  // La tajada se recoge DURANTE la ventana de la noche (step `recon`); `resolveVault` resuelve la bóveda en
+  // el pipeline de cierre (tras `resolveRecon`, que deja el step en `vault`).
   it("un no-buitre no puede picotear; la tajada se acota a [0, cutMax]", () => {
-    const s = atVault();
+    const s = submitAll(nightRoom(5));
     const loyal = s.players.find((p) => p.role === "loyal")?.id as string;
     expect(() => recordCut(s, loyal, 100)).toThrow();
     const v = aliveVultures(s)[0]?.id as string;
@@ -142,10 +139,11 @@ describe("recordCut / resolveVault — la bóveda económica", () => {
   });
 
   it("resolveVault: déficit = tajada, alijo y calor suben, y el botín añade botín_ronda − déficit", () => {
-    let s = atVault();
+    let s = submitAll(nightRoom(5));
     const v = aliveVultures(s)[0] as { id: string };
     const cut = 1200;
-    s = recordCut(s, v.id, cut);
+    s = recordCut(s, v.id, cut); // tajada en la ventana (step recon)
+    s = resolveRecon(s); // pipeline: recon → vault (fija reconTeamScore)
     const r = s.heist?.reconTeamScore as number;
     const resolved = resolveVault(s);
 
@@ -160,35 +158,34 @@ describe("recordCut / resolveVault — la bóveda económica", () => {
   });
 
   it("agazaparse (tajada 0) enfría el calor un 50 %", () => {
-    let s = atVault();
+    let s = submitAll(nightRoom(5));
     const v = aliveVultures(s)[0] as { id: string };
-    // Semilla de calor previo para ver el enfriamiento.
-    s = { ...s, players: s.players.map((p) => (p.id === v.id ? { ...p, heatTotal: 4000 } : p)) };
     s = recordCut(s, v.id, 0);
+    s = resolveRecon(s); // → vault
+    // Semilla de calor previo para ver el enfriamiento en resolveVault.
+    s = { ...s, players: s.players.map((p) => (p.id === v.id ? { ...p, heatTotal: 4000 } : p)) };
     const resolved = resolveVault(s);
     expect(resolved.players.find((p) => p.id === v.id)?.heatTotal).toBe(2000);
   });
 
-  it("drive completo: recon→vault→conclave→día cuando todos actúan", () => {
-    let s = drive(submitAll(nightRoom(5))); // → vault
-    expect(s.step).toBe("vault");
+  it("drive completo: la noche se resuelve y abre el día cuando TODOS actúan", () => {
+    let s = submitAll(nightRoom(5)); // recon de todos (step recon toda la ventana)
     for (const v of aliveVultures(s)) s = recordCut(s, v.id, 500);
-    s = drive(s); // vault completo → conclave (espera la delación)
-    expect(s.step).toBe("conclave");
     const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
     for (const v of aliveVultures(s)) s = recordTipOff(s, v.id, loyal);
-    s = drive(s); // conclave completo → resolveConclave → día
+    s = drive(s); // noche completa → pipeline de cierre → día
     expect(s.phase).toBe("day");
     expect(s.step).toBe("amanecer");
   });
 });
 
 describe("resolveConclave — delación, coartada y reclutamiento", () => {
-  /** Lleva una sala hasta el paso `conclave` (recon + bóveda ya resueltos). */
+  // Noche lista para el conclave: recon enviado y tajadas puestas (step `recon`, la ventana sigue abierta).
+  // `recordTipOff`/`recordRecruitment*` actúan aquí; `resolveConclave` lee el golpe directamente (sin step).
   function atConclave(n = 5): RoomState {
-    let s = drive(submitAll(nightRoom(n)));
+    let s = submitAll(nightRoom(n));
     for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
-    return drive(s); // → conclave
+    return s;
   }
 
   it("la delación por mayoría detiene al honrado elegido", () => {
@@ -219,7 +216,7 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
     expect(() => recordTipOff(s, vulture, vulture)).toThrow();
   });
 
-  /** Sala en `conclave` con 1 buitre vivo pero `vulturesCount=2` (como si uno hubiera caído). */
+  /** Noche (ventana `recon`) con 1 buitre vivo pero `vulturesCount=2` (como si uno hubiera caído). */
   function recruitRoom(): RoomState {
     const mk = (id: string, role: "vulture" | "loyal"): PlayerState => ({
       id,
@@ -235,7 +232,7 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
       code: "X",
       hostUserId: "h",
       phase: "night",
-      step: "conclave",
+      step: "recon",
       round: 3,
       deadline: 1,
       loot: 0,
@@ -244,7 +241,8 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
       recruitmentHappened: false,
       day: null,
       meritByPlayer: {},
-      board: { timeline: [], votesByRound: [], deficitByRound: [] },
+      board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
+      chronicle: [],
       config: {
         vulturesCount: 2,
         lookoutEnabled: false,
@@ -254,7 +252,14 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
       players: [mk("V", "vulture"), mk("L1", "loyal"), mk("L2", "loyal")],
       heist: {
         seed: 5,
-        dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
+        dossier: {
+          pack: "x",
+          roleLabel: "d",
+          floorLabel: "p",
+          heistTarget: "la caja",
+          employees: [],
+          rooms: [],
+        },
         questionsByPlayer: {},
         reconAnswers: {},
         reconSubmitted: [],
@@ -308,9 +313,7 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
   });
 
   it("el reclutamiento NO está disponible con 2 buitres vivos", () => {
-    let s = drive(submitAll(nightRoom(9))); // 9 jugadores → 2 buitres
-    for (const v of aliveVultures(s)) s = recordCut(s, v.id, 0);
-    s = drive(s); // → conclave, 2 buitres vivos
+    const s = submitAll(nightRoom(9)); // 9 jugadores → 2 buitres vivos (ventana `recon`)
     const vulture = aliveVultures(s)[0]?.id as string;
     const loyal = s.players.find((p) => p.role === "loyal" && p.status === "alive")?.id as string;
     expect(() => recordRecruitmentOffer(s, vulture, loyal)).toThrow();
@@ -388,10 +391,18 @@ describe("resolveInformant — la tirada del confidente", () => {
       recruitmentHappened: false,
       day: null,
       meritByPlayer: {},
-      board: { timeline: [], votesByRound: [], deficitByRound: [] },
+      board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
+      chronicle: [],
       heist: {
         seed,
-        dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
+        dossier: {
+          pack: "x",
+          roleLabel: "d",
+          floorLabel: "p",
+          heistTarget: "la caja",
+          employees: [],
+          rooms: [],
+        },
         questionsByPlayer: {},
         reconAnswers: {},
         reconSubmitted: [],
@@ -490,7 +501,10 @@ describe("ciclo completo del turno (noche → día → noche)", () => {
     // Votamos a un HONRADO (expulsar al buitre terminaría la partida, no habría ronda 2).
     const loyalTarget = s.players.find((p) => p.role === "loyal" && p.status === "alive")
       ?.id as string;
-    for (const id of alive) s = recordVote(s, id, loyalTarget);
+    const vultureId = s.players.find((p) => p.role === "vulture" && p.status === "alive")
+      ?.id as string;
+    // El propio objetivo no puede autovotarse (VOTO-01): vota al buitre; el resto, al honrado objetivo.
+    for (const id of alive) s = recordVote(s, id, id === loyalTarget ? vultureId : loyalTarget);
     s = driveAll(s); // todos votaron → día cerrado → noche siguiente
     expect(s.phase).toBe("night");
     expect(s.round).toBe(2);
@@ -514,5 +528,29 @@ describe("serializeFor durante el recon — NO filtra la verdad", () => {
     const json = JSON.stringify(view);
     expect(json).not.toContain("correctIndex");
     expect(json).not.toContain("especial");
+  });
+
+  it("incluye el objetivo del golpe (heistTarget) para el reveal del golpe", () => {
+    expect(view.self.recon?.dossier.heistTarget).toBeTruthy();
+  });
+});
+
+describe("recon · resultados solo tras enviar (RECON-01) + envío único (anti-trampa)", () => {
+  it("results ausente ANTES de enviar y presente DESPUÉS; reenviar lanza", () => {
+    const s = nightRoom(5);
+    // Antes de enviar: nada de resultados (ni la respuesta correcta) cruza la red.
+    expect(serializeFor(s, "p0").self.recon?.results).toBeUndefined();
+
+    const qs = s.heist?.questionsByPlayer.p0 ?? [];
+    const answers = qs.map((q) => ({ questionId: q.id, optionIndex: 0 }));
+    const sent = recordRecon(s, "p0", answers);
+
+    // Tras enviar: el repaso trae un resultado por pregunta (con la correcta revelada).
+    const results = serializeFor(sent, "p0").self.recon?.results;
+    expect(results).toHaveLength(qs.length);
+    expect(results?.every((r) => typeof r.correctIndex === "number")).toBe(true);
+
+    // No se puede reenviar (si no, se podría corregir usando la correcta ya revelada).
+    expect(() => recordRecon(sent, "p0", answers)).toThrow(/ya enviaste/);
   });
 });

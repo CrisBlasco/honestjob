@@ -51,6 +51,7 @@ export function makeRecon(overrides?: Partial<ReconSelfView>): ReconSelfView {
     dossier: {
       roleLabel: "departamento",
       floorLabel: "planta",
+      heistTarget: "la caja fuerte",
       employees: [
         {
           id: "e1",

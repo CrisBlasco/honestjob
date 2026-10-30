@@ -15,15 +15,15 @@ vi.mock("react-router-dom", async () => {
   };
 });
 
-const login = vi.fn();
+const requestLink = vi.fn();
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
-  return { ...actual, api: { login: (...a: unknown[]) => login(...a) } };
+  return { ...actual, api: { requestLink: (...a: unknown[]) => requestLink(...a) } };
 });
 
 beforeEach(() => {
   setLocale("es");
-  login.mockReset();
+  requestLink.mockReset();
   locationState = { email: "cerebro@banda.com", devLink: null };
   vi.useRealTimers();
 });
@@ -58,13 +58,13 @@ describe("CheckEmail", () => {
   it("reenvia tras agotar el cooldown", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup();
-    login.mockResolvedValue({ ok: true, devLink: "http://x/auth/verify?token=z" });
+    requestLink.mockResolvedValue({ ok: true, devLink: "http://x/auth/verify?token=z" });
     renderWithProviders(<CheckEmail />, { route: "/check-email" });
 
     await vi.advanceTimersByTimeAsync(61000);
     const btn = screen.getByRole("button", { name: "Reenviar enlace" });
     await user.click(btn);
-    await waitFor(() => expect(login).toHaveBeenCalledWith({ email: "cerebro@banda.com" }));
+    await waitFor(() => expect(requestLink).toHaveBeenCalledWith({ email: "cerebro@banda.com" }));
     vi.useRealTimers();
   });
 });

@@ -21,11 +21,9 @@ function cookieFrom(res: Response): string {
 
 async function authenticate(nickname: string): Promise<string> {
   const email = uniqueEmail();
-  const reg = (await (
-    await post("/auth/register", { email, nickname, consentTerms: true, ageOk: true })
-  ).json()) as { devLink: string };
+  const reg = (await (await post("/auth/request-link", { email })).json()) as { devLink: string };
   const token = new URL(reg.devLink).searchParams.get("token") as string;
-  return cookieFrom(await SELF.fetch(`https://example.com/auth/verify?token=${token}`));
+  return cookieFrom(await post("/auth/complete-profile", { token, nickname, consentTerms: true }));
 }
 
 interface ReconView {
@@ -72,7 +70,7 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
     expect(JSON.stringify(v)).not.toContain("especial");
   });
 
-  it("cuando TODOS envían su recon, el recon se corrige y la noche avanza al paso `vault`", async () => {
+  it("tras enviar el recon, la noche sigue abierta (UNA ventana, step `recon`) hasta que los buitres cierran", async () => {
     const { code, cookies } = await startedRoom(5);
     for (const cookie of cookies) {
       const v = await view(code, cookie);
@@ -88,10 +86,11 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
     }
     const after = await view(code, cookies[0] as string);
     expect(after.phase).toBe("night");
-    expect(after.step).toBe("vault"); // espera a que los buitres fijen su tajada (ya no salta al día)
+    expect(after.step).toBe("recon"); // no avanza hasta que los buitres fijen tajada y delaten
+    expect(after.self.recon?.submitted).toBe(true);
   });
 
-  it("marca `submitted` tras enviar y es idempotente (reenviar no rompe)", async () => {
+  it("marca `submitted` tras enviar; reenviar se RECHAZA (anti-trampa RECON-01)", async () => {
     const { code, cookies } = await startedRoom(5);
     const cookie = cookies[0] as string;
     const v = await view(code, cookie);
@@ -100,7 +99,13 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
       optionIndex: 0,
     }));
     await post(`/room/${code}`, { op: "action", action: { type: "submitRecon", answers } }, cookie);
-    await post(`/room/${code}`, { op: "action", action: { type: "submitRecon", answers } }, cookie);
+    // El segundo envío se rechaza (tras enviar, la vista revela la correcta → no se puede corregir).
+    const second = await post(
+      `/room/${code}`,
+      { op: "action", action: { type: "submitRecon", answers } },
+      cookie,
+    );
+    expect(second.status).toBe(400);
     expect((await view(code, cookie)).self.recon?.submitted).toBe(true);
   });
 
@@ -114,11 +119,11 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
     expect(res.status).toBe(400);
   });
 
-  it("rechaza una acción aún no implementada (p. ej. setCut) con 400", async () => {
+  it("rechaza una acción de OTRA ventana (p. ej. castVote del día) durante la noche → 400", async () => {
     const { code, cookies } = await startedRoom(5);
     const res = await post(
       `/room/${code}`,
-      { op: "action", action: { type: "setCut", amount: 100 } },
+      { op: "action", action: { type: "castVote", targetPlayerId: "x" } },
       cookies[0] as string,
     );
     expect(res.status).toBe(400);
@@ -136,8 +141,8 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
 });
 
 describe("flujo de la bóveda (Capa 3 · PR2)", () => {
-  /** Arranca una sala, todos envían recon → la noche avanza al paso `vault`. */
-  async function reachVault(): Promise<{ code: string; cookies: string[] }> {
+  /** Arranca una sala y todos envían su recon; la noche sigue en su ventana (step `recon`). */
+  async function reconSubmitted(): Promise<{ code: string; cookies: string[] }> {
     const { code, cookies } = await startedRoom(5);
     for (const cookie of cookies) {
       const v = await view(code, cookie);
@@ -154,13 +159,13 @@ describe("flujo de la bóveda (Capa 3 · PR2)", () => {
     return { code, cookies };
   }
 
-  it("tras el recon la noche está en `vault` y el buitre ve su dial de tajada", async () => {
-    const { code, cookies } = await reachVault();
+  it("durante la ventana de la noche el buitre ve su dial de tajada (y el honrado no)", async () => {
+    const { code, cookies } = await reconSubmitted();
     let sawVulture = false;
     for (const cookie of cookies) {
       const v = await view(code, cookie);
       expect(v.phase).toBe("night");
-      expect(v.step).toBe("vault");
+      expect(v.step).toBe("recon"); // una ventana
       if (v.self.role === "vulture") {
         sawVulture = true;
         expect(v.self.vault?.cutMax).toBe(10_000);
@@ -173,7 +178,7 @@ describe("flujo de la bóveda (Capa 3 · PR2)", () => {
   });
 
   it("un honrado que intenta picotear (setCut) recibe 400", async () => {
-    const { code, cookies } = await reachVault();
+    const { code, cookies } = await reconSubmitted();
     const loyal = (
       await Promise.all(cookies.map(async (c) => ({ c, v: await view(code, c) })))
     ).find((x) => x.v.self.role === "loyal");
@@ -185,8 +190,8 @@ describe("flujo de la bóveda (Capa 3 · PR2)", () => {
     expect(res.status).toBe(400);
   });
 
-  it("cuando los buitres fijan su tajada, la noche avanza al paso `conclave`", async () => {
-    const { code, cookies } = await reachVault();
+  it("fijar la tajada no cierra la noche por sí solo: falta la delación del conclave", async () => {
+    const { code, cookies } = await reconSubmitted();
     for (const cookie of cookies) {
       const v = await view(code, cookie);
       if (v.self.role === "vulture") {
@@ -199,8 +204,8 @@ describe("flujo de la bóveda (Capa 3 · PR2)", () => {
       }
     }
     const after = await view(code, cookies[0] as string);
-    expect(after.phase).toBe("night");
-    expect(after.step).toBe("conclave"); // espera la delación de los buitres
+    expect(after.phase).toBe("night"); // sigue en la noche: el buitre aún no ha delatado
+    expect(after.step).toBe("recon");
   });
 });
 
@@ -343,14 +348,16 @@ describe("flujo del día (Capa 4 · PR6)", () => {
     expect(midDay.self.reckoningToday).toBe(true);
 
     // Votar a un HONRADO vivo (expulsar al buitre terminaría la partida, no habría ronda 2).
-    const loyal = (
-      await Promise.all(alive1.map(async (c) => ({ c, v: await view(code, c) })))
-    ).find((x) => x.v.self.role === "loyal");
+    const views1 = await Promise.all(alive1.map(async (c) => ({ c, v: await view(code, c) })));
+    const loyal = views1.find((x) => x.v.self.role === "loyal");
     const voteTarget = loyal?.v.self.id as string;
-    for (const c of alive1) {
+    // VOTO-01: el propio objetivo no puede autovotarse → vota a cualquier otro vivo (el resto, al objetivo).
+    const otherId = views1.find((x) => x.v.self.id !== voteTarget)?.v.self.id as string;
+    for (const { c, v } of views1) {
+      const targetPlayerId = v.self.id === voteTarget ? otherId : voteTarget;
       await post(
         `/room/${code}`,
-        { op: "action", action: { type: "castVote", targetPlayerId: voteTarget } },
+        { op: "action", action: { type: "castVote", targetPlayerId } },
         c,
       );
     }
@@ -367,14 +374,16 @@ describe("flujo del día (Capa 4 · PR6)", () => {
       await post(`/room/${code}`, { op: "action", action: { type: "acknowledgeDawn" } }, c);
     }
     // Identificar al buitre (por su propia vista) y votarlo entre todos.
-    const vulture = (
-      await Promise.all(alive.map(async (c) => ({ c, v: await view(code, c) })))
-    ).find((x) => x.v.self.role === "vulture");
+    const viewsAll = await Promise.all(alive.map(async (c) => ({ c, v: await view(code, c) })));
+    const vulture = viewsAll.find((x) => x.v.self.role === "vulture");
     const vultureId = vulture?.v.self.id as string;
-    for (const c of alive) {
+    // VOTO-01: el buitre no puede autovotarse → vota a un honrado (los demás, al buitre → cae igual).
+    const aLoyalId = viewsAll.find((x) => x.v.self.role === "loyal")?.v.self.id as string;
+    for (const { c, v } of viewsAll) {
+      const targetPlayerId = v.self.id === vultureId ? aLoyalId : vultureId;
       await post(
         `/room/${code}`,
-        { op: "action", action: { type: "castVote", targetPlayerId: vultureId } },
+        { op: "action", action: { type: "castVote", targetPlayerId } },
         c,
       );
     }

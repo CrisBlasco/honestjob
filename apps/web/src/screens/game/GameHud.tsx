@@ -7,25 +7,21 @@ import { formatCountdown, mt } from "./gameCopy";
 
 /** Nombre legible de la fase/paso actual (el "dónde estamos" del juego). */
 function phaseLabel(room: RoomView): string {
-  const { phase, step } = room;
+  const { phase } = room;
   if (phase === "finished") return mt("Fin de partida", "Game over");
   if (phase === "roleAssignment") return mt("Repartiendo papeles", "Dealing roles");
   if (phase === "night") {
-    switch (step) {
-      case "reveal":
-        return mt("Reparto de rol", "Role reveal");
-      case "recon":
-        return mt("Reconocimiento", "Recon");
+    // La noche es UNA ventana; el "dónde estás" se deriva del progreso propio (no de un paso global).
+    switch (currentStep(room)) {
       case "vault":
         return mt("La Bóveda", "The Vault");
       case "conclave":
         return mt("El Conclave", "The Roost");
       default:
-        return mt("La noche", "Night");
+        return mt("Reconocimiento", "Recon");
     }
   }
   if (phase === "day") {
-    // El día es UNA ventana; el "dónde estás" se deriva del progreso propio (no de un paso global).
     if (!room.self.dawnAcked) return mt("El amanecer", "Dawn");
     if (room.self.reckoningToday) return mt("Ajuste de cuentas", "The Reckoning");
     return mt("El día", "Day");
@@ -33,8 +29,17 @@ function phaseLabel(room: RoomView): string {
   return "";
 }
 
-/** Paso EFECTIVO para resaltar en la tira: en el día se deriva por jugador (amanecer → ajuste). */
+/**
+ * Paso EFECTIVO para resaltar en la tira, derivado por JUGADOR (una ventana por fase):
+ * - noche: recon → (buitre) bóveda → conclave, según lo que ya ha hecho; honrado se queda en recon.
+ * - día: amanecer → ajuste, según si ya reconoció.
+ */
 function currentStep(room: RoomView): string {
+  if (room.phase === "night") {
+    if (room.self.recon && !room.self.recon.submitted) return "recon";
+    if (room.self.vault) return room.self.vault.cut == null ? "vault" : "conclave";
+    return "recon";
+  }
   if (room.phase === "day") return room.self.dawnAcked ? "reckoning" : "amanecer";
   return room.step ?? "";
 }
@@ -72,7 +77,7 @@ function WindowSteps({ room }: { room: RoomView }) {
       : mt("Cierre del día", "Day closes");
   return (
     <div className="flex flex-col gap-1 rounded-xl border border-border bg-card/40 px-3 py-2">
-      <ol className="flex items-center gap-1.5 font-mono text-xs" aria-label={closeLabel}>
+      <ol className="flex flex-wrap items-center gap-1.5 font-mono text-xs" aria-label={closeLabel}>
         {steps.map((s, i) => (
           <li key={s.step} className="flex items-center gap-1.5">
             {i > 0 && <span className="text-muted-foreground/50">▸</span>}
@@ -134,28 +139,30 @@ export function GameHud({
 
   return (
     <>
-      <header className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card/80 px-3.5 py-2.5 shadow-sm">
+      <header className="flex flex-col gap-2 rounded-xl border border-border bg-card/80 px-3.5 py-2.5 shadow-sm">
+        {/* Fila 1: identidad de fase a ancho completo (el "dónde estamos"). */}
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-display text-base font-semibold uppercase tracking-[0.15em] text-primary">
+          <span className="font-display text-[15px] font-semibold uppercase leading-tight tracking-[0.12em] text-primary sm:text-base">
             {phaseLabel(room)}
           </span>
-          <span className="truncate font-mono text-[13px] text-muted-foreground">
+          <span className="truncate font-mono text-xs text-muted-foreground">
             {room.round > 0 && `${mt("Ronda", "Round")} ${room.round} · `}
             {room.code}
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        {/* Fila 2: chips (reloj, rol) + acceso al Tablón empujado a la derecha. */}
+        <div className="flex flex-wrap items-center gap-1.5">
           {countdown && (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-sm font-semibold tabular",
+                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs font-semibold tabular sm:px-2.5 sm:py-1 sm:text-sm",
                 lowTime
                   ? "border-destructive/50 bg-destructive/15 text-destructive motion-safe:animate-pulse"
                   : "border-border bg-muted/50 text-foreground",
               )}
             >
-              <Clock className="h-4 w-4" aria-hidden />
+              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
               <span aria-label={mt("Tiempo restante", "Time left")}>{countdown}</span>
             </span>
           )}
@@ -163,12 +170,12 @@ export function GameHud({
           {showRole && (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-semibold",
+                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold sm:px-2.5 sm:py-1 sm:text-sm",
                 roleChip,
               )}
               aria-label={mt(`Tu rol: ${roleName}`, `Your role: ${roleName}`)}
             >
-              <RoleIcon className="h-4 w-4" aria-hidden />
+              <RoleIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
               {roleName}
             </span>
           )}
@@ -177,10 +184,10 @@ export function GameHud({
             <button
               type="button"
               onClick={() => navigate(`/room/${room.code}/board`)}
-              className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground"
+              className="ml-auto inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground hover:border-primary/50 hover:text-foreground"
               aria-label={mt("Ver el Tablón", "Open the Board")}
             >
-              <ClipboardList className="h-4 w-4" aria-hidden />
+              <ClipboardList className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
               {mt("Tablón", "Board")}
             </button>
           )}

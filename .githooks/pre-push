@@ -1,0 +1,20 @@
+#!/bin/sh
+# Bloquea el push a `main` (producción) DESDE ESTE ENTORNO. Regla del proyecto
+# (CLAUDE.md "Ramas y despliegue"): desde local / Claude Code solo se envía a `dev` (pre);
+# el paso a producción (`main`) se hace SIEMPRE con un PR `dev → main`, nunca por push directo.
+#
+# Activación (una vez por clon):  git config core.hooksPath .githooks
+# Excepción puntual (bajo tu responsabilidad):  git push --no-verify
+#
+# stdin: <local ref> <local sha> <remote ref> <remote sha>  (una línea por ref empujada)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main)
+      echo "⛔ Push a 'main' (producción) bloqueado desde este entorno."
+      echo "   Envía a 'dev' (pre) y abre un PR 'dev → main' para promover a producción."
+      echo "   Excepción puntual: git push --no-verify"
+      exit 1
+      ;;
+  esac
+done
+exit 0

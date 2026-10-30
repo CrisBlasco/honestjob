@@ -2,17 +2,17 @@
 
 > **Objetivo:** que cualquier **sesión** o **subagente** trabaje de forma coherente, sin reinventar
 > patrones ni contradecir decisiones. Este documento es de **lectura obligatoria antes de tocar código**.
-> Decisiones de producto/diseño → `../PENDIENTES-y-Decisiones.md`. Arquitectura → `Traidores-Online-Diseno.md`.
+> Decisiones de producto/diseño → `../Decisiones.md`. Arquitectura → `Traidores-Online-Diseno.md`.
 
 ---
 
 ## 0. Coherencia entre sesiones y subagentes (lo primero)
 
 1. **Antes de empezar, leer:** `../CLAUDE.md` (raíz), el `CLAUDE.md` de la carpeta en la que trabajes,
-   `../PENDIENTES-y-Decisiones.md` (fuente de verdad) y **este documento**.
-2. **Dónde va cada cosa:** decisiones → `PENDIENTES`; convenciones → aquí; diseño del juego → `../ideation/`;
+   `../Pendientes.md` y `../Decisiones.md` (fuente de verdad) y **este documento**.
+2. **Dónde va cada cosa:** decisiones → `Decisiones.md`; convenciones → aquí; diseño del juego → `../ideation/`;
    diseño técnico → `Traidores-Online-Diseno.md`. No duplicar ni contradecir; actualizar el doc canónico.
-3. **No cambiar el stack ni añadir dependencias/patrones nuevos** sin registrarlo en `PENDIENTES` (stack
+3. **No cambiar el stack ni añadir dependencias/patrones nuevos** sin registrarlo en `Decisiones.md` (stack
    cerrado = todo Cloudflare; ver §6.2 del doc de diseño).
 4. **Vocabulario del glosario, siempre** (trazabilidad código ↔ diseño).
 5. **Un subagente**: respeta este doc; devuelve un **resumen de qué cambió y por qué**; **no despliega,
@@ -27,7 +27,7 @@
 - **TODO en inglés** (dominio y técnico), decidido 2026-10-27. **Dominio** (glosario EN, ver `../CLAUDE.md`):
   `cut`/`skim`, `stash`, `loot`, `vault`, `alibi`, `vulture`, `loyal`, `recruitment`, `crew`, `recon`,
   `informant`, `lookout`, `dossier`, `tipOff`, `reckoning`, `heat`, `band`, `perista`. *(El jugador se
-  identifica con su `nickname`; no hay `alias` de ladrón — ver `PENDIENTES §1` "Identidad: solo NICK".)*
+  identifica con su `nickname`; no hay `alias` de ladrón — ver `Decisiones.md §1` "Identidad: solo NICK".)*
 - **Genérico → inglés**: `score`, `total`, `count`, `status`, `deadline`, `threshold`, `weight`, `handler`,
   `repository`, `service`, `isX`, `hasX`, `byX`, `current`, `number`…
 - **Composición natural:** dominio + calificador, ambos en inglés. Ej.: `stashTotal`, `skimByPlayer`,
@@ -129,6 +129,12 @@ wrangler.toml       ← IaC de Cloudflare
 - **Migraciones D1 versionadas** por Wrangler; nunca cambios manuales en producción.
 - **Secretos** por `wrangler secret` / variables de entorno; **jamás en el repo** ni en logs.
 - **Observabilidad:** logs estructurados **sin secretos**; errores a Sentry (free); `wrangler tail` para depurar.
+- **Fecha de los documentos legales (regla + automatización).** Al modificar el contenido de la **Política de
+  Privacidad** o los **Términos de Uso** (ambos en `apps/web/src/lib/legalContent.ts`), su **fecha de última
+  actualización** (`LEGAL_PLACEHOLDERS.lastUpdated`, formato ISO `YYYY-MM-DD`) debe reflejar el cambio. Está
+  **automatizado** con un hook `PostToolUse` (matcher `Write|Edit`) en `.claude/settings.json`: cada vez que se
+  edita ese archivo, pone `lastUpdated` a la fecha de hoy. Si se edita a mano fuera de Claude Code, actualizarla
+  manualmente.
 
 ---
 
@@ -144,4 +150,4 @@ wrangler.toml       ← IaC de Cloudflare
   elemento nuevo como la tira de pasos del HUD…), actualizar **también** su maqueta en
   `apps/web/src/screens/mockups/` para que `/mockups/` no se desincronice del front real. Detalle y mapa
   pantalla↔maqueta en `apps/web/src/screens/mockups/CLAUDE.md`.
-- [ ] Docs/`PENDIENTES` actualizados si cambió una decisión; glosario respetado.
+- [ ] Docs/`Decisiones.md` actualizados si cambió una decisión; glosario respetado.

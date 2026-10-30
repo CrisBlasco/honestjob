@@ -7,7 +7,7 @@
 > (temática heist). Las **§1–§5** describen el **género genérico** del que partimos (traidores/fieles,
 > asesinato, Mesa Redonda, escudo…); para el **diseño actual** usa `Tematica-An-Honest-Job.md`,
 > `Mecanica-Huella-Confidente.md`, `Balance-Economia-Recompensa.md` y `Reglas-del-Juego.md`, con la
-> **fuente de verdad** de decisiones en `PENDIENTES-y-Decisiones.md`. La **§6 (arquitectura)** y la
+> **fuente de verdad** de decisiones en `Decisiones.md`. La **§6 (arquitectura)** y la
 > **§8 (MVP)** sí están actualizadas a "An Honest Job".
 >
 > Fecha: 2026-10-25
@@ -110,7 +110,7 @@ Tras la última Mesa Redonda, los supervivientes votan: **"terminar el juego" o 
 > cuando **no queda ningún Buitre** (ganan Honrados), cuando **todos los vivos son Buitres** (ganan Buitres)
 > o cuando **quedan solo 2 jugadores** (ganan Buitres). **No** se corta por paridad: mientras quede algún
 > honrado y haya >2 vivos, sigue (los buitres engordan su alijo/ranking). El reparto es por ronda y los
-> alijos ya están cobrados (ver `Balance §3`, `Reglas §11`, `PENDIENTES §1`).
+> alijos ya están cobrados (ver `Balance §3`, `Reglas §11`, `Decisiones.md §1`).
 
 ### 3.5 Condiciones de victoria (resumen)
 
@@ -136,7 +136,7 @@ las instrucciones, y evita trampas. Online, el servidor hace ese papel **mejor**
 
 ### 4.2 Modos de juego
 
-**Decisión cerrada: el MVP es ASÍNCRONO / "por días"** (`PENDIENTES §1`). Cada fase dura lo que fije
+**Decisión cerrada: el MVP es ASÍNCRONO / "por días"** (`Decisiones.md §1`). Cada fase dura lo que fije
 el host (**~30 min ↔ 1 día**); los jugadores entran cuando pueden. Es nuestro mayor diferenciador y
 evita la complejidad de coordinar a todos en vivo.
 
@@ -184,7 +184,7 @@ Los otros modos quedan para más adelante: **síncrono / tiempo real** (replica 
    → expulsión del más votado y revelado de su rol. El historial de votos queda registrado y consultable en
    el tablón del detective.
   - Gestión de **empates** (**regla fija, no configurable**): **segunda vuelta** solo entre los empatados;
-     si persiste el empate, **azar** entre ellos. Siempre sale alguien. *(Ver `PENDIENTES §1`.)*
+     si persiste el empate, **azar** entre ellos. Siempre sale alguien. *(Ver `Decisiones.md §1`.)*
 
 ### 5.4 Final y cierre
 
@@ -241,7 +241,7 @@ género, no esta implementación.)*
 Orden canónico del ciclo (coincide con `../ideation/Guia-Rapida-Como-Se-Juega.md`). Hay **dos ventanas con
 reloj por ronda** —**NOCHE** y **DÍA**— y el anfitrión temporiza **cada ventana**. Dentro de cada una, las
 mecánicas ("pasos") se completan **en orden** antes de que venza el reloj (decidido 2026-10-28; ver
-`../PENDIENTES §1` "Modelo de fases: 2 ventanas noche/día").
+`../Decisiones.md §1` "Modelo de fases: 2 ventanas noche/día").
 
 ```
 LOBBY → ROLE_ASSIGNMENT → ┌─ NOCHE → DÍA ─┐ → FINISHED
@@ -265,7 +265,7 @@ ruido). **El tablón (lectura) está disponible siempre** salvo en `lobby`/`role
 | **DÍA** | `amanecer` → `reckoning` | `acknowledgeDawn` · `castVote` (**se puede cambiar hasta cerrar**) · `sendChat(general)` | **`resolveDay`**: destapa votos → expulsa al más votado + revela bando 🌐 → desempate (2ª vuelta+azar) → mérito-voto; comprueba fin | todos los vivos votan **o** deadline |
 | **FINISHED → Expediente** | — | — | pagos (reparto base+mérito, alijos, confiscación, bono); revela todo 🙈→🌐; vuelca Expediente a D1 | automático |
 
-**Orden de resolución `resolveNight`** (precedencia fija, `../PENDIENTES §1`): 1) **déficit** por cuadrilla
+**Orden de resolución `resolveNight`** (precedencia fija, `../Decisiones.md §1`): 1) **déficit** por cuadrilla
 (MVP: banda) · 2) **confidente** (dado por buitre vs prob. de `heatTotal`; caza máx. 1/ronda) · 3)
 **reclutamiento** (si queda 1 buitre y disponible) · 4) **resultado del reclutamiento** · 5) **delación**
 (solo si no hubo reclutamiento; falla con coartada) · 6) actualizar `heatTotal` (−50 % si ese buitre no robó)
@@ -396,7 +396,7 @@ emparejamiento.
   **ajuste de cuentas con voto PÚBLICO** y revelado del expulsado.
 - Chat general + **canal secreto de buitres (conclave)**, con **chat en vivo** en el ajuste y el conclave.
 - Condiciones de victoria y **Expediente** final con revelado de toda la verdad y ranking.
-- **Modo asíncrono / por días** (decisión cerrada — ver `../PENDIENTES-y-Decisiones.md` §1), 6–12
+- **Modo asíncrono / por días** (decisión cerrada — ver `../Decisiones.md` §1), 6–12
   jugadores, con la **ventana del ajuste de cuentas** por jornada; 1 misión sencilla (trivia).
 - **Notificaciones** de turno/fase (Web Push + email de respaldo).
 - **Tablón del detective:** historial consultable de **pistas públicas** (votos, delaciones, déficit
@@ -405,7 +405,7 @@ emparejamiento.
   `../ideation/Deduccion-Sabotaje-Minijuegos-Ideacion.md` §2.3).
 - **Reclutamiento** ("comprar a un honrado") y **la coartada** (sorteada vía pregunta especial del
   recon). *(Reclutamiento CERRADO: solo con 1 buitre vivo, opcional, sustituye a la delación; si
-  reclutas repartes el botín — ver `PENDIENTES` §1.)*
+  reclutas repartes el botín — ver `Decisiones.md` §1.)*
 - **Cuadrillas** (2–3 jug., seleccionables por el host) → **POST-MVP** (el MVP corre siempre sin cuadrillas,
   con el modelo ya preparado — ver §6.4). **Vigía** opcional sí entra en el MVP.
 
@@ -455,7 +455,7 @@ cada uno activo en su ventana:
 - **`conclave`** (🙈) — de **noche**, en el paso `conclave`: **solo buitres vivos**. Jamás llega a un honrado
   ni a un jugador caído.
 - **`general`** (🌐) — de **día**, en el paso `reckoning` (ajuste de cuentas): **envían los vivos**; los
-  **caídos lo leen** (siguen viendo la partida, `PENDIENTES §1.12`) pero **no envían**. El **voto sigue
+  **caídos lo leen** (siguen viendo la partida, `Decisiones.md §1.12`) pero **no envían**. El **voto sigue
   siendo secreto**; lo que es público es el chat entre los vivos.
 
 Se implementa con la **Hibernation API** nativa de Durable Objects (sin dependencias): el runtime puede

@@ -14,6 +14,8 @@ import { BoardMock } from "@/screens/mockups/BoardMock";
 import { DawnMock } from "@/screens/mockups/DawnMock";
 import { ConclaveMock, ReckoningMock } from "@/screens/mockups/DeliberationMock";
 import { DossierMock } from "@/screens/mockups/DossierMock";
+import { ExpulsionRevealMock } from "@/screens/mockups/ExpulsionRevealMock";
+import { FinaleMock } from "@/screens/mockups/FinaleMock";
 import { HudMock } from "@/screens/mockups/HudMock";
 import { LookoutMock } from "@/screens/mockups/LookoutMock";
 import { LoyalVaultMock } from "@/screens/mockups/LoyalVaultMock";
@@ -104,6 +106,8 @@ export function App() {
         <Route path="/mockups/recruitment" element={<RecruitmentMock />} />
         <Route path="/mockups/dawn" element={<DawnMock />} />
         <Route path="/mockups/board" element={<BoardMock />} />
+        <Route path="/mockups/expulsion-reveal" element={<ExpulsionRevealMock />} />
+        <Route path="/mockups/finale" element={<FinaleMock />} />
         <Route path="/mockups/dossier" element={<DossierMock />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />

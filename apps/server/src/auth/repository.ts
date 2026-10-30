@@ -89,6 +89,24 @@ export async function insertMagicLink(
 }
 
 /**
+ * Mira (sin consumir) un magic link VÁLIDO (sin usar y no caducado). Para decidir en `verify` si el email
+ * ya tiene cuenta ANTES de consumir el enlace (los usuarios nuevos lo consumen al completar el perfil). El
+ * `userId` puede apuntar a una cuenta aún inexistente (prospectiva, pre-generada en `request-link`).
+ */
+export async function findMagicLink(
+  db: D1Database,
+  tokenHash: string,
+  now: number,
+): Promise<MagicLinkRow | null> {
+  return db
+    .prepare(
+      "SELECT * FROM MagicLinkToken WHERE tokenHash = ? AND usedAt IS NULL AND expiresAt > ?",
+    )
+    .bind(tokenHash, now)
+    .first<MagicLinkRow>();
+}
+
+/**
  * Consume el token de forma ATÓMICA: lo marca usado solo si sigue válido (sin usar y no caducado).
  * Devuelve la fila si el consumo tuvo éxito (→ primer y único uso); `null` si ya se usó, no existe o caducó.
  */

@@ -12,6 +12,13 @@ const playerId = z.string().min(1);
 /** Presets de duración de fase (minutos), de PENDIENTES §1. */
 export const PHASE_DURATION_PRESETS = [15, 30, 60, 240, 480, 1440, 2880] as const;
 
+/**
+ * Preset EXTRA solo-DEV (feedback de testeo DEV-01): ventana de 2 minutos para probar las fases rápido.
+ * NUNCA en producción: la UI solo lo ofrece en entorno dev (`import.meta.env.DEV` o `/auth/config.dev`)
+ * y el servidor solo lo acepta cuando no hay `RESEND_API_KEY` (misma señal de dev que los bots/sala de 4).
+ */
+export const DEV_PHASE_DURATION_PRESET = 2;
+
 export const roomConfigPatch = z
   .object({
     phaseDurationMinutes: z

@@ -4,7 +4,7 @@
 > exposición"** (§3.2) se formalizó como la **tirada del confidente**; el **"objetivo / suma ≥ X"**
 > de La Bóveda (§4–5) se sustituyó por **"rendimiento esperado vs. entregado"** (la caja **siempre**
 > se abre). El estado actual manda en [`Mecanica-Huella-Confidente.md`](./Mecanica-Huella-Confidente.md)
-> y [`PENDIENTES-y-Decisiones.md`](../PENDIENTES-y-Decisiones.md). **Sigue vigente:** el **tablón del
+> y [`Pendientes.md`](../Pendientes.md). **Sigue vigente:** el **tablón del
 > detective** (§2.3) y los **motores de minijuego** (§4). Términos genéricos (fieles/traidores,
 > vidente) = **Honrados / Buitres / El Vigía**.
 

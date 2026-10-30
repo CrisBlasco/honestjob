@@ -1,5 +1,12 @@
 import type { D1Database, Fetcher } from "@cloudflare/workers-types";
-import { type ClientAction, clientAction, loginInput, registerInput } from "@repo/contract";
+import {
+  type ClientAction,
+  DEV_PHASE_DURATION_PRESET,
+  PHASE_DURATION_PRESETS,
+  clientAction,
+  completeProfileInput,
+  requestLinkInput,
+} from "@repo/contract";
 import {
   type RoomState,
   addPlayer,
@@ -33,6 +40,7 @@ import {
   deleteSession,
   deleteSessionsByUser,
   deleteUser,
+  findMagicLink,
   findUserByEmail,
   findUserById,
   findValidSessionUserId,
@@ -104,6 +112,16 @@ export default {
     // (mismo origen): las navegaciones a rutas de cliente van al index.html; el resto, al asset pedido.
     // Los ficheros estáticos (JS/CSS/íconos) ya los sirve la plataforma antes de llegar aquí.
     if (env.ASSETS) {
+      // Páginas estáticas PROPIAS (no son rutas de la SPA): se sirven tal cual, sin reescribir al shell.
+      // P. ej. la guía bilingüe "Cómo se juega" vive como asset independiente en /como-se-juega(.html).
+      // Normalizamos barra final y extensión, y pedimos la ruta "limpia"; si el manejo de assets la sirviera
+      // con extensión, caemos a `.html` (ambos son fetch directos al binding: no reentran en el Worker).
+      const staticPage = url.pathname.replace(/\/+$/, "").replace(/\.html$/, "");
+      if (staticPage === "/como-se-juega") {
+        const clean = await env.ASSETS.fetch(new Request(new URL("/como-se-juega", url), request));
+        if (clean.status !== 404) return clean;
+        return env.ASSETS.fetch(new Request(new URL("/como-se-juega.html", url), request));
+      }
       if (isNavigation) {
         // Pedimos la raíz `/` (no `/index.html`): el servidor de assets redirige (307) `/index.html`→`/`
         // por las URL "limpias", así que pedir el index directamente rebotaría. `/` devuelve el shell 200.
@@ -125,13 +143,15 @@ async function handleAuth(request: Request, env: Env, url: URL): Promise<Respons
   const path = url.pathname;
   const method = request.method;
   try {
-    if (method === "POST" && path === "/auth/register") return await register(request, env);
-    if (method === "POST" && path === "/auth/login") return await login(request, env);
+    if (method === "POST" && path === "/auth/request-link") return await requestLink(request, env);
+    if (method === "POST" && path === "/auth/complete-profile")
+      return await completeProfile(request, env);
     if (method === "GET" && path === "/auth/verify") return await verify(url, env);
     if (method === "POST" && path === "/auth/logout") return await logout(request, env);
     if (method === "GET" && path === "/auth/me") return await me(request, env);
     if (method === "POST" && path === "/auth/account/delete")
       return await deleteAccount(request, env);
+    if (method === "GET" && path === "/auth/config") return envConfig(env);
     if (method === "GET" && path === "/auth/push/key") return pushKey(env);
     if (method === "POST" && path === "/auth/push/subscribe")
       return await pushSubscribe(request, env);
@@ -143,41 +163,19 @@ async function handleAuth(request: Request, env: Env, url: URL): Promise<Respons
   }
 }
 
-async function register(request: Request, env: Env): Promise<Response> {
-  const parsed = registerInput.safeParse(await request.json());
-  if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
-  const { email, nickname, emailOptIn, roomCode } = parsed.data;
-  const now = Date.now();
-
-  let user = await findUserByEmail(env.DB, email);
-  if (!user) {
-    const id = crypto.randomUUID();
-    await createUser(env.DB, {
-      id,
-      email,
-      nickname,
-      createdAt: now,
-      consentedTermsAt: now,
-      emailOptIn,
-    });
-    user = await findUserById(env.DB, id);
-  }
-  if (!user) return json({ error: "no se pudo crear la cuenta" }, 500);
-
-  const devLink = await issueMagicLink(env, { userId: user.id, email, roomCode: roomCode ?? null });
-  return json({ ok: true, devLink }, 200);
-}
-
-async function login(request: Request, env: Env): Promise<Response> {
-  const parsed = loginInput.safeParse(await request.json());
+/**
+ * Primer paso de TODO el onboarding (crear/unirse/login): email → magic link. NO crea la cuenta (eso pasa
+ * al completar el perfil). Para que el enlace lleve siempre un `userId` (columna NOT NULL) sin crear la
+ * cuenta, usamos el id existente o uno PROSPECTIVO. Anti-enumeración: responde igual exista o no la cuenta.
+ */
+async function requestLink(request: Request, env: Env): Promise<Response> {
+  const parsed = requestLinkInput.safeParse(await request.json());
   if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
   const { email, roomCode } = parsed.data;
 
-  // Anti-enumeración: responde ok exista o no la cuenta; solo envía el enlace si existe.
-  const user = await findUserByEmail(env.DB, email);
-  const devLink = user
-    ? await issueMagicLink(env, { userId: user.id, email, roomCode: roomCode ?? null })
-    : undefined;
+  const existing = await findUserByEmail(env.DB, email);
+  const userId = existing?.id ?? crypto.randomUUID();
+  const devLink = await issueMagicLink(env, { userId, email, roomCode: roomCode ?? null });
   return json({ ok: true, devLink }, 200);
 }
 
@@ -205,39 +203,88 @@ async function issueMagicLink(
   return env.RESEND_API_KEY ? undefined : link;
 }
 
+/**
+ * Verifica el magic link. Bifurca SIN crear sesión para cuentas nuevas: hace un PEEK (sin consumir) y mira
+ * si el email ya tiene cuenta. Existente → consume el enlace + sesión (directo a la sala). Nueva →
+ * `needsProfile` (el cliente pide nick + términos y llama a `/auth/complete-profile` con el mismo token).
+ */
 async function verify(url: URL, env: Env): Promise<Response> {
   const token = url.searchParams.get("token");
   if (!token) return json({ error: "falta el token" }, 400);
   const now = Date.now();
+  const tokenHash = await hashToken(token);
 
-  const link = await consumeMagicLink(env.DB, await hashToken(token), now);
+  const link = await findMagicLink(env.DB, tokenHash, now); // peek: aún no lo consumimos
   if (!link) return json({ error: "enlace caducado o ya usado" }, 400);
 
-  await markEmailVerified(env.DB, link.userId);
+  const user = await findUserByEmail(env.DB, link.email);
+  if (!user) {
+    // Cuenta NUEVA: no consumimos el enlace ni abrimos sesión; el cliente completa el perfil con el token.
+    return json({ needsProfile: true, roomCode: link.roomCode ?? undefined }, 200);
+  }
 
+  // Cuenta EXISTENTE: consumo atómico del enlace, email verificado y sesión → entra directo.
+  const consumed = await consumeMagicLink(env.DB, tokenHash, now);
+  if (!consumed) return json({ error: "enlace caducado o ya usado" }, 400);
+  await markEmailVerified(env.DB, user.id);
+  return sessionResponse(env, user.id, user.nickname, consumed.roomCode);
+}
+
+/**
+ * Completa el perfil de una cuenta NUEVA tras verificar el email: consume el magic link (prueba de
+ * propiedad del email) y crea la cuenta con el nick + consentimiento de términos (RGPD, ahora). Si por una
+ * carrera la cuenta ya existe, solo inicia sesión.
+ */
+async function completeProfile(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as { token?: unknown } | null;
+  const token = typeof body?.token === "string" ? body.token : null;
+  if (!token) return json({ error: "falta el token" }, 400);
+  const parsed = completeProfileInput.safeParse(body);
+  if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
+
+  const now = Date.now();
+  const link = await consumeMagicLink(env.DB, await hashToken(token), now); // consumo atómico (un solo uso)
+  if (!link) return json({ error: "enlace caducado o ya usado" }, 400);
+
+  // Carrera: si la cuenta se creó entre medias (otro enlace del mismo email), solo iniciamos sesión.
+  const existing = await findUserByEmail(env.DB, link.email);
+  if (existing) return sessionResponse(env, existing.id, existing.nickname, link.roomCode);
+
+  // Crea la cuenta con el id prospectivo del enlace + el consentimiento de términos (RGPD) ahora.
+  await createUser(env.DB, {
+    id: link.userId,
+    email: link.email,
+    nickname: parsed.data.nickname,
+    createdAt: now,
+    consentedTermsAt: now,
+    emailOptIn: false,
+  });
+  await markEmailVerified(env.DB, link.userId);
+  return sessionResponse(env, link.userId, parsed.data.nickname, link.roomCode);
+}
+
+/** Abre sesión (cookie) para `userId` y devuelve el payload de identidad que consume el cliente. */
+async function sessionResponse(
+  env: Env,
+  userId: string,
+  nickname: string,
+  roomCode: string | null,
+): Promise<Response> {
+  const now = Date.now();
   const sessionToken = generateToken();
   await insertSession(env.DB, {
     tokenHash: await hashToken(sessionToken),
-    userId: link.userId,
+    userId,
     expiresAt: now + SESSION_TTL_MS,
     createdAt: now,
   });
-  const user = await findUserById(env.DB, link.userId);
-
-  return new Response(
-    JSON.stringify({
-      userId: link.userId,
-      nickname: user?.nickname,
-      roomCode: link.roomCode ?? undefined,
-    }),
-    {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        "Set-Cookie": buildSessionCookie(sessionToken, SESSION_TTL_MS),
-      },
+  return new Response(JSON.stringify({ userId, nickname, roomCode: roomCode ?? undefined }), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json",
+      "Set-Cookie": buildSessionCookie(sessionToken, SESSION_TTL_MS),
     },
-  );
+  });
 }
 
 async function logout(request: Request, env: Env): Promise<Response> {
@@ -277,6 +324,17 @@ async function deleteAccount(request: Request, env: Env): Promise<Response> {
     status: 200,
     headers: { "Content-Type": "application/json", "Set-Cookie": clearSessionCookie() },
   });
+}
+
+// --- Config pública del entorno (sin sesión): el front sabe si es dev para mostrar atajos de testeo ---
+
+/**
+ * Señal de entorno: `dev=true` cuando NO hay `RESEND_API_KEY` (local y staging), `false` en producción.
+ * Es la MISMA señal que gobierna los bots y la sala de 4 (`devSmallGame`). La usa el front para ofrecer
+ * la ventana de 2 min (DEV-01) solo en dev. No expone secretos (solo un booleano del entorno).
+ */
+function envConfig(env: Env): Response {
+  return json({ dev: !env.RESEND_API_KEY }, 200);
 }
 
 // --- Web Push: clave pública + alta/baja de suscripciones (autenticado por cookie de sesión) ---
@@ -345,7 +403,7 @@ async function resolveSession(request: Request, env: Env): Promise<string | null
 type RoomRequest =
   | { op: "create"; phaseDurationMinutes?: number; lookoutEnabled?: boolean }
   | { op: "join" }
-  | { op: "start" }
+  | { op: "start"; disableLookout?: boolean }
   | { op: "view" }
   | { op: "board" } // el tablón (historial público); lectura, sin filtrado por rol
   // Acción de juego (fase night/day): el `action` lo valida el zod del contrato; el DO aplica las reglas.
@@ -481,6 +539,8 @@ export class GameRoom {
       switch (body.op) {
         case "create": {
           if (state) return json({ error: "la sala ya existe" }, 409);
+          // Solo DEV (sin Resend, igual que seedBots): permite empezar con 4 jugadores y la ventana de 2 min.
+          const devSmallGame = !this.env.RESEND_API_KEY;
           state = createRoom({
             code,
             hostUserId: userId,
@@ -489,10 +549,11 @@ export class GameRoom {
               vulturesCount: 0,
               lookoutEnabled: body.lookoutEnabled ?? false,
               crewsEnabled: false,
-              phaseDurationMinutes: body.phaseDurationMinutes ?? 480,
-              // Solo DEV (sin Resend, igual que seedBots): permite empezar con 4 jugadores. En producción
-              // (con Resend) queda `false` → mínimo normal de 5.
-              devSmallGame: !this.env.RESEND_API_KEY,
+              // Valida la duración: un preset de producción, o el preset dev de 2 min SOLO en dev (DEV-01).
+              // Cualquier otra cosa (incluido 2 min en producción) cae al default seguro de 480.
+              phaseDurationMinutes: allowedPhaseDuration(body.phaseDurationMinutes, devSmallGame),
+              // En producción (con Resend) queda `false` → mínimo normal de 5, sin ventana de 2 min.
+              devSmallGame,
             },
           });
           state = addPlayer(state, { id: userId, userId, nickname });
@@ -505,6 +566,11 @@ export class GameRoom {
         }
         case "start": {
           if (!state) return json({ error: "la sala no existe" }, 404);
+          // El host arranca quitando el Vigía (lo tenía ON pero no llegan a 8): apagamos el dial en la config
+          // ANTES de validar, para que `validateRoleSetup` (dentro de startGame) deje empezar.
+          if (body.disableLookout && state.config.lookoutEnabled) {
+            state = { ...state, config: { ...state.config, lookoutEnabled: false } };
+          }
           // El DO aporta la aleatoriedad (impura); `assignRoles`/`openRecon` son puros con esa semilla.
           // startGame (valida+roleAssignment) → assignRoles → advance → night (ronda 1).
           state = advance(assignRoles(startGame(state), { seed: this.newSeed() }), Date.now());
@@ -683,6 +749,18 @@ function botNickname(index: number): string {
 
 function firstIssue(error: { issues: Array<{ message: string }> }): string {
   return error.issues[0]?.message ?? "entrada inválida";
+}
+
+/**
+ * Duración de fase válida para crear una sala: un preset de producción, o el preset DEV de 2 min SOLO si el
+ * entorno es dev (sin Resend; DEV-01). Cualquier otro valor (p. ej. 2 min en producción, o uno inventado)
+ * cae al default seguro de 480 min. Garantiza que la ventana de 2 min NUNCA se cuele en producción.
+ */
+function allowedPhaseDuration(requested: number | undefined, dev: boolean): number {
+  if (requested == null) return 480;
+  if ((PHASE_DURATION_PRESETS as readonly number[]).includes(requested)) return requested;
+  if (dev && requested === DEV_PHASE_DURATION_PRESET) return requested;
+  return 480;
 }
 
 function json(body: unknown, status: number): Response {

@@ -21,9 +21,20 @@ function fakeAction() {
   >;
 }
 
-function renderRouter(room: RoomView, revealDone = true) {
+function renderRouter(room: RoomView, revealDone = true, reconRecapDone = false) {
   return renderWithProviders(
-    <GameRouter room={room} action={fakeAction()} revealDone={revealDone} onRevealDone={vi.fn()} />,
+    <GameRouter
+      room={room}
+      action={fakeAction()}
+      revealDone={revealDone}
+      onRevealDone={vi.fn()}
+      reconRecapDone={reconRecapDone}
+      onReconRecapDone={vi.fn()}
+      expulsionRevealDone={true}
+      onExpulsionRevealDone={vi.fn()}
+      finaleDone={true}
+      onFinaleDone={vi.fn()}
+    />,
     { route: "/room/AB9Z4Q/play" },
   );
 }
@@ -46,10 +57,14 @@ describe("GameRouter — enrutado por phase/step/self", () => {
     expect(screen.getByText(/El Perista reparte/)).toBeInTheDocument();
   });
 
-  it("night/recon → pinta El Plano (dossier)", () => {
+  it("night/recon → reveal del golpe → estudio del dossier", async () => {
+    const user = userEvent.setup();
     renderRouter(
       makeRoomView({ step: "recon", self: { ...makeRoomView().self, recon: makeRecon() } }),
     );
+    // Primero el reveal del golpe (ambiente); luego, al prepararlo, el estudio del dossier.
+    expect(screen.getByText(/El golpe de esta noche/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Preparar el golpe" }));
     expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
     expect(screen.getByText(/Karen Cuilla/)).toBeInTheDocument();
   });
@@ -85,20 +100,50 @@ describe("GameRouter — enrutado por phase/step/self", () => {
     expect(screen.getByText(/Una propuesta/)).toBeInTheDocument();
   });
 
-  it("night/conclave buitre vivo → panel de delación", () => {
+  it("night buitre con recon + bóveda hechos → panel de delación (conclave)", () => {
     renderRouter(
       makeRoomView({
-        step: "conclave",
-        self: { ...makeRoomView().self, role: "vulture" },
+        self: {
+          ...makeRoomView().self,
+          role: "vulture",
+          recon: { ...makeRecon(), submitted: true },
+          vault: { cutMax: 1000, cut: 0 },
+          conclaveDone: false,
+        },
         vulture: { allyIds: ["u2"], canRecruit: false },
       }),
+      true,
+      true, // recon ya enviado y repaso cerrado → el router avanza al conclave
     );
     expect(screen.getByText(/A quién entregamos/)).toBeInTheDocument();
   });
 
-  it("night/conclave honrado → espera 'la banda conspira'", () => {
-    renderRouter(makeRoomView({ step: "conclave" }));
+  it("night buitre que ya cerró su conclave → espera 'la banda conspira'", () => {
+    renderRouter(
+      makeRoomView({
+        self: {
+          ...makeRoomView().self,
+          role: "vulture",
+          recon: { ...makeRecon(), submitted: true },
+          vault: { cutMax: 1000, cut: 0 },
+          conclaveDone: true,
+        },
+      }),
+      true,
+      true,
+    );
     expect(screen.getByText(/La banda conspira/)).toBeInTheDocument();
+  });
+
+  it("night honrado con recon hecho → bóveda informativa (el golpe se da)", () => {
+    renderRouter(
+      makeRoomView({
+        self: { ...makeRoomView().self, recon: { ...makeRecon(), submitted: true } },
+      }),
+      true,
+      true,
+    );
+    expect(screen.getByText(/Aportas tu parte entera/)).toBeInTheDocument();
   });
 
   it("day sin reconocer el amanecer → Dawn", () => {
@@ -139,8 +184,12 @@ describe("GameRouter — enrutado por phase/step/self", () => {
         loot: 3300,
         dossier: {
           winner: "loyals",
+          endReason: "vulturesEliminated",
           loot: 3300,
           cleanHeistBonus: 0,
+          chronicle: [],
+          reconByRound: [],
+          endedInNight: false,
           payouts: [
             {
               playerId: "u1",
@@ -178,7 +227,7 @@ describe("Gate de reveal (flag en localStorage)", () => {
       }),
       false,
     );
-    expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
+    expect(screen.getByText(/El golpe de esta noche/)).toBeInTheDocument(); // recon empieza en el reveal del golpe
   });
 
   it("ronda > 1 no muestra el reveal aunque no haya flag", () => {
@@ -190,7 +239,110 @@ describe("Gate de reveal (flag en localStorage)", () => {
       }),
       false,
     );
-    expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
+    expect(screen.getByText(/El golpe de esta noche/)).toBeInTheDocument(); // recon empieza en el reveal del golpe
+  });
+});
+
+describe("REVEAL-04 — reveal del expulsado al empezar la noche", () => {
+  it("noche ≥2 con lastExpulsion del ajuste anterior → muestra el reveal del bando", () => {
+    renderWithProviders(
+      <GameRouter
+        room={makeRoomView({
+          step: "recon",
+          round: 2,
+          self: { ...makeRoomView().self, recon: makeRecon() },
+          players: [
+            { id: "u1", nickname: "Jugador 1", status: "alive" },
+            { id: "x", nickname: "Reo", status: "expelled", revealedRole: "vulture" },
+          ],
+          lastExpulsion: { playerId: "x", role: "vulture", round: 1 },
+        })}
+        action={fakeAction()}
+        revealDone={true}
+        onRevealDone={vi.fn()}
+        reconRecapDone={false}
+        onReconRecapDone={vi.fn()}
+        expulsionRevealDone={false}
+        onExpulsionRevealDone={vi.fn()}
+        finaleDone={true}
+        onFinaleDone={vi.fn()}
+      />,
+      { route: "/room/AB9Z4Q/play" },
+    );
+    expect(screen.getByText(/ajuste de ayer/i)).toBeInTheDocument();
+    expect(screen.getByText("Buitre")).toBeInTheDocument();
+  });
+});
+
+describe("FIN-01 — secuencia de cierre por chivatazo nocturno", () => {
+  it("finished + endedInNight → muestra la secuencia antes del Expediente", () => {
+    renderWithProviders(
+      <GameRouter
+        room={makeRoomView({
+          phase: "finished",
+          step: null,
+          round: 2,
+          dossier: {
+            winner: "vultures",
+            endReason: "loyalsEliminated",
+            loot: 0,
+            cleanHeistBonus: 0,
+            chronicle: [],
+            reconByRound: [],
+            endedInNight: true,
+            payouts: [],
+          },
+        })}
+        action={fakeAction()}
+        revealDone={true}
+        onRevealDone={vi.fn()}
+        reconRecapDone={true}
+        onReconRecapDone={vi.fn()}
+        expulsionRevealDone={true}
+        onExpulsionRevealDone={vi.fn()}
+        finaleDone={false}
+        onFinaleDone={vi.fn()}
+      />,
+      { route: "/room/AB9Z4Q/play" },
+    );
+    expect(screen.getByText(/Último recuento/i)).toBeInTheDocument();
+  });
+
+  it("finished por VOTACIÓN (no endedInNight) → reveal del ganador (S23) antes del Expediente", () => {
+    renderWithProviders(
+      <GameRouter
+        room={makeRoomView({
+          phase: "finished",
+          step: null,
+          round: 3,
+          dossier: {
+            winner: "loyals",
+            endReason: "vulturesEliminated",
+            loot: 3300,
+            cleanHeistBonus: 0,
+            chronicle: [],
+            reconByRound: [],
+            endedInNight: false,
+            payouts: [],
+          },
+        })}
+        action={fakeAction()}
+        revealDone={true}
+        onRevealDone={vi.fn()}
+        reconRecapDone={true}
+        onReconRecapDone={vi.fn()}
+        expulsionRevealDone={true}
+        onExpulsionRevealDone={vi.fn()}
+        finaleDone={false}
+        onFinaleDone={vi.fn()}
+      />,
+      { route: "/room/AB9Z4Q/play" },
+    );
+    expect(screen.getByText(/Se acabó el golpe/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ganan los honrados/i)).toBeInTheDocument();
+    // Aún no es el Expediente: hay que abrirlo con el botón.
+    expect(screen.getByRole("button", { name: /Abrir el Expediente/i })).toBeInTheDocument();
+    expect(screen.queryByText(/La verdad/)).not.toBeInTheDocument();
   });
 });
 
@@ -204,6 +356,7 @@ describe("Recon — envía submitRecon", () => {
         self: { ...makeRoomView().self, recon: makeRecon() },
       }),
     );
+    await user.click(screen.getByRole("button", { name: "Preparar el golpe" })); // reveal del golpe → estudio
     await user.click(screen.getByRole("button", { name: "Empezar" }));
     // 2 preguntas en la fixture: respondemos ambas.
     await user.click(screen.getByText("Ana"));
@@ -218,5 +371,22 @@ describe("Recon — envía submitRecon", () => {
       { questionId: "q1", optionIndex: 0 },
       { questionId: "q2", optionIndex: 1 },
     ]);
+  });
+
+  it("RECON-01 · con recon enviado y results → repaso ✅/❌ y botón Continuar", () => {
+    const recon = {
+      ...makeRecon(),
+      submitted: true,
+      results: [
+        { questionId: "q1", correctIndex: 0, chosenIndex: 0 }, // acierto
+        { questionId: "q2", correctIndex: 0, chosenIndex: 1 }, // fallo
+      ],
+    };
+    renderRouter(
+      makeRoomView({ step: "recon", round: 3, self: { ...makeRoomView().self, recon } }),
+    );
+    expect(screen.getByText(/repaso/i)).toBeInTheDocument();
+    expect(screen.getByText(/Acertaste 1 de 2/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continuar" })).toBeInTheDocument();
   });
 });

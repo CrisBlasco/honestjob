@@ -34,10 +34,9 @@ function tokenFromLink(link: string): string {
 /** Alta → verifica → devuelve { userId, cookie } de una sesión válida. */
 async function makeSession(nickname: string): Promise<{ userId: string; cookie: string }> {
   const email = uniqueEmail();
-  const reg = (await (
-    await post("/auth/register", { email, nickname, consentTerms: true, ageOk: true })
-  ).json()) as { devLink: string };
-  const verifyRes = await get(`/auth/verify?token=${tokenFromLink(reg.devLink)}`);
+  const reg = (await (await post("/auth/request-link", { email })).json()) as { devLink: string };
+  const token = tokenFromLink(reg.devLink);
+  const verifyRes = await post("/auth/complete-profile", { token, nickname, consentTerms: true });
   const verified = (await verifyRes.json()) as { userId: string };
   return { userId: verified.userId, cookie: cookieFrom(verifyRes) };
 }

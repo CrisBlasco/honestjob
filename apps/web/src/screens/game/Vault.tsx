@@ -5,7 +5,8 @@ import type { RoomView } from "@repo/contract";
 import { Flame, Lock } from "lucide-react";
 import { useState } from "react";
 import { GameHud } from "./GameHud";
-import { mt } from "./gameCopy";
+import { HowToPlay } from "./HowToPlay";
+import { mt, ownReconFeedback } from "./gameCopy";
 
 /**
  * S12 — La Bóveda (interfaz del BUITRE vivo): dial de tajada 0..cutMax → setCut.
@@ -29,6 +30,8 @@ export function Vault({
   const stashAfter = room.self.stashTotal + cut;
   const informantPct = Math.round(room.self.informantProbability * 100);
   const step = Math.max(1, Math.round(cutMax / 100));
+  // VAULT-01: feedback del recon PROPIO (según tus aciertos), sin datos de banda (apuestas a ciegas).
+  const ownRecon = ownReconFeedback(room.self.recon?.results, true);
 
   return (
     <Screen>
@@ -45,6 +48,14 @@ export function Vault({
           )}
         </p>
       </header>
+
+      <HowToPlay screen="vault" room={room} />
+
+      {ownRecon && (
+        <p className="rounded-xl border border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">
+          {ownRecon}
+        </p>
+      )}
 
       {/* Dial de tajada */}
       <section className="rounded-xl border border-stash/30 bg-stash/5 p-4">

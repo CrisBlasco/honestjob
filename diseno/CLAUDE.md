@@ -1,6 +1,6 @@
 # CLAUDE.md — `diseno/`
 
-Carpeta del **frente de marca y diseño** (frente 6.2 de `PENDIENTES`). Aquí vive la identidad visual y
+Carpeta del **frente de marca y diseño** (frente 6.2 de `Pendientes.md`). Aquí vive la identidad visual y
 verbal del juego: briefing, guía de marca/tono, sistema de diseño (tokens), avatares, iconografía y la
 dirección de arte de las pantallas.
 
@@ -19,6 +19,18 @@ dirección de arte de las pantallas.
   opciones de cada una, journeys de onboarding (host sin cuenta, invitado con/sin cuenta) y **todas las
   bifurcaciones** del ciclo (con/sin Vigía, delación, coartada, confidente, reclutamiento aceptado/fallado,
   recon bueno/malo), con una partida de ejemplo de 8 jugadores de principio a fin. Base para los wireframes.
+- **`Como-Se-Juega-Jugador.md`** — **texto "Cómo se juega" de cara al JUGADOR**: explica **todas las
+  mecánicas** (bandos, ciclo noche/día, El Plano, La Bóveda y tajada, botín/alijo, el Confidente y el calor,
+  la huella blanda, delación, coartada, amanecer, Vigía, reclutamiento, ajuste de cuentas, condiciones de
+  victoria y reparto base+mérito) con **dos capas por mecánica**: una **intro narrativa en voz de El
+  Perista** ("🎭 En la guarida") y la **explicación llana** ("🎮 Qué hace"). Para la futura pantalla "Cómo se
+  juega" de la app (cableado a i18n pendiente). Se apoya en `Voz-El-Perista.md` y en los docs de reglas de
+  `../ideation/`. **Versión EN espejo en `Como-Se-Juega-Jugador.en.md`** (misma estructura; el ES es la
+  fuente de verdad verificada contra el código, para la página estática bilingüe ES/EN).
+  **Entregada esa página:** `apps/web/public/como-se-juega.html` — HTML autocontenido (CSS + JS vanilla
+  inline, sin build), bilingüe ES/EN con conmutador por `localStorage`, buscador en vivo, índice pegajoso y
+  la atmósfera/tokens de marca copiados de `apps/web/src/index.css`. Iconos en
+  `apps/web/public/como-se-juega/`. *(Decisión 2026-10-30.)*
 - **`Voz-El-Perista.md`** — guía de **tono y voz** del narrador (El Perista): quién es, principios de voz,
   **reglas duras de no-filtración** en el copy, y un **banco de microcopys** por momento del juego
   (invitación, reparto de rol, recon, bóveda, conclave, amanecer, voto, fin, push, errores) + los
@@ -49,5 +61,5 @@ dirección de arte de las pantallas.
   delación, confidente…; ver `CLAUDE.md` raíz). *Coartada* nunca es "escudo".
 - **IP propia:** prohibido evocar la marca/estética de *The Traitors*.
 - **Móvil + modo oscuro primero**; tokens compatibles con Tailwind + shadcn/ui.
-- Toda decisión de marca que se cierre se anota en `PENDIENTES-y-Decisiones.md` (con fecha + porqué + docs
+- Toda decisión de marca que se cierre se anota en `Decisiones.md` (con fecha + porqué + docs
   afectados), como el resto del repo.

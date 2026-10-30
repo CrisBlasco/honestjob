@@ -88,7 +88,7 @@ de tajadas). `A` = alijo total picoteado (garantizado). `p_T` = prob. de victori
 > (Dos excepciones perturban ese "≈ N" — y el modelo por ronda las absorbe igual: el
 > **reclutamiento** no elimina a nadie esa noche → **añade** rondas; el **abandono** saca a un
 > jugador → **quita** rondas y baja `V_ronda` vía `N_vivos`. Ver reclutamiento en
-> [`PENDIENTES-y-Decisiones.md`](../PENDIENTES-y-Decisiones.md) §2.1 y abandono (ya cerrado) en §1.)
+> [`Pendientes.md`](../Pendientes.md) §2.1 y abandono (ya cerrado) en [`Decisiones.md`](../Decisiones.md) §1.)
 
 **Recompensa esperada por partida según el rol que te toque** (de media; el reparto **base + mérito**
 —ver §6— solo redistribuye *dentro* de los honrados, no cambia el total que les toca, así que la
@@ -223,7 +223,7 @@ su propio compañero buitre** que estaba jugando limpio para llevarse el botín 
    18/20, voto 4/5) se lleva ≈ **226**; uno delatado pronto pero fino (recon 4/5, voto 1/1) ≈ **215** (el
    suavizado evita que su 1/1 lo dispare); los flojos ≈ **182**. Reparto igual sería 200. El **orden** del
    ranking es nítido; el dinero se separa ~1,25:1 — pica el puesto, no arruina al último. `R` se puede
-   puntuar en el día (feedback en el tablón); `V` se cierra al final. *(PENDIENTES §1, §3)*
+   puntuar en el día (feedback en el tablón); `V` se cierra al final. *(Decisiones.md §1, Pendientes.md §3)*
 
 ---
 
@@ -286,7 +286,7 @@ bajo. **Ojo:** la ronda extra solo aplica si el reclutamiento **era posible** (p
 de inicio); en partidas de **1 buitre** el reclutamiento está desactivado (comeback-only) y el bono **no**
 la añade. Como el bono **sube `E_hon`** en las victorias, entra en la calibración de `p_T` (§3–§4): **no
 rompe** el balance, **corrige** el sesgo oculto del modelo por ronda (que infravaloraba la victoria
-rápida). *(PENDIENTES §1, §3.)*
+rápida). *(Decisiones.md §1, Pendientes.md §3.)*
 
 ---
 

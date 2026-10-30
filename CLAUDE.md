@@ -5,7 +5,7 @@
 **botín común**; unos **Buitres** ocultos **picotean** del botín y **delatan** a los **Honrados**. IP
 propia (no usar la marca "The Traitors").
 
-**Estado:** fin de la fase de **diseño** (el conceptual está cerrado; sin código aún). El diseño del juego vive en `ideation/`, las decisiones técnicas en `tecnico/`, y el índice maestro de decisiones en `PENDIENTES-y-Decisiones.md` (raíz).
+**Estado:** fin de la fase de **diseño** (el conceptual está cerrado; sin código aún). El diseño del juego vive en `ideation/`, las decisiones técnicas en `tecnico/`, las **decisiones ya cerradas** en `Decisiones.md` (raíz) y lo que queda **pendiente** (con el índice maestro de documentos) en `Pendientes.md` (raíz).
 
 ---
 
@@ -22,8 +22,8 @@ Enmarcan toda decisión; si algo las rompe, hay que replantearlo:
 - **No filtrar secretos al cliente** jamás (vista `serializeFor` por rol; ver convenciones).
 - **No WebSockets** salvo el chat en vivo del **ajuste de cuentas** y el **conclave secreto**; el resto, polling.
 - **No cuadrillas en el MVP** (diseñar el modelo preparado, pero desactivadas).
-- **No introducir stack/dependencias** fuera de lo decidido sin registrarlo en `PENDIENTES`.
-- **No inflar este CLAUDE.md** con cosas que cambian a menudo (eso va a `PENDIENTES` o a los docs).
+- **No introducir stack/dependencias** fuera de lo decidido sin registrarlo en `Decisiones.md`.
+- **No inflar este CLAUDE.md** con cosas que cambian a menudo (eso va a `Pendientes.md`/`Decisiones.md` o a los docs).
 
 ---
 
@@ -32,15 +32,19 @@ Enmarcan toda decisión; si algo las rompe, hay que replantearlo:
 ```
 / (raíz)
   CLAUDE.md                     ← este archivo: estructura, cómo trabajar y reglas del proyecto
-  PENDIENTES-y-Decisiones.md    ← FUENTE DE VERDAD e índice maestro de decisiones (empezar aquí)
+  Pendientes.md                 ← PENDIENTES abiertos + índice maestro de documentos (§0) · EMPEZAR AQUÍ
+  Decisiones.md                 ← log histórico de decisiones CERRADAS (§1) con fecha + porqué
   ideation/                     ← diseño del juego: ambientación, reglas, mecánica, balance → ideation/CLAUDE.md
     investigacion/              ← evidencia que fundamenta el diseño (no cambia)
   tecnico/                      ← decisiones e implementación técnica → tecnico/CLAUDE.md
 ```
 
-- **`PENDIENTES-y-Decisiones.md` (raíz)** — la **fuente de verdad**: decisiones cerradas (§1), abiertas
-  (§2), parámetros a calibrar (§3), próximos pasos (§4), temas a vigilar (§5) e índice de documentos (§0).
-  Cubre decisiones de *diseño* **y** *técnicas*. **Empezar siempre por aquí.**
+- **Las decisiones están separadas de los pendientes (raíz), con numeración de secciones compartida:**
+  - **`Pendientes.md`** — **empezar aquí**: índice de documentos (§0), decisiones abiertas (§2), parámetros a
+    calibrar (§3), próximos pasos (§4), temas a vigilar (§5) y frentes antes de construir (§6).
+  - **`Decisiones.md`** — **el log histórico de decisiones CERRADAS (§1)**, con fecha + porqué + docs afectados.
+    Crece y no se borra; es grande. Cubre decisiones de *diseño* **y** *técnicas*.
+  - Regla de referencias: **`§1` siempre vive en `Decisiones.md`**; `§0` y `§2–§6`, en `Pendientes.md`.
 - **`ideation/`** — todo lo que define el juego (ambientación, modo de juego, reglas, mecánica, balance,
   configuración, investigación). Contenido de cada archivo en **`ideation/CLAUDE.md`**.
 - **`tecnico/`** — arquitectura, stack, modelo de datos, máquina de estados y demás decisiones de
@@ -50,23 +54,23 @@ Enmarcan toda decisión; si algo las rompe, hay que replantearlo:
 
 ## Cómo trabajar en este repo
 
-- **Antes de nada, leer `PENDIENTES-y-Decisiones.md`** (es el índice y la fuente de verdad).
+- **Antes de nada, leer `Pendientes.md`** (índice de documentos y estado abierto) y consultar `Decisiones.md` (§1) para lo ya cerrado.
 - **Revisar el diseño ANTES de planificar o tocar código (regla — obligatoria):** antes de empezar
   **cualquier** tarea de desarrollo (plan incluido), **leer los documentos de diseño y las decisiones que
-  afecten a esa tarea** — `PENDIENTES §1` (decisiones cerradas) + los `.md` canónicos de `ideation/`,
+  afecten a esa tarea** — `Decisiones.md §1` (decisiones cerradas) + los `.md` canónicos de `ideation/`,
   `diseno/` y `tecnico/` relevantes (p. ej. tabla de buitres, wireframe de la pantalla, modelo de datos).
   **No planificar ni implementar de memoria ni "a ojo":** si el plan toca un parámetro, pantalla o mecánica,
   citar el doc que lo fija. *(Casi todas las incoherencias han venido de saltarse este paso.)*
 - El diseño avanza de forma **conversacional**: se discute una idea y, al decidirse, se **anota** en
-  el/los `.md` canónicos **y** en `PENDIENTES` (manteniendo referencias cruzadas; sin dejar
-  contradicciones entre documentos).
+  el/los `.md` canónicos **y** en `Decisiones.md §1` (manteniendo referencias cruzadas; sin dejar
+  contradicciones entre documentos). Si al cerrarla desaparece un pendiente, quitarlo de `Pendientes.md`.
 - Distinguir siempre **MVP · post-MVP · mejora futura · parámetro a calibrar con datos**.
 - **Organización en carpetas (regla):** cada área temática en su carpeta, y **cada carpeta tiene un
   `CLAUDE.md`** que explica su contenido (y reglas locales si las hay). Cortos y sin duplicar la raíz; no
   crear carpetas ni `CLAUDE.md` para cosas triviales.
-- **Registro de decisiones (regla):** toda decisión se anota en **`PENDIENTES §1` en el momento** de
-  tomarla, con **fecha + porqué + docs afectados**. `PENDIENTES` es el log de decisiones; este CLAUDE.md
-  solo contiene reglas estables.
+- **Registro de decisiones (regla):** toda decisión se anota en **`Decisiones.md §1` en el momento** de
+  tomarla, con **fecha + porqué + docs afectados**. `Decisiones.md` es el log de decisiones; `Pendientes.md`
+  recoge lo que queda abierto; este CLAUDE.md solo contiene reglas estables.
 - Responder en **español**.
 
 ---
@@ -134,7 +138,7 @@ Glosario ampliado en `ideation/Guia-Rapida-Como-Se-Juega.md §10` y `ideation/Te
   rotatorias de 2–3. Así, activar cuadrillas luego es cambiar cuántas cuadrillas hay, no reescribir la bóveda.
 - **Nunca** exponer en el tablero público un déficit de un grupo de **menos de 2 personas**: destaparía quién
   picoteó. La **tajada por jugador** es interna y secreta (alimenta Vigía/confidente/expediente), nunca va al tablero
-  de cuadrillas. *(Ver `PENDIENTES §1` "Modelo unificado de La Bóveda".)*
+  de cuadrillas. *(Ver `Decisiones.md §1` "Modelo unificado de La Bóveda".)*
 
 ---
 
@@ -153,7 +157,7 @@ nulo con muchas salas dormidas (escala a cero) y **gestión por agente** (una so
 - **Coste:** ≈ $0–1/mes a baja escala; ~$5/mes al crecer (Workers Paid). *Precios a verificar (2026).*
 - **Regla de oro:** los secretos nunca cruzan la red → cada respuesta es la vista `serializeFor(jugador)` por rol.
 
-Detalle y alternativas descartadas en `tecnico/Traidores-Online-Diseno.md §6.2` y `PENDIENTES §1`.
+Detalle y alternativas descartadas en `tecnico/Traidores-Online-Diseno.md §6.2` y `Decisiones.md §1`.
 
 ---
 
@@ -164,13 +168,40 @@ Monorepo **pnpm** (requiere Node 20+ y pnpm 9+; `corepack enable`). Desde la ra�
 - Desarrollo local: `pnpm dev:web` (cliente, Vite) · `pnpm dev:server` (backend, `wrangler dev`)
 - Tests: `pnpm test` (Vitest, recursivo) · Build del front: `pnpm build`
 - Typecheck: `pnpm typecheck` · Lint/formato: `pnpm lint` (Biome) · `pnpm format`
-- Desplegar: `pnpm --filter @repo/server deploy` (`--env staging|production`); front por git-push a Pages.
+- Desplegar (**normalmente automático por rama**, ver abajo). Manual si hace falta:
+  `pnpm build && pnpm --filter @repo/server exec wrangler deploy --env dev|production` (el Worker sirve SPA + API).
+
+---
+
+## Ramas y despliegue (reglas — obligatorias)
+
+Dos ramas = dos entornos de Cloudflare, con **despliegue automático** vía GitHub Actions
+(`.github/workflows/deploy.yml`). Runbook y configuración en `tecnico/Entornos-y-Despliegue.md §D`.
+
+> 🔴 **REGLA DURA — nunca tocar producción desde este entorno.** Desde local / Claude Code **SOLO** se
+> commitea y se hace push a **`dev`** (pre = `staging.honestjob.app`). **NUNCA** se commitea en `main` ni se
+> hace push a `main` (pro) desde aquí. El paso a producción es **SIEMPRE** vía **PR `dev → main`** (se *solicita*
+> el PR; el merge que despliega pro es una acción deliberada). Esto está **forzado** por dos git hooks en
+> `.githooks/` (`pre-commit` bloquea commits en `main`; `pre-push` bloquea push a `main`); activar en cada clon
+> con `git config core.hooksPath .githooks`.
+
+- **`dev` = rama de integración.** Todo el trabajo va aquí (commit directo para cambios pequeños, o rama
+  de feature → PR a `dev`). **Cada push a `dev` despliega al entorno de STAGING** (`staging.honestjob.app`).
+- **`main` = producción.** Solo recibe **promociones desde `dev`** (PR `dev → main`) cuando todo está OK.
+  **Cada push a `main` despliega a PRODUCCIÓN** (`honestjob.app`). **Nunca** commitear/mergear a `main` algo
+  que no haya pasado antes por `dev` (ver regla dura de arriba).
+- **Puerta de calidad:** el workflow corre `lint + typecheck + test` **antes** de desplegar (y en cada PR).
+  Si algo falla, no despliega.
+- **Flujo de una mejora:** trabajar en `dev` → probar en el entorno dev → cuando esté OK, **PR `dev → main`**
+  (squash) → se despliega a producción.
+- **Migraciones de esquema D1:** NO las aplica el CI; se aplican a mano por entorno (runbook
+  `tecnico/Entornos-y-Despliegue.md`). `wrangler deploy` sí aplica la migración de la clase del Durable Object.
 
 ---
 
 ## Mantenimiento de este archivo
 
 - **Actualizar cuando** cambie algo **estable**: una regla, una restricción, el stack, la estructura de
-  carpetas o los comandos. Las **decisiones** NO van aquí (van a `PENDIENTES`).
+  carpetas o los comandos. Las **decisiones** NO van aquí (van a `Decisiones.md`; lo abierto, a `Pendientes.md`).
 - **Mantenerlo corto** (se carga en cada sesión): reglas y punteros, no detalle.
-- **Última revisión:** 2026-10-28.
+- **Última revisión:** 2026-10-30.

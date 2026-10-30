@@ -94,6 +94,24 @@ const ENTRIES: Entry[] = [
     desc: { es: "Las 4 lentes de deducción pública.", en: "The 4 lenses of public deduction." },
   },
   {
+    to: "expulsion-reveal",
+    code: "R-04",
+    title: { es: "Reveal de expulsión", en: "Expulsion reveal" },
+    desc: {
+      es: "El bando del expulsado por voto, por bando.",
+      en: "The voted-out player's side, by side.",
+    },
+  },
+  {
+    to: "finale",
+    code: "F-01",
+    title: { es: "Secuencia de fin", en: "Finale sequence" },
+    desc: {
+      es: "Cierre por chivatazo + reveal del ganador.",
+      en: "Tip-off close + winner reveal.",
+    },
+  },
+  {
     to: "dossier",
     code: "S24",
     title: { es: "El Expediente", en: "The Dossier" },

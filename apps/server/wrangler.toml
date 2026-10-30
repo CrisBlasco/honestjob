@@ -48,6 +48,11 @@ database_id = "local-placeholder"
 # ../../tecnico/Entornos-y-Despliegue.md. D1 `honor-db-dev` creada en WEUR el 2026-10-29. ---
 [env.dev]
 name = "honor-server-dev"
+# Dominio de staging como Custom Domain del Worker de dev (la zona honestjob.app está en la cuenta).
+# `wrangler deploy --env dev` crea el registro DNS y el certificado. Esto desactiva la URL .workers.dev.
+[[env.dev.routes]]
+pattern = "staging.honestjob.app"
+custom_domain = true
 # El propio Worker sirve la SPA (binding ASSETS en src/index.ts). Carpeta relativa a apps/server;
 # `pnpm build` la genera ANTES de `wrangler deploy --env dev`.
 [env.dev.assets]
@@ -58,7 +63,7 @@ binding = "ASSETS"
 # un 307 a `/` antes de llegar al Worker.
 run_worker_first = true
 [env.dev.vars]
-APP_URL = "https://honor-server-dev.cristina-blasco.workers.dev"
+APP_URL = "https://staging.honestjob.app"
 EMAIL_FROM = "An Honest Job <login@honestjob.app>"
 [[env.dev.durable_objects.bindings]]
 name = "GAME_ROOM"
@@ -81,11 +86,15 @@ name = "GAME_ROOM"
 class_name = "GameRoom"
 
 # --- PRODUCCIÓN: "un solo Worker" sobre el dominio honestjob.app (sirve SPA + API, mismo origen) ---
-# El dominio personalizado se adjunta en el dashboard (Worker → Settings → Domains & Routes → Add →
-# Custom Domain → honestjob.app) o con `wrangler deploy --env production` tras declarar [[routes]].
-# Runbook en ../../tecnico/Entornos-y-Despliegue.md §C.
+# El dominio se adjunta como Custom Domain vía los [[routes]] de abajo (`wrangler deploy --env production`);
+# requiere que la zona honestjob.app esté en la cuenta (Cloudflare Registrar, 2026-10-29). Cloudflare crea el
+# registro DNS y el certificado. Runbook en ../../tecnico/Entornos-y-Despliegue.md §C.
 [env.production]
 name = "honor-server-production"
+# Apex como Custom Domain del Worker (la raíz entera → este Worker; mismo origen para SPA + API).
+[[env.production.routes]]
+pattern = "honestjob.app"
+custom_domain = true
 [env.production.assets]
 directory = "../web/dist"
 binding = "ASSETS"
@@ -104,4 +113,4 @@ new_sqlite_classes = ["GameRoom"]
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "honor-db-production"
-database_id = "PEGA_AQUI_EL_ID_DE_honor-db-production"
+database_id = "548a6562-3b19-4fa3-9f03-4495b8098289"

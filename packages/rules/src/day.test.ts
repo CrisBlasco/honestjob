@@ -12,7 +12,14 @@ import type { HeistState, PlayerState, RoomState } from "./state";
 
 const EMPTY_HEIST: HeistState = {
   seed: 1,
-  dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
+  dossier: {
+    pack: "x",
+    roleLabel: "d",
+    floorLabel: "p",
+    heistTarget: "la caja",
+    employees: [],
+    rooms: [],
+  },
   questionsByPlayer: {},
   reconAnswers: {},
   reconSubmitted: [],
@@ -82,7 +89,8 @@ function dayRoom(over?: {
     meritByPlayer: {},
     recruitmentSpent: false,
     recruitmentHappened: false,
-    board: { timeline: [], votesByRound: [], deficitByRound: [] },
+    board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
+    chronicle: [],
   };
 }
 
@@ -126,10 +134,15 @@ describe("ajuste de cuentas — voto y resolución", () => {
     expect(serializeFor(s, "L1").votes).toEqual([]); // secreto hasta cerrar
   });
 
+  it("rechaza el autovoto (VOTO-01): nadie puede votarse a sí mismo", () => {
+    expect(() => recordVote(dayRoom({ step: "reckoning" }), "L1", "L1")).toThrow(/ti mismo/);
+  });
+
   it("no está completo hasta que todos los vivos votan", () => {
     let s = dayRoom({ step: "reckoning" });
     expect(reckoningComplete(s)).toBe(false);
-    for (const p of s.players) s = recordVote(s, p.id, "V");
+    // Todos votan a alguien ≠ sí mismos (VOTO-01: no se permite el autovoto): los honrados a V, V a L1.
+    for (const p of s.players) s = recordVote(s, p.id, p.id === "V" ? "L1" : "V");
     expect(reckoningComplete(s)).toBe(true);
   });
 
@@ -148,6 +161,33 @@ describe("ajuste de cuentas — voto y resolución", () => {
     const resolved = resolveReckoning(dayRoom({ step: "reckoning", votes: {} }), 3);
     expect(resolved.day?.expelledId).not.toBeNull();
     expect(resolved.players.some((p) => p.status === "expelled")).toBe(true);
+  });
+
+  it("REVEAL-04 · recuerda la expulsión y serialize expone el bando del expulsado", () => {
+    const resolved = resolveReckoning(
+      dayRoom({ step: "reckoning", votes: { L1: "V", L2: "V", L3: "V" } }),
+      5,
+    );
+    expect(resolved.lastExpulsion).toEqual({ round: 2, playerId: "V" });
+    expect(serializeFor(resolved, "L1").lastExpulsion).toEqual({
+      playerId: "V",
+      role: "vulture",
+      round: 2,
+    });
+  });
+});
+
+describe("VOTO-02 — contador de votos en la vista (sin revelar a quién)", () => {
+  it("expone votesCast/voterCount; cuenta solo a los vivos y no destapa objetivos", () => {
+    const s = dayRoom({ step: "reckoning", votes: { L1: "V", L2: "V" } });
+    const view = serializeFor(s, "L3");
+    expect(view.reckoning).toEqual({ votesCast: 2, voterCount: 4 }); // 4 vivos, 2 han votado
+    expect(view.votes).toEqual([]); // a quién sigue secreto hasta cerrar
+  });
+
+  it("no hay contador el día sin ajuste (el confidente ya cazó a un buitre)", () => {
+    const s = dayRoom({ heist: { informantCaughtId: "V" } });
+    expect(serializeFor(s, "L1").reckoning).toBeUndefined();
   });
 });
 

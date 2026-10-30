@@ -21,7 +21,7 @@
 - **cualquier otro valor** (incluido `undefined`/vacío) → **inglés** (idioma por defecto / fallback).
 
 **Sin selector manual** en el MVP (el selector de idioma del menú S0 queda como placeholder de futuro). La
-decisión está registrada en `PENDIENTES §1`. El frontend resuelve el locale **una vez al arrancar** y carga
+decisión está registrada en `Decisiones.md §1`. El frontend resuelve el locale **una vez al arrancar** y carga
 `es.json` o `en.json`.
 
 **Convenciones de este doc:**
@@ -892,6 +892,16 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.lobby.btnEmpezar` | "Empezar partida" | "Start game" |
 | `ui.lobby.avisoFaltan` | "Faltan jugadores para empezar." | "Not enough players to start yet." |
 | `ui.lobby.vaEmpezar` | "La sala va a empezar." | "The room is about to start." |
+| `ui.lobby.vigiaDialogoTitulo` | "El Vigía necesita más manos" | "The Lookout needs more hands" |
+| `ui.lobby.vigiaDialogoCuerpo` | "El Vigía solo tiene ojo con una banda de **{min}** o más; ahora sois {n}. O esperas a que lleguen los que faltan, o lo dejas fuera y damos el golpe ya." | "The Lookout only earns its keep with a crew of **{min}** or more; right now you're {n}. Either you wait for the rest to show, or you drop it and we pull the job now." |
+| `ui.lobby.vigiaDialogoEsperar` | "Seguir esperando" | "Keep waiting" |
+| `ui.lobby.vigiaDialogoQuitar` | "Quitar el Vigía y empezar" | "Drop the Lookout and start" |
+
+> **Nota (2026-10-30):** `ui.lobby.vigiaDialogo*` es el **diálogo de reglas** que salta al pulsar *Empezar
+> partida* con el **Vigía activado pero menos de `LOOKOUT_MIN_PLAYERS` (8)** jugadores (hoy 5–7). Sustituye al
+> error rojo: deja elegir entre **seguir esperando** (primario, seguro, mantiene el Vigía) o **quitar el Vigía
+> y arrancar** (secundario). Voz de El Perista, sin filtrar nada de roles ocultos. Placeholders: `{n}` = manos
+> actuales, `{min}` = umbral (8). Ver `Flujo-de-Pantallas-y-Journeys.md` S7.
 
 > **Nota (2026-10-28):** retiradas las claves `ui.lobby.editarConfig`, `ui.lobby.expulsarJugador`,
 > `ui.lobby.cerrarSala` y `ui.lobby.salirSala` — afordancias de gestión *en vivo* que no encajan en el juego

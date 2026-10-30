@@ -2,7 +2,15 @@
 // al cliente solo va la VISTA filtrada por `serializeFor` (ver serialize.ts).
 // Contiene campos 🙈/🔒 (roles, alijo, calor…) que la vista oculta según rol+fase.
 
-import type { BoardEvent, BoardRoundVotes, Phase, PlayerStatus, Role, Step } from "@repo/contract";
+import type {
+  BoardEvent,
+  BoardRoundVotes,
+  Phase,
+  PlayerStatus,
+  ReconRoundResult,
+  Role,
+  Step,
+} from "@repo/contract";
 import type { Dossier, ReconMerit, ReconQuestion } from "./recon";
 
 export interface PlayerState {
@@ -102,6 +110,8 @@ export interface BoardState {
   timeline: BoardEvent[];
   votesByRound: BoardRoundVotes[];
   deficitByRound: Array<{ round: number; totalDeficit: number | null }>;
+  /** Resultado del Reconocimiento por ronda (público al resolver la noche) — TAB-01. */
+  reconByRound: ReconRoundResult[];
 }
 
 export interface RoomState {
@@ -130,4 +140,17 @@ export interface RoomState {
   recruitmentHappened: boolean;
   /** El tablón: historial público de la partida. */
   board: BoardState;
+  /**
+   * Última expulsión por voto (REVEAL-04): quién cayó en el ajuste y en qué ronda. El cliente lo usa para el
+   * beat de reveal del bando al empezar la noche siguiente. `null`/ausente hasta la primera expulsión.
+   */
+  lastExpulsion?: { round: number; playerId: string } | null;
+  /** `true` si la partida terminó durante la NOCHE (chivatazo/confidente), no en el ajuste (FIN-01). */
+  endedInNight?: boolean;
+  /**
+   * Crónica COMPLETA (🙈 mientras la partida corre; solo sale en el Expediente al terminar): todos los
+   * desenlaces con los secretos revelados (tajadas, confidente, coartada, delación, reclutamiento, voto).
+   * Se acumula al cerrar cada ventana, en paralelo al `board` público pero SIN ocultar nada (EXP-01).
+   */
+  chronicle: BoardEvent[];
 }

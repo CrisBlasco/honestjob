@@ -19,8 +19,8 @@ export const VULTURE_BASE_WIN_PROB = 0.5; // `w`
 export const WINNING_SHARE = LOOT_PER_ALIVE_PLAYER; // `W` (una parte de ronda)
 export const CONFISCATED_FRACTION = 0.5; // `f`
 
-/** Cronómetro interno del recon, por pregunta (segundos). */
-export const RECON_TIMER_SECONDS = 10;
+/** Cronómetro interno del recon, por pregunta (segundos). Único punto de ajuste (feedback de testeo: +5 s). */
+export const RECON_TIMER_SECONDS = 15;
 
 /** `preguntasPorJugador` — tanda por usuario (defensa anti-copia). */
 export const RECON_QUESTIONS_PER_PLAYER = 5;

@@ -25,12 +25,8 @@ describe("Politica de Privacidad", () => {
     expect(screen.getByText(/Resend/)).toBeInTheDocument();
     // Age gate 14.
     expect(screen.getByText(/14 años/)).toBeInTheDocument();
-    // Aviso de plantilla visible.
-    expect(screen.getByRole("note")).toHaveTextContent(/plantilla a revisar por un profesional/i);
-    // Placeholder del responsable visible (sin rellenar).
-    expect(
-      screen.getByText(new RegExp(LEGAL_PLACEHOLDERS.controllerName.slice(2, 10))),
-    ).toBeTruthy();
+    // Responsable del tratamiento visible (dato real, ya rellenado).
+    expect(screen.getByText(new RegExp(LEGAL_PLACEHOLDERS.controllerName))).toBeTruthy();
   });
 
   it("renderiza en ingles cuando el locale es en", () => {

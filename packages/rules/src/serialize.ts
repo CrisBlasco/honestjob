@@ -67,9 +67,11 @@ function buildVotes(state: RoomState): VoteView[] {
   }));
 }
 
-/** El dial de tajada del buitre, solo durante el paso `vault` y solo si es buitre vivo. */
+/** El dial de tajada del buitre durante la ventana de la noche (solo buitre vivo). */
 function buildVaultSelfView(state: RoomState, me: PlayerState): VaultSelfView | undefined {
-  if (state.phase !== "night" || state.step !== "vault" || !state.heist) return undefined;
+  // Toda la ventana de la noche (step `recon`): el buitre fija su tajada cuando quiera. NO se expone si la
+  // bóveda quedará "a ciegas" (aún sin resolver): el buitre APUESTA; la detección se ve en el amanecer.
+  if (state.phase !== "night" || state.step !== "recon" || !state.heist) return undefined;
   if (me.role !== "vulture" || me.status !== "alive") return undefined;
   return { cutMax: CUT_MAX_PER_NIGHT, cut: state.heist.cutByVulture[me.id] ?? null };
 }
@@ -80,6 +82,17 @@ function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView |
   const questions = state.heist.questionsByPlayer[playerId];
   if (!questions) return undefined;
   const d = state.heist.dossier;
+  const submitted = state.heist.reconSubmitted.includes(playerId);
+  // RECON-01: el resultado (con la respuesta correcta) SOLO se revela tras enviar. Antes de enviar,
+  // `correctIndex` nunca cruza la red (regla de oro: nada de trampas); al enviar, el test queda cerrado.
+  const answers = state.heist.reconAnswers[playerId] ?? {};
+  const results = submitted
+    ? questions.map((q) => ({
+        questionId: q.id,
+        correctIndex: q.correctIndex,
+        chosenIndex: q.id in answers ? (answers[q.id] as number) : null,
+      }))
+    : undefined;
   return {
     // El cliente SOLO recibe {id, text, options}; `correctIndex`/`especial` nunca se serializan.
     questions: questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
@@ -88,6 +101,7 @@ function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView |
     dossier: {
       roleLabel: d.roleLabel,
       floorLabel: d.floorLabel,
+      heistTarget: d.heistTarget,
       employees: d.employees.map((e) => ({
         id: e.id,
         name: e.name,
@@ -109,7 +123,8 @@ function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView |
       rooms: d.rooms.map((r) => ({ name: r.name, floor: r.floor })),
     },
     timerSeconds: RECON_TIMER_SECONDS,
-    submitted: state.heist.reconSubmitted.includes(playerId),
+    submitted,
+    ...(results ? { results } : {}),
   };
 }
 
@@ -142,12 +157,17 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     const h = state.heist;
     if (h.alibiHolderId === me.id) self.hasAlibiTonight = true;
     if (h.tipOffFailedTargetId === me.id) self.tipOffSurvived = true;
+    // Oferta de reclutamiento pendiente para MÍ (honrado), durante la ventana de la noche.
     if (
-      state.step === "conclave" &&
+      state.phase === "night" &&
       h.recruitment?.targetId === me.id &&
       h.recruitment.response === "pending"
     ) {
       self.recruitmentOffer = true;
+    }
+    // Buitre: si ya cerró su conclave (delató, o gastó el reclutamiento) → el cliente lo deja en espera.
+    if (state.phase === "night" && me.role === "vulture") {
+      self.conclaveDone = h.tipOffByVulture[me.id] != null || h.recruitment != null;
     }
   }
   // Vigía: a quién vigila (en la noche) y, en el amanecer, su informe (¿picoteó el vigilado?).
@@ -201,10 +221,9 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
   // Extras SOLO para buitres vivos (jamás un honrado).
   if (me.role === "vulture" && me.status === "alive") {
     const aliveVultures = state.players.filter((p) => p.role === "vulture" && p.status === "alive");
-    // Puede reclutar si empezó con ≥2 buitres, es el único vivo y no se ha gastado (solo en el conclave).
+    // Puede reclutar si empezó con ≥2 buitres, es el único vivo y no se ha gastado (durante la noche).
     const canRecruit =
       state.phase === "night" &&
-      state.step === "conclave" &&
       state.config.vulturesCount >= 2 &&
       aliveVultures.length === 1 &&
       !state.recruitmentSpent;
@@ -213,6 +232,27 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
       canRecruit,
     };
     view.vulture = vulture;
+  }
+
+  // Progreso del ajuste (VOTO-02): conteo de votos emitidos / vivos (nunca a quién). Solo en el día CON
+  // ajuste (si el confidente cazó a un buitre, ese día no se vota). El cliente lo pinta como "X/Y votos".
+  if (state.phase === "day" && state.day && !state.heist?.informantCaughtId) {
+    const aliveIds = state.players.filter((p) => p.status === "alive").map((p) => p.id);
+    const votesCast = aliveIds.filter((id) => state.day?.votesByVoter[id] != null).length;
+    view.reckoning = { votesCast, voterCount: aliveIds.length };
+  }
+
+  // Última expulsión por voto (REVEAL-04): el bando del expulsado ya es público (cayó). El cliente lo
+  // dramatiza al empezar la noche siguiente. El rol es el real (al caer se revela, como todo caído).
+  if (state.lastExpulsion) {
+    const expelled = state.players.find((p) => p.id === state.lastExpulsion?.playerId);
+    if (expelled) {
+      view.lastExpulsion = {
+        playerId: expelled.id,
+        role: expelled.role,
+        round: state.lastExpulsion.round,
+      };
+    }
   }
 
   return view;

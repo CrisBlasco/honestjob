@@ -1,48 +1,158 @@
-# An Honest Job — Decisiones y pendientes
+# An Honest Job — Decisiones CERRADAS (log histórico)
 
-> **Archivo de estado para retomar el proyecto.** Reúne lo ya decidido, lo que queda abierto
-> (con mi recomendación y dónde se discute cada cosa) y los parámetros a calibrar. Punto de
-> partida para la próxima sesión.
+> **Log de decisiones ya tomadas (cerradas)**, cada una con **fecha + porqué + docs afectados**.
+> Es el historial completo del proyecto: crece y no se borra. **Toda decisión nueva se anota aquí, en §1**
+> en el momento de tomarla.
 >
-> Última actualización: 2026-10-27
-
----
-
-## 0. Índice de documentos del proyecto
-
-> **Estructura:** este archivo (raíz) es la **fuente de verdad** de las decisiones; el **diseño del juego**
-> vive en `ideation/` y las **decisiones técnicas** en `tecnico/`. Cada carpeta tiene su `CLAUDE.md`.
-
-**Diseño del juego** (`ideation/`) — se actualiza con cada decisión:
-
-| Documento | Contenido |
-|-----------|-----------|
-| `ideation/Reglas-del-Juego.md` | **Manual del jugador** (estilo reglamento de mesa): mecánica y normas, por temas. |
-| `ideation/Guia-Rapida-Como-Se-Juega.md` | **Manual del jugador, cronológico**: el juego desde cero en el orden en que ocurre (reconocimiento → golpe → resultado → voto). |
-| `ideation/Tematica-An-Honest-Job.md` | Temática: pitch, glosario mecánica→tema, ciclo, roles, tono. |
-| `ideation/Mecanica-Huella-Confidente.md` | La Bóveda, tajada, huellas, confidente, coartada (núcleo mecánico). |
-| `ideation/Balance-Economia-Recompensa.md` | Matemática del balance: economía por ronda, alijo, reparto base+mérito. |
-| `ideation/Configuracion-Equilibrio-MVP.md` | Nº de buitres/roles por tamaño de sala + spec JSON. |
-| `ideation/Recon-El-Plano-Generacion.md` | Recon = **briefing procedural** (dossier ficticio + preguntas por operadores): esquema de datos, operadores MVP/post-MVP, anti-repetición, coste ~0. |
-| `ideation/Contenido-Recon-Packs.md` | **Contenido del recon:** 22 contextos del golpe, pools (universales + temáticos) y plantillas de pregunta por operador; pack #1 completo. |
-| `ideation/Deduccion-Sabotaje-Minijuegos-Ideacion.md` | Ideación: fuentes de deducción, tablón, motores de minijuego. |
-
-**Decisiones técnicas** (`tecnico/`):
-
-| Documento | Contenido |
-|-----------|-----------|
-| `tecnico/Traidores-Online-Diseno.md` | Diseño técnico: arquitectura/stack, máquina de estados, modelo de datos, filtrado de info oculta, cuentas. |
-
-**Investigación** (`ideation/investigacion/`) — archivada; fundamenta decisiones pero no cambia con ellas:
-
-| Documento | Contenido |
-|-----------|-----------|
-| `ideation/investigacion/Equilibrio-Deduccion-Social-Investigacion.md` | Estudios académicos: quién gana y cómo equilibrar. |
-| `ideation/investigacion/Competidores-Analisis.md` | Competidores, lecciones y hueco de mercado. |
-
----
+> **Pendientes, abiertas y parámetros a calibrar** → `Pendientes.md`. · **Índice de documentos** → `Pendientes.md §0`.
+>
+> Numeración de secciones **estable entre los dos archivos**: **§1 vive aquí**; §0 y §2–§6 en `Pendientes.md`.
+> Última actualización: 2026-10-30
 
 ## 1. Decisiones CERRADAS
+
+- **Página estática bilingüe "Cómo se juega" (2026-10-30).** Creado
+  `apps/web/public/como-se-juega.html`: una página HTML **autocontenida** (CSS + JS vanilla inline, sin build
+  ni dependencias salvo el `<link>` de Google Fonts que ya usa la app) que presenta el contenido de
+  `diseno/Como-Se-Juega-Jugador.md` (ES) y `…​.en.md` (EN) — las **15 mecánicas** (con sus dos capas 🎭/🎮),
+  la intro, "el juego en tres frases" y la chuleta de términos. **Dirección de arte:** reutiliza 1:1 la
+  identidad de marca — atmósfera `heist-backdrop`/`heist-grain`/viñeta y el texto oro vivo copiados de
+  `apps/web/src/index.css`; tokens de `Identidad-Visual.md` (fondo neo-noir, oro botín, rosa buitre, verde
+  honrado, azul público); titulares **Big Shoulders Display**, etiquetas **IBM Plex Mono**, cuerpo **Inter**.
+  Las **dos capas** se distinguen de un vistazo: 🎭 "En la guarida" = tarjeta cálida con borde oro, cita de El
+  Perista en cursiva; 🎮 "Qué hace" = bloque claro escaneable con borde frío. **Funcional:** índice lateral
+  pegajoso (colapsa a menú superior en móvil) con resaltado de sección activa por `IntersectionObserver`;
+  **buscador en vivo** vanilla que filtra/resalta secciones en el idioma activo (normaliza acentos) con
+  mensaje de "sin resultados"; **conmutador ES/EN** prominente que fija `data-lang` sin recargar, recuerda la
+  elección en `localStorage` y arranca por `navigator.language` con **ES por defecto**. **Accesibilidad:**
+  skip-link, landmarks, jerarquía de headings, nav/buscador por teclado, `aria-pressed`/`aria-expanded` y
+  respeto a `prefers-reduced-motion`. Los **13 iconos de mecánica + logo + emblema** usados se copiaron de
+  `diseno/assets/` a `apps/web/public/como-se-juega/` y se referencian con rutas relativas. *Porqué:* la dueña
+  pidió una página pública "flashy", fácil de buscar y bilingüe, sin tocar el motor ni el i18n de la app; un
+  solo fichero estático sirve bajo coste y es operable por agente. **No altera mecánicas ni cifras** (texto
+  verificado contra el código; `.md` ES es la fuente de verdad). *Docs/archivos:* `apps/web/public/como-se-juega.html`,
+  `apps/web/public/como-se-juega/*.png`; fuentes `diseno/Como-Se-Juega-Jugador.md`/`.en.md`,
+  identidad `diseno/Identidad-Visual.md` + `apps/web/src/index.css`.
+
+- **Texto "Cómo se juega" de cara al jugador (2026-10-30).** Creado `diseno/Como-Se-Juega-Jugador.md`: un
+  documento de contenido que explica **todas las mecánicas** del juego al jugador, cada una con **dos capas**
+  (como pidió la dueña): (1) **intro narrativa en voz de El Perista** dentro de la ficción heist ("🎭 En la
+  guarida") y (2) **explicación llana, sin jerga ni fórmulas** de qué efecto tiene y qué conviene ("🎮 Qué
+  hace"). Cubre: bandos y objetivo, ciclo noche/día, El Plano, La Bóveda y la tajada, botín/alijo (el dilema),
+  **el Confidente y el calor/enfriamiento** (desarrollado como mecánica clave), la huella blanda (deducción
+  social), delación, coartada, amanecer (qué es público / qué queda oculto), Vigía (8+), reclutamiento,
+  ajuste de cuentas, condiciones de victoria y reparto base+mérito con ranking. *Porqué:* la app necesita una
+  pantalla "Cómo se juega" accesible para públicos que no leerán el reglamento; se pidió sencillez móvil-first
+  y la doble capa narrativa/mecánica. *Reglas respetadas:* términos canónicos (coartada, nunca "escudo";
+  Buitres/Honrados; El Perista…), no se inventaron números (los parámetros a calibrar se dan en cualitativo:
+  "una parte", "más o menos a la mitad", "más probable"), no-filtración (texto idéntico para todos, no revela
+  roles ni cómo espiar info oculta), IP propia (nada evoca *The Traitors*). *Pendiente (no hecho a propósito):*
+  el cableado a i18n y a la pantalla real es un paso posterior. *Docs:* nuevo `diseno/Como-Se-Juega-Jugador.md`;
+  puntero añadido en `diseno/CLAUDE.md`. Se apoya en `ideation/Reglas-del-Juego.md`,
+  `ideation/Guia-Rapida-Como-Se-Juega.md`, `ideation/Mecanica-Huella-Confidente.md`,
+  `ideation/Balance-Economia-Recompensa.md` y `diseno/Voz-El-Perista.md`. *Verificación:* tras redactarlo, el
+  texto se **reconcilió contra el código implementado** (`packages/rules`) porque los docs de `ideation/`
+  podían estar desfasados; se corrigieron: rango de duración de fase (15 min–2 días, no "media hora–un día"),
+  el "preview" del olfato del confidente en la Bóveda (muestra probabilidad actual + calor, no una proyección
+  por tajada), la **coartada es siempre activa** (no una variante del host), el **empate del voto se resuelve
+  al azar directo** (no hay segunda vuelta) y varias referencias cruzadas (§reparto).
+
+- **Diálogo "El Vigía necesita más manos" en el lobby (2026-10-30).** Si el host configura el **Vigía ON** y
+  pulsa **[Empezar partida]** con **menos de `LOOKOUT_MIN_PLAYERS` (8)** jugadores (hoy 5–7), en lugar del
+  error rojo salta un **Dialog (shadcn)** en voz de El Perista con dos salidas: **[Seguir esperando]**
+  (**primario**, seguro — no empieza, mantiene el Vigía) y **[Quitar el Vigía y empezar]** (**secundario**,
+  `variant="outline"` — pone `lookout = off` y arranca ya). *Porqué:* el host necesita entender *por qué* no
+  puede tener Vigía con tan pocos (el rol pide una banda ≥8 para tener sentido y no cantar) y poder elegir sin
+  salir de la pantalla; el error rojo era un callejón. *Primario = esperar* por ser la acción **no destructiva**
+  que respeta la intención original (jugar con Vigía); quitarlo es un cambio de reglas, de ahí el `outline`
+  (no `destructive`: no es un borrado irreversible). **No-filtración:** el copy solo habla de **tamaño de
+  banda** (umbral 8), nunca de buitres ni roles ocultos. Cadenas `ui.lobby.vigiaDialogo{Titulo,Cuerpo,Esperar,
+  Quitar}` (ES/EN) con placeholders `{min}` (=8) y `{n}` (manos actuales). *Docs:* `diseno/i18n-Strings.md
+  §13.4`, `diseno/Flujo-de-Pantallas-y-Journeys.md` S7 (D-S7-vigia).
+
+- **Onboarding «email primero» unificado (2026-10-30).** El alta/entrada pide **solo el email** en un primer
+  paso único para los tres puntos de entrada (crear sala, unirse por código, login); se manda el magic link y
+  la bifurcación ocurre **al volver por el enlace**: cuenta **existente → directo a la sala** (sin re-pedir
+  nick ni términos); cuenta **nueva → nick + T&C** (`ProfileSetup`) y se crea la cuenta. *Porqué:* el flujo
+  viejo pedía email+nick+T&C de entrada y el servidor ignoraba nick/T&C si el email ya tenía cuenta — se
+  re-pedían términos ya aceptados, para nada. *Privacidad:* más anti-enumeración (login vs. alta se decide tras
+  pulsar el enlace, nunca al teclear el email); el **consentimiento de T&C/edad se sigue recabando antes de
+  crear la cuenta** (ahora en el paso post-enlace), que es lo que exige RGPD/LOPDGDD. *Sin migración de D1:* en
+  `request-link` se **pre-genera el `userId`** (prospectivo) y la cuenta se crea con ese mismo id al completar
+  el perfil (`MagicLinkToken.userId` es `NOT NULL`; la identidad real sigue siendo `User.email UNIQUE`).
+  Contrato: `registerInput`/`loginInput` → `requestLinkInput {email, roomCode?}` + `completeProfileInput
+  {nickname, consentTerms}`. Server: `POST /auth/request-link`, `POST /auth/complete-profile`, `verify`
+  reescrito (peek sin consumir el enlace; existente=sesión, nuevo=`needsProfile`); `repository.findMagicLink`.
+  Web: `Signup` = solo email (+ config en create), nueva `ProfileSetup`, `Verify` bifurca por `needsProfile`,
+  helper `postAuth.routeAfterAuth`. Tests verdes (server: nuevo/existente/anti-enum/un-solo-uso/sin-términos/
+  caducado/logout/no-fuga; web: Signup email-only, ProfileSetup, contrato). *Pendiente (mejora futura):*
+  rate-limit del envío de enlaces (riesgo de email-bombing idéntico al del `register` anterior). Archivos:
+  `contract/src/auth.ts`, `server/src/{index.ts,auth/repository.ts}`, `web/src/screens/{Signup,ProfileSetup,
+  Verify}.tsx`, `web/src/lib/{api,postAuth}.ts`. Docs: `tecnico/Auth-y-Datos.md`, `tecnico/Privacidad-y-Datos.md`.
+
+- **Lote de feedback de testeo (2026-10-30).** Correcciones y mejoras a partir del testeo en staging. Todas
+  con tests + typecheck + lint + build en verde (142 reglas, 128 web, 84 server). Afecta a `packages/rules`,
+  `packages/contract`, `apps/server` y `apps/web`. Seguimiento en `Registro-Testeo.md` (Lote 4). Detalle:
+  - **RECON-02 · +5 s por pregunta:** `RECON_TIMER_SECONDS` 10→15 en `packages/rules/src/dials.ts` (único
+    punto de ajuste; el cliente lo recibe por `recon.timerSeconds`).
+  - **VOTO-01 · no autovoto:** el motor rechaza `voterId === targetId` en `recordVote` (`day.ts`) y el front
+    no ofrece al propio jugador como opción (`Reckoning.tsx`). *Porqué:* nadie puede entregarse a sí mismo.
+  - **EXP-01 · Expediente completo:** nuevo acumulador `state.chronicle` (`BoardEvent[]`) que registra, al
+    cerrar cada ventana, la verdad ENTERA con los secretos revelados (recon%, tajada de cada buitre, tirada y
+    caza del confidente, coartada, delación/bloqueo, reclutamiento, voto/expulsión). Se vuelca en
+    `DossierView.chronicle` + `endReason` y se pinta en la pestaña «La verdad» del Expediente. *Porqué:* al
+    terminar no hay nada que ocultar; el Tablón público seguía ocultando secretos. Archivos:
+    `rules/src/{state,board,night,dossier}.ts`, `contract/src/views.ts`, `web/screens/game/Dossier.tsx`.
+  - **BUG-03 · fin de partida con 4 jugadores:** CONFIRMADO que NO es un bug cuando el confidente caza al
+    único buitre la 1ª noche (4 jug. en dev = 1 buitre → 0 buitres → ganan honrados, Reglas §11). Se añade el
+    **motivo del fin** al Expediente (`endReason`) para que quede explicado. Además, fix secundario: un buitre
+    cazado por el confidente **ya no delata** (en `resolveConclave` solo cuentan las delaciones de buitres
+    vivos) → evita una doble caída confusa la misma ronda.
+  - **DEV-01 · ventana de 2 min solo en dev:** preset `DEV_PHASE_DURATION_PRESET = 2` (contrato), ofrecido en
+    el alta solo cuando el entorno es dev (`import.meta.env.DEV` **o** nuevo `GET /auth/config → {dev: !RESEND}`
+    → funciona también en **staging**, nunca en producción). El servidor valida la duración al crear la sala
+    (`allowedPhaseDuration`): 2 min solo si no hay `RESEND_API_KEY`; cualquier otro valor raro cae a 480.
+  - **CONC-01 · cónclave con un solo buitre:** si no hay cómplices (`vulture.allyIds` vacío) no se muestra el
+    chat del cónclave (ni se abre el WebSocket), solo el selector de a quién delatar (`Conclave.tsx`).
+  - **REVEAL-01 · buitre en solitario en un paso:** el reveal del buitre sin cómplices es de un único tap; el
+    tagline pasa a **«En este golpe trabajas sin cómplices.»** (`Reveal.tsx`).
+  - **REVEAL-02/03 · reveal con más impacto e icono mayor [UX]:** efecto por bando al girar la carta (buitre:
+    temblor + halo malva; honrado: pulso + anillo verde; vigía: parpadeo del ojo + anillo azul), **respetando
+    `prefers-reduced-motion`**; iconos del rol a `h-28 w-28` (carta a `h-[22rem] w-64`). Revisado por el
+    agente de diseño.
+  - **UX-01 · banda superior del HUD [UX]:** `GameHud` pasa a header de dos filas (fase a ancho completo +
+    chips con `flex-wrap` y tamaños `text-xs` en mobile) → sin solapamientos a 360px con los textos ES largos.
+  - **UX-02 · tarjeta del Tablón [UX]:** iconos reales de lucide (`Users`/`Lock`/`UserX`) con color de token,
+    métricas en grid con el número protagonista, y «Volver» degradado a un botón-icono discreto (`Board.tsx`).
+  - **BUG-04 · recarga a mitad del test de recon:** el progreso (respuestas + pregunta actual + *deadline*
+    absoluto del reloj) se persiste en `localStorage` por sala+jugador y ronda → al recargar se reanuda en la
+    misma pregunta, con las respuestas guardadas y el tiempo coherente, sin poder repetir preguntas
+    (`Recon.tsx`).
+  - **BUG-01 · «Continuar» en el Amanecer:** fix en `useGameAction` — se cancelan los polls en vuelo antes
+    de volcar la vista nueva, para que una respuesta de polling antigua no pise el avance (el servidor ya
+    devolvía la vista avanzada; lo prueban los tests de `recon-flow`). **CONFIRMADO en vivo (2026-10-30).**
+  - **BUG-02 · chats:** auditado el subsistema completo (hook `useChat`, `ChatPanel`, `permissions.ts`,
+    `room-chat.ts`, upgrade WS en el Worker/DO): el flujo cliente↔servidor es correcto y gatea por `phase`
+    (coherente con el modelo de ventana única). CONC-01 cubre el caso del buitre solitario (chat "muerto").
+    **CONFIRMADO en vivo (2026-10-30)** (envío/recepción en tiempo real).
+  - **RECON-01 · feedback ✅/❌ en el test [UX]:** DECIDIDO (la dueña eligió «al terminar el test») e
+    implementado. El servidor incluye `ReconSelfView.results` (respuesta correcta + la elegida) **solo tras
+    enviar** (`serialize.ts`); antes, `correctIndex` nunca cruza la red (regla de oro). Para cerrar el vector
+    de trampa, `recordRecon` **rechaza reenviar** una vez enviado. El cliente mantiene la pantalla de Recon
+    montada tras enviar (`Game.tsx`, `reconRecapRound` por ronda) y muestra el **repaso** `ReconRecap`
+    (✅ verde la correcta, ❌ rojo la elegida si falló, marcador X/N) con un botón «Continuar». Archivos:
+    `contract/src/views.ts`, `rules/src/{serialize,night}.ts`, `web/screens/game/{Recon,Game}.tsx`.
+
+- **Modelo de ramas → entornos + CI/CD (2026-10-29).** Dos ramas vinculadas a los dos entornos de Cloudflare,
+  con **despliegue automático por GitHub Actions** (`.github/workflows/deploy.yml`): **`dev`** es la rama de
+  integración → despliega al entorno **dev** (`honor-server-dev`); **`main`** es producción → despliega a
+  **`honestjob.app`**. Se trabaja en `dev` (commit directo o feature→PR a dev); a `main` solo se promociona
+  desde `dev` vía PR cuando está OK (nunca código que no haya pasado por dev). El workflow corre
+  `lint+typecheck+test` como **puerta** antes de desplegar. *Por qué GitHub Actions (y no el git-integration
+  nativo de Cloudflare):* encaja con los **entornos nombrados** (`[env.dev]`/`[env.production]` = Workers
+  distintos) y el monorepo, y añade la puerta de tests. **Config manual de la dueña:** secretos
+  `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` en GitHub, `dev` como rama por defecto y protección de
+  `main`. **Docs:** `CLAUDE.md` "Ramas y despliegue", `tecnico/Entornos-y-Despliegue.md §D`.
 
 - **Dominio canónico = `honestjob.app` + despliegue pro vía Worker único con Custom Domain (2026-10-29).**
   La dueña **compró `honestjob.app`** en **Cloudflare Registrar** (la zona queda en la cuenta → **sin cambiar
@@ -57,9 +167,24 @@
   `apps/server/src/auth/email.ts`, `apps/web/src/lib/legalContent.ts` y tests (`email.test.ts`,
   `notify-flow.test.ts`, `notify-push.test.ts`); añadido `[env.production]` con `[assets]` + migración DO +
   binding D1 (id a pegar tras `wrangler d1 create honor-db-production`). *Verificado:* email test 5/5 verde (el
-  fallo de `recon-flow.test.ts` es del refactor en curso de la máquina de estados, ajeno a esto). **Pendiente
-  (dueña):** `wrangler login` → crear D1 pro `--location weur` + migraciones → `pnpm build` → `deploy --env
-  production` → adjuntar Custom Domain → secretos Resend (verificar `honestjob.app` DKIM/SPF) + VAPID. *Afecta:*
+  fallo de `recon-flow.test.ts` es del refactor en curso de la máquina de estados, ajeno a esto). ✅ **PRODUCCIÓN
+  DESPLEGADA Y VIVA (2026-10-29):** tras `wrangler login` (dueña), el agente creó la D1 `honor-db-production`
+  (WEUR, `548a6562-…098289`) + migraciones, `pnpm build`, `wrangler deploy --env production`, adjuntó el Custom
+  Domain `honestjob.app` vía `[[routes]] custom_domain=true` y cargó los secretos **VAPID** (push activo).
+  `https://honestjob.app` sirve SPA + API con cert válido (verificado). ✅ **Resend también HECHO (2026-10-29):**
+  dominio verificado (DKIM/SPF en `send.honestjob.app`) + `RESEND_API_KEY` como secreto de pro → magic link por
+  email (verificado end-to-end). **PRODUCCIÓN 100% OPERATIVA.** ✅ **STAGING + CI/CD (2026-10-29):** el entorno
+  `dev` pasa a servirse en **`staging.honestjob.app`** (Custom Domain vía `[[env.dev.routes]] custom_domain=true`,
+  `APP_URL` actualizado; desplegado y verificado 200/cert). Flujo de ramas **ya operativo** (`.github/workflows/
+  deploy.yml` + secretos `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` en GitHub): push a `dev` → calidad +
+  deploy a `staging.honestjob.app`; PR `dev → main` → al mergear, deploy a `honestjob.app`; los PR solo corren la
+  puerta de calidad. Eliminado `ci.yml` (redundante con `deploy.yml`). Datos legales rellenados (Cristina Blasco +
+  `privacidad@honestjob.app`) y banner "plantilla" retirado; pendiente solo la revisión jurídica. **Regla dura
+  "nunca tocar pro desde este entorno" (2026-10-29):** desde local/Claude Code solo se commitea/push a `dev` (pre);
+  a producción (`main`) solo por PR `dev → main`. Protección de ramas por API bloqueada en plan gratuito+privado →
+  enforcement **soft**: gate de tests (`deploy` needs `check`) + git hooks `.githooks/pre-commit` (bloquea commit en
+  `main`) y `.githooks/pre-push` (bloquea push a `main`); activar por clon con `git config core.hooksPath .githooks`.
+  Default branch = `dev`. *Afecta:*
   los archivos citados + `tecnico/Entornos-y-Despliegue.md` (§mismo origen, §C, tabla y estado). Sustituye la
   mención a `anhonestjob.com` de la decisión "Email de producción (Resend)" y de §6.5.
 
@@ -315,7 +440,7 @@
   de §2 #1 (mantener **Buitres**, nombre sin rata). **Dominio:** ~~`anhonestjob.com`~~ → **`honestjob.app`
   COMPRADO** en Cloudflare Registrar (2026-10-29; ver la decisión "Dominio canónico = `honestjob.app`" arriba,
   que sustituye esta nota). *Alcance (renombrado total):* nombre sustituido en **todos los docs**
-  (`CLAUDE.md`, `PENDIENTES`, `README`, `ideation/`, `diseno/`, `tecnico/`), configs de **agentes/skills**
+  (`CLAUDE.md`, `Pendientes.md`, `Decisiones.md`, `README`, `ideation/`, `diseno/`, `tecnico/`), configs de **agentes/skills**
   (`.claude/`) y **strings de cara al usuario del front** (título HTML, manifest PWA, share, email, wordmark
   `i18n`). Fichero `ideation/Tematica-Honor-Entre-Ladrones.md` → **`Tematica-An-Honest-Job.md`** (+ refs).
   *Pendiente:* registrar dominio; alinear el **dominio del remitente de email** (hoy `theinsidejob.io` en
@@ -649,7 +774,7 @@
   realismo y, sobre todo, **cierra el hueco** de cazar la tajada restando un `c·N` redondo; el único canal de
   magnitud sigue siendo la revelación gated por recon. No toca el balance (media cero). *Afecta:*
   `ideation/Diales-Motor-Arranque.md` (nuevo), `ideation/Mecanica-Huella-Confidente.md §2.1` (nota),
-  `ideation/Configuracion-Equilibrio-MVP.md` (`balancing.target`→0.40 Buitre), `PENDIENTES §3/§6.3`.
+  `ideation/Configuracion-Equilibrio-MVP.md` (`balancing.target`→0.40 Buitre), `Pendientes.md §3/§6.3`.
 
 - **Idioma del código → INGLÉS (2026-10-27) — cambia la convención.** El código (identificadores de dominio y
   técnicos) va **todo en inglés**; los **docs y el diseño siguen en español**. El puente es el **glosario ES↔EN**
@@ -671,7 +796,7 @@
   **cada texto de interfaz/copy es un `key`** con su traducción por idioma; las variantes rotables (p. ej. 5 por
   mensaje de El Perista) se mantienen en **ambos** idiomas. *Porqué:* abrir a mercado internacional desde el día 1
   con coste bajo y sin UI de preferencias. *Resuelve* la pregunta i18n que estaba abierta en `Briefing/§6.2`.
-  *Docs:* `diseno/i18n-Strings.md` (nuevo, lo crea `contenido`), `PENDIENTES §6.2`. *Pendiente:* el frontend
+  *Docs:* `diseno/i18n-Strings.md` (nuevo, lo crea `contenido`), `Pendientes.md §6.2`. *Pendiente:* el frontend
   implementa la detección de locale + fallback (y SEO/hreflang si aplica); reconciliar los tokens de dominio con
   el glosario EN que fije `contenido`.
 
@@ -685,7 +810,7 @@
   tokens propios en inglés (`--loot/--stash/--loyal/--intel`) quedan **a reconciliar** con la convención de
   nombres en español al implementar. *Pendiente (no bloquea v1):* variantes de logo y **nombre internacional**
   (`Briefing §10`). *Docs:* `diseno/Identidad-Visual.md` (nuevo), `diseno/assets/` (`logo-v1.png`; favicon y
-  lámina de tokens pendientes de copiar), `diseno/CLAUDE.md`, `PENDIENTES §6.2`.
+  lámina de tokens pendientes de copiar), `diseno/CLAUDE.md`, `Pendientes.md §6.2`.
 
 - **Reveal de rol (S8) — puesta en escena (2026-10-27).**
   1. **Reveal animado, una sola vez:** carta boca abajo → **tap para voltear**; **no revisitable** (tras
@@ -712,7 +837,7 @@
   4. **Coartada:** se acepta que el objetivo pueda **saber que tiene coartada** al decidir (rechazar le sale
      gratis esa noche) — es un factor legítimo más; posible dial a revisar en playtest, sin cambio ahora.
   *Afecta:* `diseno/Flujo… S14/S16` (actualizado), `diseno/Wireframes… §G` (hecho 2026-10-27), `Copys…` (2 nuevos),
-  `PENDIENTES §5` (tema de playtest de la coartada).
+  `Pendientes.md §5` (tema de playtest de la coartada).
 
 - **Recon / El Plano (S10) — puesta en escena (2026-10-27).** Refinado de cara al wireframe de S10:
   1. **Fase de estudio sin reloj + fase de test:** primero El Plano **visible y completo** para estudiarlo a
@@ -731,7 +856,7 @@
   sabotaje del buitre quedaría siempre expuesto); el feedback-color evita regalar la respuesta. **El layout
   afecta a la tasa de fallo** → se co-calibra con el cronómetro (`§3`/`Recon §9`). *Incoherencia corregida:*
   **timer unificado a ~10 s** en todos los docs (`Recon §8` decía 20). *Afecta:* `diseno/Flujo… S10`
-  (actualizado), `diseno/Wireframes… §F` (hecho 2026-10-27), `ideation/Recon-El-Plano-Generacion.md §8`, `PENDIENTES §3`.
+  (actualizado), `diseno/Wireframes… §F` (hecho 2026-10-27), `ideation/Recon-El-Plano-Generacion.md §8`, `Pendientes.md §3`.
 
 - **Reclutamiento = de un solo uso (2026-10-27) — afina la mecánica.** El reclutamiento es **una sola carta por
   partida**: una vez el buitre solitario **envía la oferta** (se acepte, se rechace o no haya respuesta), **no
@@ -980,7 +1105,7 @@
   gratis; una palanca de seguridad debe costar algo). **UI (solo buitre 🔒):** medidor con (1) probabilidad
   que sube con el dial, (2) pronóstico *"si no robas → mañana X %"*, (3) rastro con iconos (🪙 tajada / ·
   tranquila). *Docs:* `Mecanica-Huella-Confidente.md` (§2.3 nueva, §2.1–2.2 coherencia),
-  `diseno/Flujo-de-Pantallas-y-Journeys.md` S12, `tecnico §6.4` (`calorTotal` decae), `PENDIENTES §3`.
+  `diseno/Flujo-de-Pantallas-y-Journeys.md` S12, `tecnico §6.4` (`calorTotal` decae), `Pendientes.md §3`.
 - **Banco de copys de El Perista — 5 variantes por mensaje (2026-10-27).** Se crea
   `diseno/Copys-El-Perista-Variantes.md` con **52 mensajes × 5 variantes** (onboarding/sala, reparto de rol,
   recon, bóveda, conclave, amanecer —todos los casos—, voto, fin/expediente, push y errores/bordes),
@@ -1011,7 +1136,7 @@
   ~37 %) deja el acierto en ~70–80 %, así que el sorteo de coartada sigue teniendo candidatos de sobra.
   *Porqué:* sin fallo honrado, el subsistema bóveda a
   ciegas / sabotaje / coartada no se activa y los Buitres quedan siempre expuestos. *Docs:*
-  `Recon-El-Plano-Generacion.md` (§1, §9, §9.1 con la derivación); `PENDIENTES §3`.
+  `Recon-El-Plano-Generacion.md` (§1, §9, §9.1 con la derivación); `Pendientes.md §3`.
 - **Recon — parámetros, algoritmo de generación y 3 packs más (2026-10-27).** Fijado: **8 empleados/dossier**
   y **5 preguntas POR JUGADOR** por recon. Las tandas son **por usuario** sobre un **dossier compartido** →
   en asíncrono con chat evita que se copien las respuestas (compartir datos del plano es lícito; copiar
@@ -1024,7 +1149,7 @@
   la **capa temática** de los packs **Museo (3), Casino (6) y Gala de premios (16)** en
   `Contenido-Recon-Packs.md §5` (cada uno con un atributo temático propio —`salaAsignada`/`mesaAsignada`/
   `zonaAsignada`— y la gala con una **entidad secundaria** "estrellas"). *Docs:* `Recon-El-Plano-Generacion.md`
-  (§1, §8 nuevo, §9), `Contenido-Recon-Packs.md` (§5), `PENDIENTES §3`.
+  (§1, §8 nuevo, §9), `Contenido-Recon-Packs.md` (§5), `Pendientes.md §3`.
 - **Recon — 6 packs más rellenos con entidades + voz (2026-10-27).** Se completa la capa temática de
   **Banco Arístides, Yate Serena IV, Joyería Castellane, Gran Hotel Lumière, Tren Expreso del Norte y
   Laboratorio NovaGen** en `Contenido-Recon-Packs.md §5.4–5.9`: roles (con los únicos marcados), etiqueta de
@@ -1045,7 +1170,7 @@
   ejemplo + tanda de 5 preguntas con una marcada como especial de la coartada). *Porqué:* arrancar el frente
   de contenido (6.4) y dar a `contenido`/`motor-reglas` material directamente usable. *Pendiente:* rellenar
   la capa temática de los packs 2–22 y ampliar pools universales. *Docs:* doc nuevo + índices
-  (`ideation/CLAUDE.md`, `PENDIENTES §0`).
+  (`ideation/CLAUDE.md`, `Pendientes.md §0`).
 - **Recon "El Plano" = briefing generado por procedimiento (2026-10-27).** El reconocimiento **no** es
   trivia de cultura general: es un **dossier del golpe ficticio y único por partida** (plantilla,
   horarios, claves, tallas, coches, relaciones…) **generado por el servidor**, y las **preguntas se
@@ -1066,7 +1191,7 @@
   **pregunta especial** de la coartada (marcar una), el mérito-recon `R` y el `correctAnswer` 🙈 (el
   servidor lo sabe porque generó el dato). **Primer pack:** "Oficinas corporativas" (reskineable).
   *Docs:* `ideation/Recon-El-Plano-Generacion.md` (nueva, con esquema del pack #1 y operadores);
-  `ideation/CLAUDE.md` y `PENDIENTES §0` (índices). *Consumen:* subagentes `contenido` (pools/packs) y
+  `ideation/CLAUDE.md` y `Pendientes.md §0` (índices). *Consumen:* subagentes `contenido` (pools/packs) y
   `motor-reglas`/`backend-cloudflare` (generador + operadores). *(A calibrar en §3/playtest: nº de
   empleados/atributos/preguntas, mezcla del esqueleto, cronómetro, confirmar formato visible vs. memoria.)*
 - **Bono de golpe limpio — incentivo a cazar pronto (2026-10-27):** cuando los honrados ganan
@@ -1086,7 +1211,7 @@
   victoria honrada por eliminación (si ganan buitres o se acaba a 2 con buitre vivo, sin bono). *Sube
   `E_hon` → entra en la calibración de `p_T`; no rompe, corrige el sesgo oculto del modelo por ronda.*
   *Docs:* `ideation/Balance-Economia-Recompensa.md` §7 (nueva) + corregido el punto §1.3 (obsoleto) y
-  añadida frase 6 al resumen; `PENDIENTES §3` (diales `primaFuga` y supuestos de proyección).
+  añadida frase 6 al resumen; `Pendientes.md §3` (diales `primaFuga` y supuestos de proyección).
 - **Renombrado de glosario — "Buitres" y "Tajada" (2026-10-27):** el bando oculto pasa de **Codiciosos → Buitres**
   y la mordida privada del golpe pasa de **Sisa → Tajada** (sustantivo = la cantidad; **verbo = picotear**,
   "picoteó el botín"). *Porqué:* más gancho y mejor contraste, a petición de la dueña. **Buitres** aporta amenaza e
@@ -1116,7 +1241,7 @@
   `Briefing-Identidad-y-Marca.md`. *Porqué:* dar al equipo de diseño (o al subagente `diseno-marca`) un
   encargo con contexto y dirección, dejando libertad creativa en el territorio visual (inspiración: Heist,
   Ocean's Eleven, Ahora me ves, El Golpe, neo-noir). Incluye research de dominios (§10.1). *Docs:* `diseno/`
-  nuevo; `PENDIENTES §6.2` y `§6.5` actualizados. *(Sustituye la idea previa de carpeta `diseño/` con acento.)*
+  nuevo; `Pendientes.md §6.2` y `§6.5` actualizados. *(Sustituye la idea previa de carpeta `diseño/` con acento.)*
 - **Temática:** atraco / *heist* — cuadrilla de ladrones; golpes nocturnos; botín común.
 - **Nombre del juego:** *An Honest Job* (marca única EN; decidido 2026-10-29, ver §1 "Renombrado de marca").
 - **IP propia** (no usar la marca "The Traitors"); tema y ambientación originales.
@@ -1287,260 +1412,3 @@
 - **Duración del bucle asíncrono: CONFIGURABLE por el host.** La cadencia la fija quien crea la
   sala, en un rango amplio: desde ~**30 min por fase** (amigos que pasan el día juntos y quieren
   ritmo) hasta ~**1 día por fase** (amigos que apenas coinciden, juegan "día por día"). *(Diseno §4.2–4.3)*
-
----
-
-## 2. Decisiones ABIERTAS (pendientes de cerrar)
-
-### Para el MVP
-1. ✅ **CERRADA (2026-10-29) — Nombre internacional + metáfora de los traidores.** Resuelta con el renombrado
-   a **_An Honest Job_** → **opción (b)**: se mantienen los **Buitres** y se elige un nombre **sin rata**, así
-   que el acoplamiento buitre↔rata queda **descartado** (el nombre no usa ningún animal). Ver §1 "Renombrado
-   de marca → *An Honest Job*".
-
-> El **reclutamiento** (lo último de mecánica que quedaba) quedó **cerrado** el 2026-10-25 → ver §1.
-> Siguiente paso de build: arquitectura/modelo de datos (§4).
-
-### Post-MVP (se cierran más adelante / con datos)
-2. **Índice de "ventaja de los Buitres" (2ª curva del confidente):** qué señales y con qué peso. *(Mecanica §5.1)*
-3. **Soplo de rebalanceo: frecuencia y ambigüedad** (acotar a 2/3, con/sin motivo, cada cuánto). *(Mecanica §5.2)*
-4. **Rankings / perfil de ladrón** (requiere **cuenta opcional**): lado buitre (**total ganado**,
-   **% picoteado**) y lado honrado/detective (**votos acertados**, **recon exitosas**), más victorias
-   **como leal** / **como buitre**. Enlaza con el marcador individual. *(Diseno §7–8, Balance §6)*
-
-### Mejoras posibles (anotadas, sin planificar)
-5. **Rasgos de jugador ligeros** (El Cerebro / El Músculo) — color sin complejidad. *(Tematica §6)*
-6. **Rangos difusos del umbral de recon** (el MVP es binario). *(Mecanica §2.1)*
-
-> *(El "reparto por mérito entre honrados" ascendió al MVP el 2026-10-25 → §1.)*
-
----
-
-## 3. Parámetros a CALIBRAR con datos (no decidir a ojo)
-
-> El Perista (servidor) registra cada partida; estos valores se afinan con el histórico.
->
-> **Valores de arranque consolidados** (puntos de partida, fijados 2026-10-27) en
-> `ideation/Diales-Motor-Arranque.md`; este §3 es la referencia de **qué** se calibra y **por qué**.
-
-- **`a` = ratio de tajada** (alijo medio / botín). Punto de partida: **≈ 0,2** → objetivo de
-  victoria de los Buitres ≈ **40 %**. *(Balance §3, §5)*
-- **`f` = fracción confiscada** al detenido: **≈ 0,4–0,5**. *(Mecanica §4)*
-- **Curva de captura** `c(s) = s/(wW + fs)` (= la **tirada** de cada noche) y **tope de tajada**
-  `s_máx = wW/(1−f)`: usar como punto de partida y ajustar. *(Mecanica §3)*
-- **Nº de buitres por tamaño de sala** (tabla ≈ √N): *(Configuracion-Equilibrio-MVP.md)*
-- **Pendiente de la curva de captura** (cuánto sube `c(s)` por unidad de tajada) y nitidez de las
-  pistas blandas por nivel de calor.
-- **Velocidad de enfriamiento del calor** (confidente). Punto de partida: **−50 % por noche sin robar**
-  (vida media ~1 noche → una tajada normal "fría" en ~2 noches; un pelotazo tarda más). Enfriar más lento
-  endurece; más rápido, más indulgente. Se recalibra junto con `c(s)` para sostener la diana ~40 %.
-  *(Mecanica §2.3)*
-- **Índice de ventaja de los Buitres (2ª curva)** y su umbral de disparo del soplo: señales y pesos
-  (honrados delatados, tajada total, buitres detenidos, rondas). *(Mecanica §5.1)*
-- **Frecuencia máx. y ambigüedad del soplo de rebalanceo** (acotar a 2/3, con/sin motivo). *(Mecanica §5.2)*
-- **`c` = puntos de botín por jugador vivo y RONDA** (`V_ronda = c·N_vivos`). *(Balance §3)*
-- **`ρ` = fracción del botín de ronda que aporta el recon** (`ρ = 1/5` de partida). *(Balance §3)*
-- **`m` = multiplicador del umbral de recon** (`U = m·T/N`). Punto de partida: `m = 1,5`; subirlo da
-  más margen al despiste honrado en trivia difícil. *(Mecanica §2.1)*
-- **Cronómetro + dificultad del recon = suelo de ruido.** El objetivo **no** es la comodidad sino una
-  **tasa de fallo/incompletado de los honrados ≈ 20–30 %** (ventana ~17–37 % para N=8/T=2 que hace la bóveda
-  *a ciegas* **alcanzable con sabotaje pero no por defecto**; derivación en Recon §9.1). Punto de partida
-  **~10 s/pregunta** (bajado desde 20) + esqueleto con más inferenciales; **medir la tasa de fallo real** y
-  ajustar timer/dificultad hasta la ventana. Co-calibra con `m` (umbral recon). La **pregunta
-  especial de la coartada se elige TOTALMENTE AL AZAR** (uniforme, sin sesgo de dificultad): con el acierto
-  en ~70–80 % quedan candidatos de sobra para el sorteo. Fijar también el **nº de atributos activos** por
-  dossier (≫5). *(Recon §8–§9.1)*
-- **`primaFuga` = prima del bono de golpe limpio.** Punto de partida: **0,30 (30 %)**. Además, dos
-  supuestos de la proyección a validar con datos: **1 eliminación/ronda** (define cuántas rondas se
-  "ahorran") y si la **ronda extra por no-reclutamiento** se valora al roster actual (elegido) o al más
-  bajo. **La ronda extra solo aplica si el reclutamiento era posible** (partida de ≥2 buitres); en partidas
-  de 1 buitre no se añade (ver §1 "Reclutamiento = comeback-only"). Como el bono sube `E_hon`, afinar junto con `a`/`p_T`. *(§1, Balance §7)*
-- **Reparto honrados base/mérito.** Puntos de partida: **50 % base / 50 % mérito**; dentro del mérito,
-  **50 % recon / 50 % voto**; **suavizado** `k ≈ 3` pseudo-cuentas hacia la media. Afinar con datos para que
-  premie al buen detective sin frustrar a quien cayó pronto ni permitir inflar la tasa jugando poco. *(§1, Balance §6)*
-- **Objetivo global:** `E[recompensa | buitre] ≈ E[recompensa | honrado]`.
-- **La diana (~40 % victoria de los Buitres) es fija; el punto de partida NO.** Sin ayuda los ladrones
-  ganan más (~65 %, estudios), así que se **empuja** con confidente/Vigía/nº de buitres y se
-  **calibra por tramo de nivel / lobby** (casual vs. experto). *(Balance §4)*
-
----
-
-## 4. Próximos pasos sugeridos
-
-> **✅ HECHO (2026-10-27) — wireframes de detalle que faltaban** en `diseno/Wireframes-Pantallas-Clave.md`:
-> **Reveal de rol (S8, §E)** ⚡ · **Recon / El Plano (S10, §F)** · **Oferta de reclutamiento (S14, §G)** ⚡ ·
-> **Amanecer (S16, §H)** ⚡. Todas con el **mini "cómo se juega" por rol** y la tabla de 🌐/🔒/🙈 por rol.
-> Con ellas el frente `diseno/` de wireframes queda cubierto para las pantallas densas (§A–§H).
-> *Pendiente menor:* retro-aplicar el dibujo del chip "¿Cómo se juega?" en las §A–§D ya hechas (hoy va
-> referenciado por string, no dibujado en su ASCII).
-
-> **Diseño conceptual del MVP cerrado** y **stack decidido** (todo Cloudflare — ver §1 y Diseno §6.2). Toca construir.
-
-1. ~~**Scaffolding del proyecto Cloudflare**~~ ✅ **hecho 2026-10-28** (ver §1 "Andamiaje del monorepo"):
-   monorepo pnpm con `apps/web` + `apps/server` (Worker + DO `GameRoom`) + `packages/{rules,contract}`,
-   Vitest/Biome/CI, verificado en verde. Rama `scaffold/cloudflare-monorepo` (pendiente merge). *Sigue
-   pendiente:* integración git de deploy (Pages/Workers Builds) y D1 real.
-2. **Contrato de tipos/API** ✅ **v1 congelado 2026-10-28** (ver §1): `packages/contract` con fases, vistas
-   `serializeFor` y acciones zod. **Capa 1 de la máquina de estados ✅ hecha 2026-10-28** (ver §1 "Máquina de
-   estados — esqueleto"): estado-verdad + transiciones puras (`lobby→roleAssignment→(night→day)*`) + primer
-   `serializeFor` real + DO Alarms, en `packages/rules` y el Durable Object. *Falta (capas siguientes):*
-   asignación de roles (RNG sembrado), mecánicas (recon/vault/conclave/voto), `resolveNight`/`resolveDay`,
-   fin de partida, **modelo de datos D1** (índice de salas, Expediente) y auth real.
-3. Vistas **filtradas por rol** (`serializeFor`) y la separación **registros visibles** / **expediente**.
-4. **Chat en vivo** (WebSocket + Hibernation) para el ajuste de cuentas y el conclave; **Web Push + email**; polling para el resto.
-5. Primer motor (**La Bóveda**) con su registro de huellas; luego **banco de preguntas** de trivia (El Plano),
-   marcando la **pregunta especial** de la coartada — contenido reskineable.
-
-### Plan por capas del backend (máquina de estados) — orden sugerido
-
-Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, filtrado de secretos obligatorio):
-
-- ~~**Capa 1 — Esqueleto**~~ ✅ **hecha 2026-10-28** (ver §1): transiciones puras + DO Alarms + `serializeFor` real.
-- ~~**Capa 2 — Asignación de roles**~~ ✅ **hecha 2026-10-28** (ver §1 "Asignación de roles (capa 2)"): en
-  `roleAssignment`, `assignRoles` asigna **buitres por la tabla** (derivados de N + Vigía) + **vigía** (si
-  aplica) con **RNG inyectable y sembrado** (semilla guardada → reproducible/auditable; tests con semilla
-  fija). Reveal privado por rol vía `serializeFor`, como **paso `reveal`** de la 1ª noche. Config del host en
-  asíncrono = solo **duración + Vigía**.
-- **Capa 3 — Noche (mecánicas + `resolveNight`):** pasos `recon → vault → conclave`; acciones `submitRecon`,
-  `chooseWatchTarget`, `setCut`, `proposeTipOff`, `offerRecruitment`, `respondRecruitment`; resolución **en
-  orden** (déficit → confidente → reclutamiento → delación → `heat`/`stash` → observación del vigía). Recon con
-  cronómetro interno; generación del dossier (contrato en `ideation/Recon-El-Plano-Generacion §8`).
-  Troceada en sub-PRs:
-  - ~~**PR1 — Recon**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR1"): generación del dossier +
-    `gradeRecon` + armazón de la noche (`step` guardado, `HeistState`, canal `op:"action"`, `alarm`).
-  - ~~**PR2 — Bóveda económica**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR2"): `setCut`, déficit,
-    `stash`, `heat`, `informantProbability` + orquestación por pasos (`recon→vault→conclave`).
-  - ~~**PR3 — Confidente**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR3"): `resolveInformant` —
-    tirada `c(s)` por buitre, máx. 1 cazado/ronda, confiscación, aviso privado; compuesto con `resolveVault`.
-  - ~~**PR4 — Conclave**~~ ✅ **hecho 2026-10-28** (ver §1 "Noche · Capa 3 · PR4"): delación (mayoría) +
-    coartada (sorteo en recon, bloquea delación) + reclutamiento (1 buitre, de un solo uso).
-  - ~~**PR5 — Vigía**~~ ✅ **absorbido en Capa 4 · PR6** (el informe se entrega en el amanecer).
-- **Capa 4 — El Día + fin de partida.** Troceada en sub-PRs:
-  - ~~**PR6 — El Día (mecánicas)**~~ ✅ **hecho 2026-10-29** (ver §1 "Día · Capa 4 · PR6"): amanecer + Vigía +
-    ajuste de cuentas (`castVote` secreto/cambiable → expulsión, empates) + orquestación unificada noche/día.
-  - ~~**PR7 — El Tablón (`BoardView`)**~~ ✅ **hecho 2026-10-29** (ver §1 "Día · Capa 4 · PR7"): `timeline` de
-    eventos + déficit y votos por ronda + `op:"board"`.
-  - ~~**PR8 — Fin de partida + Expediente**~~ ✅ **hecho 2026-10-29** (ver §1 "Día · Capa 4 · PR8"): fin (§11)
-    + reparto base+mérito + bono de golpe limpio + `DossierView` + `phase:"finished"`.
-  - *Pendiente de la capa:* volcado del Expediente a **D1** (resto de la Capa 5) — ver abajo.
-- **Capa 5 — Persistencia D1 + auth:** **auth adelantado ✅ (2026-10-28, ver §1 "Auth magic link + capa D1"):**
-  D1 + `User`/`RoomIndex`/tokens/sesiones, magic link con verificación antes de entrar, y el DO ya usa el
-  `userId` verificado (se eliminó el de confianza del cuerpo). *Falta de esta capa:* volcado del **Expediente**
-  a D1 y backups (`d1 export` → R2).
-- **Frontend — vertical "login + lobby" 🔨 en marcha (2026-10-28, ver §1 "Frontend — vertical slice"):** cliente
-  `apps/web` (React+TS+Tailwind+shadcn, PWA) de la cadena identidad → magic link → crear/unirse → lobby (polling)
-  → empezar, contra el backend ya existente. Test vertical de esa parte antes de las capas 3–4.
-- **Transversal (cuando encaje):** **chat en vivo** (WebSocket + Hibernation) en conclave/ajuste; **Web Push +
-  email**; **integración git de deploy** (Pages/Workers Builds) y entornos reales.
-
----
-
-## 5. Dudas / temas a vigilar en playtest
-
-- **El "coaster" (jugar a perder)**: comprobar que la confiscación parcial `f` basta para que
-  siga temiendo la redada. Ajustar `f` si no.
-- **Buitres no alineados**: la tajada de uno roba al otro → la UI del cónclave nocturno necesita
-  negociar/declarar tajadas, no solo delatar. Vigilar fricción. *(Balance §4)*
-- **Abandonos** en asíncrono: sustituciones / auto-skip desde el día 1. *(Competidores §3.2)*
-- **Dinero real = regulación**: mantener solo puntos hasta decidir. *(Diseno §9)*
-- **Sensación de dilución** del honrado: validar que el marcador individual + reparto por mérito
-  la curan. *(Balance §6)*
-- **Incentivos perversos del mérito con voto público:** premiar la puntería de voto podría empujar al
-  "piling-on" sobre el buitre obvio, o a votar poco para no ensuciar la tasa. Calibrar el peso y vigilar. *(§1)*
-- **Las dos curvas del confidente se retroalimentan:** la delación pública de la curva A
-  (buitres detenidos) alimenta la curva B (índice de ventaja). Vigilar que B **no doble-cuente**
-  un desequilibrio que A ya está corrigiendo sola → podría sobre-ayudar a los honrados. *(Mecanica §5.1)*
-- **Mostrar la probabilidad exacta de que te pillen aplana el juego óptimo:** el buitre listo
-  picoteará justo hasta su "máximo seguro" cada noche. Es autorregulación deseada, pero si se vuelve
-  demasiado mecánico, aplicar el fallback de **difuminar el medidor**. *(Mecanica §2.2)*
-- **Umbral de recon `m = 1,5` puede quedar corto con trivia difícil:** si en grupos casuales la
-  bóveda acaba "a ciegas" demasiado a menudo por despiste honrado (no por sabotaje), **subir `m`**
-  (1,75–2). *(Mecanica §2.1)*
-- **El confidente sustituye al voto ese día = captura aleatoria en vez de deliberación:** validar que
-  no frustra (los honrados pierden su votación esa jornada aunque ganan un buitre confirmado). Si
-  molesta, estudiar dejar el voto *además* de la caza. *(Mecanica §2.2)*
-- **Cuadrillas (post-MVP, opción del host, 2–3 jug.):** en el MVP (cuadrillas **desactivadas**) o con **pocos
-  jugadores**, el déficit **no localiza** (solo magnitud) → la deducción recae en recon + votos +
-  delaciones + contradicciones + confidente (+ Vigía). Cuando se implementen, validar que la UX **recomiende
-  activarlas** en bandas medianas y que degraden bien al final de partida. *(Deduccion §5, Tematica §4.1)*
-
----
-
-## 6. ANTES DE CONSTRUIR — frentes abiertos (checklist)
-
-> Inventariado el 2026-10-25. Etiquetas: 🔴 bloquea un MVP jugable/publicable · 🟡 en paralelo · 🟢 post-MVP.
-> El **esqueleto técnico** (repo+git, proyecto Cloudflare, estructura `app/`, tooling, CI, máquina de estados
-> vacía) NO depende de estos frentes y puede ir primero o en paralelo. Subagentes definidos en `.claude/agents/`.
-
-### 6.1 Legal y privacidad 🔴 (→ subagente `legal-privacidad`)
-- Recogemos datos personales: **email, nickname, IP/logs, endpoints de push** → aplica **RGPD + LOPDGDD** (España).
-- Definir **responsable del tratamiento** (¿persona o empresa?). Base legal (consentimiento para email/notificaciones).
-- Redactar **política de privacidad** y **términos de uso**; **borrado de cuenta** (borrado real) y **retención**.
-- **Encargados** (Cloudflare, Resend): firmar DPA; **ubicar D1 en la UE** (residencia estricta quizá add-on de pago → verificar).
-- **Menores:** consentimiento digital a los 14 en España → **age gate** (14+) y enfoque para menores.
-- **Anuncios (post-MVP):** CMP/consentimiento de cookies antes de ads personalizados.
-
-### 6.2 Marca, tono y diseño (UX) 🔴 (→ subagentes `diseno-marca` y luego `frontend-pwa`)
-- ✅ **Briefing de encargo redactado (2026-10-26):** `diseno/Briefing-Identidad-y-Marca.md` — contexto, posicionamiento, personalidad, universo de inspiración (Heist / Ocean's Eleven / Ahora me ves / El Golpe / neo-noir), tono de "El Perista", pantallas a dirigir, restricciones y naming/dominio. Carpeta **`diseno/`** (sin acento, como `tecnico/`) creada con su `CLAUDE.md`.
-- ✅ **Identidad v1 APROBADA (2026-10-27)** (ver §1): **logo** + **favicon/app-icon** y **sistema de diseño**
-  (paleta/tokens hex para Tailwind+shadcn, tipografía Big Shoulders Display / Inter / IBM Plex Mono, AA).
-  Detalle en **`diseno/Identidad-Visual.md`**; assets en `diseno/assets/`. **Pendiente (no bloquea v1):**
-  variantes de logo (horizontal/monocromo) y **nombre internacional**.
-- Identidad: nombre en pantalla, **logo, paleta, tipografía**, iconos, avatares de ladrón.
-- **Guía de tono** (voz de "El Perista"; jerga heist).
-- **Wireframes/flujo** por pantalla (lobby, recon, bóveda, amanecer, voto, tablón, chat, expediente) + home "¿qué me toca AHORA?".
-- Sistema de diseño (tokens Tailwind/shadcn); **accesibilidad**; mobile-first.
-- **Assets y licencias** (ilustraciones/iconos). · ✅ **i18n decidido (2026-10-27):** **ES + EN** en el MVP por
-  **locale del navegador** (`es*`→ES, resto→EN), **sin selector** (ver §1); strings en `diseno/i18n-Strings.md`.
-- **Siguiente:** ejecutar el briefing (equipo externo o subagente `diseno-marca`); elegir nombre comercial internacional.
-
-### 6.3 Reglas y números concretos 🔴 (→ subagente `motor-reglas`)
-- ✅ **Valores de arranque fijados (2026-10-27)** — todos los diales en `ideation/Diales-Motor-Arranque.md`
-  (`lootPerAlivePlayer=10.000`, `a`, `f`, `ρ`, `m`, `μ`, `β`, `k`, `primaFuga`, curva `c(s)`, fase 8 h; ver §1/§3). A calibrar con datos.
-- ~~Tabla de nº de buitres por tamaño de sala; mín./máx. jugadores~~ ✅ **resuelto 2026-10-27** (ver §1: tabla
-  5–20 conservadora, Vigía desde N≥8). ✅ **Duración de fase por defecto: 8 h** (configurable 15 min–48 h), fijado 2026-10-27.
-- ~~Empates en el voto~~ ✅ **resuelto 2026-10-27** (ver §1: segunda vuelta + azar). ~~¿El host juega?~~ ✅ **resuelto 2026-10-27** (siempre juega, sin modo árbitro). Sigue abierto: comportamiento en **salas muy pequeñas** (3–4); **poderes de host** si el host abandona (traspaso); reconexión/sustituciones; experiencia del **eliminado** (sigue viendo la partida — ¿chat de fantasmas en MVP?).
-
-### 6.4 Contenido 🟡 (→ subagente `contenido`)
-- **Packs de recon (El Plano) — NO un banco de preguntas.** El recon es **briefing generado por procedimiento**
-  (ver §1 "Recon 'El Plano' = briefing generado por procedimiento", 2026-10-27), así que `contenido` **no** autora
-  preguntas sueltas sino **packs**: contextos del golpe, roles, pools (universales + capa temática) y **plantillas
-  de texto por operador**, en `ideation/Contenido-Recon-Packs.md`. *(Capa temática hecha: packs 1, 2, 3, 4, 5, 6,
-  8, 9, 10, 16; faltan 7, 11–15, 17–22.)* La lógica de la **"pregunta especial" de la coartada** la marca el
-  **generador**, no el contenido. → **El generador del recon (operadores, guardas, anti-repetición, `serializeFor`
-  sin `correctAnswer`) es trabajo de `motor-reglas`/`backend-cloudflare`, NO de `contenido`** (contrato en
-  `ideation/Recon-El-Plano-Generacion.md §8`). *(Esto reemplaza la antigua idea de "banco de trivia": no hay banco.)*
-- **Copys** del juego (con el tono de 6.2). *(El "pool de alias" se eliminó: identidad = nick del usuario; ver §1.)*
-
-### 6.5 Técnicos pendientes 🟡 (→ subagente `backend-cloudflare`)
-- **Dominio** (único coste recurrente; necesario para email DKIM/SPF, marca, ads).
-  - ✅ **COMPRADO (2026-10-29): `honestjob.app` en Cloudflare Registrar.** Dominio canónico del proyecto; ver §1
-    "Dominio canónico = `honestjob.app`" (cómo se despliega pro: Worker único + Custom Domain) y
-    `tecnico/Entornos-y-Despliegue.md §C`. El objetivo previo `anhonestjob.com` y los candidatos de abajo
-    (`ratcrew`/`ratheist`/`theinsidejob.io`/`getinside`…) quedan **descartados**. **Pendiente:** adjuntar el
-    Custom Domain al Worker de producción y verificar `honestjob.app` en Resend (DKIM/SPF); renombrar el **repo
-    de GitHub** (`insidejob`) es independiente.
-  - **Research de disponibilidad hecho (2026-10-26, vía RDAP; detalle en `diseno/Briefing… §10.1`).** Palabras cortas sueltas en `.com` **agotadas**. Candidatos **libres** (a confirmar precio/marca): `themole.io`, `heistly.io`, `perista.io`, `thefence.io`, `honorthieves.com`+`.io`, `skimorsplit.com`, `loyalorgreedy.com`, `nocleanhands.com`. **Pendiente:** elegir nombre → verificar precio → registrar.
-  - **Candidatos favoritos (línea "grupo + traición", verificado por `whois` 2026-10-27):** **`ratcrew`** (*crew* = grupo · *rat* = traidor; dos palabras globales fáciles para no nativos y coherente con el verbo `ratOut` del glosario) — `.io` **libre**, `.com` ocupado, `.gg`/`.game` sin verificar. **`ratheist`** (traición + golpe) — `.com` **y** `.io` **libres**. Alternativa con `.com` exacto: `crewofrats.com`+`.io` (más largo). *(Nota: RDAP resultó NO fiable para `.io`/`.gg` —devuelve 404 hasta para dominios registrados—; usar `whois` para esos TLDs.)* **Tensión a decidir:** los traidores son **Buitres** (`vulture`), no ratas → ver pregunta abierta en §2 (¿migrar la metáfora a ratas?). **Pendiente:** cerrar nombre → verificar precio/`.gg`/`.game` → registrar.
-  - **Candidato favorito SIN rata (no toca la identidad buitre; verificado por `whois` 2026-10-27):** **`theinsidejob.io`** (libre) — *inside job* = "el golpe lo da alguien de dentro": dice el juego entero (banda con traidores dentro), término heist universal, clarísimo para no nativos y **no mete animal que choque con los Buitres**. Es el favorito del camino "mantener identidad v1" (opción (b) de §2.1). Otros libres de esa veta: `dirtybirds.io` (ave/buitre, tono ligero), `heistandseek.io` (pun deducción), `themole.io` (el topo/infiltrado), **`getinside.io`** (corto, *"get inside"* = infiltrarse; `getinside.gg`/`getinsidejob.io` también libres; `.com` ocupado; `.app` sin verificar). *(El repo de GitHub se renombró a **`insidejob`** el 2026-10-28; la dueña aún NO ha cerrado el nombre al 100 % — §2.1 sigue abierta.)*
-- 🟡 **Alineado del renombrado pendiente (anotado 2026-10-29).** Dos frentes que NO entran en el renombrado de
-  marca a *An Honest Job* (ver §1) y se abordan por separado:
-  1. **Nombre legacy "Traidores Online":** placeholder anterior y distinto de *Honor entre Ladrones*. Incluye el
-     fichero `tecnico/Traidores-Online-Diseno.md` (+ sus refs) y la terminología genérica *traidores/fieles* que
-     varios docs usan **a propósito** como "género del que partimos" (= Buitres/Honrados). Decidir si se limpia
-     y hasta dónde (el framing genérico de `§1–5` de ese doc es intencional).
-  2. **Identificadores internos de infra** (tienen coste de despliegue, no es solo texto): Worker `honor-server`,
-     D1 `honor-db`, clave `honor:pendingRoom`, **repo de GitHub** `insidejob` y remoto `…/traidores-online.git`.
-     *(El remitente de email ya está alineado: `login@honestjob.app`.)* Decidir si se alinean a `honestjob-*`
-     de forma deliberada **antes de crear los recursos de producción** (renombrar Worker/D1 ya desplegados no es
-     gratis; las skills `test-local`/`stop-local` referencian `honor-db`/`honor-server`).
-- ✅ **Git + GitHub resuelto (2026-10-26):** ya es repo git con remoto `git@github.com:CrisBlasco/traidores-online.git` (SSH) y `gh` autenticado (cuenta `CrisBlasco`, scope `repo`).
-- ✅ **Auth resuelto (backend) (2026-10-28):** formato de token **cerrado** (opaco + hasheado SHA-256; magic
-  link de un solo uso 24 h; sesión ≈ 2 semanas por cookie HttpOnly) e implementado en D1 — ver §1 "Auth magic
-  link + capa D1" y `tecnico/Auth-y-Datos.md`. *Falta en producción:* provisionar D1/Resend reales y residencia
-  UE (frente `legal-privacidad`).
-- **Antiabuso/moderación:** spam de salas, bots, **toxicidad en chat** y contenido de usuario (nicks) → ¿moderación/reporte en MVP?
-- **Entornos** (dev/preview/prod) + secretos; **Sentry**; backup/restore.
-
-### 6.6 Orden recomendado
-Congelar **contrato (tipos/API) + números (6.3)** → **motor + backend** en paralelo → **frontend** (tras contrato + diseño 6.2) → **contenido** (tras tono) → integrar. Legal (6.1) en paralelo, obligatorio antes de recoger emails en producción.

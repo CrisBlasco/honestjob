@@ -53,7 +53,8 @@ function room(
     meritByPlayer: {},
     recruitmentSpent: false,
     recruitmentHappened: false,
-    board: { timeline: [], votesByRound: [], deficitByRound: [] },
+    board: { timeline: [], votesByRound: [], deficitByRound: [], reconByRound: [] },
+    chronicle: [],
   };
 }
 
@@ -78,10 +79,10 @@ describe("permisos del CONCLAVE (🙈 — solo buitres vivos)", () => {
     expect(canSendToChannel(night, "v2", "conclave")).toBe(false);
   });
 
-  it("ni siquiera un buitre vivo puede enviar al conclave fuera de night/conclave", () => {
-    const vaultStep = room("night", "vault", roster);
-    const day = room("day", "reckoning", roster);
-    expect(canSendToChannel(vaultStep, "v1", "conclave")).toBe(false);
+  it("un buitre vivo puede enviar al conclave durante la NOCHE (una ventana), pero no en el día", () => {
+    const night = room("night", "recon", roster);
+    const day = room("day", "amanecer", roster);
+    expect(canSendToChannel(night, "v1", "conclave")).toBe(true);
     expect(canSendToChannel(day, "v1", "conclave")).toBe(false);
   });
 

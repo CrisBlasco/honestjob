@@ -13,6 +13,7 @@ import { Globe } from "lucide-react";
 import { useState } from "react";
 import { ChatPanel } from "./ChatPanel";
 import { GameHud } from "./GameHud";
+import { HowToPlay } from "./HowToPlay";
 import { mt, nickOf } from "./gameCopy";
 
 /**
@@ -34,13 +35,15 @@ export function Reckoning({
   const [target, setTarget] = useState<string | null>(myVote);
   const picked = target ?? myVote;
 
-  // En el ajuste se puede votar a cualquier vivo (incluido uno mismo, aunque desaconsejado — lo valida el DO).
-  const candidates = room.players.filter((p) => p.status === "alive");
+  // No autovoto (VOTO-01): se puede votar a cualquier vivo MENOS a uno mismo (el DO también lo rechaza).
+  const candidates = room.players.filter((p) => p.status === "alive" && p.id !== room.self.id);
   const targetNick = nickOf(room.players, picked);
 
-  // Chat general: habilitado en el paso reckoning. Los caídos leen en modo solo lectura.
+  // Chat general: habilitado durante el DÍA (una ventana; el step vivo es `amanecer`, no `reckoning`).
+  // Gatea por `phase`, igual que el servidor (`isReckoningOpen = phase === "day"`), que revalida el envío
+  // (solo vivos envían; los caídos leen en modo solo lectura).
   const selfAlive = room.players.find((p) => p.id === room.self.id)?.status === "alive";
-  const chatEnabled = room.step === "reckoning";
+  const chatEnabled = room.phase === "day";
   const chat = useChat(room.code, "general", chatEnabled);
 
   return (
@@ -61,10 +64,17 @@ export function Reckoning({
               : mt("Aún no has votado.", "You haven't voted yet.")}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-intel/15 px-2.5 py-1 text-xs text-intel">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-intel/15 px-2.5 py-1 text-xs text-intel">
           <Globe className="h-3.5 w-3.5" aria-hidden />
+          {room.reckoning && (
+            <span className="tabular font-semibold">
+              {room.reckoning.votesCast}/{room.reckoning.voterCount} {mt("votos", "votes")}
+            </span>
+          )}
         </span>
       </div>
+
+      <HowToPlay screen="ajuste" room={room} />
 
       <ChatPanel
         skin="reckoning"
@@ -92,7 +102,6 @@ export function Reckoning({
               {candidates.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
                   {c.nickname}
-                  {c.id === room.self.id ? mt(" (tú)", " (you)") : ""}
                 </SelectItem>
               ))}
             </SelectContent>

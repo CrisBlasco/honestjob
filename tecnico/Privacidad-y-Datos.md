@@ -63,10 +63,13 @@ avisos push/email **nunca** incluyen secretos de la partida (roles, tajada, alij
 
 ## Age gate (menores)
 
-**Edad mínima 14 años** (LOPDGDD España, art. 7 — edad de consentimiento digital). En el alta
-(`Signup.tsx`) hay una casilla **obligatoria** de autoconfirmación de edad; el contrato lo exige con
-`registerInput.ageOk = z.literal(true)` (front + Worker validan con el mismo zod). Sin verificación
-documental: proporcionalidad para un juego gratuito sin datos sensibles ni dinero real.
+**Edad mínima 14 años** (LOPDGDD España, art. 7 — edad de consentimiento digital). Con el onboarding «email
+primero» (2026-10-30), el consentimiento se recaba en el **paso de alta post-enlace** (`ProfileSetup.tsx`),
+**solo para cuentas nuevas** y **antes de crear la cuenta**: una casilla **obligatoria** que acepta los
+términos (incluyen la autoconfirmación de edad 14+); el contrato lo exige con `completeProfileInput.consentTerms
+= z.literal(true)` (front + Worker validan con el mismo zod) y se sella en `User.consentedTermsAt`. Quien ya
+tiene cuenta no lo reconfirma (ya consintió). Sin verificación documental: proporcionalidad para un juego
+gratuito sin datos sensibles ni dinero real.
 
 ## Borrado de cuenta (RGPD art. 17 — derecho de supresión)
 
@@ -96,7 +99,7 @@ la sesión en memoria) → vuelve a la landing.
   contenido bilingüe ES/EN como datos (`apps/web/src/lib/legalContent.ts`).
 - Rutas localizadas: `/privacidad`·`/privacy` y `/terminos`·`/terms` (ambas resuelven a la misma página
   por locale, coherente con `slug()`). Enlazadas desde el footer (`Screen.tsx`) y el consentimiento del
-  alta (`Signup.tsx`).
+  alta (`ProfileSetup.tsx`).
 - Cada página muestra un **aviso visible de "plantilla a revisar por un profesional"** y los placeholders
   entre `[[corchetes]]`.
 

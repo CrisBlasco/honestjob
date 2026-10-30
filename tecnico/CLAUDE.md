@@ -4,7 +4,7 @@
 stack, modelo de datos, máquina de estados, seguridad, notificaciones y, más adelante, el propio código.
 El **qué** del juego vive en `../ideation/`; aquí está el **cómo**.
 
-La **fuente de verdad de las decisiones** sigue siendo `../PENDIENTES-y-Decisiones.md` (raíz): las
+La **fuente de verdad de las decisiones** sigue siendo `../Decisiones.md` (raíz): las
 decisiones técnicas se registran allí (p. ej. §1 "Stack del MVP") y se desarrollan en detalle aquí.
 
 ## Documentos

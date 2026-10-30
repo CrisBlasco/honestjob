@@ -3,7 +3,7 @@
 // El copy final de El Perista y los strings viven en diseno/i18n-Strings.md (se wirea al implementar).
 
 import { getLocale } from "@/lib/i18n";
-import type { ReconDossierView } from "@repo/contract";
+import type { ReconDossierView, RoomView } from "@repo/contract";
 
 /** Mini-i18n local de las maquetas: elige ES/EN por locale sin tocar el diccionario global. */
 export function mt(es: string, en: string): string {
@@ -91,6 +91,7 @@ export function initials(nick: string): string {
 export const RECON_DOSSIER: ReconDossierView = {
   roleLabel: "departamento",
   floorLabel: "planta",
+  heistTarget: "la caja fuerte de Dirección (planta 12)",
   employees: [
     {
       id: "e0",
@@ -237,6 +238,31 @@ export const RECON_QUESTIONS: ReconQuestion[] = [
 // Helper usable en nivel de módulo (mt() lee locale en runtime; aquí fijamos al evaluar).
 function mtText(es: string, en: string): string {
   return mt(es, en);
+}
+
+/**
+ * TIP-01 — `RoomView` MÍNIMO para alimentar el chip real `HowToPlay` desde las maquetas sin cablear el
+ * backend. `helpText` solo lee `self.role`, `self.isLookout` y `vulture?.{allyIds,canRecruit}`; el resto
+ * del contrato no se consulta para la ayuda, así que un parcial casteado es seguro AQUÍ (solo maquetas).
+ * Variantes: honrado, buitre (con cómplices) y vigía (honrado con poder).
+ */
+export type MockHelpRole = "loyal" | "vulture" | "lookout";
+
+export function mockHelpRoom(role: MockHelpRole): RoomView {
+  const isVulture = role === "vulture";
+  const base = {
+    self: {
+      role: isVulture ? "vulture" : "loyal",
+      isLookout: role === "lookout",
+    },
+  } as unknown as RoomView;
+  if (isVulture) {
+    (base as { vulture?: { allyIds: string[]; canRecruit: boolean } }).vulture = {
+      allyIds: ["p5"], // El Chófer — un cómplice (variante "buitre acompañado")
+      canRecruit: false,
+    };
+  }
+  return base;
 }
 
 export const HEIST_PITCH = {

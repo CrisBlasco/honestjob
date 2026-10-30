@@ -137,6 +137,29 @@ function PayoutRow({ payout, rank }: { payout: DossierPayout; rank: number }) {
   );
 }
 
+/** Motivo del fin de partida (EXP-01/BUG-03), en voz de El Perista. */
+function endReasonCopy(dossier: DossierView): string {
+  switch (dossier.endReason) {
+    case "vulturesEliminated":
+      return mt(
+        "No quedó ningún buitre en pie: la banda quedó limpia.",
+        "No vulture left standing: the crew came out clean.",
+      );
+    case "loyalsEliminated":
+      return mt(
+        "No quedó ningún honrado: los buitres se quedaron el golpe.",
+        "No loyal left: the vultures kept the job.",
+      );
+    case "vulturesOutnumber":
+      return mt(
+        "Quedaban solo dos en la mesa: ya no había partida que salvar.",
+        "Only two left at the table: no game left to save.",
+      );
+    default:
+      return mt("La partida llegó a su fin.", "The game came to an end.");
+  }
+}
+
 function Truth({ dossier }: { dossier: DossierView }) {
   const vultures = dossier.payouts.filter((p) => p.role === "vulture").map((p) => p.nickname);
   const loyals = dossier.payouts.filter((p) => p.role === "loyal").map((p) => p.nickname);
@@ -150,8 +173,33 @@ function Truth({ dossier }: { dossier: DossierView }) {
       value: loyals.length > 0 ? `🛡 ${loyals.join(" · ")}` : mt("ninguno", "none"),
     },
   ];
+
+  // Crónica completa (EXP-01): todos los desenlaces con los secretos revelados, agrupados por ronda.
+  const rounds = [...new Set(dossier.chronicle.map((e) => e.round))].sort((a, b) => a - b);
+
+  // Resumen del Reconocimiento por jugador (TAB-01 también en el Expediente): agrega todas las rondas.
+  const nickById = new Map(dossier.payouts.map((p) => [p.playerId, p.nickname]));
+  const reconAgg = new Map<string, { hits: number; asked: number }>();
+  for (const r of dossier.reconByRound) {
+    for (const p of r.byPlayer) {
+      const a = reconAgg.get(p.playerId) ?? { hits: 0, asked: 0 };
+      a.hits += p.hits;
+      a.asked += p.asked;
+      reconAgg.set(p.playerId, a);
+    }
+  }
+  const reconRows = [...reconAgg.entries()]
+    .map(([id, a]) => ({
+      id,
+      nick: nickById.get(id) ?? id,
+      hits: a.hits,
+      misses: a.asked - a.hits,
+      pct: a.asked > 0 ? Math.round((100 * a.hits) / a.asked) : 0,
+    }))
+    .sort((x, y) => y.pct - x.pct);
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <p className="font-mono text-xs text-muted-foreground">{mt("LA VERDAD", "THE TRUTH")}</p>
       {rows.map((r) => (
         <div key={r.label} className="rounded-lg border border-border bg-card px-4 py-3">
@@ -159,6 +207,71 @@ function Truth({ dossier }: { dossier: DossierView }) {
           <p className="mt-0.5 text-sm">{r.value}</p>
         </div>
       ))}
+
+      <div className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
+        <p className="text-xs uppercase tracking-wide text-muted-foreground">
+          {mt("Cómo acabó", "How it ended")}
+        </p>
+        <p className="mt-0.5 text-sm">{endReasonCopy(dossier)}</p>
+      </div>
+
+      {reconRows.length > 0 && (
+        <div className="overflow-hidden rounded-lg border border-border">
+          <p className="bg-muted/30 px-4 py-2 font-mono text-xs text-muted-foreground">
+            {mt("RECONOCIMIENTO · por jugador", "RECON · per player")}
+          </p>
+          <table className="w-full text-sm">
+            <thead className="font-mono text-xs text-muted-foreground">
+              <tr>
+                <th className="px-4 py-1.5 text-left">{mt("Jugador", "Player")}</th>
+                <th className="px-2 py-1.5 text-right">{mt("Acert.", "Hits")}</th>
+                <th className="px-2 py-1.5 text-right">{mt("Fall.", "Miss")}</th>
+                <th className="px-4 py-1.5 text-right">{mt("% ac.", "Acc.")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reconRows.map((r) => (
+                <tr key={r.id} className="border-t border-border">
+                  <td className="px-4 py-1.5">{r.nick}</td>
+                  <td className="tabular px-2 py-1.5 text-right text-loyal">{r.hits}</td>
+                  <td className="tabular px-2 py-1.5 text-right text-destructive">{r.misses}</td>
+                  <td className="tabular px-4 py-1.5 text-right font-semibold">{r.pct}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {rounds.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <p className="font-mono text-xs text-muted-foreground">
+            {mt("LA CRÓNICA — golpe a golpe", "THE CHRONICLE — job by job")}
+          </p>
+          {rounds.map((round) => (
+            <div key={round} className="rounded-lg border border-border bg-card px-4 py-3">
+              <p className="mb-1.5 font-display text-xs uppercase tracking-wide text-primary">
+                {mt(`Ronda ${round}`, `Round ${round}`)}
+              </p>
+              <ul className="flex flex-col gap-1">
+                {dossier.chronicle
+                  .filter((e) => e.round === round)
+                  .map((e, i) => (
+                    <li
+                      key={`${e.type}-${e.timestamp}-${i}`}
+                      className="flex gap-2 text-sm text-muted-foreground"
+                    >
+                      <span aria-hidden className="select-none text-primary/50">
+                        ·
+                      </span>
+                      <span>{mt(e.summary, e.summaryEn)}</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
