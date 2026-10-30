@@ -127,6 +127,7 @@ describe("serializeFor — recon: El Plano (dossier) sin filtrar secretos", () =
         pack: "vantor",
         roleLabel: "departamento",
         floorLabel: "planta",
+        heistTarget: "la caja fuerte",
         employees: [
           {
             id: "e0",
@@ -208,6 +209,7 @@ describe("serializeFor — bóveda (vault): dial, confidente y déficit", () => 
           pack: "x",
           roleLabel: "departamento",
           floorLabel: "planta",
+          heistTarget: "la caja fuerte",
           employees: [],
           rooms: [],
         },

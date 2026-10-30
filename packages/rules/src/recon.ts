@@ -67,6 +67,8 @@ export interface Dossier {
   roleLabel: string;
   /** Etiqueta del eje vertical según el pack (oficina = "planta", banco = "nivel", hotel = "piso"…). */
   floorLabel: string;
+  /** El objetivo del golpe de esta noche (del pack): qué se busca. Para el reveal del golpe antes de estudiar. */
+  heistTarget: string;
   employees: Employee[];
   rooms: Array<{ name: string; floor: number }>;
 }
@@ -210,6 +212,7 @@ function buildDossier(
     pack: pack.id,
     roleLabel: pack.roleLabel,
     floorLabel: pack.floorLabel,
+    heistTarget: pack.heistTarget,
     employees,
     rooms,
   };

@@ -91,6 +91,7 @@ export function initials(nick: string): string {
 export const RECON_DOSSIER: ReconDossierView = {
   roleLabel: "departamento",
   floorLabel: "planta",
+  heistTarget: "la caja fuerte de Dirección (planta 12)",
   employees: [
     {
       id: "e0",

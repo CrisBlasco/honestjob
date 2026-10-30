@@ -57,6 +57,8 @@ export interface ReconDossierView {
   roleLabel: string;
   /** Etiqueta del eje vertical según el pack (oficina = "planta", banco = "nivel", hotel = "piso"…). */
   floorLabel: string;
+  /** El objetivo del golpe de esta noche (qué se busca), para el reveal del golpe antes de estudiar. */
+  heistTarget: string;
   employees: ReconEmployeeView[];
   rooms: Array<{ name: string; floor: number }>;
 }

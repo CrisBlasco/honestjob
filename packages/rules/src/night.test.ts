@@ -252,7 +252,14 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
       players: [mk("V", "vulture"), mk("L1", "loyal"), mk("L2", "loyal")],
       heist: {
         seed: 5,
-        dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
+        dossier: {
+          pack: "x",
+          roleLabel: "d",
+          floorLabel: "p",
+          heistTarget: "la caja",
+          employees: [],
+          rooms: [],
+        },
         questionsByPlayer: {},
         reconAnswers: {},
         reconSubmitted: [],
@@ -388,7 +395,14 @@ describe("resolveInformant — la tirada del confidente", () => {
       chronicle: [],
       heist: {
         seed,
-        dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
+        dossier: {
+          pack: "x",
+          roleLabel: "d",
+          floorLabel: "p",
+          heistTarget: "la caja",
+          employees: [],
+          rooms: [],
+        },
         questionsByPlayer: {},
         reconAnswers: {},
         reconSubmitted: [],
@@ -514,6 +528,10 @@ describe("serializeFor durante el recon — NO filtra la verdad", () => {
     const json = JSON.stringify(view);
     expect(json).not.toContain("correctIndex");
     expect(json).not.toContain("especial");
+  });
+
+  it("incluye el objetivo del golpe (heistTarget) para el reveal del golpe", () => {
+    expect(view.self.recon?.dossier.heistTarget).toBeTruthy();
   });
 });
 

@@ -12,7 +12,14 @@ import type { HeistState, PlayerState, RoomState } from "./state";
 
 const EMPTY_HEIST: HeistState = {
   seed: 1,
-  dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
+  dossier: {
+    pack: "x",
+    roleLabel: "d",
+    floorLabel: "p",
+    heistTarget: "la caja",
+    employees: [],
+    rooms: [],
+  },
   questionsByPlayer: {},
   reconAnswers: {},
   reconSubmitted: [],

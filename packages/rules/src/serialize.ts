@@ -101,6 +101,7 @@ function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView |
     dossier: {
       roleLabel: d.roleLabel,
       floorLabel: d.floorLabel,
+      heistTarget: d.heistTarget,
       employees: d.employees.map((e) => ({
         id: e.id,
         name: e.name,

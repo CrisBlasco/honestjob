@@ -27,7 +27,14 @@ const mk = (
 
 const HEIST = (over: Partial<HeistState>): HeistState => ({
   seed: 1,
-  dossier: { pack: "x", roleLabel: "d", floorLabel: "p", employees: [], rooms: [] },
+  dossier: {
+    pack: "x",
+    roleLabel: "d",
+    floorLabel: "p",
+    heistTarget: "la caja",
+    employees: [],
+    rooms: [],
+  },
   questionsByPlayer: {},
   reconAnswers: {},
   reconSubmitted: [],

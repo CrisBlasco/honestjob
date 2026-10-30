@@ -57,10 +57,14 @@ describe("GameRouter — enrutado por phase/step/self", () => {
     expect(screen.getByText(/El Perista reparte/)).toBeInTheDocument();
   });
 
-  it("night/recon → pinta El Plano (dossier)", () => {
+  it("night/recon → reveal del golpe → estudio del dossier", async () => {
+    const user = userEvent.setup();
     renderRouter(
       makeRoomView({ step: "recon", self: { ...makeRoomView().self, recon: makeRecon() } }),
     );
+    // Primero el reveal del golpe (ambiente); luego, al prepararlo, el estudio del dossier.
+    expect(screen.getByText(/El golpe de esta noche/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Preparar el golpe" }));
     expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
     expect(screen.getByText(/Karen Cuilla/)).toBeInTheDocument();
   });
@@ -223,7 +227,7 @@ describe("Gate de reveal (flag en localStorage)", () => {
       }),
       false,
     );
-    expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
+    expect(screen.getByText(/El golpe de esta noche/)).toBeInTheDocument(); // recon empieza en el reveal del golpe
   });
 
   it("ronda > 1 no muestra el reveal aunque no haya flag", () => {
@@ -235,7 +239,7 @@ describe("Gate de reveal (flag en localStorage)", () => {
       }),
       false,
     );
-    expect(screen.getByText(/Estudia el dossier/)).toBeInTheDocument();
+    expect(screen.getByText(/El golpe de esta noche/)).toBeInTheDocument(); // recon empieza en el reveal del golpe
   });
 });
 
@@ -315,6 +319,7 @@ describe("Recon — envía submitRecon", () => {
         self: { ...makeRoomView().self, recon: makeRecon() },
       }),
     );
+    await user.click(screen.getByRole("button", { name: "Preparar el golpe" })); // reveal del golpe → estudio
     await user.click(screen.getByRole("button", { name: "Empezar" }));
     // 2 preguntas en la fixture: respondemos ambas.
     await user.click(screen.getByText("Ana"));

@@ -16,7 +16,7 @@ import { GameHud } from "./GameHud";
 import { HowToPlay } from "./HowToPlay";
 import { mt, nickOf } from "./gameCopy";
 
-type LocalPhase = "study" | "test" | "submitting";
+type LocalPhase = "reveal" | "study" | "test" | "submitting";
 
 // BUG-04: persistencia del progreso del test en localStorage, para que una recarga NO reinicie el
 // reconocimiento. Se guarda por sala+jugador; la ronda va dentro (progreso de otra ronda se ignora). El
@@ -91,7 +91,8 @@ export function Recon({
     () => loadReconProgress(code, selfId, room.round),
     [code, selfId, room.round],
   );
-  const [phase, setPhase] = useState<LocalPhase>(saved?.phase ?? "study");
+  // Arranca en el REVEAL del golpe (ambiente), salvo que una recarga reanude en estudio/test (BUG-04).
+  const [phase, setPhase] = useState<LocalPhase>(saved?.phase ?? "reveal");
   const [idx, setIdx] = useState(saved?.idx ?? 0);
   const [answers, setAnswers] = useState<{ questionId: string; optionIndex: number }[]>(
     saved?.answers ?? [],
@@ -190,6 +191,69 @@ export function Recon({
     if (picked !== null) return;
     setPicked(i);
     advance(i);
+  }
+
+  // Reveal del golpe (ambiente, antes de estudiar): de qué va el golpe de esta noche + qué se busca.
+  // Sin dossier ni reloj, nada que memorizar. [Preparar el golpe] → fase de estudio (diseño §F.2).
+  if (phase === "reveal") {
+    return (
+      <Screen className="justify-between">
+        <GameHud room={room} showRole />
+        <HowToPlay screen="recon" room={room} />
+        <motion.div
+          className="flex flex-1 flex-col justify-center gap-5 text-center"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
+            {mt(
+              `Ronda ${room.round} · El golpe de esta noche`,
+              `Round ${room.round} · Tonight's job`,
+            )}
+          </p>
+          <div className="text-5xl" aria-hidden>
+            🌙
+          </div>
+          <h2 className="text-balance font-display text-xl font-bold tracking-tight text-gold">
+            «
+            {mt(
+              `Lo que buscamos: ${recon.dossier.heistTarget}.`,
+              `What we're after: ${recon.dossier.heistTarget}.`,
+            )}
+            »
+          </h2>
+          <p className="text-balance text-muted-foreground">
+            {mt(
+              "Para llegar hay que conocer el terreno — quién entra, cuándo y con qué llave. Eso es lo que vas a estudiar en el Plano.",
+              "To get there you need to know the ground — who comes in, when, and with what key. That's what you'll study in the Blueprint.",
+            )}
+          </p>
+          <p className="text-balance text-sm text-muted-foreground/80">
+            {mt(
+              "La banda entra junta: lo que no sepas, lo paga todo el mundo.",
+              "The crew goes in together: whatever you miss, everyone pays for it.",
+            )}
+          </p>
+        </motion.div>
+        <Button
+          size="lg"
+          onClick={() => {
+            setPhase("study");
+            // Persistimos el paso a estudio (BUG-04): una recarga no re-muestra el reveal.
+            saveReconProgress(code, selfId, {
+              round: room.round,
+              phase: "study",
+              idx,
+              answers,
+              deadlineAt: null,
+            });
+          }}
+        >
+          {mt("Preparar el golpe", "Prep the job")}
+        </Button>
+      </Screen>
+    );
   }
 
   if (phase === "study") {
