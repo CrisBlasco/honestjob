@@ -13,6 +13,7 @@ import { Globe } from "lucide-react";
 import { useState } from "react";
 import { ChatPanel } from "./ChatPanel";
 import { GameHud } from "./GameHud";
+import { HowToPlay } from "./HowToPlay";
 import { mt, nickOf } from "./gameCopy";
 
 /**
@@ -72,6 +73,8 @@ export function Reckoning({
           )}
         </span>
       </div>
+
+      <HowToPlay screen="ajuste" room={room} />
 
       <ChatPanel
         skin="reckoning"

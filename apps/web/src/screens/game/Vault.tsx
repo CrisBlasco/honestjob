@@ -5,6 +5,7 @@ import type { RoomView } from "@repo/contract";
 import { Flame, Lock } from "lucide-react";
 import { useState } from "react";
 import { GameHud } from "./GameHud";
+import { HowToPlay } from "./HowToPlay";
 import { mt, ownReconFeedback } from "./gameCopy";
 
 /**
@@ -47,6 +48,8 @@ export function Vault({
           )}
         </p>
       </header>
+
+      <HowToPlay screen="vault" room={room} />
 
       {ownRecon && (
         <p className="rounded-xl border border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">

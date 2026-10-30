@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Eye, Lock, Siren, Sparkles } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { GameHud } from "./GameHud";
+import { HowToPlay } from "./HowToPlay";
 import { bandReconConsequence, mt, nickOf, reconLootEffect, reconQualityLabel } from "./gameCopy";
 
 /**
@@ -39,6 +40,8 @@ export function Dawn({
   return (
     <Screen className="justify-between">
       <GameHud room={room} showRole />
+
+      <HowToPlay screen="amanecer" room={room} />
 
       <div
         className="flex flex-1 flex-col justify-center gap-4"

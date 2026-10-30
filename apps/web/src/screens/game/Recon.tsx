@@ -13,6 +13,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronUp, Eye, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GameHud } from "./GameHud";
+import { HowToPlay } from "./HowToPlay";
 import { mt, nickOf } from "./gameCopy";
 
 type LocalPhase = "study" | "test" | "submitting";
@@ -206,6 +207,8 @@ export function Recon({
             )}
           </p>
         </header>
+
+        <HowToPlay screen="recon" room={room} />
 
         <DossierList dossier={recon.dossier} />
 

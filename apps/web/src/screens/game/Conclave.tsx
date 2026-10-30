@@ -14,6 +14,7 @@ import { Lock } from "lucide-react";
 import { useState } from "react";
 import { ChatPanel } from "./ChatPanel";
 import { GameHud } from "./GameHud";
+import { HowToPlay } from "./HowToPlay";
 import { mt, nickOf } from "./gameCopy";
 
 type Mode = "tipOff" | "recruit";
@@ -84,6 +85,8 @@ export function Conclave({
           <Lock className="h-3.5 w-3.5" aria-hidden />
         </span>
       </div>
+
+      <HowToPlay screen="conclave" room={room} />
 
       {hasAllies && (
         <ChatPanel
