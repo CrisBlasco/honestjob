@@ -51,7 +51,7 @@ export function useJoinRoom() {
 export function useStartGame(code: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => api.startGame(code),
+    mutationFn: (opts?: { disableLookout?: boolean }) => api.startGame(code, opts),
     onSuccess: (view) => {
       queryClient.setQueryData(roomQueryKey(code), view);
     },

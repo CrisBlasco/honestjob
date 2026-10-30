@@ -156,10 +156,12 @@ export const api = {
       body: JSON.stringify({ op: "join" }),
     }),
 
-  startGame: (code: string) =>
+  // `disableLookout`: el host arranca quitando el Vigía (lo tenía ON pero no llegan a 8). El servidor sigue
+  // siendo la autoridad: apaga el Vigía en la config antes de validar y empezar.
+  startGame: (code: string, opts?: { disableLookout?: boolean }) =>
     request<RoomView>(`/room/${code}`, {
       method: "POST",
-      body: JSON.stringify({ op: "start" }),
+      body: JSON.stringify({ op: "start", disableLookout: opts?.disableLookout }),
     }),
 
   viewRoom: (code: string) =>

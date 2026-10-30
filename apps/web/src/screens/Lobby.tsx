@@ -3,15 +3,24 @@ import { HelpNote } from "@/components/HelpNote";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useRoom, useSeedBots, useStartGame } from "@/hooks/useRoom";
 import { clearActiveRoom, saveActiveRoom } from "@/lib/activeRoom";
 import { ApiError } from "@/lib/api";
+import { LOOKOUT_MIN_PLAYERS } from "@/lib/constants";
 import { copy, formatPhaseDuration, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import type { PublicPlayer } from "@repo/contract";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Copy, Crown, Loader2, Share2 } from "lucide-react";
+import { Check, Copy, Crown, Eye, Loader2, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -26,6 +35,8 @@ export function Lobby() {
 
   const [copied, setCopied] = useState<null | "code" | "link">(null);
   const [startError, setStartError] = useState<string | null>(null);
+  // Diálogo: Vigía ON pero la banda no llega a LOOKOUT_MIN_PLAYERS → esperar o quitar el Vigía.
+  const [lookoutDialogOpen, setLookoutDialogOpen] = useState(false);
 
   function flashCopied(kind: "code" | "link") {
     setCopied(kind);
@@ -88,14 +99,27 @@ export function Lobby() {
   // (op:start revalida); esto solo decide que boton ensenamos. Registrado en el resumen para gobernanza.
   const isHost = user?.userId === players[0]?.id;
   const canStart = isHost && players.length >= minPlayers;
+  // El Vigía necesita 8+ manos: si está ON con banda corta, al Empezar preguntamos (esperar o quitarlo)
+  // en vez de dejar que el servidor rechace el arranque con un error en rojo.
+  const lookoutShort = room.config.lookoutEnabled && players.length < LOOKOUT_MIN_PLAYERS;
 
-  async function handleStart() {
+  // Pulsar Empezar: si el Vigía está ON pero la banda es corta, abrimos el diálogo; si no, arrancamos.
+  function handleStart() {
     setStartError(null);
+    if (lookoutShort) {
+      setLookoutDialogOpen(true);
+      return;
+    }
+    void doStart();
+  }
+
+  async function doStart(opts?: { disableLookout?: boolean }) {
+    setStartError(null);
+    setLookoutDialogOpen(false);
     try {
-      await startGame.mutateAsync();
+      await startGame.mutateAsync(opts);
       // onSuccess actualiza la cache; el efecto redirige a /play.
     } catch (err) {
-      // P.ej. Vigia ON con N<8 -> el backend devuelve un error que mostramos tal cual.
       setStartError(err instanceof ApiError && err.status !== 0 ? err.message : t("ui.error.red"));
     }
   }
@@ -240,6 +264,36 @@ export function Lobby() {
               {startError}
             </p>
           )}
+
+          <Dialog open={lookoutDialogOpen} onOpenChange={setLookoutDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Eye className="h-4 w-4 text-loyal" aria-hidden />
+                  {t("ui.lobby.vigiaDialogoTitulo")}
+                </DialogTitle>
+                <DialogDescription>
+                  {t("ui.lobby.vigiaDialogoCuerpo", {
+                    min: LOOKOUT_MIN_PLAYERS,
+                    n: players.length,
+                  })}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  disabled={startGame.isPending}
+                  onClick={() => doStart({ disableLookout: true })}
+                >
+                  {t("ui.lobby.vigiaDialogoQuitar")}
+                </Button>
+                {/* Opción segura (respeta la intención del host): foco por defecto. */}
+                <Button autoFocus onClick={() => setLookoutDialogOpen(false)}>
+                  {t("ui.lobby.vigiaDialogoEsperar")}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       )}
 

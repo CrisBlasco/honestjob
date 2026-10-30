@@ -263,6 +263,25 @@ el invitado se une cuando quiere (aparece en la lista por polling) y recibe el a
 
 **Ramas:** host vs jugador (botonera distinta). El host **siempre juega** (no hay modo árbitro).
 
+**Diálogo "El Vigía necesita más manos" (D-S7-vigia, decidido 2026-10-30).** El Vigía solo es válido con
+**`LOOKOUT_MIN_PLAYERS` = 8** jugadores (con 5–7 la tabla de roles lo prohíbe). Si el host configuró el
+**Vigía ON** y pulsa **[Empezar partida]** teniendo **menos de 8** (hoy 5–7), en vez del error rojo salta un
+**Dialog** (shadcn) en voz de El Perista que le deja elegir:
+- **[Seguir esperando]** (primario, seguro) → cierra el diálogo, **no** empieza, mantiene el Vigía y sigue
+  esperando a que entre más gente.
+- **[Quitar el Vigía y empezar]** (secundario, `variant="outline"`) → **desactiva el Vigía** (`lookout = off`)
+  y **arranca la partida** ya.
+- **Copy** (`ui.lobby.vigiaDialogo*`, ver `i18n-Strings.md §13.4`):
+  - Título: *"El Vigía necesita más manos"*.
+  - Cuerpo: *"El Vigía solo tiene ojo con una banda de **{min}** o más; ahora sois {n}. O esperas a que
+    lleguen los que faltan, o lo dejas fuera y damos el golpe ya."* (`{min}` = 8; `{n}` = manos actuales).
+- **No-filtración:** el texto solo habla de **tamaño de banda**; no menciona ni insinúa buitres, ni el nº de
+  topos, ni nada de roles ocultos (igual que el resto de S7).
+- **Primario = esperar** por ser la opción **no destructiva** que respeta la intención original (jugar con
+  Vigía); quitar el Vigía es un cambio de reglas, por eso va en secundario `outline` (destructivo-suave, no
+  un borrado irreversible → no justifica `destructive`). *Wireframe de componente: reusa el patrón de
+  `Account.tsx` (título + descripción + footer de dos botones), invirtiendo el énfasis.*
+
 > **Nota (2026-10-28):** se retiran del lobby **‹Editar configuración›, ‹Expulsar jugador›, ‹Cerrar sala›** y
 > **‹Salir de la sala›**, y el **slider de "Nº de jugadores"** de S1. Son afordancias de gestión *en vivo* que
 > no encajan en el juego **asíncrono** de este MVP; el backend (DO) solo expone `create/join/start/view`. La

@@ -11,6 +11,19 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Diálogo "El Vigía necesita más manos" en el lobby (2026-10-30).** Si el host configura el **Vigía ON** y
+  pulsa **[Empezar partida]** con **menos de `LOOKOUT_MIN_PLAYERS` (8)** jugadores (hoy 5–7), en lugar del
+  error rojo salta un **Dialog (shadcn)** en voz de El Perista con dos salidas: **[Seguir esperando]**
+  (**primario**, seguro — no empieza, mantiene el Vigía) y **[Quitar el Vigía y empezar]** (**secundario**,
+  `variant="outline"` — pone `lookout = off` y arranca ya). *Porqué:* el host necesita entender *por qué* no
+  puede tener Vigía con tan pocos (el rol pide una banda ≥8 para tener sentido y no cantar) y poder elegir sin
+  salir de la pantalla; el error rojo era un callejón. *Primario = esperar* por ser la acción **no destructiva**
+  que respeta la intención original (jugar con Vigía); quitarlo es un cambio de reglas, de ahí el `outline`
+  (no `destructive`: no es un borrado irreversible). **No-filtración:** el copy solo habla de **tamaño de
+  banda** (umbral 8), nunca de buitres ni roles ocultos. Cadenas `ui.lobby.vigiaDialogo{Titulo,Cuerpo,Esperar,
+  Quitar}` (ES/EN) con placeholders `{min}` (=8) y `{n}` (manos actuales). *Docs:* `diseno/i18n-Strings.md
+  §13.4`, `diseno/Flujo-de-Pantallas-y-Journeys.md` S7 (D-S7-vigia).
+
 - **Onboarding «email primero» unificado (2026-10-30).** El alta/entrada pide **solo el email** en un primer
   paso único para los tres puntos de entrada (crear sala, unirse por código, login); se manda el magic link y
   la bifurcación ocurre **al volver por el enlace**: cuenta **existente → directo a la sala** (sin re-pedir

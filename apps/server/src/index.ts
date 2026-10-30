@@ -393,7 +393,7 @@ async function resolveSession(request: Request, env: Env): Promise<string | null
 type RoomRequest =
   | { op: "create"; phaseDurationMinutes?: number; lookoutEnabled?: boolean }
   | { op: "join" }
-  | { op: "start" }
+  | { op: "start"; disableLookout?: boolean }
   | { op: "view" }
   | { op: "board" } // el tablón (historial público); lectura, sin filtrado por rol
   // Acción de juego (fase night/day): el `action` lo valida el zod del contrato; el DO aplica las reglas.
@@ -556,6 +556,11 @@ export class GameRoom {
         }
         case "start": {
           if (!state) return json({ error: "la sala no existe" }, 404);
+          // El host arranca quitando el Vigía (lo tenía ON pero no llegan a 8): apagamos el dial en la config
+          // ANTES de validar, para que `validateRoleSetup` (dentro de startGame) deje empezar.
+          if (body.disableLookout && state.config.lookoutEnabled) {
+            state = { ...state, config: { ...state.config, lookoutEnabled: false } };
+          }
           // El DO aporta la aleatoriedad (impura); `assignRoles`/`openRecon` son puros con esa semilla.
           // startGame (valida+roleAssignment) → assignRoles → advance → night (ronda 1).
           state = advance(assignRoles(startGame(state), { seed: this.newSeed() }), Date.now());
