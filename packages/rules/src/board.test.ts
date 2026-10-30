@@ -316,6 +316,29 @@ describe("crónica completa (EXP-01) — secretos revelados para el Expediente",
   });
 });
 
+describe("EXP-02 — la crónica del Expediente incluye el beat del amanecer (informe del Vigía)", () => {
+  it("registra el informe del Vigía: a quién vigiló y si le pilló picoteando", () => {
+    const s = base({
+      players: [mk("V", "vulture"), mk("W", "loyal", { isLookout: true }), mk("L2", "loyal")],
+      heist: HEIST({ watchTargetByLookout: { W: "V" }, cutByVulture: { V: 300 } }),
+    });
+    const ev = recordNightChronicle(s, 1).chronicle.find((e) => e.type === "lookoutReport");
+    expect(ev?.summary).toContain("nick-W"); // el Vigía
+    expect(ev?.summary).toContain("nick-V"); // el vigilado
+    expect(ev?.summary).toContain("picoteando"); // lo pilló (cut > 0)
+    expect(ev?.summaryEn).toContain("skimming");
+  });
+
+  it("si el vigilado NO picoteó, lo refleja (no le vio meter el pico)", () => {
+    const s = base({
+      players: [mk("V", "vulture"), mk("W", "loyal", { isLookout: true }), mk("L2", "loyal")],
+      heist: HEIST({ watchTargetByLookout: { W: "L2" }, cutByVulture: {} }),
+    });
+    const ev = recordNightChronicle(s, 1).chronicle.find((e) => e.type === "lookoutReport");
+    expect(ev?.summary).toContain("no le vio");
+  });
+});
+
 describe("BUG-03 — un buitre cazado por el confidente ya no delata", () => {
   it("resolveConclave ignora la delación de un buitre detenido esa misma ronda", () => {
     const s = base({

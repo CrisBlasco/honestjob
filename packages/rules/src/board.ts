@@ -194,6 +194,23 @@ export function recordNightChronicle(state: RoomState, now: number): RoomState {
     }
   }
 
+  // Beat del AMANECER (EXP-02): el informe del Vigía. 🔒 durante la partida (solo lo veía el Vigía en su
+  // vista); en el Expediente se revela — a quién vigiló y si picoteó. Nunca va al tablón público.
+  for (const [lookoutId, targetId] of Object.entries(heist.watchTargetByLookout)) {
+    const watcher = nick(state, lookoutId);
+    const watched = nick(state, targetId);
+    const skimmed = (heist.cutByVulture[targetId] ?? 0) > 0;
+    ev(
+      "lookoutReport",
+      skimmed
+        ? `El Vigía ${watcher} vigiló a ${watched}: lo pilló picoteando.`
+        : `El Vigía ${watcher} vigiló a ${watched}: no le vio meter el pico.`,
+      skimmed
+        ? `Lookout ${watcher} watched ${watched}: caught them skimming.`
+        : `Lookout ${watcher} watched ${watched}: saw no skimming.`,
+    );
+  }
+
   return { ...state, chronicle: [...state.chronicle, ...events] };
 }
 
