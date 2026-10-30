@@ -25,12 +25,25 @@
 - **`MagicLinkToken`**: `tokenHash`, `userId`, `email`, `roomCode?`, `expiresAt`, `usedAt?`.
 - **`Session`**: `tokenHash`, `userId`, `expiresAt`, `createdAt`.
 
+## Onboarding «email primero» (decisión 2026-10-30)
+Un **único primer paso** para los tres puntos de entrada (crear sala · unirse por código · login): se pide
+**solo el email** y se manda el magic link. La bifurcación alta/login ocurre **al volver por el enlace**, no al
+teclear el email (anti-enumeración intacta):
+- **Cuenta existente** → al verificar, **sesión directa** y a la sala (no se re-piden nick ni términos).
+- **Cuenta nueva** → `verify` responde `needsProfile` (sin cookie, **sin consumir** el enlace); el cliente
+  reusa el token en `complete-profile` con **nick + T&C** → se crea el `User` y se abre sesión.
+
+El consentimiento de **T&C/edad** se recaba **antes de crear la cuenta** (en el paso post-enlace) → cumple
+RGPD/LOPDGDD. **Sin migración de D1:** `request-link` **pre-genera el `userId`** (prospectivo) y lo guarda en
+el magic link (`MagicLinkToken.userId` es `NOT NULL`); la cuenta se crea con **ese mismo id** al completar el
+perfil. La identidad real sigue siendo `User.email` (único). *Pendiente:* rate-limit del envío (email-bombing).
+
 ## Endpoints (Worker, antes de `/room/*`)
 | Método · ruta | Qué hace |
 |---|---|
-| `POST /auth/register` | Alta (email, nickname, consentimiento) → crea `User` no verificado → magic link (24 h). |
-| `POST /auth/login` | Cuenta existente → magic link (anti-enumeración: responde ok exista o no). |
-| `GET /auth/verify?token=` | Valida y **consume** el token → `emailVerified` → crea `Session` → `Set-Cookie`. |
+| `POST /auth/request-link` | Primer paso de todo (crear/unirse/login): email (+ `roomCode?`). `findUserByEmail` → id existente o `userId` prospectivo → magic link (24 h). Anti-enumeración: responde `ok` exista o no. **No** crea `User`. |
+| `GET /auth/verify?token=` | **Peek** del token (sin consumir). Si el email **tiene** cuenta → consume + `emailVerified` + `Session` + `Set-Cookie` → `{userId, nickname, roomCode}`. Si **no** → `{needsProfile:true, roomCode}` (sin cookie, token intacto). |
+| `POST /auth/complete-profile` | Alta de cuenta nueva: `{token, nickname, consentTerms}`. **Consume** el token (atómico) → crea `User` (con el `userId` prospectivo + `consentedTermsAt`) → `emailVerified` → `Session` → `Set-Cookie`. Carrera (dos enlaces): si el email ya existe, inicia sesión e ignora el nick nuevo. |
 | `POST /auth/logout` | Borra la sesión y expira la cookie. |
 | `GET /auth/me` | Resuelve la cookie → `{ userId, nickname }` o 401. |
 

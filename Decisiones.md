@@ -11,6 +11,26 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Onboarding «email primero» unificado (2026-10-30).** El alta/entrada pide **solo el email** en un primer
+  paso único para los tres puntos de entrada (crear sala, unirse por código, login); se manda el magic link y
+  la bifurcación ocurre **al volver por el enlace**: cuenta **existente → directo a la sala** (sin re-pedir
+  nick ni términos); cuenta **nueva → nick + T&C** (`ProfileSetup`) y se crea la cuenta. *Porqué:* el flujo
+  viejo pedía email+nick+T&C de entrada y el servidor ignoraba nick/T&C si el email ya tenía cuenta — se
+  re-pedían términos ya aceptados, para nada. *Privacidad:* más anti-enumeración (login vs. alta se decide tras
+  pulsar el enlace, nunca al teclear el email); el **consentimiento de T&C/edad se sigue recabando antes de
+  crear la cuenta** (ahora en el paso post-enlace), que es lo que exige RGPD/LOPDGDD. *Sin migración de D1:* en
+  `request-link` se **pre-genera el `userId`** (prospectivo) y la cuenta se crea con ese mismo id al completar
+  el perfil (`MagicLinkToken.userId` es `NOT NULL`; la identidad real sigue siendo `User.email UNIQUE`).
+  Contrato: `registerInput`/`loginInput` → `requestLinkInput {email, roomCode?}` + `completeProfileInput
+  {nickname, consentTerms}`. Server: `POST /auth/request-link`, `POST /auth/complete-profile`, `verify`
+  reescrito (peek sin consumir el enlace; existente=sesión, nuevo=`needsProfile`); `repository.findMagicLink`.
+  Web: `Signup` = solo email (+ config en create), nueva `ProfileSetup`, `Verify` bifurca por `needsProfile`,
+  helper `postAuth.routeAfterAuth`. Tests verdes (server: nuevo/existente/anti-enum/un-solo-uso/sin-términos/
+  caducado/logout/no-fuga; web: Signup email-only, ProfileSetup, contrato). *Pendiente (mejora futura):*
+  rate-limit del envío de enlaces (riesgo de email-bombing idéntico al del `register` anterior). Archivos:
+  `contract/src/auth.ts`, `server/src/{index.ts,auth/repository.ts}`, `web/src/screens/{Signup,ProfileSetup,
+  Verify}.tsx`, `web/src/lib/{api,postAuth}.ts`. Docs: `tecnico/Auth-y-Datos.md`, `tecnico/Privacidad-y-Datos.md`.
+
 - **Lote de feedback de testeo (2026-10-30).** Correcciones y mejoras a partir del testeo en staging. Todas
   con tests + typecheck + lint + build en verde (142 reglas, 128 web, 84 server). Afecta a `packages/rules`,
   `packages/contract`, `apps/server` y `apps/web`. Seguimiento en `Registro-Testeo.md` (Lote 4). Detalle:
