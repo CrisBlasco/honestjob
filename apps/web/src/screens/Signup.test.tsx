@@ -11,28 +11,20 @@ vi.mock("react-router-dom", async () => {
   return { ...actual, useNavigate: () => navigate };
 });
 
-// Sin sesión: aquí se prueba el flujo de alta (email + nick + consentimiento).
-// La creación directa con sesión ya iniciada (authedCreate) es otra ruta del componente.
+// Sin sesión: se prueba el primer paso "email primero". El nick + términos se piden DESPUÉS de verificar
+// el email (ProfileSetup), solo si la cuenta es nueva.
 vi.mock("@/providers/AuthProvider", () => ({ useAuth: () => ({ user: null }) }));
 
-const register = vi.fn();
-const login = vi.fn();
+const requestLink = vi.fn();
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
-  return {
-    ...actual,
-    api: {
-      register: (...args: unknown[]) => register(...args),
-      login: (...args: unknown[]) => login(...args),
-    },
-  };
+  return { ...actual, api: { requestLink: (...args: unknown[]) => requestLink(...args) } };
 });
 
 beforeEach(() => {
   setLocale("es");
   navigate.mockReset();
-  register.mockReset();
-  login.mockReset();
+  requestLink.mockReset();
   sessionStorage.clear();
 });
 
@@ -40,53 +32,40 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("Signup (mode=create)", () => {
-  it("no envia el alta si no se aceptan los terminos", async () => {
-    const user = userEvent.setup();
+describe("Signup — email primero", () => {
+  it("create: NO pide nick ni términos (eso va tras verificar el email)", () => {
     renderWithProviders(<Signup mode="create" />, { route: "/signup" });
-
-    await user.type(screen.getByLabelText("Email"), "cerebro@banda.com");
-    await user.type(screen.getByLabelText("Nickname"), "El Cerebro");
-    await user.click(screen.getByRole("button", { name: "Crear cuenta y verificar" }));
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("debes aceptar los términos");
-    expect(register).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText("Nickname")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Acepto los términos/)).not.toBeInTheDocument();
   });
 
-  it("rechaza un email invalido con el mensaje del contrato", async () => {
+  it("rechaza un email inválido con el mensaje del contrato", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Signup mode="create" />, { route: "/signup" });
 
     await user.type(screen.getByLabelText("Email"), "no-es-email");
-    await user.type(screen.getByLabelText("Nickname"), "El Cerebro");
-    await user.click(screen.getByLabelText("Acepto los términos y la privacidad"));
-    await user.click(screen.getByRole("button", { name: "Crear cuenta y verificar" }));
+    await user.click(screen.getByRole("button", { name: "Enviar enlace de acceso" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("email inválido");
-    expect(register).not.toHaveBeenCalled();
+    expect(requestLink).not.toHaveBeenCalled();
   });
 
-  it("envia el alta valida y navega a revisar el correo", async () => {
-    register.mockResolvedValue({ ok: true, devLink: "http://x/auth/verify?token=abc" });
+  it("create: envía el enlace, guarda la sala pendiente y navega a revisar el correo", async () => {
+    requestLink.mockResolvedValue({ ok: true, devLink: "http://x/auth/verify?token=abc" });
     const user = userEvent.setup();
     renderWithProviders(<Signup mode="create" />, { route: "/signup" });
 
     await user.type(screen.getByLabelText("Email"), "cerebro@banda.com");
-    await user.type(screen.getByLabelText("Nickname"), "El Cerebro");
-    // Una sola casilla: aceptar los Términos (que ya incluyen la edad mínima 14+) basta para el alta.
-    await user.click(screen.getByLabelText("Acepto los términos y la privacidad"));
-    await user.click(screen.getByRole("button", { name: "Crear cuenta y verificar" }));
+    await user.click(screen.getByRole("button", { name: "Enviar enlace de acceso" }));
 
-    await waitFor(() => expect(register).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(requestLink).toHaveBeenCalledTimes(1));
     // Guarda la sala pendiente (config del host) para crearla al verificar.
     expect(sessionStorage.getItem("honor:pendingRoom")).toContain("phaseDurationMinutes");
     expect(navigate).toHaveBeenCalledWith("/check-email", expect.anything());
   });
-});
 
-describe("Signup (mode=login)", () => {
-  it("solo pide email (sin nick ni terminos) y llama a login", async () => {
-    login.mockResolvedValue({ ok: true });
+  it("login: solo pide email (sin nick ni términos) y llama a requestLink", async () => {
+    requestLink.mockResolvedValue({ ok: true });
     const user = userEvent.setup();
     renderWithProviders(<Signup mode="login" />, { route: "/login" });
 
@@ -94,7 +73,6 @@ describe("Signup (mode=login)", () => {
     await user.type(screen.getByLabelText("Email"), "viuda@banda.com");
     await user.click(screen.getByRole("button", { name: "Enviar enlace de acceso" }));
 
-    await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
-    expect(register).not.toHaveBeenCalled();
+    await waitFor(() => expect(requestLink).toHaveBeenCalledTimes(1));
   });
 });

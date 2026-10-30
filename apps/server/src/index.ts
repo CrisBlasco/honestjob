@@ -4,8 +4,8 @@ import {
   DEV_PHASE_DURATION_PRESET,
   PHASE_DURATION_PRESETS,
   clientAction,
-  loginInput,
-  registerInput,
+  completeProfileInput,
+  requestLinkInput,
 } from "@repo/contract";
 import {
   type RoomState,
@@ -40,6 +40,7 @@ import {
   deleteSession,
   deleteSessionsByUser,
   deleteUser,
+  findMagicLink,
   findUserByEmail,
   findUserById,
   findValidSessionUserId,
@@ -132,8 +133,9 @@ async function handleAuth(request: Request, env: Env, url: URL): Promise<Respons
   const path = url.pathname;
   const method = request.method;
   try {
-    if (method === "POST" && path === "/auth/register") return await register(request, env);
-    if (method === "POST" && path === "/auth/login") return await login(request, env);
+    if (method === "POST" && path === "/auth/request-link") return await requestLink(request, env);
+    if (method === "POST" && path === "/auth/complete-profile")
+      return await completeProfile(request, env);
     if (method === "GET" && path === "/auth/verify") return await verify(url, env);
     if (method === "POST" && path === "/auth/logout") return await logout(request, env);
     if (method === "GET" && path === "/auth/me") return await me(request, env);
@@ -151,41 +153,19 @@ async function handleAuth(request: Request, env: Env, url: URL): Promise<Respons
   }
 }
 
-async function register(request: Request, env: Env): Promise<Response> {
-  const parsed = registerInput.safeParse(await request.json());
-  if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
-  const { email, nickname, emailOptIn, roomCode } = parsed.data;
-  const now = Date.now();
-
-  let user = await findUserByEmail(env.DB, email);
-  if (!user) {
-    const id = crypto.randomUUID();
-    await createUser(env.DB, {
-      id,
-      email,
-      nickname,
-      createdAt: now,
-      consentedTermsAt: now,
-      emailOptIn,
-    });
-    user = await findUserById(env.DB, id);
-  }
-  if (!user) return json({ error: "no se pudo crear la cuenta" }, 500);
-
-  const devLink = await issueMagicLink(env, { userId: user.id, email, roomCode: roomCode ?? null });
-  return json({ ok: true, devLink }, 200);
-}
-
-async function login(request: Request, env: Env): Promise<Response> {
-  const parsed = loginInput.safeParse(await request.json());
+/**
+ * Primer paso de TODO el onboarding (crear/unirse/login): email → magic link. NO crea la cuenta (eso pasa
+ * al completar el perfil). Para que el enlace lleve siempre un `userId` (columna NOT NULL) sin crear la
+ * cuenta, usamos el id existente o uno PROSPECTIVO. Anti-enumeración: responde igual exista o no la cuenta.
+ */
+async function requestLink(request: Request, env: Env): Promise<Response> {
+  const parsed = requestLinkInput.safeParse(await request.json());
   if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
   const { email, roomCode } = parsed.data;
 
-  // Anti-enumeración: responde ok exista o no la cuenta; solo envía el enlace si existe.
-  const user = await findUserByEmail(env.DB, email);
-  const devLink = user
-    ? await issueMagicLink(env, { userId: user.id, email, roomCode: roomCode ?? null })
-    : undefined;
+  const existing = await findUserByEmail(env.DB, email);
+  const userId = existing?.id ?? crypto.randomUUID();
+  const devLink = await issueMagicLink(env, { userId, email, roomCode: roomCode ?? null });
   return json({ ok: true, devLink }, 200);
 }
 
@@ -213,39 +193,88 @@ async function issueMagicLink(
   return env.RESEND_API_KEY ? undefined : link;
 }
 
+/**
+ * Verifica el magic link. Bifurca SIN crear sesión para cuentas nuevas: hace un PEEK (sin consumir) y mira
+ * si el email ya tiene cuenta. Existente → consume el enlace + sesión (directo a la sala). Nueva →
+ * `needsProfile` (el cliente pide nick + términos y llama a `/auth/complete-profile` con el mismo token).
+ */
 async function verify(url: URL, env: Env): Promise<Response> {
   const token = url.searchParams.get("token");
   if (!token) return json({ error: "falta el token" }, 400);
   const now = Date.now();
+  const tokenHash = await hashToken(token);
 
-  const link = await consumeMagicLink(env.DB, await hashToken(token), now);
+  const link = await findMagicLink(env.DB, tokenHash, now); // peek: aún no lo consumimos
   if (!link) return json({ error: "enlace caducado o ya usado" }, 400);
 
-  await markEmailVerified(env.DB, link.userId);
+  const user = await findUserByEmail(env.DB, link.email);
+  if (!user) {
+    // Cuenta NUEVA: no consumimos el enlace ni abrimos sesión; el cliente completa el perfil con el token.
+    return json({ needsProfile: true, roomCode: link.roomCode ?? undefined }, 200);
+  }
 
+  // Cuenta EXISTENTE: consumo atómico del enlace, email verificado y sesión → entra directo.
+  const consumed = await consumeMagicLink(env.DB, tokenHash, now);
+  if (!consumed) return json({ error: "enlace caducado o ya usado" }, 400);
+  await markEmailVerified(env.DB, user.id);
+  return sessionResponse(env, user.id, user.nickname, consumed.roomCode);
+}
+
+/**
+ * Completa el perfil de una cuenta NUEVA tras verificar el email: consume el magic link (prueba de
+ * propiedad del email) y crea la cuenta con el nick + consentimiento de términos (RGPD, ahora). Si por una
+ * carrera la cuenta ya existe, solo inicia sesión.
+ */
+async function completeProfile(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as { token?: unknown } | null;
+  const token = typeof body?.token === "string" ? body.token : null;
+  if (!token) return json({ error: "falta el token" }, 400);
+  const parsed = completeProfileInput.safeParse(body);
+  if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
+
+  const now = Date.now();
+  const link = await consumeMagicLink(env.DB, await hashToken(token), now); // consumo atómico (un solo uso)
+  if (!link) return json({ error: "enlace caducado o ya usado" }, 400);
+
+  // Carrera: si la cuenta se creó entre medias (otro enlace del mismo email), solo iniciamos sesión.
+  const existing = await findUserByEmail(env.DB, link.email);
+  if (existing) return sessionResponse(env, existing.id, existing.nickname, link.roomCode);
+
+  // Crea la cuenta con el id prospectivo del enlace + el consentimiento de términos (RGPD) ahora.
+  await createUser(env.DB, {
+    id: link.userId,
+    email: link.email,
+    nickname: parsed.data.nickname,
+    createdAt: now,
+    consentedTermsAt: now,
+    emailOptIn: false,
+  });
+  await markEmailVerified(env.DB, link.userId);
+  return sessionResponse(env, link.userId, parsed.data.nickname, link.roomCode);
+}
+
+/** Abre sesión (cookie) para `userId` y devuelve el payload de identidad que consume el cliente. */
+async function sessionResponse(
+  env: Env,
+  userId: string,
+  nickname: string,
+  roomCode: string | null,
+): Promise<Response> {
+  const now = Date.now();
   const sessionToken = generateToken();
   await insertSession(env.DB, {
     tokenHash: await hashToken(sessionToken),
-    userId: link.userId,
+    userId,
     expiresAt: now + SESSION_TTL_MS,
     createdAt: now,
   });
-  const user = await findUserById(env.DB, link.userId);
-
-  return new Response(
-    JSON.stringify({
-      userId: link.userId,
-      nickname: user?.nickname,
-      roomCode: link.roomCode ?? undefined,
-    }),
-    {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        "Set-Cookie": buildSessionCookie(sessionToken, SESSION_TTL_MS),
-      },
+  return new Response(JSON.stringify({ userId, nickname, roomCode: roomCode ?? undefined }), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json",
+      "Set-Cookie": buildSessionCookie(sessionToken, SESSION_TTL_MS),
     },
-  );
+  });
 }
 
 async function logout(request: Request, env: Env): Promise<Response> {

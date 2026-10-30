@@ -112,6 +112,13 @@ const ui: UiDict = {
     en: "Create account and verify",
   },
   "ui.onboarding.btnEntrar": { es: "Enviar enlace de acceso", en: "Send sign-in link" },
+  // Paso de perfil (solo cuentas nuevas, tras verificar el email): nick + términos.
+  "ui.onboarding.tituloPerfil": { es: "Casi dentro", en: "Almost in" },
+  "ui.onboarding.notaPerfil": {
+    es: "Elige tu nombre y acepta los términos para entrar.",
+    en: "Pick your name and accept the terms to get in.",
+  },
+  "ui.onboarding.btnEntrarCuenta": { es: "Entrar", en: "Get in" },
   "ui.onboarding.correoEnviado": {
     es: "Enlace enviado a {email}. Ábrelo para activar tu sala.",
     en: "Link sent to {email}. Open it to activate your room.",

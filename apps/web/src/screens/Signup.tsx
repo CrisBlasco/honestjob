@@ -1,7 +1,6 @@
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,15 +14,14 @@ import { Switch } from "@/components/ui/switch";
 import { useCreateRoom, useEnvConfig } from "@/hooks/useRoom";
 import { ApiError, api, devVerifyHref } from "@/lib/api";
 import { LOOKOUT_MIN_PLAYERS } from "@/lib/constants";
-import { formatPhaseDuration, slug, t } from "@/lib/i18n";
+import { formatPhaseDuration, t } from "@/lib/i18n";
 import { type PendingRoom, savePendingRoom } from "@/lib/pendingRoom";
 import { generateRoomCode } from "@/lib/roomCode";
 import { useAuth } from "@/providers/AuthProvider";
 import {
   DEV_PHASE_DURATION_PRESET,
   PHASE_DURATION_PRESETS,
-  loginInput,
-  registerInput,
+  requestLinkInput,
 } from "@repo/contract";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -47,8 +45,6 @@ export function Signup({ mode }: { mode: Mode }) {
   const authedCreate = mode === "create" && Boolean(user);
 
   const [email, setEmail] = useState("");
-  const [nickname, setNickname] = useState("");
-  const [consentTerms, setConsentTerms] = useState(false);
   const [phaseDurationMinutes, setPhaseDurationMinutes] = useState<number>(480);
   // DEV-01: en dev (local o staging, señal del servidor `/auth/config` o build de Vite) ofrecemos una
   // ventana de 2 min para probar las fases rápido. NUNCA en producción (el server también lo rechaza).
@@ -109,46 +105,29 @@ export function Signup({ mode }: { mode: Mode }) {
     e.preventDefault();
     setError(null);
 
-    // Usuario ya autenticado creando sala: sin alta, creación directa.
+    // Usuario ya autenticado creando sala: sin identidad, creación directa.
     if (authedCreate) {
       await handleCreateAuthed();
       return;
     }
 
-    if (isLogin) {
-      const parsed = loginInput.safeParse({ email, roomCode: roomCodeFromQuery });
-      if (!parsed.success) {
-        setError(parsed.error.issues[0]?.message ?? "entrada inválida");
-        return;
-      }
-      await send(() => api.login(parsed.data));
-      return;
-    }
-
-    // create / join -> alta de cuenta
-    let pendingRoomCode = roomCodeFromQuery;
+    // Email primero (crear/unirse/login): un solo paso. El nick + términos solo se piden si la cuenta es
+    // NUEVA, al volver por el enlace (ProfileSetup) — así no se repiten a quien ya tiene cuenta.
+    let roomCode = roomCodeFromQuery;
     if (isCreate) {
-      // Pre-generamos el codigo del host; la sala se crea al volver verificado (S4).
+      // Pre-generamos el código del host; la sala se crea al volver verificado (S4).
       const code = generateRoomCode();
-      pendingRoomCode = code;
+      roomCode = code;
       const pending: PendingRoom = { code, phaseDurationMinutes, lookoutEnabled };
       savePendingRoom(pending);
     }
 
-    const parsed = registerInput.safeParse({
-      email,
-      nickname,
-      consentTerms: consentTerms as true,
-      // La edad mínima (14+) ya está en los Términos de Uso; aceptarlos implica confirmarla (ya no hay
-      // casilla aparte). El contrato sigue exigiendo `ageOk`, así que lo derivamos del consentimiento.
-      ageOk: consentTerms as true,
-      roomCode: pendingRoomCode,
-    });
+    const parsed = requestLinkInput.safeParse({ email, roomCode });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "entrada inválida");
       return;
     }
-    await send(() => api.register(parsed.data));
+    await send(() => api.requestLink(parsed.data));
   }
 
   async function send(fn: () => Promise<{ ok: true; devLink?: string }>) {
@@ -178,9 +157,7 @@ export function Signup({ mode }: { mode: Mode }) {
       <Card>
         <CardHeader>
           <CardTitle>{title}</CardTitle>
-          {!isLogin && !authedCreate && (
-            <CardDescription>{t("ui.onboarding.notaCorreo")}</CardDescription>
-          )}
+          {!authedCreate && <CardDescription>{t("ui.onboarding.notaCorreo")}</CardDescription>}
         </CardHeader>
         <CardContent>
           <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
@@ -245,52 +222,6 @@ export function Signup({ mode }: { mode: Mode }) {
               </div>
             )}
 
-            {!isLogin && !authedCreate && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="nickname">{t("ui.onboarding.campoNick")}</Label>
-                <Input
-                  id="nickname"
-                  type="text"
-                  autoComplete="nickname"
-                  required
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                />
-              </div>
-            )}
-
-            {!isLogin && !authedCreate && (
-              <div className="flex flex-col gap-3">
-                <div className="flex items-start gap-3">
-                  <Checkbox
-                    id="consentTerms"
-                    checked={consentTerms}
-                    onCheckedChange={(v) => setConsentTerms(v === true)}
-                  />
-                  <Label htmlFor="consentTerms" className="leading-snug">
-                    {t("ui.onboarding.aceptoPre")}
-                    <a
-                      href={slug("terms")}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary underline underline-offset-2 hover:text-primary/80"
-                    >
-                      {t("ui.onboarding.enlaceTerminos")}
-                    </a>
-                    {t("ui.onboarding.aceptoMid")}
-                    <a
-                      href={slug("privacy")}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary underline underline-offset-2 hover:text-primary/80"
-                    >
-                      {t("ui.onboarding.enlacePrivacidad")}
-                    </a>
-                  </Label>
-                </div>
-              </div>
-            )}
-
             {error && (
               <p role="alert" className="text-sm text-destructive">
                 {error}
@@ -298,11 +229,7 @@ export function Signup({ mode }: { mode: Mode }) {
             )}
 
             <Button type="submit" size="lg" disabled={submitting}>
-              {isLogin
-                ? t("ui.onboarding.btnEntrar")
-                : authedCreate
-                  ? t("ui.landing.btnCrear")
-                  : t("ui.onboarding.btnCrearCuentaVerificar")}
+              {authedCreate ? t("ui.landing.btnCrear") : t("ui.onboarding.btnEntrar")}
             </Button>
 
             {devLink && (

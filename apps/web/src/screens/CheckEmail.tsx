@@ -49,7 +49,7 @@ export function CheckEmail() {
     setResending(true);
     setError(null);
     try {
-      const res = await api.login({ email });
+      const res = await api.requestLink({ email });
       if (res.devLink) setDevLink(res.devLink);
       setCooldown(RESEND_COOLDOWN_S);
     } catch (err) {

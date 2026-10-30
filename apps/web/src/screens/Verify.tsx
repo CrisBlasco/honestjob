@@ -3,11 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError, api } from "@/lib/api";
 import { copy, t } from "@/lib/i18n";
-import { clearPendingRoom, loadPendingRoom } from "@/lib/pendingRoom";
+import { routeAfterAuth } from "@/lib/postAuth";
 import { useAuth } from "@/providers/AuthProvider";
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { ProfileSetup } from "./ProfileSetup";
 
 /**
  * S4 — Verificacion del magic link. Lee ?token, verifica (set-cookie hsid), fija sesion y encamina:
@@ -20,6 +21,8 @@ export function Verify() {
   const navigate = useNavigate();
   const { setUser } = useAuth();
   const [error, setError] = useState<string | null>(null);
+  // Cuenta NUEVA: el servidor pide completar el perfil (nick + términos) con el mismo token del enlace.
+  const [profile, setProfile] = useState<{ token: string; roomCode?: string } | null>(null);
   const ran = useRef(false);
 
   useEffect(() => {
@@ -35,31 +38,12 @@ export function Verify() {
     (async () => {
       try {
         const verified = await api.verify(token);
-        setUser({ userId: verified.userId, nickname: verified.nickname });
-
-        const pending = loadPendingRoom();
-        if (pending) {
-          clearPendingRoom();
-          await api.createRoom(pending.code, {
-            phaseDurationMinutes: pending.phaseDurationMinutes,
-            lookoutEnabled: pending.lookoutEnabled,
-          });
-          navigate(`/room/${pending.code}`, { replace: true });
+        if (verified.needsProfile) {
+          setProfile({ token, roomCode: verified.roomCode });
           return;
         }
-
-        if (verified.roomCode) {
-          const code = verified.roomCode.toUpperCase();
-          try {
-            await api.joinRoom(code);
-          } catch {
-            // Si no se pudo unir (llena/empezada), igualmente mostramos la sala (view) o lo deriva la ruta.
-          }
-          navigate(`/room/${code}`, { replace: true });
-          return;
-        }
-
-        navigate("/", { replace: true });
+        setUser({ userId: verified.userId as string, nickname: verified.nickname as string });
+        await routeAfterAuth(navigate, verified.roomCode);
       } catch (err) {
         setError(
           err instanceof ApiError && err.status !== 0
@@ -69,6 +53,11 @@ export function Verify() {
       }
     })();
   }, [searchParams, navigate, setUser]);
+
+  // Cuenta nueva → pantalla de perfil (nick + términos), con el token del enlace.
+  if (profile) {
+    return <ProfileSetup token={profile.token} roomCode={profile.roomCode} />;
+  }
 
   if (error) {
     return (

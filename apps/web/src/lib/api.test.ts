@@ -42,13 +42,7 @@ describe("api client", () => {
 
   it("devuelve el body parseado en exito", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ ok: true, devLink: "http://x/verify" }));
-    const res = await api.register({
-      email: "a@b.com",
-      nickname: "Nn",
-      consentTerms: true,
-      ageOk: true,
-      emailOptIn: false,
-    });
+    const res = await api.requestLink({ email: "a@b.com" });
     expect(res).toEqual({ ok: true, devLink: "http://x/verify" });
   });
 
