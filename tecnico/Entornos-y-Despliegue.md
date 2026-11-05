@@ -170,6 +170,12 @@ Modelo de trabajo (reglas en `CLAUDE.md` "Ramas y despliegue"): se trabaja en **
 `staging.honestjob.app`) y, cuando todo está OK, se promociona a **`main`** (producción, `honestjob.app`) con un
 PR `dev → main`. El despliegue es **automático**.
 
+> **Estrategia de fusión (importante):** el PR `dev → main` se mergea SIEMPRE con **"Create a merge commit"**,
+> **nunca con squash ni rebase**. `dev` es de larga vida: squash/rebase reescriben la historia y hacen que
+> `main` diverja de `dev`, provocando **conflictos** en la siguiente promoción (ocurrió el 2026-11-05 y hubo
+> que resolverlo con `git merge -s ours origin/main` en `dev`). Las ramas de feature → `dev` sí van con
+> **squash** (efímeras). Detalle en `CLAUDE.md` "Estrategia de fusión".
+
 **Workflow:** `.github/workflows/deploy.yml`. En cada push/PR a `dev` o `main` corre la **puerta de calidad**
 (`pnpm lint + typecheck + test`); en cada **push** (no en PR) despliega: `dev` → `wrangler deploy --env dev`
 (→ `staging.honestjob.app`), `main` → `wrangler deploy --env production` (→ `honestjob.app`). El `pnpm build`

@@ -11,6 +11,15 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Estrategia de fusión: `dev → main` con _merge commit_, feature → `dev` con _squash_ (2026-11-05).**
+  *Porqué:* `dev` es una rama **de larga vida** (sigue viva tras cada promoción); hacer **squash/rebase** en
+  `dev → main` reescribe los commits y crea en `main` contenido inexistente en `dev` → **divergencia y
+  conflictos** en la siguiente promoción. Pasó al promocionar el PR #31 (squash): el PR #32 salió con
+  conflictos pese a que `dev` era superconjunto de `main`; se resolvió con `git merge -s ours origin/main` en
+  `dev` (se conserva el árbol de `dev` íntegro y se registra `main` como fusionado). **Regla:** `dev → main`
+  siempre **"Create a merge commit"**; ramas de feature (efímeras) → `dev` con **squash**. *Docs:* `CLAUDE.md`
+  "Estrategia de fusión" + `tecnico/Entornos-y-Despliegue.md §D`.
+
 - **Ranking general persistente + estadísticas por jugador (2026-11-05).** Se cierra el pendiente post-MVP
   **#4** (`Pendientes.md §2`): el picoteo del buitre solo tiene sentido si engancha a algo persistente entre
   partidas. Decisiones con la dueña:
