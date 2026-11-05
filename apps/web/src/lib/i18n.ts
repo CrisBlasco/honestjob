@@ -181,6 +181,16 @@ const ui: UiDict = {
     es: "Quitar el Vigía y empezar",
     en: "Drop the Lookout and start",
   },
+  // Abandonar / cerrar el lobby (decidido 2026-11-05).
+  "ui.lobby.btnSalir": { es: "Salir del lobby", en: "Leave lobby" },
+  "ui.lobby.btnCerrar": { es: "Cerrar la sala", en: "Close room" },
+  "ui.lobby.cerrarDialogoTitulo": { es: "¿Cerrar la sala?", en: "Close the room?" },
+  "ui.lobby.cerrarDialogoCuerpo": {
+    es: "Se cerrará para toda la banda. Nadie podrá entrar ni retomarla, y todos quedaréis libres para crear o uniros a otra.",
+    en: "It will close for the whole crew. No one can enter or resume it, and everyone will be free to create or join another.",
+  },
+  "ui.lobby.cerrarDialogoConfirmar": { es: "Sí, cerrar", en: "Yes, close it" },
+  "ui.lobby.cerrarDialogoCancelar": { es: "Seguir esperando", en: "Keep waiting" },
 
   // ui.push.* (avisos / Web Push). `ui.perfil.activarPush` es la etiqueta canonica del boton
   // (i18n-Strings.md §13.15); el resto son microcopys de estado de la tarjeta de activacion.

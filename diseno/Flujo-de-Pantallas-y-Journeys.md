@@ -253,8 +253,8 @@ El punto de reunión. Se refresca por polling (y push cuando entra gente).
 | Cabecera | Nombre de la sala · **código grande** · **[Compartir enlace]** (copia/na­tivo share) · estado "Esperando banda (5/8)" |
 | Lista de jugadores | avatar + nick de cada uno; marca **(host)**; "conectado/esperando"; placeholders para huecos libres |
 | Resumen de reglas | duración de fase, Vigía sí/no. **El nº de buitres NO se muestra** (MVP): solo "la banda tendrá topos" — mantiene la intriga y no simplifica la deducción |
-| **Acciones del host** | **[Empezar partida]** (habilitado desde **5 jugadores**; aviso si faltan) |
-| Acciones del jugador | — *(ninguna en el lobby; el nick se edita en el perfil S21, es global)* |
+| **Acciones del host** | **[Empezar partida]** (habilitado desde **5 jugadores**; aviso si faltan) · **‹Cerrar la sala›** (discreto; **confirmación** porque afecta a toda la banda) — cierra la sala en el lobby y **libera a todos** |
+| Acciones del jugador | **‹Salir del lobby›** (no-host): abandona; **la sala sigue** para el resto y él queda libre para crear/unirse a otra. *(El nick se edita en el perfil S21, es global.)* |
 | Pie | ‹Cómo se juega› |
 
 **Notificación** al pulsar Empezar: a todos *"La sala va a empezar"*. El aviso real (Web Push + email) es la
@@ -287,6 +287,14 @@ el invitado se une cuando quiere (aparece en la lista por polling) y recibe el a
 > no encajan en el juego **asíncrono** de este MVP; el backend (DO) solo expone `create/join/start/view`. La
 > config del host se fija **solo al crear** (duración + Vigía) y el **N real se deriva** de quién se une. La
 > gestión de **abandonos post-arranque** sigue abierta (ver `Pendientes.md §5`), aparte de esto.
+>
+> **Actualización (2026-11-05):** se **reintroducen, SOLO en el lobby** (antes de arrancar), **‹Cerrar la sala›**
+> (host) y **‹Salir del lobby›** (jugador no-host). No contradice la nota anterior: lo que se retiró era gestión
+> *en vivo* (editar config / expulsar / cerrar *con la partida empezada*); esto es **ciclo de vida del lobby**
+> para cuando no se junta gente. El DO ahora expone además `leave`/`close` (solo en `lobby`). **Cerrar** libera
+> a toda la banda (índice D1 → `closed`, estado del DO borrado; el resto lo detecta por polling → vuelve al
+> inicio y olvida la sala activa). **Salir** quita solo a ese jugador (la sala sigue). *(Ver `Decisiones.md §1`
+> "Lobby: cerrar sala / abandonar".)*
 
 ---
 

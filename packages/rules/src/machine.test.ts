@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addPlayer, advance, canStart, createRoom, startGame, stepFor } from "./machine";
+import {
+  addPlayer,
+  advance,
+  canStart,
+  createRoom,
+  removePlayer,
+  startGame,
+  stepFor,
+} from "./machine";
 import { MIN_PLAYERS } from "./roles";
 import type { RoomConfig, RoomState } from "./state";
 
@@ -70,6 +78,23 @@ describe("addPlayer", () => {
   it("rechaza unirse fuera del lobby", () => {
     const s = advance(startGame(roomWith(MIN_PLAYERS)), 0); // ya en night
     expect(() => addPlayer(s, { id: "pX", userId: "uX", nickname: "tarde" })).toThrow();
+  });
+});
+
+describe("removePlayer (abandono del lobby)", () => {
+  it("quita al jugador indicado y deja al resto", () => {
+    const s = removePlayer(roomWith(3), "u1");
+    expect(s.players.map((p) => p.userId)).toEqual(["u0", "u2"]);
+  });
+
+  it("es idempotente si el jugador no está", () => {
+    const s = roomWith(2);
+    expect(removePlayer(s, "nadie").players).toHaveLength(2);
+  });
+
+  it("rechaza abandonar fuera del lobby", () => {
+    const s = advance(startGame(roomWith(MIN_PLAYERS)), 0); // ya en night
+    expect(() => removePlayer(s, "u0")).toThrow();
   });
 });
 

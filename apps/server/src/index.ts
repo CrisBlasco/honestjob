@@ -24,6 +24,7 @@ import {
   recordTipOff,
   recordVote,
   recordWatchTarget,
+  removePlayer,
   serializeBoard,
   serializeFor,
   startGame,
@@ -403,6 +404,8 @@ async function resolveSession(request: Request, env: Env): Promise<string | null
 type RoomRequest =
   | { op: "create"; phaseDurationMinutes?: number; lookoutEnabled?: boolean }
   | { op: "join" }
+  | { op: "leave" } // jugador abandona el lobby (la sala sigue); el host no, usa `close`
+  | { op: "close" } // el anfitrión cierra la sala en el lobby (libera a todos)
   | { op: "start"; disableLookout?: boolean }
   | { op: "view" }
   | { op: "board" } // el tablón (historial público); lectura, sin filtrado por rol
@@ -466,6 +469,7 @@ async function handleRoom(request: Request, env: Env, code: string): Promise<Res
   if (body.op === "join") {
     const idx = await getRoomIndex(env.DB, code);
     if (!idx) return json({ error: "el código no existe" }, 404);
+    if (idx.status === "closed") return json({ error: "la sala se cerró" }, 404);
     if (idx.status !== "lobby") return json({ error: "la partida ya empezó" }, 409);
   }
 
@@ -493,6 +497,9 @@ async function handleRoom(request: Request, env: Env, code: string): Promise<Res
     });
   } else if (doResponse.ok && body.op === "start") {
     await setRoomStatus(env.DB, code, "active");
+  } else if (doResponse.ok && body.op === "close") {
+    // El host cerró la sala en el lobby: marca el índice para que no se pueda entrar ni retomar.
+    await setRoomStatus(env.DB, code, "closed");
   }
 
   return doResponse;
@@ -563,6 +570,28 @@ export class GameRoom {
           if (!state) return json({ error: "la sala no existe" }, 404);
           state = addPlayer(state, { id: userId, userId, nickname });
           break;
+        }
+        case "leave": {
+          // Un jugador abandona el lobby: la sala SIGUE (los demás continúan); solo él queda libre.
+          if (!state) return json({ error: "la sala no existe" }, 404);
+          if (state.phase !== "lobby")
+            return json({ error: "solo se puede abandonar en el lobby" }, 409);
+          if (userId === state.hostUserId)
+            return json({ error: "el anfitrión cierra la sala, no la abandona" }, 409);
+          state = removePlayer(state, userId);
+          await this.ctx.storage.put("room", state);
+          return Response.json({ ok: true }); // el que se va ya no es miembro: no se le serializa vista
+        }
+        case "close": {
+          // El anfitrión cierra la sala en el lobby: se borra el estado → todos quedan liberados (el Worker
+          // marca el índice D1 como `closed`). Solo el host, y solo antes de empezar.
+          if (!state) return json({ error: "la sala no existe" }, 404);
+          if (userId !== state.hostUserId)
+            return json({ error: "solo el anfitrión puede cerrar la sala" }, 403);
+          if (state.phase !== "lobby")
+            return json({ error: "la partida ya empezó: no se puede cerrar" }, 409);
+          await this.ctx.storage.delete("room");
+          return Response.json({ ok: true });
         }
         case "start": {
           if (!state) return json({ error: "la sala no existe" }, 404);

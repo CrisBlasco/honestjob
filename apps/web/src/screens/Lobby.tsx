@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useRoom, useSeedBots, useStartGame } from "@/hooks/useRoom";
+import { useCloseRoom, useLeaveRoom, useRoom, useSeedBots, useStartGame } from "@/hooks/useRoom";
 import { clearActiveRoom, saveActiveRoom } from "@/lib/activeRoom";
 import { ApiError } from "@/lib/api";
 import { LOOKOUT_MIN_PLAYERS } from "@/lib/constants";
@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import type { PublicPlayer } from "@repo/contract";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Copy, Crown, Eye, Loader2, Share2 } from "lucide-react";
+import { Check, Copy, Crown, Eye, Loader2, LogOut, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -32,11 +32,15 @@ export function Lobby() {
   const { data: room, isLoading, isError, error } = useRoom(code);
   const startGame = useStartGame(code);
   const seedBots = useSeedBots(code);
+  const leaveRoom = useLeaveRoom(code);
+  const closeRoom = useCloseRoom(code);
 
   const [copied, setCopied] = useState<null | "code" | "link">(null);
   const [startError, setStartError] = useState<string | null>(null);
   // Diálogo: Vigía ON pero la banda no llega a LOOKOUT_MIN_PLAYERS → esperar o quitar el Vigía.
   const [lookoutDialogOpen, setLookoutDialogOpen] = useState(false);
+  // Diálogo de confirmación del host al cerrar la sala (afecta a toda la banda).
+  const [closeDialogOpen, setCloseDialogOpen] = useState(false);
 
   function flashCopied(kind: "code" | "link") {
     setCopied(kind);
@@ -54,6 +58,14 @@ export function Lobby() {
       navigate(`/room/${code}/play`, { replace: true });
     }
   }, [room, code, navigate]);
+
+  // El host cerró la sala (o ya no existe): el polling devuelve 404 → liberamos la sala activa y a casa.
+  useEffect(() => {
+    if (isError && error instanceof ApiError && error.status === 404) {
+      clearActiveRoom();
+      navigate("/", { replace: true });
+    }
+  }, [isError, error, navigate]);
 
   if (isLoading) {
     return (
@@ -122,6 +134,29 @@ export function Lobby() {
     } catch (err) {
       setStartError(err instanceof ApiError && err.status !== 0 ? err.message : t("ui.error.red"));
     }
+  }
+
+  // Jugador no-host abandona el lobby: la sala sigue para el resto; a él se le libera y vuelve al inicio.
+  async function handleLeave() {
+    try {
+      await leaveRoom.mutateAsync();
+    } catch {
+      /* si falla (p. ej. la sala ya no está), igualmente lo liberamos abajo */
+    }
+    clearActiveRoom();
+    navigate("/", { replace: true });
+  }
+
+  // El anfitrión cierra la sala para toda la banda (confirmado en diálogo).
+  async function handleCloseRoom() {
+    try {
+      await closeRoom.mutateAsync();
+    } catch {
+      /* idem: si ya no existe, lo tratamos como cerrada */
+    }
+    setCloseDialogOpen(false);
+    clearActiveRoom();
+    navigate("/", { replace: true });
   }
 
   // El chip del código copia SOLO el código (lo intuitivo al tocar el número).
@@ -294,7 +329,60 @@ export function Lobby() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+
+          {/* Cerrar la sala: afecta a toda la banda → confirmación. Botón discreto (ghost). */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-center text-muted-foreground hover:text-destructive"
+            disabled={closeRoom.isPending}
+            onClick={() => setCloseDialogOpen(true)}
+          >
+            {closeRoom.isPending && <Loader2 className="animate-spin" aria-hidden />}
+            {t("ui.lobby.btnCerrar")}
+          </Button>
+
+          <Dialog open={closeDialogOpen} onOpenChange={setCloseDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("ui.lobby.cerrarDialogoTitulo")}</DialogTitle>
+                <DialogDescription>{t("ui.lobby.cerrarDialogoCuerpo")}</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                {/* Seguir esperando = opción segura, foco por defecto. */}
+                <Button autoFocus variant="outline" onClick={() => setCloseDialogOpen(false)}>
+                  {t("ui.lobby.cerrarDialogoCancelar")}
+                </Button>
+                <Button
+                  variant="destructive"
+                  disabled={closeRoom.isPending}
+                  onClick={handleCloseRoom}
+                >
+                  {closeRoom.isPending && <Loader2 className="animate-spin" aria-hidden />}
+                  {t("ui.lobby.cerrarDialogoConfirmar")}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
+      )}
+
+      {/* Jugador no-host: puede abandonar el lobby (la sala sigue para el resto). */}
+      {!isHost && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-center"
+          disabled={leaveRoom.isPending}
+          onClick={handleLeave}
+        >
+          {leaveRoom.isPending ? (
+            <Loader2 className="animate-spin" aria-hidden />
+          ) : (
+            <LogOut aria-hidden />
+          )}
+          {t("ui.lobby.btnSalir")}
+        </Button>
       )}
 
       <HelpNote copyKey="ayuda-lobby-todos" className="self-center" />

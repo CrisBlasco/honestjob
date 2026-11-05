@@ -57,6 +57,18 @@ export function addPlayer(
   return { ...state, players: [...state.players, player] };
 }
 
+/**
+ * Quita a un jugador del lobby (abandono). Solo en `lobby`; idempotente (si no está, no cambia). La sala
+ * sigue existiendo: el resto de la banda continúa. El anfitrión NO se va por aquí (cierra la sala, no la
+ * abandona); el orquestador (DO) rechaza el abandono del host antes de llamar. Ver `Decisiones.md §1`
+ * ("Lobby: cerrar sala / abandonar").
+ */
+export function removePlayer(state: RoomState, userId: string): RoomState {
+  if (state.phase !== "lobby") throw new Error("solo se puede abandonar en el lobby");
+  if (!state.players.some((p) => p.userId === userId)) return state;
+  return { ...state, players: state.players.filter((p) => p.userId !== userId) };
+}
+
 export function canStart(state: RoomState): boolean {
   return (
     state.phase === "lobby" &&

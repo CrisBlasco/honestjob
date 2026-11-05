@@ -20,10 +20,14 @@ vi.mock("@/providers/AuthProvider", () => ({
 let roomData: RoomView | undefined;
 const startMutate = vi.fn();
 const seedMutate = vi.fn();
+const leaveMutate = vi.fn();
+const closeMutate = vi.fn();
 vi.mock("@/hooks/useRoom", () => ({
   useRoom: () => ({ data: roomData, isLoading: false, isError: false, error: null }),
   useStartGame: () => ({ mutateAsync: startMutate, isPending: false }),
   useSeedBots: () => ({ mutate: seedMutate, isPending: false }),
+  useLeaveRoom: () => ({ mutateAsync: leaveMutate, isPending: false }),
+  useCloseRoom: () => ({ mutateAsync: closeMutate, isPending: false }),
 }));
 
 function makeRoom(players: PublicPlayer[], overrides?: Partial<RoomView>): RoomView {
@@ -200,5 +204,39 @@ describe("Lobby — diálogo del Vigía con banda corta (<8)", () => {
 
     expect(screen.queryByText("El Vigía necesita más manos")).not.toBeInTheDocument();
     expect(startMutate).toHaveBeenCalledWith(undefined);
+  });
+});
+
+describe("Lobby — cerrar / abandonar (2026-11-05)", () => {
+  it("el host ve ‹Cerrar la sala› y NO ‹Salir del lobby›", () => {
+    currentUser = { userId: "u1", nickname: "Jugador 1" }; // host = primer jugador
+    roomData = makeRoom(players(3));
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    expect(screen.getByRole("button", { name: "Cerrar la sala" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Salir del lobby" })).not.toBeInTheDocument();
+  });
+
+  it("el host cierra: tras confirmar en el diálogo se llama a closeRoom", async () => {
+    const user = userEvent.setup();
+    currentUser = { userId: "u1", nickname: "Jugador 1" };
+    roomData = makeRoom(players(3));
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    await user.click(screen.getByRole("button", { name: "Cerrar la sala" }));
+    // En el diálogo, el botón de confirmación (destructivo) dispara el cierre.
+    await user.click(screen.getByRole("button", { name: "Sí, cerrar" }));
+    expect(closeMutate).toHaveBeenCalled();
+  });
+
+  it("un jugador no-host ve ‹Salir del lobby› y al pulsarlo llama a leaveRoom", async () => {
+    const user = userEvent.setup();
+    currentUser = { userId: "u2", nickname: "Jugador 2" }; // NO es players[0]
+    roomData = makeRoom(players(3));
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    expect(screen.queryByRole("button", { name: "Cerrar la sala" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Salir del lobby" }));
+    expect(leaveMutate).toHaveBeenCalled();
   });
 });

@@ -11,6 +11,29 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Lobby: cerrar sala / abandonar (2026-11-05).** Se añaden **dos acciones de ciclo de vida del lobby** (solo
+  antes de arrancar), reintroduciendo afordancias que la nota del 2026-10-28 había quitado — pero **acotadas al
+  lobby** (lo retirado era gestión *en vivo*, con la partida empezada; esto es el caso "no se junta gente"):
+  1. **El anfitrión puede CERRAR la sala en el lobby** (botón discreto + **confirmación**, porque afecta a
+     todos). Al cerrar, **tanto el host como todos los unidos** dejan de tener esta como su sala activa y quedan
+     libres para **crear o unirse a otra**.
+  2. **Un jugador (no-host) puede ABANDONAR el lobby.** La **sala se mantiene** para el resto; solo él se
+     libera.
+  *Modelo/implementación:* el Durable Object expone dos ops nuevos **solo válidos en `lobby`**: **`leave`**
+  (quita al jugador del roster con la función pura `removePlayer`; el host NO puede `leave` → usa `close`) y
+  **`close`** (solo el host; **borra el estado del DO** y el Worker marca el índice D1 como **`closed`**).
+  Tras cerrar, `view`/`join` devuelven error (join da "la sala se cerró"). En el cliente, el que cierra/abandona
+  **olvida la sala activa** (`clearActiveRoom`) y vuelve al inicio; **el resto de la banda** lo detecta por el
+  polling (recibe 404 → libera la sala activa y vuelve al inicio). La "sala activa" sigue siendo un concepto de
+  cliente (localStorage, una partida a la vez); no hay bloqueo de servidor para estar en varias. *Porqué:* si el
+  host no reúne jugadores, necesita poder deshacer sin dejar a la gente "pegada" a una sala muerta; y un
+  invitado debe poder marcharse de un lobby que no arranca. *Docs/código:* `packages/rules/src/machine.ts`
+  (`removePlayer`), `apps/server/src/index.ts` (ops `leave`/`close` + índice D1 `closed`),
+  `apps/web/src/lib/api.ts` + `hooks/useRoom.ts` (`useLeaveRoom`/`useCloseRoom`), `apps/web/src/screens/Lobby.tsx`
+  (botones + diálogo + liberación por 404), `apps/web/src/lib/i18n.ts` (cadenas), tests en
+  `packages/rules/src/machine.test.ts`, `apps/server/test/lobby-leave-close.test.ts` y `Lobby.test.tsx`.
+  `diseno/Flujo-de-Pantallas-y-Journeys.md §S7` (acciones + actualización de la nota del 28-10).
+
 - **Presets de duración de fase · v2 (2026-11-05).** Se **reemplazan** los presets de ventana por un set más
   corto y de ritmo rápido: **`5 min · 10 min · 15 min · 1 h · 4 h · 8 h`**, con **default 10 min** (antes
   `15/30/60/240/480/1440/2880 min`, default 8 h). El **mínimo baja de 15 a 5 min** y se **quitan 30 min, 24 h y
