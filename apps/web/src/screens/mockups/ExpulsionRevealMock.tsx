@@ -37,7 +37,7 @@ export function ExpulsionRevealMock() {
 
   return (
     <Screen className="justify-between">
-      <MockTopBar title="Expulsión · reveal" />
+      <MockTopBar title={mt("Expulsión · reveal", "Expulsion · reveal")} />
 
       <div className="flex flex-1 flex-col items-center justify-center gap-6">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">

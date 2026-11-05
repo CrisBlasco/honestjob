@@ -1,3 +1,4 @@
+import { setLocale } from "@/lib/i18n";
 import type { ServerChatEvent, ServerChatMessage } from "@repo/contract";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,6 +57,7 @@ function makeMessage(over: Partial<ServerChatMessage> & { id: string }): ServerC
 }
 
 beforeEach(() => {
+  setLocale("es"); // el error del chat ahora pasa por t(): fijamos locale para asertar el texto ES
   FakeWebSocket.instances = [];
   vi.stubGlobal("WebSocket", FakeWebSocket as unknown as typeof WebSocket);
   // URL estable para chatSocketUrl.

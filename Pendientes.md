@@ -58,9 +58,11 @@
 ### Post-MVP (se cierran más adelante / con datos)
 2. **Índice de "ventaja de los Buitres" (2ª curva del confidente):** qué señales y con qué peso. *(Mecanica §5.1)*
 3. **Soplo de rebalanceo: frecuencia y ambigüedad** (acotar a 2/3, con/sin motivo, cada cuánto). *(Mecanica §5.2)*
-4. **Rankings / perfil de ladrón** (requiere **cuenta opcional**): lado buitre (**total ganado**,
-   **% picoteado**) y lado honrado/detective (**votos acertados**, **recon exitosas**), más victorias
-   **como leal** / **como buitre**. Enlaza con el marcador individual. *(Diseno §7–8, Balance §6)*
+4. ✅ **CERRADA (2026-11-05) — Ranking general + ficha de estadísticas por jugador.** Implementado:
+   **ranking público sin login** (top 10 por **ingresos acumulados**, umbral ≥3 partidas, con "línea del
+   jugador") + **ficha de stats** (ingresos, partidas, media, % picoteado como buitre, % victorias leal/buitre,
+   % acierto recon). Modelo híbrido en D1 (`GameResult` + `PlayerStats`, preparado para temporadas). Ver §1
+   "Ranking general persistente".
 
 ### Mejoras posibles (anotadas, sin planificar)
 5. **Rasgos de jugador ligeros** (El Cerebro / El Músculo) — color sin complejidad. *(Tematica §6)*
@@ -116,6 +118,24 @@
 - **La diana (~40 % victoria de los Buitres) es fija; el punto de partida NO.** Sin ayuda los ladrones
   ganan más (~65 %, estudios), así que se **empuja** con confidente/Vigía/nº de buitres y se
   **calibra por tramo de nivel / lobby** (casual vs. experto). *(Balance §4)*
+
+### 3.1 Analítica de testing — métricas por partida (`GameStats`)
+
+> Para mirar métricas agregadas desde el primer día de testing se escribe **una fila plana por partida** en D1
+> al terminar (entidad **`GameStats`**, derivada del Expediente), consultable con `GROUP BY` vía
+> `wrangler d1 execute`. Server-side puro, **nunca se serializa al cliente**. *(Decisión 2026-10-30 en
+> `Decisiones.md §1 "Analítica de testing"`; esquema en `tecnico/Traidores-Online-Diseno.md §6.4`.)*
+
+- **Dimensiones de agrupación:** `playerCount` (N) · `lookoutActive` (Vigía sí/no) · `winningSide` (bando
+  ganador) · `victoryCondition` (= `endReason`: `vulturesEliminated`/`vulturesMajority`/`twoLeft`/`massAbandon`).
+- **% acierto de recon — global, de honrados y de buitres:** Σ`reconMerit.hits`/Σ`reconMerit.asked`, partido
+  por bando con los `roles` finales. *(Señal de balance clave: destapa buitres que fallan el recon a propósito
+  para sabotear.)*
+- **Ratio de abandono:** `abandonCount/playerCount` (eventos `abandon` del `eventLog`). *(Reglas §10)*
+- **% por tiempo vs. acciones completadas — dos niveles (ambos):** por **ventana/fase** se guarda
+  `advancedBy: "timeout"|"allActed"` en el `eventLog`; el **agregado por partida**
+  (`windowsByTimeout`/`windowsByAction`) va en `GameStats`.
+- *Dato nuevo a capturar:* el `advancedBy` de cada cierre de ventana en `advanceStep` (lo demás ya se registra).
 
 ---
 
@@ -213,6 +233,12 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
 - **El confidente sustituye al voto ese día = captura aleatoria en vez de deliberación:** validar que
   no frustra (los honrados pierden su votación esa jornada aunque ganan un buitre confirmado). Si
   molesta, estudiar dejar el voto *además* de la caza. *(Mecanica §2.2)*
+- **Eliminados que opinan en el chat (decidido 2026-11-05, §1):** ahora los caídos **escriben en el general**
+  (sin votar). Vigilar que un eliminado **no distorsione el debate** (p. ej. un honrado detenido "limpiando" su
+  nombre o señalando al buitre que sospechaba, o un buitre expulsado enturbiando). Si desequilibra, estudiar
+  límites (silenciar a los eliminados durante la ventana de voto, o un sub-hilo aparte). *(§1 "Chat general…")*
+- **Abuso de `@all` / notificaciones (decidido 2026-11-05, §1):** en el MVP solo el host emite `@all`; vigilar
+  que no sature con notificaciones y afinar el **throttle**; decidir con datos si se abre a todos los jugadores.
 - **Cuadrillas (post-MVP, opción del host, 2–3 jug.):** en el MVP (cuadrillas **desactivadas**) o con **pocos
   jugadores**, el déficit **no localiza** (solo magnitud) → la deducción recae en recon + votos +
   delaciones + contradicciones + confidente (+ Vigía). Cuando se implementen, validar que la UX **recomiende
@@ -250,9 +276,9 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
 
 ### 6.3 Reglas y números concretos 🔴 (→ subagente `motor-reglas`)
 - ✅ **Valores de arranque fijados (2026-10-27)** — todos los diales en `ideation/Diales-Motor-Arranque.md`
-  (`lootPerAlivePlayer=10.000`, `a`, `f`, `ρ`, `m`, `μ`, `β`, `k`, `primaFuga`, curva `c(s)`, fase 8 h; ver §1/§3). A calibrar con datos.
+  (`lootPerAlivePlayer=10.000`, `a`, `f`, `ρ`, `m`, `μ`, `β`, `k`, `primaFuga`, curva `c(s)`, fase **10 min** por defecto; ver §1/§3). A calibrar con datos.
 - ~~Tabla de nº de buitres por tamaño de sala; mín./máx. jugadores~~ ✅ **resuelto 2026-10-27** (ver §1: tabla
-  5–20 conservadora, Vigía desde N≥8). ✅ **Duración de fase por defecto: 8 h** (configurable 15 min–48 h), fijado 2026-10-27.
+  5–20 conservadora, Vigía desde N≥8). ✅ **Duración de fase — v2 (2026-11-05): presets 5 min · 10 min · 15 min · 1 h · 4 h · 8 h, por defecto 10 min** (antes default 8 h / presets hasta 48 h; ver §1). Preset de 2 min solo en dev.
 - ~~Empates en el voto~~ ✅ **resuelto 2026-10-27** (ver §1: segunda vuelta + azar). ~~¿El host juega?~~ ✅ **resuelto 2026-10-27** (siempre juega, sin modo árbitro). Sigue abierto: comportamiento en **salas muy pequeñas** (3–4); **poderes de host** si el host abandona (traspaso); reconexión/sustituciones; experiencia del **eliminado** (sigue viendo la partida — ¿chat de fantasmas en MVP?).
 
 ### 6.4 Contenido 🟡 (→ subagente `contenido`)
@@ -293,6 +319,20 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   link de un solo uso 24 h; sesión ≈ 2 semanas por cookie HttpOnly) e implementado en D1 — ver §1 "Auth magic
   link + capa D1" y `tecnico/Auth-y-Datos.md`. *Falta en producción:* provisionar D1/Resend reales y residencia
   UE (frente `legal-privacidad`).
+- **Chat general siempre accesible + menciones (decidido 2026-11-05, §1) — impl. pendiente:** (a) **relajar
+  `canSendToChannel('general')`** para permitir envío de **vivos y eliminados en cualquier fase** (el veto a
+  eliminados vive en las acciones, no en el chat); (b) modelo de tiempo real **polling en frío + WS solo en el
+  ajuste** (que el general no rompa el "escala a cero"); (c) **parseo de `@nick`/`@all` en el servidor** (campo
+  `mentions` en `ServerChatMessage`) con **autorización de `@all` solo al host**; (d) **notificaciones de
+  mención** (`chatMention`/`chatMentionAll`) sobre la tubería de `Notificaciones.md`; (e) endpoint REST de chat
+  con polling para fuera de la ventana de WS. Detalle en `tecnico/Traidores-Online-Diseno.md §8`.
+- **i18n Fase 2 — códigos de error en server/packages (decidido 2026-11-05, §1):** la Fase 1 ya keyeó el
+  texto que posee el frontend y añadió una salvaguarda (`i18n-guard.test.ts`). Falta que **server
+  (`apps/server/src`, ~37 errores + ~8 notificaciones push/email) y packages (`contract`/`rules`, ~29
+  `throw`/zod `.refine`)** dejen de devolver **español crudo** que la UI pinta vía `error.message`. Enfoque:
+  contract define un **enum de códigos** estables; rules/server lanzan **códigos** (no prosa); `ApiError`
+  lleva `code`; el cliente traduce con `t("ui.error.<code>")`. Incluir las notificaciones (locale del
+  destinatario). Hasta entonces, esos mensajes se ven en español.
 - **Antiabuso/moderación:** spam de salas, bots, **toxicidad en chat** y contenido de usuario (nicks) → ¿moderación/reporte en MVP?
 - **Entornos** (dev/preview/prod) + secretos; **Sentry**; backup/restore.
 

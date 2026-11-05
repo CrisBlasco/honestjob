@@ -45,7 +45,7 @@ export function Signup({ mode }: { mode: Mode }) {
   const authedCreate = mode === "create" && Boolean(user);
 
   const [email, setEmail] = useState("");
-  const [phaseDurationMinutes, setPhaseDurationMinutes] = useState<number>(480);
+  const [phaseDurationMinutes, setPhaseDurationMinutes] = useState<number>(10);
   // DEV-01: en dev (local o staging, señal del servidor `/auth/config` o build de Vite) ofrecemos una
   // ventana de 2 min para probar las fases rápido. NUNCA en producción (el server también lo rechaza).
   const envConfig = useEnvConfig();
@@ -124,7 +124,7 @@ export function Signup({ mode }: { mode: Mode }) {
 
     const parsed = requestLinkInput.safeParse({ email, roomCode });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "entrada inválida");
+      setError(parsed.error.issues[0]?.message ?? t("ui.error.entradaInvalida"));
       return;
     }
     await send(() => api.requestLink(parsed.data));

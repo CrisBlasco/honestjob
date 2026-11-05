@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ChevronLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { MockChatButton } from "./ChatMock";
 import { mt } from "./mock";
 
 /** Paso de ventana que se está maquetando (para la tira de pasos). `undefined` = pantalla sin ventana. */
@@ -21,9 +22,13 @@ export function MockTopBar({ title, steps }: { title: string; steps?: MockStep }
           <ChevronLeft aria-hidden />
           {mt("Maquetas", "Mockups")}
         </Button>
-        <span className="rounded-full border border-border bg-card/70 px-3 py-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-          {title}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-full border border-border bg-card/70 px-3 py-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            {title}
+          </span>
+          {/* CHAT-01: el chat general es accesible desde la cabecera en TODA pantalla (drawer derecho). */}
+          <MockChatButton />
+        </div>
       </div>
       {steps && <MockWindowSteps current={steps} />}
     </div>

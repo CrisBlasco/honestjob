@@ -31,7 +31,7 @@ export function ProfileSetup({ token, roomCode }: { token: string; roomCode?: st
 
     const parsed = completeProfileInput.safeParse({ nickname, consentTerms: consentTerms as true });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "entrada inválida");
+      setError(parsed.error.issues[0]?.message ?? t("ui.error.entradaInvalida"));
       return;
     }
 

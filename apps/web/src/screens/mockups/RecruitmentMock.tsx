@@ -23,7 +23,7 @@ export function RecruitmentMock() {
   if (state === "accepted") {
     return (
       <Screen className="justify-center">
-        <MockTopBar title="Reclutamiento · S14" steps="conclave" />
+        <MockTopBar title={mt("Reclutamiento · S14", "Recruitment · S14")} steps="conclave" />
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
           <Reveal>
             <div className="grid h-40 w-32 place-items-center gap-2 rounded-2xl border border-stash/40 bg-card shadow-glow-sm">
@@ -52,7 +52,7 @@ export function RecruitmentMock() {
   if (state === "rejected") {
     return (
       <Screen className="justify-center">
-        <MockTopBar title="Reclutamiento · S14" steps="conclave" />
+        <MockTopBar title={mt("Reclutamiento · S14", "Recruitment · S14")} steps="conclave" />
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <p className="max-w-xs text-balance text-lg">
             {mt(
@@ -76,7 +76,7 @@ export function RecruitmentMock() {
 
   return (
     <Screen className="justify-between">
-      <MockTopBar title="Reclutamiento · S14" steps="conclave" />
+      <MockTopBar title={mt("Reclutamiento · S14", "Recruitment · S14")} steps="conclave" />
 
       <div className="flex flex-1 flex-col items-center justify-center gap-6">
         <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">

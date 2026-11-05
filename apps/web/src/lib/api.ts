@@ -7,6 +7,8 @@ import type {
   BoardView,
   ClientAction,
   CompleteProfileInput,
+  PlayerStatsView,
+  RankingView,
   RequestLinkInput,
   RoomPreview,
   RoomView,
@@ -156,6 +158,20 @@ export const api = {
       body: JSON.stringify({ op: "join" }),
     }),
 
+  /** El jugador abandona el lobby (la sala sigue para el resto). El host usa `closeRoom`. */
+  leaveRoom: (code: string) =>
+    request<{ ok: true }>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "leave" }),
+    }),
+
+  /** El anfitrión cierra la sala en el lobby: libera a todos (nadie puede ya entrar ni retomarla). */
+  closeRoom: (code: string) =>
+    request<{ ok: true }>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "close" }),
+    }),
+
   // `disableLookout`: el host arranca quitando el Vigía (lo tenía ON pero no llegan a 8). El servidor sigue
   // siendo la autoridad: apaga el Vigía en la config antes de validar y empezar.
   startGame: (code: string, opts?: { disableLookout?: boolean }) =>
@@ -190,6 +206,14 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ op: "seedBots", ...(count != null ? { count } : {}) }),
     }),
+
+  // --- RANKING Y ESTADÍSTICAS (lecturas públicas) ---
+  /** Ranking general: top 10 por ingresos + (si hay sesión) la línea del propio jugador. */
+  ranking: () => request<RankingView>("/ranking", { method: "GET" }),
+
+  /** Estadísticas públicas de un jugador por `userId` (también el perfil propio). */
+  playerStats: (userId: string) =>
+    request<PlayerStatsView>(`/players/${encodeURIComponent(userId)}/stats`, { method: "GET" }),
 };
 
 /**

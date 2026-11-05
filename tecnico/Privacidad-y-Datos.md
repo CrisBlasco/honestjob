@@ -32,6 +32,8 @@ Durable Object (DO) de la sala.
 | Token de sesión (hasheado) | D1 `Session` | interno (hash) | Ejecución del servicio |
 | Token de magic link (hasheado) | D1 `MagicLinkToken` | interno (hash) | Ejecución del servicio |
 | Índice de salas (`code`, `hostUserId`, `status`) | D1 `RoomIndex` | interno | Ejecución del servicio |
+| Resultado por partida (rol, victoria, ingresos, picoteo, recon) | D1 `GameResult` | interno (auditable); se expone solo **agregado** vía `PlayerStats` | Ejecución del servicio |
+| Agregado por jugador (ingresos, partidas, ratios) | D1 `PlayerStats` | 🌐 público (ranking/stats) | Ejecución del servicio |
 | Estado de juego (roles, botín, votos, chat ~50) | DO Storage (efímero) | filtrado por `serializeFor` | Ejecución del servicio |
 
 **Nota de seguridad:** los tokens se guardan siempre **hasheados** (SHA-256), nunca en claro; los
@@ -58,6 +60,7 @@ avisos push/email **nunca** incluyen secretos de la partida (roles, tajada, alij
 | Magic link | **24 h**, un solo uso (se consume atómicamente; ver `Auth-y-Datos.md`) |
 | Sesión | **~2 semanas** |
 | Datos de cuenta (email, nickname, consentimiento) | hasta **borrado de cuenta** |
+| Ranking y estadísticas (`GameResult`, `PlayerStats`) | hasta **borrado de cuenta** |
 | Estado de partida (DO) | **efímero**: se purga al terminar/expirar la sala |
 | Historial del chat en vivo | recortado a los **~50** últimos mensajes por canal |
 
@@ -78,15 +81,21 @@ gratuito sin datos sensibles ni dinero real.
 estas tablas), dependientes primero:
 
 1. `deletePushSubscriptionsByUser` → `PushSubscription`
-2. `deleteMagicLinksByUser` → `MagicLinkToken`
-3. `deleteSessionsByUser` → `Session`
-4. `deleteUser` → `User`
+2. `deleteGameResultsByUser` → `GameResult`
+3. `deletePlayerStatsByUser` → `PlayerStats` (sale del ranking y de las estadísticas)
+4. `deleteMagicLinksByUser` → `MagicLinkToken`
+5. `deleteSessionsByUser` → `Session`
+6. `deleteUser` → `User`
+
+> El `nickname` del ranking no se duplica: vive solo en `User` y el ranking lo resuelve por `JOIN`, así que
+> al borrar el `User` la persona desaparece del ranking aunque la cascada fallara a medias (doble garantía).
 
 Tras borrar, el Worker **limpia la cookie de sesión** (`clearSessionCookie`). El **estado de juego vivo
 en los DO es efímero** y se purga al terminar/expirar la sala (no se alcanza desde el borrado en el MVP;
 no contiene datos personales duraderos — roles/botín, no PII). Tests en
 `apps/server/test/account-delete.test.ts` (pool workerd + D1): tras el borrado, `User`, `Session`,
-`MagicLinkToken` y `PushSubscription` del usuario quedan sin filas y la sesión queda invalidada (401).
+`MagicLinkToken`, `PushSubscription`, `GameResult` y `PlayerStats` del usuario quedan sin filas y la sesión
+queda invalidada (401).
 
 **Frontend:** pantalla **Mi cuenta** (`apps/web/src/screens/Account.tsx`, rutas `/cuenta`·`/account`,
 enlazada desde el footer cuando hay sesión) → botón "Borrar mi cuenta" → diálogo de confirmación

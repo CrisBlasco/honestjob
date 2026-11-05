@@ -94,6 +94,15 @@ const ENTRIES: Entry[] = [
     desc: { es: "Las 4 lentes de deducción pública.", en: "The 4 lenses of public deduction." },
   },
   {
+    to: "chat",
+    code: "S20",
+    title: { es: "Chat general", en: "General chat" },
+    desc: {
+      es: "Canal abierto toda la partida (drawer desde la cabecera) + menciones.",
+      en: "Channel open all game (drawer from the header) + mentions.",
+    },
+  },
+  {
     to: "expulsion-reveal",
     code: "R-04",
     title: { es: "Reveal de expulsión", en: "Expulsion reveal" },

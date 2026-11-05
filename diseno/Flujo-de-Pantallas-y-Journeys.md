@@ -131,7 +131,7 @@ Wizard corto, móvil. El host configura la sala **antes** de identificarse.
 | Campo / control | Opciones | Nota |
 |---|---|---|
 | Nombre de la sala | texto (p. ej. "El golpe del jueves") | opcional; default generado |
-| Duración de fase ⏱ | **15 min · 30 min · 1 h · 4 h · 8 h · 24 h · 48 h** | define la cadencia async; mín. 15 min (presets, no selector libre) |
+| Duración de fase ⏱ | **5 min · 10 min · 15 min · 1 h · 4 h · 8 h** (default **10 min**) | define la cadencia async; mín. 5 min (presets, no selector libre). En **dev** se añade un preset de **2 min** (nunca en producción). *(v2, 2026-11-05 — ver `Decisiones.md §1`.)* |
 | **Vigía** | **On / Off**, **solo desde N≥8** (en 5–7 el control sale **desactivado**: "no disponible en bandas pequeñas"). Etiqueta por tramo: opcional (8–11) · recomendado (12–20) | al activarlo, el panel de buitres se actualiza (ver abajo) |
 | Buitres | **(auto, solo lectura)** — de la tabla (`Configuracion-Equilibrio-MVP §2`) por N y Vigía | p. ej. N=8 sin Vigía → 1, con Vigía → 2; N=12 → 2 / 3; N=20 → 4 / 5 |
 | Avanzado ‹desplegable› | diales de balance (ocultos por defecto) | valores por defecto del motor-reglas; el **desempate es regla fija** (2ª vuelta + azar), no configurable |
@@ -253,8 +253,8 @@ El punto de reunión. Se refresca por polling (y push cuando entra gente).
 | Cabecera | Nombre de la sala · **código grande** · **[Compartir enlace]** (copia/na­tivo share) · estado "Esperando banda (5/8)" |
 | Lista de jugadores | avatar + nick de cada uno; marca **(host)**; "conectado/esperando"; placeholders para huecos libres |
 | Resumen de reglas | duración de fase, Vigía sí/no. **El nº de buitres NO se muestra** (MVP): solo "la banda tendrá topos" — mantiene la intriga y no simplifica la deducción |
-| **Acciones del host** | **[Empezar partida]** (habilitado desde **5 jugadores**; aviso si faltan) |
-| Acciones del jugador | — *(ninguna en el lobby; el nick se edita en el perfil S21, es global)* |
+| **Acciones del host** | **[Empezar partida]** (habilitado desde **5 jugadores**; aviso si faltan) · **‹Cerrar la sala›** (discreto; **confirmación** porque afecta a toda la banda) — cierra la sala en el lobby y **libera a todos** |
+| Acciones del jugador | **‹Salir del lobby›** (no-host): abandona; **la sala sigue** para el resto y él queda libre para crear/unirse a otra. *(El nick se edita en el perfil S21, es global.)* |
 | Pie | ‹Cómo se juega› |
 
 **Notificación** al pulsar Empezar: a todos *"La sala va a empezar"*. El aviso real (Web Push + email) es la
@@ -287,6 +287,14 @@ el invitado se une cuando quiere (aparece en la lista por polling) y recibe el a
 > no encajan en el juego **asíncrono** de este MVP; el backend (DO) solo expone `create/join/start/view`. La
 > config del host se fija **solo al crear** (duración + Vigía) y el **N real se deriva** de quién se une. La
 > gestión de **abandonos post-arranque** sigue abierta (ver `Pendientes.md §5`), aparte de esto.
+>
+> **Actualización (2026-11-05):** se **reintroducen, SOLO en el lobby** (antes de arrancar), **‹Cerrar la sala›**
+> (host) y **‹Salir del lobby›** (jugador no-host). No contradice la nota anterior: lo que se retiró era gestión
+> *en vivo* (editar config / expulsar / cerrar *con la partida empezada*); esto es **ciclo de vida del lobby**
+> para cuando no se junta gente. El DO ahora expone además `leave`/`close` (solo en `lobby`). **Cerrar** libera
+> a toda la banda (índice D1 → `closed`, estado del DO borrado; el resto lo detecta por polling → vuelve al
+> inicio y olvida la sala activa). **Salir** quita solo a ese jugador (la sala sigue). *(Ver `Decisiones.md §1`
+> "Lobby: cerrar sala / abandonar".)*
 
 ---
 
@@ -339,9 +347,9 @@ Responde de un vistazo: en qué fase estamos, qué se espera de mí, cuánto que
 
 | Zona | Elementos |
 |---|---|
-| Cabecera de ronda | "Ronda 2 · **La Bóveda**" · ⏱ cuenta atrás de la fase · estado banda (vivos/detenidos) |
+| Cabecera de ronda | "Ronda 2 · **La Bóveda**" · ⏱ cuenta atrás de la fase · estado banda (vivos/detenidos) · **icono de chat 💬 con badge de no leídos** (abre el chat general como drawer; ver Wireframes §0.2) |
 | **Llamada a la acción** | tarjeta grande según fase y rol: **[Contestar el reconocimiento]** / **[Aportar al golpe]** / **[Votar]** / "Ya has actuado ✓ — esperando a la banda (4/7)" |
-| Accesos | **Tablón del detective** (S19) — **acceso para todos** (honrados y buitres) · **Chat** (S20) · tu **alijo/mérito** (si buitre ves alijo 🔒; honrado ve su mérito) · tu **probabilidad del confidente** 🔒 (solo buitre) |
+| Accesos | **Tablón del detective** (S19) — **acceso para todos** (honrados y buitres) · **Chat general** (S20) — **accesible toda la partida desde el 💬 de la cabecera** (overlay/drawer derecho; no saca de la fase) · tu **alijo/mérito** (si buitre ves alijo 🔒; honrado ve su mérito) · tu **probabilidad del confidente** 🔒 (solo buitre) |
 | Estado personal | **Vivo** · **Fuera** — con el motivo: *Detenido* (delación/confidente) / *Expulsado* (voto) / *Abandono*. Quien está fuera **sigue viendo la partida** hasta el final (no se le llama "espectador") |
 | Pie | perfil/ajustes (S21) |
 
@@ -642,11 +650,20 @@ ni Vigía.
 
 ### S20 — Chat
 
-| Canal | Quién | Cuándo "en vivo" |
+| Canal | Quién ESCRIBE | Cuándo "en vivo" |
 |---|---|---|
-| **General** 🌐 | todos los vivos (eliminados → ver S22) | en vivo en el **ajuste**; polling el resto |
+| **General** 🌐 | **todos**: vivos **y eliminados** (detenidos/expulsados/abandonos) — *cambio 2026-11-05* | en vivo (WebSocket) en el **ajuste**; **polling** el resto de la partida |
 | **Conclave** 🙈 | solo buitres vivos | en vivo en la **noche** |
-| (futuro) Fantasmas | los que están fuera (eliminados) | — |
+| (futuro) Fantasmas | — *(absorbido por el general: los eliminados ya escriben ahí)* | — |
+
+- **Accesible toda la partida** desde el **💬 de la cabecera** (abre como **drawer sobre la derecha**, no vista
+  nueva con back; ver Wireframes §0.2). Badge de no leídos en el icono.
+- **Los eliminados escriben pero NO votan ni actúan** (ni en el ajuste de cuentas ni en el conclave): siguen la
+  conversación y opinan, pero el voto/acción está vetado por el servidor. Su nick se muestra con su **estado**
+  (`(detenido)`, `(fuera)`…). *(Decisión de la dueña 2026-11-05; posible efecto en el meta → `Pendientes.md §5`.)*
+- **Menciones:** **`@nick`** notifica solo a ese jugador; **`@all`** notifica a toda la sala y en el **MVP solo
+  lo usa el host** (+ El Perista). Autocompletado al teclear `@`; chip resaltado. (Detalle en Wireframes §0.2;
+  contrato de notificaciones para backend en `tecnico §8`.)
 
 Controles: **enviar** (en el MVP **sin** "citar tablón" ni "reportar mensaje" — no hay mecanismo de
 moderación, así que un reporte no llevaría a ninguna acción). **Rate limiting** (anti-spam) + **filtro de
@@ -670,14 +687,14 @@ conclave.
 
 | Estado | Pantalla / comportamiento |
 |---|---|
-| **Detenido** (preso) | Hub en modo "Estás fuera (detenido)". **Sigue viendo la partida**: puede leer el Tablón y (post-MVP) chat de fantasmas. Si gana su bando y le corresponde, **cobra** (honrado detenido cobra; buitre detenido por confidente pierde fracción `f`). |
+| **Detenido** (preso) | Hub en modo "Estás fuera (detenido)". **Sigue viendo la partida** y **puede escribir en el chat general** (su nick sale con estado `(detenido)`), pero **no vota ni actúa** (desde 2026-11-05 el general lo permite a los eliminados; ya no hace falta un chat de fantasmas aparte). Puede leer el Tablón. Si gana su bando y le corresponde, **cobra** (honrado detenido cobra; buitre detenido por confidente pierde fracción `f`). |
 | **Expulsado** (por voto) | Igual que detenido en UI; su rol ya se reveló en S17. Buitre expulsado conserva alijo íntegro. |
 | **Abandono** | inactivo **una ronda entera** → *(auto)* fuera. Aviso previo: "Llevas sin aparecer; si no actúas esta ronda, quedas fuera." Buitre que abandona **pierde todo** (alijo incluido). **Esa ronda SÍ se vota.** |
 | **Reconexión** | al volver, el Hub reconstruye el estado por `serializeFor`; si perdió fases, resumen "qué pasó mientras no estabas" (solo público). |
 | **Poderes del host empezada la partida** | Una vez iniciada, **la config NO se puede modificar** y **no se puede expulsar**; el único poder que queda es **cerrar la sala**. |
 | **Host se va** | el host **siempre juega**; si abandona, el poder de **cerrar la sala** pasa al **jugador con más pasta en ese momento** (cabeza del ranking de botín+alijo), por estar más "invested" en que la partida termine. La partida sigue con la config fija (las DO Alarms avanzan las fases). |
 | **Sala sin nadie activo** | si pasa **una ronda entera sin ninguna acción de nadie** (todos muertos o ausentes) → *(auto)* **la sala se cierra sola**. |
-| **Fuera (sigue mirando)** | todo el que queda fuera (detenido/expulsado/abandono) **ve la partida** hasta el final (público, sin influir); mantiene el enganche. No se le llama "espectador". |
+| **Fuera (sigue mirando)** | todo el que queda fuera (detenido/expulsado/abandono) **ve la partida** hasta el final y **puede escribir en el chat general** (sin voto ni acción); mantiene el enganche. No se le llama "espectador". *(Nota: al poder opinar, un eliminado puede influir en el debate aunque no vote — efecto a vigilar en playtest, `Pendientes.md §5`.)* |
 
 ---
 

@@ -896,6 +896,13 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.lobby.vigiaDialogoCuerpo` | "El Vigía solo tiene ojo con una banda de **{min}** o más; ahora sois {n}. O esperas a que lleguen los que faltan, o lo dejas fuera y damos el golpe ya." | "The Lookout only earns its keep with a crew of **{min}** or more; right now you're {n}. Either you wait for the rest to show, or you drop it and we pull the job now." |
 | `ui.lobby.vigiaDialogoEsperar` | "Seguir esperando" | "Keep waiting" |
 | `ui.lobby.vigiaDialogoQuitar` | "Quitar el Vigía y empezar" | "Drop the Lookout and start" |
+| `ui.lobby.btnSalir` | "Salir del lobby" | "Leave lobby" |
+| `ui.lobby.btnCerrar` | "Cerrar la sala" | "Close room" |
+| `ui.lobby.cerrarDialogoTitulo` | "¿Cerrar la sala?" | "Close the room?" |
+| `ui.lobby.cerrarDialogoCuerpo` | "Se cerrará para toda la banda. Nadie podrá entrar ni retomarla, y todos quedaréis libres para crear o uniros a otra." | "It will close for the whole crew. No one can enter or resume it, and everyone will be free to create or join another." |
+| `ui.lobby.cerrarDialogoConfirmar` | "Sí, cerrar" | "Yes, close it" |
+| `ui.lobby.cerrarDialogoCancelar` | "Seguir esperando" | "Keep waiting" |
+| `ui.lobby.btnRellenarBots` *(solo dev)* | "🤖 Rellenar con bots (dev)" | "🤖 Fill with bots (dev)" |
 
 > **Nota (2026-10-30):** `ui.lobby.vigiaDialogo*` es el **diálogo de reglas** que salta al pulsar *Empezar
 > partida* con el **Vigía activado pero menos de `LOOKOUT_MIN_PLAYERS` (8)** jugadores (hoy 5–7). Sustituye al
@@ -903,9 +910,11 @@ noir inglés ofrece vocabulario natural para cada pieza:
 > y arrancar** (secundario). Voz de El Perista, sin filtrar nada de roles ocultos. Placeholders: `{n}` = manos
 > actuales, `{min}` = umbral (8). Ver `Flujo-de-Pantallas-y-Journeys.md` S7.
 
-> **Nota (2026-10-28):** retiradas las claves `ui.lobby.editarConfig`, `ui.lobby.expulsarJugador`,
-> `ui.lobby.cerrarSala` y `ui.lobby.salirSala` — afordancias de gestión *en vivo* que no encajan en el juego
-> asíncrono del MVP (ver nota en `Flujo-de-Pantallas-y-Journeys.md` S7).
+> **Nota (2026-10-28, actualizada 2026-11-05):** se retiraron `ui.lobby.editarConfig` y
+> `ui.lobby.expulsarJugador` (gestión *en vivo*, no encajan en el MVP asíncrono). En cambio, el **cierre/abandono
+> del LOBBY** sí se reintrodujo el 2026-11-05 con las claves **`ui.lobby.btnCerrar` / `ui.lobby.btnSalir`** y el
+> diálogo `ui.lobby.cerrarDialogo*` de arriba (solo antes de arrancar). Ver `Flujo-de-Pantallas-y-Journeys.md`
+> S7 y `Decisiones.md §1` ("Lobby: cerrar sala / abandonar").
 
 ### 13.5 Hub "¿Qué me toca AHORA?" (`ui.hub.*`)
 | key | ES | EN |
@@ -994,6 +1003,10 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.delib.compositorConclave` | "escribe en la sombra…" | "type in the shadows…" |
 | `ui.delib.btnEnviarChat` | "enviar" | "send" |
 | `ui.delib.ultimos30` | "Últimos 30 s" | "Last 30 s" |
+| `ui.chat.errorRateLimited` | "Vas muy rápido" | "You're going too fast" |
+| `ui.chat.errorNotAllowed` | "No puedes escribir aquí ahora" | "You can't write here right now" |
+| `ui.chat.errorBadMessage` | "Mensaje no válido" | "Invalid message" |
+| `ui.chat.errorGeneric` | "Error en el chat" | "Chat error" |
 
 ### 13.10 Oferta de reclutamiento (`ui.reclutamiento.*`)
 | key | ES | EN |
@@ -1096,6 +1109,52 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.estado.resumenPerdido` | "Mientras no estabas pasaron cosas — repásalas en el Tablón." | "Things happened while you were away — catch up on the Board." |
 | `ui.estado.salaCerrada` | "Esta sala se ha cerrado." | "This room has been closed." |
 | `ui.estado.reconectando` | "Reconectando…" | "Reconnecting…" |
+
+### 13.16 Errores de red / validación (`ui.error.*`)
+
+> Mensajes que **posee el frontend** (no vienen del servidor). Los errores de **servidor/packages** (p. ej.
+> "el código no existe", "la partida ya empezó", validación de nick/email) la UI aún los pinta **crudos**
+> desde `error.message` → pendiente **Fase 2** (códigos de error + mapeo), ver `Pendientes.md`.
+
+| key | ES | EN |
+|---|---|---|
+| `ui.error.red` | "No se pudo contactar con El Perista. Reintenta." | "Couldn't reach the Fence. Try again." |
+| `ui.error.sesionCaducada` | "Tu sesión caducó. Vuelve a entrar." | "Your session expired. Sign in again." |
+| `ui.error.entradaInvalida` | "Entrada no válida" | "Invalid input" |
+| `ui.error.salaNoCreada` | "No se pudo crear la sala. Reintenta." | "Couldn't create the room. Try again." |
+
+### 13.17 Clasificación / estadísticas (`ui.ranking.*`, `ui.stats.*`)
+
+> Ranking general (top 10 por ingresos acumulados + línea del jugador) y ficha de estadísticas por jugador.
+> Los **títulos del podio** (top 3) van en la voz del hampa de El Perista. Ver `Decisiones.md §1 "Ranking
+> general"`. Interpolación: `{amount}`, `{remaining}`, `{min}`.
+
+| key | ES | EN |
+|---|---|---|
+| `ui.ranking.titulo` | "Clasificación" | "Leaderboard" |
+| `ui.ranking.subtitulo` | "Los mejores ladrones por botín acumulado" | "Top thieves by total haul" |
+| `ui.ranking.colPuesto` | "#" | "#" |
+| `ui.ranking.colJugador` | "Ladrón" | "Thief" |
+| `ui.ranking.colIngresos` | "Ingresos" | "Earnings" |
+| `ui.ranking.vacio` | "Aún no hay nadie en la clasificación. ¡Da el primer golpe!" | "No one's on the leaderboard yet. Pull the first job!" |
+| `ui.ranking.title.legend` | "Ladrón de leyenda" | "Living Legend" |
+| `ui.ranking.title.oldFox` | "Viejo Zorro" | "Old Fox" |
+| `ui.ranking.title.rookie` | "Joven Promesa" | "Rising Star" |
+| `ui.ranking.tuPuesto` | "Tu puesto" | "Your rank" |
+| `ui.ranking.lideras` | "👑 Lideras la clasificación" | "👑 You lead the leaderboard" |
+| `ui.ranking.faltaIngresos` | "A {amount} del puesto de arriba" | "{amount} behind the rank above" |
+| `ui.ranking.faltanPartidas` | "Te faltan {remaining} partidas para entrar en la clasificación (mínimo {min})" | "{remaining} more games to enter the leaderboard (min {min})" |
+| `ui.stats.titulo` | "Ficha del ladrón" | "Thief profile" |
+| `ui.stats.ingresos` | "Ingresos totales" | "Total earnings" |
+| `ui.stats.partidas` | "Partidas" | "Games" |
+| `ui.stats.mediaIngresos` | "Media por partida" | "Average per game" |
+| `ui.stats.picoteado` | "Ingresos picoteados como buitre" | "Earnings skimmed as vulture" |
+| `ui.stats.victoriasLeal` | "Victorias como honrado" | "Wins as loyal" |
+| `ui.stats.victoriasBuitre` | "Victorias como buitre" | "Wins as vulture" |
+| `ui.stats.aciertoRecon` | "Acierto en el recon" | "Recon accuracy" |
+| `ui.stats.noEncontrado` | "Este ladrón aún no tiene antecedentes." | "This thief has no record yet." |
+| `ui.account.verPerfil` | "Ver mis estadísticas" | "View my stats" |
+| `ui.landing.btnRanking` | "Clasificación" | "Leaderboard" |
 
 ---
 

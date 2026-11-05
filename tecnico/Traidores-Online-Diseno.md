@@ -287,6 +287,12 @@ tras `resolveNight` (mostrado en el amanecer) **y** tras `resolveDay`; (c) **rec
 baja (alarga la partida); (d) **abandono** (inactivo una ronda entera) lo resuelve el servidor en la
 transición. (El antiguo `ENDGAME_VOTE` de "terminar/seguir" queda descartado.)
 
+**Telemetría del cierre de ventana:** cada transición registra **cómo** avanzó —
+**`advancedBy: "timeout" | "allActed"`** (venció la DO Alarm vs. actuaron todos los vivos)— en el `eventLog[]`
+del Expediente; el agregado por partida (`windowsByTimeout`/`windowsByAction`) alimenta `GameStats` (§6.4). Es
+la base de la métrica «% que acaban por tiempo vs. acciones completadas». *(Decisión 2026-10-30, ver
+`../Decisiones.md §1 "Analítica de testing"`.)*
+
 ### 6.4 Entidades y propiedades — "An Honest Job"
 
 Leyenda de visibilidad: 🌐 **público** · 🔒 **privado** (solo su dueño) · 🙈 **secreto de servidor** (no se
@@ -303,11 +309,32 @@ serializa a ningún cliente hasta el Expediente final). Nombres según convenci�
 - **`PushSubscription`:** `id`, `userId`, `endpoint`, `keys`, `createdAt` 🔒 (1..n por dispositivo).
 - **`RoomIndex`:** `code` (único para unirse), `durableObjectId`, `hostUserId`,
   `status` (lobby/active/finished), `createdAt` — fila ligera para encontrar/listar salas.
+- **`Season`:** `id`, `label`, `startsAt`, `endsAt` — temporadas del ranking. MVP: solo el centinela
+  `'all-time'` (histórico acumulado). Esquema listo para temporadas sin migrar (`seasonId` ya en las PK).
+- **`GameResult`** (hecho de ranking): una fila por **jugador real × partida**, escrita al `finishGame`
+  desde el DO. `roomCode`, `userId`, `seasonId`, `role`, `won`, `income` (= `DossierPayout.total`), `stash`,
+  `reconHits`, `reconAsked`, `finishedAt`. PK `(roomCode, userId, seasonId)` → **idempotente** (reintento no
+  duplica). **Append-only y auditable**: base para recomputar agregados o abrir temporadas. **Los bots no se
+  insertan** (solo `userId` que exista en `User`). 🌐 solo **agregado** (vía `PlayerStats`), nunca por fila.
+- **`PlayerStats`** (agregado de ranking): una fila por **`(userId, seasonId)`**, por **UPSERT incremental**
+  al terminar cada partida (solo si el `GameResult` era nuevo). `gamesPlayed`, `income` (Σ, clave del ranking),
+  `loyalGames`/`loyalWins`, `vultureGames`/`vultureWins`, `vultureStash`, `reconHits`/`reconAsked`,
+  `lastPlayedAt`. 🌐 Sirve el **ranking público sin login** en una sola lectura (`ORDER BY income DESC`) y la
+  **ficha de estadísticas** (ratios derivados en el endpoint). El `nickname` NO se duplica (JOIN `User`) → al
+  borrar la cuenta desaparece del ranking. *(Decisión 2026-11-05, ver `Decisiones.md §1 "Ranking general"`.)*
 - **`ReconQuestion` (banco de trivia):** `id`, `text`, `options[]`, `correctAnswer` 🙈,
   `category`, `difficulty` — contenido reskineable.
 - **`Dossier`** (expediente): snapshot al terminar → `roomId`, `roles`, `alibisByNight`, `recruitments[]`
   (incluidos los **intentos rechazados**), `lookout {who, watched[], skimByNight}`, `payoutsAndRanking[]`,
   `eventLog[]`. 🌐 **solo tras terminar**.
+- **`GameStats`** (analítica de testing): **una fila plana por partida**, escrita al `finishGame`, derivada
+  del `Dossier` para poder **agrupar métricas con un `GROUP BY`** sin parsear el JSON del Expediente. Campos:
+  `roomId`, `finishedAt`, `rounds`, `playerCount`, `vultureCount`, `lookoutActive`, `winningSide`,
+  `victoryCondition` (= `endReason`), `reconAccuracyOverall`/`reconAccuracyLoyal`/`reconAccuracyVulture`
+  (Σ`reconMerit.hits`/Σ`reconMerit.asked`, global y por bando según `roles` finales), `abandonCount`,
+  `abandonRatio`, `windowsTotal`/`windowsByTimeout`/`windowsByAction` (% tiempo vs. acción, agregado por
+  partida). **Server-side puro: NUNCA se serializa al cliente** (no pasa por `serializeFor`). *(Decisión
+  2026-10-30, ver `Decisiones.md §1 "Analítica de testing"`; lista de métricas en `Pendientes.md §3`.)*
 
 #### Estado vivo → Durable Object de la sala (la verdad autoritativa)
 
@@ -413,8 +440,9 @@ emparejamiento.
 - Bote con dinero real (empezar con puntos simbólicos).
 - Coartadas avanzadas, roles especiales; el **soplo de rebalanceo** del Confidente.
 - Modo síncrono en tiempo real, vídeo.
-- **Rankings / perfil de ladrón y torneos** (requieren **cuenta opcional**): total ganado, **% picoteado**,
-  victorias **como leal** y **como buitre**, y marcador de **"mejor detective"**.
+- **Torneos y temporadas** del ranking (el **ranking general + ficha de ladrón** ya está implementado —
+  2026-11-05, ver `Decisiones.md §1`; el esquema queda preparado para temporadas, pero el cierre/rotación y
+  los torneos se dejan para después).
 
 ---
 
@@ -454,9 +482,14 @@ cada uno activo en su ventana:
 
 - **`conclave`** (🙈) — de **noche**, en el paso `conclave`: **solo buitres vivos**. Jamás llega a un honrado
   ni a un jugador caído.
-- **`general`** (🌐) — de **día**, en el paso `reckoning` (ajuste de cuentas): **envían los vivos**; los
-  **caídos lo leen** (siguen viendo la partida, `Decisiones.md §1.12`) pero **no envían**. El **voto sigue
-  siendo secreto**; lo que es público es el chat entre los vivos.
+- **`general`** (🌐) — **canal persistente, accesible TODA la partida** (decisión de producto 2026-11-05, ver
+  `Decisiones.md §1`): **envían todos los jugadores de la sala, vivos y eliminados** (detenidos/expulsados/
+  abandonos). Los eliminados **charlan pero no votan ni actúan** (el veto está en las acciones, no en el chat).
+  El **voto sigue siendo secreto**. Modelo de tiempo real para no romper el anti-objetivo "WS solo en ajuste/
+  conclave": el general va por **polling en frío** la mayor parte de la partida y **solo sube a WebSocket en
+  vivo durante el ajuste de cuentas** (el `reckoning`); fuera de esa ventana, los mensajes se leen/escriben por
+  el endpoint REST de chat con polling (TanStack Query). Así una sala en `night`/espera sigue **escalando a
+  cero** aunque el canal esté "abierto".
 
 Se implementa con la **Hibernation API** nativa de Durable Objects (sin dependencias): el runtime puede
 descargar el DO entre mensajes y re-despertarlo al llegar uno, de modo que una sala con el chat abierto pero
@@ -487,7 +520,10 @@ El canal secreto se cierra por **autorización de rol en el servidor**, nunca oc
 - El DO sabe qué `userId` hay detrás de cada socket (attachment) y consulta su **rol/estado reales en el
   estado vivo** (`RoomState`) en cada decisión.
 - **Permiso de envío** (`canSendToChannel`): `conclave` solo si **buitre vivo** y la sala en `night/conclave`;
-  `general` solo si **vivo** y la sala en `day/reckoning`. Si no procede → `{error:"not_allowed"}` solo a él.
+  `general` para **cualquier jugador de la sala, vivo o eliminado, en cualquier fase** (relajado 2026-11-05 —
+  antes exigía vivo + `day/reckoning`). El veto a eliminados vive en las **acciones** (`castVote`,
+  `proposeTipOff`, etc.), **no** en el chat. Si no procede → `{error:"not_allowed"}` solo a él. *(Los tests de
+  permisos deben cubrir: eliminado SÍ envía al general en cualquier fase; eliminado NO al conclave.)*
 - **Filtro de destinatarios** (`canReceiveChannel`): al difundir se itera `ctx.getWebSockets()` y se comprueba
   socket a socket; el `conclave` solo se difunde a **buitres vivos**. Es **independiente de la fase**: un
   honrado nunca "recibe" el conclave aunque reconecte más tarde.
@@ -499,6 +535,26 @@ El canal secreto se cierra por **autorización de rol en el servidor**, nunca oc
 Ventana deslizante **por socket** (máx. **5 mensajes / 10 s**), con los timestamps recientes en el
 attachment. Al exceder → `{error:"rate_limited"}` solo a ese socket. Lógica pura en
 `apps/server/src/chat/rate-limit.ts` (Antitrampa §6.5).
+
+### Menciones (`@nick` / `@all`) → notificaciones (contrato para backend)
+
+Las menciones en el `general` disparan una **notificación dirigida** (Web Push + email de respaldo), por
+encima del canal de chat; reutilizan la tubería de `Notificaciones.md`.
+
+- **Parseo en el servidor (autoridad):** el DO extrae las menciones del `text` recibido **él mismo** (no se
+  fía del cliente) resolviendo `@<nick>` contra el roster de la sala. Guarda en `ServerChatMessage` un campo
+  público `mentions: userId[]` (sin secretos: son nicks públicos) para que el cliente pinte los chips.
+- **`@nick`** → notifica **solo** a ese `userId` (kind nuevo `chatMention`, sin filtrar texto sensible: el
+  general es público). Si el nick no resuelve o es una **cuenta borrada**, no hay mención ni notificación
+  (queda como texto plano).
+- **`@all`** → notifica a **todos** los jugadores de la sala (kind `chatMentionAll`). **Autorización en el
+  servidor:** en el **MVP solo el `hostId`** (y los avisos de `perista`) pueden emitir `@all`; de cualquier
+  otro emisor se **ignora** la expansión a "all" (se trata como texto). *(Límite de frecuencia/throttle de
+  `@all` y posible apertura a todos los jugadores = parámetro a calibrar, `Pendientes.md`.)*
+- Las menciones también notifican a **jugadores eliminados** (siguen en el chat). Un mismo mensaje con varias
+  menciones **coalesce** en una notificación por destinatario.
+- Lógica de parseo/autorización **pura y testeable** (junto a `permissions.ts`); el **envío** lo hace la capa
+  de notificaciones ya existente. *(Pendiente de implementación — ver `Pendientes.md §6.5`.)*
 
 ### Catch-up por historial
 

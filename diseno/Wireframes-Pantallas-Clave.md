@@ -41,6 +41,67 @@ Ajuste · cualquiera:  "Debatid y votad a quién entregar. El voto es secreto
 > *(Pendiente de redactar los copys por pantalla×rol y de dibujarlo en cada wireframe — ver `Decisiones.md §1` y
 > la prioridad de mañana en `§4`.)*
 
+### 0.2 Cabecera global + Chat común siempre accesible
+
+El **chat general** 🌐 deja de estar confinado al ajuste de cuentas: es un **canal persistente accesible
+durante TODA la partida** desde la cabecera, en cualquier pantalla y fase *(decidido 2026-11-05; ver
+`Decisiones.md §1`)*. La cabecera lleva un **icono de chat 💬** a la derecha, junto al `¿Cómo se juega?` y el
+perfil.
+
+**Apertura = overlay/drawer desde la derecha** (NO una vista nueva con botón de back). Razón **mobile-first**:
+abrir el chat **no te saca de la fase** en la que estás (recon, bóveda, voto…); el drawer se desliza por
+encima y, al cerrarlo (tap fuera, swipe a la derecha o **Esc**), **vuelves exactamente a tu sitio** sin perder
+contexto ni estado de formulario. En móvil ocupa ~90 % del ancho; en pantallas anchas, ~380 px anclado a la
+derecha.
+
+```
+CABECERA (todas las pantallas)
+┌──────────────────────────────────────────────┐
+│ Ronda 2 · La Bóveda      ⏱12:04  [?]  [💬²]  [●]│   ?=cómo se juega · 💬=chat (badge no leídos) · ●=perfil
+└──────────────────────────────────────────────┘
+
+CHAT ABIERTO (drawer sobre la derecha; el fondo se oscurece pero sigue ahí)
+                        ┌───────────────────────────┐
+                        │ Chat de la banda     [ ✕ ] │  ← General 🌐 (único canal visible aquí*)
+                        │───────────────────────────│
+                        │ Lola  12:01               │
+                        │  yo no me fío de @Marco    │  ← @mención = chip resaltado, tocable
+                        │ Marco 12:02   (detenido)   │  ← eliminado: etiqueta de estado junto al nick
+                        │  oye que yo estaba limpio  │
+                        │ El Perista 12:03 🎙        │  ← avisos del sistema caen aquí
+                        │  Amanece. Alguien picoteó. │
+                        │───────────────────────────│
+                        │ [@] Escribe…        [▸]    │  ← [@] abre autocompletado de nicks
+                        └───────────────────────────┘
+   *El conclave 🙈 NO se abre desde aquí: tiene su propia pantalla (S13) y solo existe para buitres vivos.
+```
+
+- **No leídos:** **badge numérico** sobre el icono 💬 (1…9, luego `9+`); se pone a cero al abrir el drawer.
+  El icono y el badge son el **único** indicador (no hay toasts intrusivos dentro de la partida).
+- **Quién escribe (cambio 2026-11-05):** **todos escriben en el general durante toda la partida**, incluidos
+  los **eliminados** (detenidos / expulsados / abandonos). Los eliminados **sí charlan** pero **NO votan** ni
+  actúan (ni ajuste de cuentas ni conclave). Su nick se muestra con su **estado** (p. ej. `(detenido)`) para
+  que nadie confunda su voz con la de un vivo. *(Ver `Flujo…` S20/S22 y la nota de balance en `Pendientes.md §5`.)*
+- **Menciones:**
+  - **`@nick`** — al teclear `@` se abre un **autocompletado** con los nicks de la sala (vivos y eliminados);
+    al elegir, el nombre queda como **chip resaltado**. Envía una **notificación dirigida solo a ese jugador**
+    (Web Push + email de respaldo).
+  - **`@all`** — notifica a **todos** los jugadores de la sala. En el **MVP solo lo puede usar el host**
+    (+ El Perista para avisos del sistema); al resto se le **deshabilita** en el autocompletado con un tooltip
+    ("Solo el anfitrión puede avisar a toda la banda"). *(Throttle y posible apertura a todos = parámetro a
+    calibrar, `Pendientes.md`.)*
+  - Mención a un **jugador eliminado**: válida (la lee y puede responder). Mención a una **cuenta borrada**: el
+    chip degrada a **texto plano** (sin enlace ni notificación).
+- **Accesibilidad:** icono 💬 con `aria-label` + `aria-expanded`; drawer con foco atrapado mientras está
+  abierto y devuelto al icono al cerrar; cierra con **Esc**; objetivos de toque **≥44×44 px**; el badge se
+  anuncia con `aria-live="polite"`.
+- **Implicación técnica (a confirmar con backend — NO implementada aquí):** que el general sea un canal vivo
+  **toda** la partida roza el anti-objetivo "WebSockets solo en ajuste/conclave". Propuesta que respeta
+  coste/escala-a-cero: el general funciona **por polling en frío** la mayor parte del tiempo y **solo sube a
+  WebSocket en vivo durante el ajuste de cuentas** (y el conclave sigue siendo su propio WS de noche). Hay que
+  **relajar `canSendToChannel('general')`** para permitir envío de vivos **y eliminados** en cualquier fase.
+  Detalle en `tecnico/Traidores-Online-Diseno.md §8`.
+
 ---
 
 ## A. El Tablón del detective (S19)

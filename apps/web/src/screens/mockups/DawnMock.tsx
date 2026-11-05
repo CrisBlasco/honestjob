@@ -21,7 +21,7 @@ export function DawnMock() {
 
   return (
     <Screen className="justify-between">
-      <MockTopBar title="Amanecer · S16" steps="amanecer" />
+      <MockTopBar title={mt("Amanecer · S16", "Dawn · S16")} steps="amanecer" />
 
       {/* TIP-01: chip plegable "¿Cómo se juega?" (variante honrado). */}
       <HowToPlay screen="amanecer" room={mockHelpRoom("loyal")} />

@@ -57,6 +57,16 @@ export function Account() {
         )}
       </header>
 
+      {user && (
+        <Button
+          variant="outline"
+          className="self-start"
+          onClick={() => navigate(`/players/${user.userId}`)}
+        >
+          {t("ui.account.verPerfil")}
+        </Button>
+      )}
+
       {/* "Borrar cuenta" va SIEMPRE al final de la página (lo último); lo que se añada arriba. */}
       <Card className="border-destructive/40">
         <CardHeader>

@@ -47,6 +47,53 @@ const ui: UiDict = {
     es: "No se pudo borrar la cuenta. Reintenta.",
     en: "Couldn't delete the account. Try again.",
   },
+  "ui.account.verPerfil": { es: "Ver mis estadísticas", en: "View my stats" },
+
+  // ui.ranking.* (clasificación general — top 10 por ingresos acumulados + línea del jugador)
+  "ui.ranking.titulo": { es: "Clasificación", en: "Leaderboard" },
+  "ui.ranking.subtitulo": {
+    es: "Los mejores ladrones por botín acumulado",
+    en: "Top thieves by total haul",
+  },
+  "ui.ranking.colPuesto": { es: "#", en: "#" },
+  "ui.ranking.colJugador": { es: "Ladrón", en: "Thief" },
+  "ui.ranking.colIngresos": { es: "Ingresos", en: "Earnings" },
+  "ui.ranking.vacio": {
+    es: "Aún no hay nadie en la clasificación. ¡Da el primer golpe!",
+    en: "No one's on the leaderboard yet. Pull the first job!",
+  },
+  // Títulos del podio (top 3) — voz del hampa de El Perista.
+  "ui.ranking.title.legend": { es: "Ladrón de leyenda", en: "Living Legend" },
+  "ui.ranking.title.oldFox": { es: "Viejo Zorro", en: "Old Fox" },
+  "ui.ranking.title.rookie": { es: "Joven Promesa", en: "Rising Star" },
+  // Línea del jugador (debajo del top).
+  "ui.ranking.tuPuesto": { es: "Tu puesto", en: "Your rank" },
+  "ui.ranking.lideras": { es: "👑 Lideras la clasificación", en: "👑 You lead the leaderboard" },
+  "ui.ranking.faltaIngresos": {
+    es: "A {amount} del puesto de arriba",
+    en: "{amount} behind the rank above",
+  },
+  "ui.ranking.faltanPartidas": {
+    es: "Te faltan {remaining} partidas para entrar en la clasificación (mínimo {min})",
+    en: "{remaining} more games to enter the leaderboard (min {min})",
+  },
+
+  // ui.stats.* (ficha de estadísticas de un jugador)
+  "ui.stats.titulo": { es: "Ficha del ladrón", en: "Thief profile" },
+  "ui.stats.ingresos": { es: "Ingresos totales", en: "Total earnings" },
+  "ui.stats.partidas": { es: "Partidas", en: "Games" },
+  "ui.stats.mediaIngresos": { es: "Media por partida", en: "Average per game" },
+  "ui.stats.picoteado": {
+    es: "Ingresos picoteados como buitre",
+    en: "Earnings skimmed as vulture",
+  },
+  "ui.stats.victoriasLeal": { es: "Victorias como honrado", en: "Wins as loyal" },
+  "ui.stats.victoriasBuitre": { es: "Victorias como buitre", en: "Wins as vulture" },
+  "ui.stats.aciertoRecon": { es: "Acierto en el recon", en: "Recon accuracy" },
+  "ui.stats.noEncontrado": {
+    es: "Este ladrón aún no tiene antecedentes.",
+    en: "This thief has no record yet.",
+  },
 
   // ui.landing.*
   "ui.landing.promesa": {
@@ -55,6 +102,7 @@ const ui: UiDict = {
   },
   "ui.landing.btnCrear": { es: "Crear partida", en: "Create game" },
   "ui.landing.btnUnirme": { es: "Unirme con código", en: "Join with code" },
+  "ui.landing.btnRanking": { es: "Clasificación", en: "Leaderboard" },
   "ui.landing.yaTengoCuenta": {
     es: "Ya tengo cuenta — entrar",
     en: "I already have an account — sign in",
@@ -181,6 +229,21 @@ const ui: UiDict = {
     es: "Quitar el Vigía y empezar",
     en: "Drop the Lookout and start",
   },
+  // Abandonar / cerrar el lobby (decidido 2026-11-05).
+  "ui.lobby.btnSalir": { es: "Salir del lobby", en: "Leave lobby" },
+  "ui.lobby.btnCerrar": { es: "Cerrar la sala", en: "Close room" },
+  "ui.lobby.cerrarDialogoTitulo": { es: "¿Cerrar la sala?", en: "Close the room?" },
+  "ui.lobby.cerrarDialogoCuerpo": {
+    es: "Se cerrará para toda la banda. Nadie podrá entrar ni retomarla, y todos quedaréis libres para crear o uniros a otra.",
+    en: "It will close for the whole crew. No one can enter or resume it, and everyone will be free to create or join another.",
+  },
+  "ui.lobby.cerrarDialogoConfirmar": { es: "Sí, cerrar", en: "Yes, close it" },
+  "ui.lobby.cerrarDialogoCancelar": { es: "Seguir esperando", en: "Keep waiting" },
+  // Solo DEV: botón para rellenar la sala con bots (no aparece en producción).
+  "ui.lobby.btnRellenarBots": {
+    es: "🤖 Rellenar con bots (dev)",
+    en: "🤖 Fill with bots (dev)",
+  },
 
   // ui.push.* (avisos / Web Push). `ui.perfil.activarPush` es la etiqueta canonica del boton
   // (i18n-Strings.md §13.15); el resto son microcopys de estado de la tarjeta de activacion.
@@ -199,6 +262,15 @@ const ui: UiDict = {
     es: "No se pudieron activar los avisos. Reintenta.",
     en: "Couldn't turn on alerts. Try again.",
   },
+
+  // ui.chat.* (errores del chat en vivo; el código del servidor se traduce aquí, sin filtrar secretos)
+  "ui.chat.errorRateLimited": { es: "Vas muy rápido", en: "You're going too fast" },
+  "ui.chat.errorNotAllowed": {
+    es: "No puedes escribir aquí ahora",
+    en: "You can't write here right now",
+  },
+  "ui.chat.errorBadMessage": { es: "Mensaje no válido", en: "Invalid message" },
+  "ui.chat.errorGeneric": { es: "Error en el chat", en: "Chat error" },
 
   // ui.fase.* (duracion presets + nombres)
   "ui.fase.lobby": { es: "Sala de espera", en: "Waiting room" },
@@ -219,6 +291,11 @@ const ui: UiDict = {
   "ui.error.sesionCaducada": {
     es: "Tu sesión caducó. Vuelve a entrar.",
     en: "Your session expired. Sign in again.",
+  },
+  "ui.error.entradaInvalida": { es: "Entrada no válida", en: "Invalid input" },
+  "ui.error.salaNoCreada": {
+    es: "No se pudo crear la sala. Reintenta.",
+    en: "Couldn't create the room. Try again.",
   },
 };
 
@@ -354,6 +431,7 @@ const staticSlugs = {
   terms: { es: "/terminos", en: "/terms" },
   privacy: { es: "/privacidad", en: "/privacy" },
   account: { es: "/cuenta", en: "/account" },
+  ranking: { es: "/clasificacion", en: "/leaderboard" },
 } as const;
 
 export function slug(key: keyof typeof staticSlugs): string {

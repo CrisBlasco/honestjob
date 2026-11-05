@@ -5,6 +5,7 @@ import { SELF, env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { insertMagicLink } from "../src/auth/repository";
 import { hashToken } from "../src/auth/tokens";
+import { persistGameResults } from "../src/stats/repository";
 
 let n = 0;
 const uniqueEmail = () => `del${Date.now()}_${n++}@example.com`;
@@ -61,6 +62,20 @@ describe("borrado de cuenta (RGPD art. 17)", () => {
       },
       cookie,
     );
+    // Y un resultado de partida en el ranking (debe borrarse también — RGPD).
+    await persistGameResults(env.DB, [
+      {
+        roomCode: `DELROOM-${userId}`,
+        userId,
+        role: "loyal",
+        won: true,
+        income: 250,
+        stash: 0,
+        reconHits: 3,
+        reconAsked: 5,
+        finishedAt: Date.now(),
+      },
+    ]);
 
     // Pre-condición: todo existe.
     expect(
@@ -103,6 +118,8 @@ describe("borrado de cuenta (RGPD art. 17)", () => {
       ["Session", "userId"],
       ["MagicLinkToken", "userId"],
       ["PushSubscription", "userId"],
+      ["GameResult", "userId"],
+      ["PlayerStats", "userId"],
     ] as const) {
       const row = await env.DB.prepare(`SELECT COUNT(*) AS c FROM ${table} WHERE ${col} = ?`)
         .bind(userId)

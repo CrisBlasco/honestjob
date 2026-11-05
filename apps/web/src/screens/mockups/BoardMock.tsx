@@ -23,7 +23,7 @@ export function BoardMock() {
 
   return (
     <Screen>
-      <MockTopBar title="Tablón · S19" />
+      <MockTopBar title={mt("Tablón · S19", "The Board · S19")} />
 
       <header className="flex flex-col gap-3 rounded-xl border border-border bg-card/70 px-4 py-3">
         {/* Fila superior: botón atrás DISCRETO + título. La info manda sobre "volver" (UX-02). */}
@@ -262,9 +262,9 @@ function ReconTable() {
 }
 
 const STATUS_META: Record<PlayerStatus, { icon: string; label: string }> = {
-  alive: { icon: "●", label: "vivo" },
-  detained: { icon: "⛓", label: "preso" },
-  "voted-out": { icon: "✖", label: "fuera" },
+  alive: { icon: "●", label: mt("vivo", "alive") },
+  detained: { icon: "⛓", label: mt("preso", "detained") },
+  "voted-out": { icon: "✖", label: mt("fuera", "out") },
 };
 
 function BandList() {

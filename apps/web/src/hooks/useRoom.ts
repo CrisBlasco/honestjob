@@ -48,6 +48,31 @@ export function useJoinRoom() {
   });
 }
 
+/**
+ * Abandono del lobby (jugador no-host). La sala sigue para el resto; a quien se va se le libera la sala
+ * activa en la pantalla (Lobby). No vuelca vista: tras salir ya no es miembro.
+ */
+export function useLeaveRoom(code: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.leaveRoom(code),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: roomQueryKey(code) });
+    },
+  });
+}
+
+/** Cierre de la sala por el anfitrión (solo en el lobby): libera a todos; el resto lo detecta por polling. */
+export function useCloseRoom(code: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.closeRoom(code),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: roomQueryKey(code) });
+    },
+  });
+}
+
 export function useStartGame(code: string) {
   const queryClient = useQueryClient();
   return useMutation({

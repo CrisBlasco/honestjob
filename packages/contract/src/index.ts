@@ -11,3 +11,4 @@ export * from "./views";
 export * from "./actions";
 export * from "./chat";
 export * from "./auth";
+export * from "./stats";
