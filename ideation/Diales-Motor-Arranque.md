@@ -125,7 +125,7 @@ aplana la EV); **primer candidato a suavizar con datos** (bajar `f`/`w` o aceler
 |---|---|---|
 | Nº de buitres / Vigía | **tabla 5–20** (1 hasta 8; +1 cada ~4; Vigía desde N≥8, recomendado 12+) | Más conservadora que √N: el salto 1→2 en grupos pequeños hunde a la mayoría (70 %→37 %). |
 | `minPlayers` | **5** | Mínimo para empezar. |
-| `phaseDuration` (default) | **8 h** (configurable 15 min–48 h) | ~3 ciclos/día → partida en 3–5 días: ritmo sin presión. Dial de **retención** a validar. |
+| `phaseDuration` (default) | **10 min** (presets 5 min–8 h; v2 2026-11-05) | ritmo rápido por defecto (sesión corta); sigue habiendo presets lentos (4 h/8 h) para asíncrono de días. En dev, preset extra de 2 min. Dial de **retención** a validar. |
 
 ---
 

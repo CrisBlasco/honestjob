@@ -274,9 +274,9 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
 
 ### 6.3 Reglas y números concretos 🔴 (→ subagente `motor-reglas`)
 - ✅ **Valores de arranque fijados (2026-10-27)** — todos los diales en `ideation/Diales-Motor-Arranque.md`
-  (`lootPerAlivePlayer=10.000`, `a`, `f`, `ρ`, `m`, `μ`, `β`, `k`, `primaFuga`, curva `c(s)`, fase 8 h; ver §1/§3). A calibrar con datos.
+  (`lootPerAlivePlayer=10.000`, `a`, `f`, `ρ`, `m`, `μ`, `β`, `k`, `primaFuga`, curva `c(s)`, fase **10 min** por defecto; ver §1/§3). A calibrar con datos.
 - ~~Tabla de nº de buitres por tamaño de sala; mín./máx. jugadores~~ ✅ **resuelto 2026-10-27** (ver §1: tabla
-  5–20 conservadora, Vigía desde N≥8). ✅ **Duración de fase por defecto: 8 h** (configurable 15 min–48 h), fijado 2026-10-27.
+  5–20 conservadora, Vigía desde N≥8). ✅ **Duración de fase — v2 (2026-11-05): presets 5 min · 10 min · 15 min · 1 h · 4 h · 8 h, por defecto 10 min** (antes default 8 h / presets hasta 48 h; ver §1). Preset de 2 min solo en dev.
 - ~~Empates en el voto~~ ✅ **resuelto 2026-10-27** (ver §1: segunda vuelta + azar). ~~¿El host juega?~~ ✅ **resuelto 2026-10-27** (siempre juega, sin modo árbitro). Sigue abierto: comportamiento en **salas muy pequeñas** (3–4); **poderes de host** si el host abandona (traspaso); reconexión/sustituciones; experiencia del **eliminado** (sigue viendo la partida — ¿chat de fantasmas en MVP?).
 
 ### 6.4 Contenido 🟡 (→ subagente `contenido`)

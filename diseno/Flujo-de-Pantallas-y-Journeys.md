@@ -131,7 +131,7 @@ Wizard corto, móvil. El host configura la sala **antes** de identificarse.
 | Campo / control | Opciones | Nota |
 |---|---|---|
 | Nombre de la sala | texto (p. ej. "El golpe del jueves") | opcional; default generado |
-| Duración de fase ⏱ | **15 min · 30 min · 1 h · 4 h · 8 h · 24 h · 48 h** | define la cadencia async; mín. 15 min (presets, no selector libre) |
+| Duración de fase ⏱ | **5 min · 10 min · 15 min · 1 h · 4 h · 8 h** (default **10 min**) | define la cadencia async; mín. 5 min (presets, no selector libre). En **dev** se añade un preset de **2 min** (nunca en producción). *(v2, 2026-11-05 — ver `Decisiones.md §1`.)* |
 | **Vigía** | **On / Off**, **solo desde N≥8** (en 5–7 el control sale **desactivado**: "no disponible en bandas pequeñas"). Etiqueta por tramo: opcional (8–11) · recomendado (12–20) | al activarlo, el panel de buitres se actualiza (ver abajo) |
 | Buitres | **(auto, solo lectura)** — de la tabla (`Configuracion-Equilibrio-MVP §2`) por N y Vigía | p. ej. N=8 sin Vigía → 1, con Vigía → 2; N=12 → 2 / 3; N=20 → 4 / 5 |
 | Avanzado ‹desplegable› | diales de balance (ocultos por defecto) | valores por defecto del motor-reglas; el **desempate es regla fija** (2ª vuelta + azar), no configurable |

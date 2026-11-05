@@ -9,8 +9,8 @@ export const roomCode = z.string().regex(/^[A-Z0-9]{4,8}$/, "código de sala inv
 
 const playerId = z.string().min(1);
 
-/** Presets de duración de fase (minutos), de PENDIENTES §1. */
-export const PHASE_DURATION_PRESETS = [15, 30, 60, 240, 480, 1440, 2880] as const;
+/** Presets de duración de fase (minutos). Ver `Decisiones.md §1` ("Presets de duración de fase · v2"). */
+export const PHASE_DURATION_PRESETS = [5, 10, 15, 60, 240, 480] as const;
 
 /**
  * Preset EXTRA solo-DEV (feedback de testeo DEV-01): ventana de 2 minutos para probar las fases rápido.

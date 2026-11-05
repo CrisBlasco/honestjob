@@ -11,6 +11,20 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Presets de duración de fase · v2 (2026-11-05).** Se **reemplazan** los presets de ventana por un set más
+  corto y de ritmo rápido: **`5 min · 10 min · 15 min · 1 h · 4 h · 8 h`**, con **default 10 min** (antes
+  `15/30/60/240/480/1440/2880 min`, default 8 h). El **mínimo baja de 15 a 5 min** y se **quitan 30 min, 24 h y
+  48 h** (el techo asíncrono pasa de 48 h a 8 h). Se **mantiene** el preset extra de **2 min solo en dev**
+  (`DEV_PHASE_DURATION_PRESET`, nunca en producción). *Porqué:* la dueña quiere que el ritmo por defecto sea de
+  **sesión corta** (partidas jugables de una sentada) conservando aún presets lentos (4 h/8 h) para el modo
+  asíncrono de días; el default de 8 h era demasiado lento para la experiencia que se busca. *Recordatorio:* la
+  duración es **por ventana** (NOCHE y DÍA cada una con su reloj), es un **tope** (si actúan todos, avanza sola)
+  y queda **fija** al empezar. Sigue siendo **parámetro a calibrar** con datos de retención. *Supersede* los
+  presets fijados el 2026-10-27 (ver entrada "…el host elige solo dos cosas…"). *Docs/código:*
+  `packages/contract/src/actions.ts` (`PHASE_DURATION_PRESETS` = fuente de verdad; el server valida y el front
+  pinta), `apps/web/src/screens/Signup.tsx` (default 10), `diseno/Flujo-de-Pantallas-y-Journeys.md` (tabla de
+  config), `ideation/Diales-Motor-Arranque.md` (dial `phaseDuration`), `Pendientes.md §6.3`.
+
 - **Chat general accesible toda la partida + menciones + los eliminados escriben (2026-11-05).** Tres
   decisiones de producto sobre el chat, pedidas por la dueña:
   1. **Acceso permanente desde la cabecera.** El **chat general** 🌐 deja de estar confinado al ajuste de
@@ -961,7 +975,8 @@
 - **Revisión del flujo de pantallas — tanda de decisiones (2026-10-27).** Repaso línea a línea de
   `diseno/Flujo-de-Pantallas-y-Journeys.md`; se cierran:
   1. **Duración de fase:** presets **15 min · 30 min · 1 h · 4 h · 8 h · 24 h · 48 h** (mín. 15 min; sin
-     selector libre).
+     selector libre). *(**Superado el 2026-11-05** → nuevos presets `5/10/15 min · 1/4/8 h`, default 10 min;
+     ver la entrada "Presets de duración de fase · v2" arriba.)*
   2. **El host siempre juega** — se elimina el modo "árbitro/no juego" (menos casos de borde). *Afecta:*
      Flujo S1/S7/S22/§9, `tecnico §10` (el "árbitro neutral" ahí es el **servidor**, no el host).
   3. **No hay "alias de ladrón":** el nombre público en partida es el **nickname** de la cuenta (🌐 desde el
