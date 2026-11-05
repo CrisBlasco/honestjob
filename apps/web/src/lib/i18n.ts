@@ -191,6 +191,11 @@ const ui: UiDict = {
   },
   "ui.lobby.cerrarDialogoConfirmar": { es: "Sí, cerrar", en: "Yes, close it" },
   "ui.lobby.cerrarDialogoCancelar": { es: "Seguir esperando", en: "Keep waiting" },
+  // Solo DEV: botón para rellenar la sala con bots (no aparece en producción).
+  "ui.lobby.btnRellenarBots": {
+    es: "🤖 Rellenar con bots (dev)",
+    en: "🤖 Fill with bots (dev)",
+  },
 
   // ui.push.* (avisos / Web Push). `ui.perfil.activarPush` es la etiqueta canonica del boton
   // (i18n-Strings.md §13.15); el resto son microcopys de estado de la tarjeta de activacion.
@@ -209,6 +214,15 @@ const ui: UiDict = {
     es: "No se pudieron activar los avisos. Reintenta.",
     en: "Couldn't turn on alerts. Try again.",
   },
+
+  // ui.chat.* (errores del chat en vivo; el código del servidor se traduce aquí, sin filtrar secretos)
+  "ui.chat.errorRateLimited": { es: "Vas muy rápido", en: "You're going too fast" },
+  "ui.chat.errorNotAllowed": {
+    es: "No puedes escribir aquí ahora",
+    en: "You can't write here right now",
+  },
+  "ui.chat.errorBadMessage": { es: "Mensaje no válido", en: "Invalid message" },
+  "ui.chat.errorGeneric": { es: "Error en el chat", en: "Chat error" },
 
   // ui.fase.* (duracion presets + nombres)
   "ui.fase.lobby": { es: "Sala de espera", en: "Waiting room" },
@@ -229,6 +243,11 @@ const ui: UiDict = {
   "ui.error.sesionCaducada": {
     es: "Tu sesión caducó. Vuelve a entrar.",
     en: "Your session expired. Sign in again.",
+  },
+  "ui.error.entradaInvalida": { es: "Entrada no válida", en: "Invalid input" },
+  "ui.error.salaNoCreada": {
+    es: "No se pudo crear la sala. Reintenta.",
+    en: "Couldn't create the room. Try again.",
   },
 };
 

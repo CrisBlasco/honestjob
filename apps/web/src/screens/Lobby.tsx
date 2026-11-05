@@ -278,8 +278,8 @@ export function Lobby() {
           disabled={seedBots.isPending}
           onClick={() => seedBots.mutate(undefined)}
         >
-          {seedBots.isPending && <Loader2 className="animate-spin" aria-hidden />}🤖 Rellenar con
-          bots (dev)
+          {seedBots.isPending && <Loader2 className="animate-spin" aria-hidden />}
+          {t("ui.lobby.btnRellenarBots")}
         </Button>
       )}
 

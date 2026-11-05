@@ -1,4 +1,4 @@
-import { copy } from "@/lib/i18n";
+import { copy, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { HelpCircle } from "lucide-react";
 import { useState } from "react";
@@ -19,7 +19,7 @@ export function HelpNote({ copyKey, className }: { copyKey: string; className?: 
         onClick={() => setOpen((v) => !v)}
       >
         <HelpCircle className="h-4 w-4" aria-hidden />
-        ¿Cómo se juega?
+        {t("ui.common.comoSeJuega")}
       </button>
       {open && (
         <p className="mt-2 rounded-md border border-border bg-muted/40 p-3 text-muted-foreground">

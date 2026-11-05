@@ -324,6 +324,13 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   `mentions` en `ServerChatMessage`) con **autorización de `@all` solo al host**; (d) **notificaciones de
   mención** (`chatMention`/`chatMentionAll`) sobre la tubería de `Notificaciones.md`; (e) endpoint REST de chat
   con polling para fuera de la ventana de WS. Detalle en `tecnico/Traidores-Online-Diseno.md §8`.
+- **i18n Fase 2 — códigos de error en server/packages (decidido 2026-11-05, §1):** la Fase 1 ya keyeó el
+  texto que posee el frontend y añadió una salvaguarda (`i18n-guard.test.ts`). Falta que **server
+  (`apps/server/src`, ~37 errores + ~8 notificaciones push/email) y packages (`contract`/`rules`, ~29
+  `throw`/zod `.refine`)** dejen de devolver **español crudo** que la UI pinta vía `error.message`. Enfoque:
+  contract define un **enum de códigos** estables; rules/server lanzan **códigos** (no prosa); `ApiError`
+  lleva `code`; el cliente traduce con `t("ui.error.<code>")`. Incluir las notificaciones (locale del
+  destinatario). Hasta entonces, esos mensajes se ven en español.
 - **Antiabuso/moderación:** spam de salas, bots, **toxicidad en chat** y contenido de usuario (nicks) → ¿moderación/reporte en MVP?
 - **Entornos** (dev/preview/prod) + secretos; **Sentry**; backup/restore.
 

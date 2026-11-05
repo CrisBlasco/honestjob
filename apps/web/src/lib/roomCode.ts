@@ -4,6 +4,7 @@
 
 import { roomCode as roomCodeSchema } from "@repo/contract";
 import { ApiError } from "./api";
+import { t } from "./i18n";
 
 // Sin caracteres ambiguos (0/O, 1/I) para que sea facil de dictar.
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -62,5 +63,5 @@ export async function createRoomWithRetry(
       throw err;
     }
   }
-  throw lastError ?? new ApiError("no se pudo crear la sala", 409);
+  throw lastError ?? new ApiError(t("ui.error.salaNoCreada"), 409);
 }

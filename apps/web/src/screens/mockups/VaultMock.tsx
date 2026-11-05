@@ -39,7 +39,7 @@ export function VaultMock() {
 
   return (
     <Screen>
-      <MockTopBar title="Bóveda · S12" steps="vault" />
+      <MockTopBar title={mt("Bóveda · S12", "The Vault · S12")} steps="vault" />
 
       <header className="rounded-xl border border-primary/20 bg-card/70 p-4">
         <div className="mb-1 flex items-center justify-between">

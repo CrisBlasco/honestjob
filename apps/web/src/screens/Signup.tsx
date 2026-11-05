@@ -124,7 +124,7 @@ export function Signup({ mode }: { mode: Mode }) {
 
     const parsed = requestLinkInput.safeParse({ email, roomCode });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "entrada inválida");
+      setError(parsed.error.issues[0]?.message ?? t("ui.error.entradaInvalida"));
       return;
     }
     await send(() => api.requestLink(parsed.data));

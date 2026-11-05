@@ -34,7 +34,7 @@ export function FinaleMock() {
 
   return (
     <Screen className="justify-between">
-      <MockTopBar title="Fin · secuencia" />
+      <MockTopBar title={mt("Fin · secuencia", "Finale · sequence")} />
 
       <div
         className="flex flex-1 flex-col justify-center gap-4"

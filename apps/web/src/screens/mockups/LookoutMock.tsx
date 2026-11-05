@@ -22,7 +22,7 @@ export function LookoutMock() {
 
   return (
     <Screen className="justify-between">
-      <MockTopBar title="Vigía · S15" />
+      <MockTopBar title={mt("Vigía · S15", "The Lookout · S15")} />
 
       <div className="flex flex-1 flex-col items-center justify-center gap-7 text-center">
         <WatcherEmblem />

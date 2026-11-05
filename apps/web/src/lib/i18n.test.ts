@@ -39,6 +39,22 @@ describe("t (UI strings)", () => {
   it("devuelve la key cuando no existe (fallo visible, no silencioso)", () => {
     expect(t("ui.no.existe")).toBe("ui.no.existe");
   });
+
+  it("las keys nuevas de Fase 1 existen en ES y EN (no caen al fallback)", () => {
+    const keys = [
+      "ui.chat.errorRateLimited",
+      "ui.chat.errorNotAllowed",
+      "ui.chat.errorBadMessage",
+      "ui.chat.errorGeneric",
+      "ui.error.entradaInvalida",
+      "ui.error.salaNoCreada",
+      "ui.lobby.btnRellenarBots",
+    ];
+    for (const locale of ["es", "en"] as const) {
+      setLocale(locale);
+      for (const k of keys) expect(t(k), `${k} (${locale})`).not.toBe(k);
+    }
+  });
 });
 
 describe("copy (banco de El Perista, rotable)", () => {

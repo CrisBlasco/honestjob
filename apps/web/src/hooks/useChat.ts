@@ -8,6 +8,7 @@
 // - Reconexión con backoff (1s→2s→5s, con tope) mientras siga `enabled`; keepalive con `{type:"ping"}`.
 // - Robusto: ignora frames que no parseen; no rompe si el socket cae.
 
+import { t } from "@/lib/i18n";
 import type {
   ChatChannel,
   ClientChatMessage,
@@ -37,13 +38,13 @@ const RECONNECT_BACKOFF_MS = [1_000, 2_000, 5_000];
 function errorCopyFor(event: Extract<ServerChatEvent, { type: "error" }>): string {
   switch (event.code) {
     case "rate_limited":
-      return "Vas muy rápido";
+      return t("ui.chat.errorRateLimited");
     case "not_allowed":
-      return "No puedes escribir aquí ahora";
+      return t("ui.chat.errorNotAllowed");
     case "bad_message":
-      return "Mensaje no válido";
+      return t("ui.chat.errorBadMessage");
     default:
-      return event.message || "Error en el chat";
+      return event.message || t("ui.chat.errorGeneric");
   }
 }
 

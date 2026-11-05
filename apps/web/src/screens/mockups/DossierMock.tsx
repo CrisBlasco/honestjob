@@ -22,7 +22,7 @@ export function DossierMock() {
 
   return (
     <Screen>
-      <MockTopBar title="Expediente · S24" />
+      <MockTopBar title={mt("Expediente · S24", "The Dossier · S24")} />
 
       <motion.header
         initial={reduce ? false : { opacity: 0, scale: 0.96 }}

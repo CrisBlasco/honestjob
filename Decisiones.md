@@ -11,6 +11,30 @@
 
 ## 1. Decisiones CERRADAS
 
+- **i18n Fase 1: el texto del frontend pasa por keys + salvaguarda (2026-11-05).** Objetivo de la dueña:
+  que **todo el texto de cara al usuario dependa de keys de traducción** (`t()`/`copy()` de
+  `apps/web/src/lib/i18n.ts`), no de literales. Tras una review de todo el código se decidió hacerlo **por
+  fases**:
+  - **Fase 1 (este cambio):** se keyean todos los literales que **posee el frontend** —
+    errores del chat en vivo (`ui.chat.error*` en `hooks/useChat.ts`), el fallback de validación de
+    formularios (`ui.error.entradaInvalida` en `Signup`/`ProfileSetup`), el error de crear sala
+    (`ui.error.salaNoCreada` en `lib/roomCode.ts`), el botón dev de bots (`ui.lobby.btnRellenarBots`), y
+    `HelpNote` que ya tenía key (`ui.common.comoSeJuega`) sin usar. Las nuevas keys se añaden también al
+    inventario `diseno/i18n-Strings.md §13` (reconciliando de paso las del lobby cerrar/abandonar).
+  - **Maquetas (`/mockups`):** se mantienen con su helper bilingüe `mt(es,en)` (patrón aceptado para
+    prototipos; NO se migran a keys) y solo se arreglan los literales sueltos en un idioma (`STATUS_META` y
+    títulos de `MockTopBar`).
+  - **`como-se-juega.html`:** intacto (sistema bilingüe autónomo por `data-lang`).
+  - **Salvaguarda:** nuevo test **`apps/web/src/lib/i18n-guard.test.ts`** que parsea los `.tsx` con el API de
+    TypeScript y falla si hay **texto JSX** o atributos `aria-label/placeholder/alt/title` **literales** fuera
+    de `t()` (excluye `mockups/`, `components/ui/` y tests; allowlist de marca `An Honest Job`/`AHJ`). Biome no
+    trae una regla equivalente a `jsx-no-literals`, por eso el test. *Porqué:* evita regresiones (el problema
+    de fondo: el texto duro se cuela en PRs). *Fuera de alcance (→ Fase 2, `Pendientes.md`):* los ~66
+    mensajes en español de **server/packages** que la UI aún pinta crudos vía `error.message`; requieren
+    arquitectura de **códigos de error** end-to-end. *Docs/código:* `apps/web/src/lib/i18n.ts` (+ test),
+    `hooks/useChat.ts`, `components/HelpNote.tsx`, `screens/Signup.tsx`, `screens/ProfileSetup.tsx`,
+    `screens/Lobby.tsx`, `lib/roomCode.ts`, `screens/mockups/*` (literales sueltos), `diseno/i18n-Strings.md`.
+
 - **Lobby: cerrar sala / abandonar (2026-11-05).** Se añaden **dos acciones de ciclo de vida del lobby** (solo
   antes de arrancar), reintroduciendo afordancias que la nota del 2026-10-28 había quitado — pero **acotadas al
   lobby** (lo retirado era gestión *en vivo*, con la partida empezada; esto es el caso "no se junta gente"):
