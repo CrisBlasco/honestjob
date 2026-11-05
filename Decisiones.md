@@ -7,9 +7,39 @@
 > **Pendientes, abiertas y parámetros a calibrar** → `Pendientes.md`. · **Índice de documentos** → `Pendientes.md §0`.
 >
 > Numeración de secciones **estable entre los dos archivos**: **§1 vive aquí**; §0 y §2–§6 en `Pendientes.md`.
-> Última actualización: 2026-10-30
+> Última actualización: 2026-11-05
 
 ## 1. Decisiones CERRADAS
+
+- **Chat general accesible toda la partida + menciones + los eliminados escriben (2026-11-05).** Tres
+  decisiones de producto sobre el chat, pedidas por la dueña:
+  1. **Acceso permanente desde la cabecera.** El **chat general** 🌐 deja de estar confinado al ajuste de
+     cuentas: es un **canal persistente accesible durante TODA la partida** desde un **icono 💬 (con badge de
+     no leídos)** en la cabecera de cualquier pantalla. **Se abre como overlay/drawer desde la derecha**
+     (NO una vista nueva con botón de back): así **no se saca al jugador de la fase** en curso (recon, bóveda,
+     voto…) y al cerrarlo (tap fuera / swipe / Esc) vuelve a su sitio sin perder contexto. *Porqué:* es
+     mobile-first y preserva el estado de la pantalla activa.
+  2. **Los eliminados escriben pero NO votan ni actúan.** Los jugadores **fuera** (detenidos / expulsados /
+     abandonos) **pueden escribir en el general** durante toda la partida (su nick se muestra con su estado),
+     pero el **voto del ajuste y las acciones del conclave siguen vetados**. Esto **absorbe** el antiguo "chat
+     de fantasmas" (post-MVP) en el canal general. *Porqué:* mantiene enganchados a los eliminados pudiendo
+     opinar. *Riesgo asumido:* un eliminado puede influir en el debate sin votar — **efecto a vigilar en
+     playtest** (`Pendientes.md §5`).
+  3. **Menciones con notificación dirigida.** **`@nick`** notifica **solo** a ese jugador; **`@all`** notifica
+     a **toda la sala** y en el **MVP solo lo puede usar el host** (+ El Perista), con el resto deshabilitado
+     (anti-spam). Autocompletado al teclear `@`; chip resaltado; mención a eliminado = válida; a cuenta borrada
+     = texto plano. El **throttle de `@all`** y una posible **apertura a todos** quedan como parámetro a
+     calibrar (`Pendientes.md`).
+  *Tensión técnica resuelta (respeta el anti-objetivo "WebSockets solo en ajuste/conclave"):* el general va por
+  **polling en frío** la mayor parte de la partida y **solo sube a WebSocket en vivo durante el ajuste de
+  cuentas**; el conclave sigue siendo su WS de noche. Hay que **relajar `canSendToChannel('general')`** para
+  permitir envío de **vivos y eliminados en cualquier fase** (el veto vive en las acciones, no en el chat), y
+  el **servidor parsea las menciones** (no se fía del cliente) resolviéndolas contra el roster. La
+  implementación de notificaciones de mención queda **pendiente para backend**. *Docs:*
+  `diseno/Wireframes-Pantallas-Clave.md §0.2` (cabecera + drawer + menciones + accesibilidad),
+  `diseno/Flujo-de-Pantallas-y-Journeys.md` (S9 acceso, S20 canales, S22 estados de borde),
+  `tecnico/Traidores-Online-Diseno.md §8` (permisos, modelo polling/WS, contrato de menciones),
+  `Pendientes.md §5` (efecto de eliminados en el debate) y `§6.5` (impl. backend + throttle `@all`).
 
 - **Página estática bilingüe "Cómo se juega" (2026-10-30).** Creado
   `apps/web/public/como-se-juega.html`: una página HTML **autocontenida** (CSS + JS vanilla inline, sin build
@@ -33,6 +63,29 @@
   verificado contra el código; `.md` ES es la fuente de verdad). *Docs/archivos:* `apps/web/public/como-se-juega.html`,
   `apps/web/public/como-se-juega/*.png`; fuentes `diseno/Como-Se-Juega-Jugador.md`/`.en.md`,
   identidad `diseno/Identidad-Visual.md` + `apps/web/src/index.css`.
+
+- **Analítica de testing: tabla `GameStats` + captura de `advancedBy` (2026-10-30).** Para poder
+  **mirar métricas agregadas en cuanto empiece el testing**, se decide escribir **una fila plana por partida**
+  en D1 al `finishGame` (entidad **`GameStats`**), derivada del Expediente (`Dossier`), en vez de tener que
+  parsear el JSON de cada partida para agrupar. Campos: `roomId`, `finishedAt`, `rounds`, `playerCount` (N),
+  `vultureCount`, `lookoutActive`, `winningSide`, `victoryCondition` (= `endReason`:
+  `vulturesEliminated`/`vulturesMajority`/`twoLeft`/`massAbandon`), `reconAccuracyOverall`,
+  `reconAccuracyLoyal`, `reconAccuracyVulture` (los tres = Σ`reconMerit.hits`/Σ`reconMerit.asked`, el global y
+  partido por bando con `roles` finales), `abandonCount`, `abandonRatio` (= `abandonCount/N`), `windowsTotal`,
+  `windowsByTimeout`, `windowsByAction` (→ % por tiempo vs. acción completada, agregado por partida).
+  **Único hueco de captura nuevo:** marcar en cada cierre de ventana de `advanceStep` el motivo del avance
+  **`advancedBy: "timeout" | "allActed"`** (saltó la alarma del DO vs. todos actuaron); se guarda el **detalle
+  por ventana** en el `eventLog[]` del Expediente **y** el **agregado por partida** en `GameStats` (la dueña
+  pidió **ambos** niveles). El resto de métricas ya se captura (N, Vigía, bando, `endReason`, `reconMerit`,
+  eventos `abandon`). *Las tres métricas de recon de la petición (global/honrados/buitres) son la misma medida
+  partida por bando* — señal de balance clave (detecta buitres que fallan el recon a propósito para sabotear).
+  *Porqué:* los agrupamientos pedidos («partidas por N», «por bando ganador», «% por tiempo»…) son triviales
+  con un `GROUP BY` sobre `GameStats` y carísimos sobre JSON; es server-side puro (**nunca se serializa al
+  cliente**, sin riesgo de filtrar secretos) y escala a cero. *Alcance:* consulta vía `wrangler d1 execute`
+  en testing; un dashboard sería mejora futura. *Docs:* `tecnico/Traidores-Online-Diseno.md §6.3` (`advancedBy`)
+  y **§6.4** (entidad `GameStats`); `Pendientes.md §3` (lista de métricas de testing). Se apoya en
+  `ideation/Reglas-del-Juego.md §10–§11` (abandono, condiciones de victoria) y
+  `ideation/Balance-Economia-Recompensa.md §6` (`reconMerit`).
 
 - **Texto "Cómo se juega" de cara al jugador (2026-10-30).** Creado `diseno/Como-Se-Juega-Jugador.md`: un
   documento de contenido que explica **todas las mecánicas** del juego al jugador, cada una con **dos capas**

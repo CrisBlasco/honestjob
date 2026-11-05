@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Globe, Lock, Send } from "lucide-react";
 import { useState } from "react";
 import { HowToPlay } from "../game/HowToPlay";
+import { renderWithMentions } from "./ChatMock";
 import { MockTopBar } from "./MockShell";
 import { PLAYERS, mockHelpRoom, mt } from "./mock";
 
@@ -19,6 +20,8 @@ type Skin = "conclave" | "reckoning";
 
 interface ChatMsg {
   nick: string;
+  /** Etiqueta de estado junto al nick (solo eliminados — escriben pero no votan). */
+  statusLabel?: { es: string; en: string };
   text: { es: string; en: string };
 }
 
@@ -43,13 +46,22 @@ const RECKONING_CHAT: ChatMsg[] = [
   {
     nick: "El Relojero",
     text: {
-      es: "La Gata falló todo el recon, sospechoso.",
-      en: "La Gata missed the whole recon, suspicious.",
+      es: "@La Gata falló todo el recon, sospechoso.",
+      en: "@La Gata missed the whole recon, suspicious.",
     },
   },
   {
     nick: "La Gata",
     text: { es: "¡Yo aporté entera mi parte!", en: "I handed in my full share!" },
+  },
+  // CHAT-01 (2026-11-05): los eliminados también escriben en el general (no votan).
+  {
+    nick: "El Nene",
+    statusLabel: { es: "fuera", en: "out" },
+    text: {
+      es: "Yo ya estoy fuera, pero vigilad a @El Chófer.",
+      en: "I'm already out, but keep an eye on @El Chófer.",
+    },
   },
 ];
 
@@ -148,8 +160,15 @@ function Deliberation({
               key={m.nick}
               className="max-w-[85%] rounded-2xl rounded-bl-sm border border-border bg-card px-3 py-2"
             >
-              <p className="font-mono text-xs text-primary">{m.nick}</p>
-              <p className="text-sm">{mt(m.text.es, m.text.en)}</p>
+              <p className="flex items-center gap-1.5 font-mono text-xs">
+                <span className="text-primary">{m.nick}</span>
+                {m.statusLabel && (
+                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+                    {mt(m.statusLabel.es, m.statusLabel.en)}
+                  </span>
+                )}
+              </p>
+              <p className="text-sm">{renderWithMentions(mt(m.text.es, m.text.en))}</p>
             </div>
           ))}
         </div>

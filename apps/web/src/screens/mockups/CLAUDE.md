@@ -11,9 +11,23 @@ si se prototipa aquí, trasladarlo al front). Si no, `/mockups/` miente sobre c�
 **Definición de HECHO** (`tecnico/Convenciones-Desarrollo.md §8`).
 
 - Aplica a: layout, copy, estados, y **elementos transversales** como la **tira de pasos del HUD**
-  (`GameHud` → `WindowSteps`, espejada aquí en `MockTopBar`/`MockWindowSteps` vía la prop `steps`).
+  (`GameHud` → `WindowSteps`, espejada aquí en `MockTopBar`/`MockWindowSteps` vía la prop `steps`) y el
+  **chat general** (botón 💬 + drawer, ver abajo).
 - Si el elemento es transversal, cambiarlo en el componente compartido (p. ej. `MockShell`) y comprobar
   todas las maquetas de fase, no solo una.
+
+### Chat general transversal (`ChatMock` → `MockChatButton` / `ChatPanel`)
+
+El **chat general** 🌐 es accesible **toda la partida** desde la cabecera (decisión 2026-11-05 — ver
+`Decisiones.md §1` y `diseno/Wireframes-Pantallas-Clave.md §0.2`). En las maquetas vive en `ChatMock.tsx`:
+- `MockChatButton` (botón 💬 con **badge de no leídos**) va dentro de `MockTopBar`, así que **aparece en
+  TODAS** las maquetas de fase. Abre el `ChatPanel` como **drawer desde la derecha** (`Sheet side="right"`).
+- `ChatPanel` pinta el río del general: escriben **vivos y eliminados** (estos con etiqueta de estado;
+  escriben pero **no votan**), avisos de **El Perista**, y **@menciones** resaltadas (`renderWithMentions`:
+  azul = `@nick` dirigida; oro = `@all`). La nota recuerda que **`@all` es solo del host** en el MVP.
+- La maqueta autónoma `ChatMock` (índice `S20`, `/mockups/chat`) muestra el panel abierto.
+- El chat EN VIVO del **ajuste** (`DeliberationMock` skin `reckoning`) reutiliza `renderWithMentions` y también
+  muestra a un eliminado escribiendo — debe quedar coherente con `ChatPanel`.
 
 ## Mapa pantalla (real) ↔ maqueta
 
@@ -30,6 +44,7 @@ si se prototipa aquí, trasladarlo al front). Si no, `/mockups/` miente sobre c�
 | day · reckoning | ajuste/deliberación | `DeliberationMock skin="reckoning"` | `reckoning` |
 | night · reveal expulsión | `ExpulsionReveal` (REVEAL-04) | `ExpulsionRevealMock` | — |
 | (transversal) tablón | `Board` | `BoardMock` | — (no es pantalla de fase) |
+| (transversal) chat general | `Chat`/drawer (S20) | `ChatMock` + `MockChatButton` en `MockTopBar` | — (accesible toda la partida) |
 | fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` | — |
 | fin | `Dossier`/Expediente | `DossierMock` | — |
 

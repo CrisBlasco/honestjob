@@ -11,6 +11,7 @@ import { Game } from "@/screens/game/Game";
 import { Privacy } from "@/screens/legal/Privacy";
 import { Terms } from "@/screens/legal/Terms";
 import { BoardMock } from "@/screens/mockups/BoardMock";
+import { ChatMock } from "@/screens/mockups/ChatMock";
 import { DawnMock } from "@/screens/mockups/DawnMock";
 import { ConclaveMock, ReckoningMock } from "@/screens/mockups/DeliberationMock";
 import { DossierMock } from "@/screens/mockups/DossierMock";
@@ -106,6 +107,7 @@ export function App() {
         <Route path="/mockups/recruitment" element={<RecruitmentMock />} />
         <Route path="/mockups/dawn" element={<DawnMock />} />
         <Route path="/mockups/board" element={<BoardMock />} />
+        <Route path="/mockups/chat" element={<ChatMock />} />
         <Route path="/mockups/expulsion-reveal" element={<ExpulsionRevealMock />} />
         <Route path="/mockups/finale" element={<FinaleMock />} />
         <Route path="/mockups/dossier" element={<DossierMock />} />
