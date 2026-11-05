@@ -4,6 +4,8 @@ import { CheckEmail } from "@/screens/CheckEmail";
 import { JoinRoom } from "@/screens/JoinRoom";
 import { Landing } from "@/screens/Landing";
 import { Lobby } from "@/screens/Lobby";
+import { PlayerStats } from "@/screens/PlayerStats";
+import { Ranking } from "@/screens/Ranking";
 import { Signup } from "@/screens/Signup";
 import { Verify } from "@/screens/Verify";
 import { Board } from "@/screens/game/Board";
@@ -63,6 +65,11 @@ export function App() {
             </RequireAuth>
           }
         />
+
+        {/* Ranking y estadísticas (públicos, sin sesión). Ambas rutas localizadas del ranking. */}
+        <Route path="/clasificacion" element={<Ranking />} />
+        <Route path="/leaderboard" element={<Ranking />} />
+        <Route path="/players/:userId" element={<PlayerStats />} />
 
         {/* Unirse por codigo */}
         <Route path="/join" element={<JoinRoom />} />

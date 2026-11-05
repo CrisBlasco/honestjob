@@ -11,6 +11,45 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Ranking general persistente + estadísticas por jugador (2026-11-05).** Se cierra el pendiente post-MVP
+  **#4** (`Pendientes.md §2`): el picoteo del buitre solo tiene sentido si engancha a algo persistente entre
+  partidas. Decisiones con la dueña:
+  - **Ranking general público, accesible SIN login:** **TOP 10 por ingresos acumulados** (`income` = Σ de lo
+    ganado en cada partida, sumando honrado **y** buitre; la fuente es `DossierPayout.total`).
+  - **Umbral:** solo entran en el top 10 público los usuarios con **≥3 partidas** (`RANKING_MIN_GAMES`). La
+    ficha de estadísticas personal se ve desde la 1.ª partida.
+  - **Línea del jugador** bajo el top (con sesión, aunque esté fuera del top 10): su **posición**, sus
+    **ingresos** y **cuánto le falta** (diferencia de ingresos) para subir al puesto de arriba; con <3
+    partidas, mensaje "te faltan N partidas".
+  - **Podio (títulos del hampa):** 🥇 **Ladrón de leyenda** · 🥈 **Viejo Zorro** · 🥉 **Joven Promesa** (keys
+    `ui.ranking.title.legend/oldFox/rookie`; EN *Living Legend / Old Fox / Rising Star*).
+  - **Ficha de estadísticas por jugador** (pública por `userId` + perfil propio): ingresos, nº de partidas,
+    media por partida, **% de ingresos picoteado como buitre = `vultureStash / incomeTotal`** (denominador =
+    TODOS los ingresos), % victorias como leal, % victorias como buitre, % acierto en recon.
+  - **Alcance:** histórico acumulado (`seasonId = "all-time"`), con el modelo **preparado para temporadas**
+    (PK con `seasonId`) sin implementar aún el cierre/rotación.
+  - **Modelo de datos (híbrido):** migración `0003_stats.sql` con `GameResult` (hecho append-only por
+    `(roomCode, userId, seasonId)`, fuente de verdad auditable y base para recomputar/temporadas) + `PlayerStats`
+    (agregado por `(userId, seasonId)`, UPSERT incremental; sirve el ranking sin login en una sola lectura) +
+    `Season` (centinela all-time). *Porqué híbrido:* lectura O(1) del ranking (muy consultado) y a la vez
+    histórico auditable que permite añadir métricas sin perder datos.
+  - **Persistencia:** el Durable Object escribe a D1 al pasar a `finished` (`persistIfFinished` en
+    `apps/server/src/index.ts`, vía `waitUntil`), derivando las filas con la función pura
+    `deriveGameResults` (`@repo/rules`) que reutiliza `computeDossier`. **Idempotente** (`INSERT OR IGNORE` +
+    `meta.changes`): reintentos/doble alarma no doblan el agregado. **Los bots no se persisten** (filtro por
+    existencia en `User`; no tienen cuenta).
+  - **Seguridad/RGPD:** las vistas (`RankingView`/`PlayerStatsView`) solo exponen datos ya públicos
+    (nickname + cifras); el `nickname` no se duplica (JOIN `User`) → al borrar la cuenta desaparece del
+    ranking. La cascada de borrado (`deleteAccount`) incluye ahora `GameResult` y `PlayerStats`.
+  - **Endpoints:** `GET /ranking` (público; añade `self` si hay sesión) y `GET /players/:userId/stats`
+    (público). Front: pantallas `Ranking.tsx` (ruta `/clasificacion`·`/leaderboard`) y `PlayerStats.tsx`
+    (`/players/:userId`), enlazadas desde la Landing (sin login) y desde "Mi cuenta".
+  - *Docs:* `tecnico/Traidores-Online-Diseno §6.4` (entidades), `tecnico/Privacidad-y-Datos` (inventario +
+    cascada + retención), `diseno/i18n-Strings.md` (keys), `ideation/Guia-Rapida-Como-Se-Juega §P.*`.
+  - *Tests:* `packages/rules/src/stats.test.ts` (derivación pura), `apps/server/test/stats.test.ts`
+    (idempotencia, agregación, filtro de bots, umbral, posición/`toNextRank`, no-fuga, ratios),
+    `apps/server/test/account-delete.test.ts` (cascada RGPD).
+
 - **i18n Fase 1: el texto del frontend pasa por keys + salvaguarda (2026-11-05).** Objetivo de la dueña:
   que **todo el texto de cara al usuario dependa de keys de traducción** (`t()`/`copy()` de
   `apps/web/src/lib/i18n.ts`), no de literales. Tras una review de todo el código se decidió hacerlo **por

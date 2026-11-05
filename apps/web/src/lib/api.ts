@@ -7,6 +7,8 @@ import type {
   BoardView,
   ClientAction,
   CompleteProfileInput,
+  PlayerStatsView,
+  RankingView,
   RequestLinkInput,
   RoomPreview,
   RoomView,
@@ -204,6 +206,14 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ op: "seedBots", ...(count != null ? { count } : {}) }),
     }),
+
+  // --- RANKING Y ESTADÍSTICAS (lecturas públicas) ---
+  /** Ranking general: top 10 por ingresos + (si hay sesión) la línea del propio jugador. */
+  ranking: () => request<RankingView>("/ranking", { method: "GET" }),
+
+  /** Estadísticas públicas de un jugador por `userId` (también el perfil propio). */
+  playerStats: (userId: string) =>
+    request<PlayerStatsView>(`/players/${encodeURIComponent(userId)}/stats`, { method: "GET" }),
 };
 
 /**

@@ -12,7 +12,7 @@
 
 Todos jugáis por **dinero** (de momento, puntos). Hay dos formas de ganarlo, y cuál tienes depende del bando que te toque.
 
-Cada partida tiene un **ganador de bando**, y eso decide quién cobra el botín. Además, dentro de la partida se lleva un **marcador individual** por pasta total, para ver quién fue el mejor ladrón. *(Un ranking persistente entre partidas llegará más adelante.)*
+Cada partida tiene un **ganador de bando**, y eso decide quién cobra el botín. Además, dentro de la partida se lleva un **marcador individual** por pasta total, para ver quién fue el mejor ladrón. Y entre partidas hay un **ranking persistente** (la **Clasificación**): un top 10 público por **ingresos acumulados** (lo que sacas como honrado y como buitre, todo cuenta) y una **ficha de ladrón** con tus estadísticas. *(Ver `Decisiones.md §1 "Ranking general"`.)*
 
 | Bando | ¿Cómo gana la partida? | ¿De dónde saca el dinero? |
 |---|---|---|

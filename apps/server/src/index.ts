@@ -1,8 +1,13 @@
 import type { D1Database, Fetcher } from "@cloudflare/workers-types";
 import {
+  ALL_TIME_SEASON,
   type ClientAction,
   DEV_PHASE_DURATION_PRESET,
   PHASE_DURATION_PRESETS,
+  type PlayerStatsView,
+  RANKING_MIN_GAMES,
+  type RankingSelfLine,
+  type RankingView,
   clientAction,
   completeProfileInput,
   requestLinkInput,
@@ -14,6 +19,7 @@ import {
   advanceStep,
   assignRoles,
   createRoom,
+  deriveGameResults,
   minPlayersFor,
   openRecon,
   recordCut,
@@ -56,6 +62,15 @@ import {
 import { MAGIC_LINK_TTL_MS, SESSION_TTL_MS, generateToken, hashToken } from "./auth/tokens";
 import { RoomChat } from "./chat/room-chat";
 import { notifyTransitions } from "./notify";
+import {
+  type PlayerStatsRow,
+  deleteGameResultsByUser,
+  deletePlayerStatsByUser,
+  getPlayerStats,
+  getRanking,
+  getRankingSelfLine,
+  persistGameResults,
+} from "./stats/repository";
 
 export interface Env {
   GAME_ROOM: DurableObjectNamespace;
@@ -96,6 +111,11 @@ export default {
 
     if (!isNavigation) {
       if (url.pathname.startsWith("/auth/")) return handleAuth(request, env, url);
+      // Ranking general y estadísticas por jugador: lecturas PÚBLICAS (sin sesión). El ranking usa la
+      // sesión, si la hay, solo para añadir la "línea del jugador" (su posición propia).
+      if (url.pathname === "/ranking") return handleRanking(request, env);
+      const statsMatch = url.pathname.match(/^\/players\/([A-Za-z0-9_-]+)\/stats$/);
+      if (statsMatch) return handlePlayerStats(env, statsMatch[1] as string);
       // Chat en vivo: upgrade a WebSocket en `/room/:code/ws` (conclave y ajuste). El resto por POST JSON.
       const wsMatch = url.pathname.match(/^\/room\/([A-Za-z0-9]+)\/ws$/);
       if (wsMatch && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
@@ -307,16 +327,18 @@ async function me(request: Request, env: Env): Promise<Response> {
 
 /**
  * Borrado de cuenta (RGPD art. 17 — derecho de supresión). Autenticado por sesión.
- * Borrado REAL en cascada en D1: suscripciones push, magic links, sesiones y, por último, el `User`
- * (se dejan los dependientes primero para no dejar huérfanos a medias). Tras borrar, se limpia la cookie
- * de sesión. El estado de juego vivo en los Durable Objects es efímero y se purga al terminar/expirar la
- * sala (ver tecnico/Privacidad-y-Datos.md); no se alcanza aquí en el MVP.
+ * Borrado REAL en cascada en D1: suscripciones push, resultados/estadísticas de ranking, magic links,
+ * sesiones y, por último, el `User` (se dejan los dependientes primero para no dejar huérfanos a medias).
+ * Tras borrar, se limpia la cookie de sesión. El estado de juego vivo en los Durable Objects es efímero y
+ * se purga al terminar/expirar la sala (ver tecnico/Privacidad-y-Datos.md); no se alcanza aquí en el MVP.
  */
 async function deleteAccount(request: Request, env: Env): Promise<Response> {
   const userId = await resolveSession(request, env);
   if (!userId) return json({ error: "no autenticado" }, 401);
 
   await deletePushSubscriptionsByUser(env.DB, userId);
+  await deleteGameResultsByUser(env.DB, userId);
+  await deletePlayerStatsByUser(env.DB, userId);
   await deleteMagicLinksByUser(env.DB, userId);
   await deleteSessionsByUser(env.DB, userId);
   await deleteUser(env.DB, userId);
@@ -429,6 +451,52 @@ async function handleRoomPreview(env: Env, code: string): Promise<Response> {
   if (!idx) return json({ error: "el código no existe" }, 404);
   const host = await findUserById(env.DB, idx.hostUserId);
   return json({ hostNickname: host?.nickname ?? null, status: idx.status }, 200);
+}
+
+// ----------------------------------------------------------------------------
+// RANKING Y ESTADÍSTICAS (lecturas públicas de D1; no tocan ninguna sala)
+// ----------------------------------------------------------------------------
+
+/** 0..1 seguro: denominador 0 → 0 (sin NaN). */
+const ratio = (numerator: number, denominator: number): number =>
+  denominator > 0 ? numerator / denominator : 0;
+
+/** Deriva la vista pública de estadísticas (ratios normalizados) desde el agregado crudo. */
+function toPlayerStatsView(row: PlayerStatsRow): PlayerStatsView {
+  return {
+    userId: row.userId,
+    nickname: row.nickname,
+    seasonId: row.seasonId,
+    gamesPlayed: row.gamesPlayed,
+    income: row.income,
+    averageIncome: ratio(row.income, row.gamesPlayed),
+    vultureStashShare: ratio(row.vultureStash, row.income),
+    loyalWinRate: ratio(row.loyalWins, row.loyalGames),
+    vultureWinRate: ratio(row.vultureWins, row.vultureGames),
+    reconAccuracy: ratio(row.reconHits, row.reconAsked),
+  };
+}
+
+/**
+ * Ranking general: TOP 10 por ingresos acumulados (solo usuarios con `>= RANKING_MIN_GAMES`). Si hay
+ * sesión, añade la "línea del jugador" (posición propia + cuánto falta para subir). Sin secretos.
+ */
+async function handleRanking(request: Request, env: Env): Promise<Response> {
+  const top = await getRanking(env.DB, ALL_TIME_SEASON, RANKING_MIN_GAMES, 10);
+  let self: RankingSelfLine | null = null;
+  const userId = await resolveSession(request, env);
+  if (userId) {
+    self = await getRankingSelfLine(env.DB, ALL_TIME_SEASON, RANKING_MIN_GAMES, userId);
+  }
+  const view: RankingView = { seasonId: ALL_TIME_SEASON, top, minGames: RANKING_MIN_GAMES, self };
+  return json(view, 200);
+}
+
+/** Estadísticas públicas de un jugador por `userId` (también las ve su dueño desde el perfil). */
+async function handlePlayerStats(env: Env, userId: string): Promise<Response> {
+  const row = await getPlayerStats(env.DB, ALL_TIME_SEASON, userId);
+  if (!row) return json({ error: "el jugador no tiene estadísticas" }, 404);
+  return json(toPlayerStatsView(row), 200);
 }
 
 async function handleRoomWs(request: Request, env: Env, code: string): Promise<Response> {
@@ -646,6 +714,7 @@ export class GameRoom {
       if (before && state) {
         this.ctx.waitUntil(notifyTransitions(this.env, before, state));
       }
+      this.persistIfFinished(before, state);
       return Response.json(serializeFor(state, userId));
     } catch (err) {
       return json({ error: err instanceof Error ? err.message : "solicitud inválida" }, 400);
@@ -710,6 +779,18 @@ export class GameRoom {
     await this.scheduleAlarm(next);
     // La alarma también avanza ventanas (noche→día, fin de partida…): emite sus avisos "te toca".
     this.ctx.waitUntil(notifyTransitions(this.env, state, next));
+    this.persistIfFinished(state, next);
+  }
+
+  /**
+   * Al terminar la partida (transición → `finished`), persiste los resultados en D1 para el ranking.
+   * Idempotente aguas abajo (PK por partida/usuario), así que reintentos o doble alarma no doblan nada;
+   * va en `waitUntil` para no bloquear la respuesta (el Expediente es puro y no depende de D1).
+   */
+  private persistIfFinished(before: RoomState | null, after: RoomState | null): void {
+    if (before?.phase !== "finished" && after?.phase === "finished") {
+      this.ctx.waitUntil(persistGameResults(this.env.DB, deriveGameResults(after, Date.now())));
+    }
   }
 
   // --- Hibernation API: handlers del chat en vivo. El runtime los invoca por socket aun tras hibernar. ---

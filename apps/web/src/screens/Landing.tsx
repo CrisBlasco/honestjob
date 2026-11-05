@@ -3,9 +3,9 @@ import { Screen } from "@/components/Screen";
 import { Reveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { getActiveRoom } from "@/lib/activeRoom";
-import { t } from "@/lib/i18n";
+import { slug, t } from "@/lib/i18n";
 import { useAuth } from "@/providers/AuthProvider";
-import { KeyRound, Plus } from "lucide-react";
+import { KeyRound, Plus, Trophy } from "lucide-react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -48,6 +48,10 @@ export function Landing() {
           <Button size="lg" variant="outline" onClick={() => navigate("/join")}>
             <KeyRound aria-hidden />
             {t("ui.landing.btnUnirme")}
+          </Button>
+          <Button size="lg" variant="outline" onClick={() => navigate(slug("ranking"))}>
+            <Trophy aria-hidden />
+            {t("ui.landing.btnRanking")}
           </Button>
 
           {user ? (

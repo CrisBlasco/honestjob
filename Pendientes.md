@@ -58,9 +58,11 @@
 ### Post-MVP (se cierran más adelante / con datos)
 2. **Índice de "ventaja de los Buitres" (2ª curva del confidente):** qué señales y con qué peso. *(Mecanica §5.1)*
 3. **Soplo de rebalanceo: frecuencia y ambigüedad** (acotar a 2/3, con/sin motivo, cada cuánto). *(Mecanica §5.2)*
-4. **Rankings / perfil de ladrón** (requiere **cuenta opcional**): lado buitre (**total ganado**,
-   **% picoteado**) y lado honrado/detective (**votos acertados**, **recon exitosas**), más victorias
-   **como leal** / **como buitre**. Enlaza con el marcador individual. *(Diseno §7–8, Balance §6)*
+4. ✅ **CERRADA (2026-11-05) — Ranking general + ficha de estadísticas por jugador.** Implementado:
+   **ranking público sin login** (top 10 por **ingresos acumulados**, umbral ≥3 partidas, con "línea del
+   jugador") + **ficha de stats** (ingresos, partidas, media, % picoteado como buitre, % victorias leal/buitre,
+   % acierto recon). Modelo híbrido en D1 (`GameResult` + `PlayerStats`, preparado para temporadas). Ver §1
+   "Ranking general persistente".
 
 ### Mejoras posibles (anotadas, sin planificar)
 5. **Rasgos de jugador ligeros** (El Cerebro / El Músculo) — color sin complejidad. *(Tematica §6)*

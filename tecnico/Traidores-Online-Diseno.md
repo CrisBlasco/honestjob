@@ -309,6 +309,19 @@ serializa a ningún cliente hasta el Expediente final). Nombres según convenci�
 - **`PushSubscription`:** `id`, `userId`, `endpoint`, `keys`, `createdAt` 🔒 (1..n por dispositivo).
 - **`RoomIndex`:** `code` (único para unirse), `durableObjectId`, `hostUserId`,
   `status` (lobby/active/finished), `createdAt` — fila ligera para encontrar/listar salas.
+- **`Season`:** `id`, `label`, `startsAt`, `endsAt` — temporadas del ranking. MVP: solo el centinela
+  `'all-time'` (histórico acumulado). Esquema listo para temporadas sin migrar (`seasonId` ya en las PK).
+- **`GameResult`** (hecho de ranking): una fila por **jugador real × partida**, escrita al `finishGame`
+  desde el DO. `roomCode`, `userId`, `seasonId`, `role`, `won`, `income` (= `DossierPayout.total`), `stash`,
+  `reconHits`, `reconAsked`, `finishedAt`. PK `(roomCode, userId, seasonId)` → **idempotente** (reintento no
+  duplica). **Append-only y auditable**: base para recomputar agregados o abrir temporadas. **Los bots no se
+  insertan** (solo `userId` que exista en `User`). 🌐 solo **agregado** (vía `PlayerStats`), nunca por fila.
+- **`PlayerStats`** (agregado de ranking): una fila por **`(userId, seasonId)`**, por **UPSERT incremental**
+  al terminar cada partida (solo si el `GameResult` era nuevo). `gamesPlayed`, `income` (Σ, clave del ranking),
+  `loyalGames`/`loyalWins`, `vultureGames`/`vultureWins`, `vultureStash`, `reconHits`/`reconAsked`,
+  `lastPlayedAt`. 🌐 Sirve el **ranking público sin login** en una sola lectura (`ORDER BY income DESC`) y la
+  **ficha de estadísticas** (ratios derivados en el endpoint). El `nickname` NO se duplica (JOIN `User`) → al
+  borrar la cuenta desaparece del ranking. *(Decisión 2026-11-05, ver `Decisiones.md §1 "Ranking general"`.)*
 - **`ReconQuestion` (banco de trivia):** `id`, `text`, `options[]`, `correctAnswer` 🙈,
   `category`, `difficulty` — contenido reskineable.
 - **`Dossier`** (expediente): snapshot al terminar → `roomId`, `roles`, `alibisByNight`, `recruitments[]`
@@ -427,8 +440,9 @@ emparejamiento.
 - Bote con dinero real (empezar con puntos simbólicos).
 - Coartadas avanzadas, roles especiales; el **soplo de rebalanceo** del Confidente.
 - Modo síncrono en tiempo real, vídeo.
-- **Rankings / perfil de ladrón y torneos** (requieren **cuenta opcional**): total ganado, **% picoteado**,
-  victorias **como leal** y **como buitre**, y marcador de **"mejor detective"**.
+- **Torneos y temporadas** del ranking (el **ranking general + ficha de ladrón** ya está implementado —
+  2026-11-05, ver `Decisiones.md §1`; el esquema queda preparado para temporadas, pero el cierre/rotación y
+  los torneos se dejan para después).
 
 ---
 

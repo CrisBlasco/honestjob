@@ -1123,6 +1123,39 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.error.entradaInvalida` | "Entrada no válida" | "Invalid input" |
 | `ui.error.salaNoCreada` | "No se pudo crear la sala. Reintenta." | "Couldn't create the room. Try again." |
 
+### 13.17 Clasificación / estadísticas (`ui.ranking.*`, `ui.stats.*`)
+
+> Ranking general (top 10 por ingresos acumulados + línea del jugador) y ficha de estadísticas por jugador.
+> Los **títulos del podio** (top 3) van en la voz del hampa de El Perista. Ver `Decisiones.md §1 "Ranking
+> general"`. Interpolación: `{amount}`, `{remaining}`, `{min}`.
+
+| key | ES | EN |
+|---|---|---|
+| `ui.ranking.titulo` | "Clasificación" | "Leaderboard" |
+| `ui.ranking.subtitulo` | "Los mejores ladrones por botín acumulado" | "Top thieves by total haul" |
+| `ui.ranking.colPuesto` | "#" | "#" |
+| `ui.ranking.colJugador` | "Ladrón" | "Thief" |
+| `ui.ranking.colIngresos` | "Ingresos" | "Earnings" |
+| `ui.ranking.vacio` | "Aún no hay nadie en la clasificación. ¡Da el primer golpe!" | "No one's on the leaderboard yet. Pull the first job!" |
+| `ui.ranking.title.legend` | "Ladrón de leyenda" | "Living Legend" |
+| `ui.ranking.title.oldFox` | "Viejo Zorro" | "Old Fox" |
+| `ui.ranking.title.rookie` | "Joven Promesa" | "Rising Star" |
+| `ui.ranking.tuPuesto` | "Tu puesto" | "Your rank" |
+| `ui.ranking.lideras` | "👑 Lideras la clasificación" | "👑 You lead the leaderboard" |
+| `ui.ranking.faltaIngresos` | "A {amount} del puesto de arriba" | "{amount} behind the rank above" |
+| `ui.ranking.faltanPartidas` | "Te faltan {remaining} partidas para entrar en la clasificación (mínimo {min})" | "{remaining} more games to enter the leaderboard (min {min})" |
+| `ui.stats.titulo` | "Ficha del ladrón" | "Thief profile" |
+| `ui.stats.ingresos` | "Ingresos totales" | "Total earnings" |
+| `ui.stats.partidas` | "Partidas" | "Games" |
+| `ui.stats.mediaIngresos` | "Media por partida" | "Average per game" |
+| `ui.stats.picoteado` | "Ingresos picoteados como buitre" | "Earnings skimmed as vulture" |
+| `ui.stats.victoriasLeal` | "Victorias como honrado" | "Wins as loyal" |
+| `ui.stats.victoriasBuitre` | "Victorias como buitre" | "Wins as vulture" |
+| `ui.stats.aciertoRecon` | "Acierto en el recon" | "Recon accuracy" |
+| `ui.stats.noEncontrado` | "Este ladrón aún no tiene antecedentes." | "This thief has no record yet." |
+| `ui.account.verPerfil` | "Ver mis estadísticas" | "View my stats" |
+| `ui.landing.btnRanking` | "Clasificación" | "Leaderboard" |
+
 ---
 
 ## 14. Notas de cierre y dudas abiertas
