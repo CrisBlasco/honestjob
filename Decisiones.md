@@ -7,9 +7,19 @@
 > **Pendientes, abiertas y parámetros a calibrar** → `Pendientes.md`. · **Índice de documentos** → `Pendientes.md §0`.
 >
 > Numeración de secciones **estable entre los dos archivos**: **§1 vive aquí**; §0 y §2–§6 en `Pendientes.md`.
-> Última actualización: 2026-11-05
+> Última actualización: 2026-11-06
 
 ## 1. Decisiones CERRADAS
+
+- **Nuevo tagline: «Una banda. Un botín. Ningún amigo.» / "One crew. One haul. No friends." (2026-11-06).**
+  Sustituye a «Alguien está picoteando» / "Someone's skimming", que no convencía a la dueña. *Porqué:* remate
+  corto y noir que transmite la paranoia del juego, acorde con la voz de El Perista. *Docs:*
+  `diseno/i18n-Strings.md` (`ui.landing.promesa`) + `diseno/Flujo-de-Pantallas-y-Journeys.md`; *código:*
+  `apps/web/src/lib/i18n.ts`, `apps/web/index.html`, `apps/web/vite.config.ts`.
+  **Inglés también en la description y la PWA:** al arrancar, la app ajusta la meta description al locale y,
+  en inglés, enlaza un segundo manifest (`manifest.en.webmanifest`, generado en build). El texto sale siempre
+  de `ui.landing.promesa`. *Límite:* quien lee el HTML sin ejecutar JS (p. ej. previews de enlaces) sigue
+  viendo el español de `index.html`. *Código:* `apps/web/src/lib/documentLocale.ts`.
 
 - **Estrategia de fusión: `dev → main` con _merge commit_, feature → `dev` con _squash_ (2026-11-05).**
   *Porqué:* `dev` es una rama **de larga vida** (sigue viva tras cada promoción); hacer **squash/rebase** en

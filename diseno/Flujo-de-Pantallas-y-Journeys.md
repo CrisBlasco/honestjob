@@ -109,8 +109,8 @@ S7 Lobby ──[host: Empezar]──> (roles asignados en secreto) ──> ciclo
 
 ### S0 — Landing / Entrada
 
-Primera pantalla. Marca + promesa en una línea (voz Perista: *"Una banda. Un botín. Alguien está
-picoteando."*).
+Primera pantalla. Marca + promesa en una línea (voz Perista: *"Una banda. Un botín. Ningún
+amigo."*).
 
 | Zona | Elementos / botones |
 |---|---|
