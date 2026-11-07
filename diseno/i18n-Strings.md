@@ -823,7 +823,7 @@ noir inglés ofrece vocabulario natural para cada pieza:
 |---|---|---|
 | `ui.marca.wordmarkL1` | "An Honest" | "An Honest" |
 | `ui.marca.wordmarkL2` | "Job" | "Job" |
-| `ui.landing.promesa` | "Una banda. Un botín. Alguien está picoteando." | "One crew. One haul. Someone's skimming." |
+| `ui.landing.promesa` | "Una banda. Un botín. Ningún amigo." | "One crew. One haul. No friends." |
 | `ui.landing.btnCrear` | "Crear partida" | "Create game" |
 | `ui.landing.btnUnirme` | "Unirme con código" | "Join with code" |
 | `ui.landing.misPartidas` | "Mis partidas" | "My games" |

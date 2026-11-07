@@ -192,8 +192,16 @@ Dos ramas = dos entornos de Cloudflare, con **despliegue automático** vía GitH
   que no haya pasado antes por `dev` (ver regla dura de arriba).
 - **Puerta de calidad:** el workflow corre `lint + typecheck + test` **antes** de desplegar (y en cada PR).
   Si algo falla, no despliega.
+- **Estrategia de fusión (regla — evita divergencias):**
+  - **`dev → main`: _Create a merge commit_** (NUNCA squash ni rebase). `dev` es una rama **de larga vida**
+    (sigue viva tras promocionar); squash/rebase **reescriben** los commits y crean en `main` algo que no
+    existe en `dev` → divergencia y **conflictos** en la siguiente promoción. El merge commit conserva `dev`
+    como ancestro real: cero divergencia. *(Lección 2026-11-05: una promoción con squash dejó `main`
+    divergente; se tuvo que resolver con `git merge -s ours`.)*
+  - **rama de feature → `dev`: _Squash and merge_** (la rama es efímera y se borra → sin divergencia, y `dev`
+    queda con un commit limpio por feature).
 - **Flujo de una mejora:** trabajar en `dev` → probar en el entorno dev → cuando esté OK, **PR `dev → main`**
-  (squash) → se despliega a producción.
+  (**merge commit**) → se despliega a producción.
 - **Migraciones de esquema D1:** NO las aplica el CI; se aplican a mano por entorno (runbook
   `tecnico/Entornos-y-Despliegue.md`). `wrangler deploy` sí aplica la migración de la clase del Durable Object.
 

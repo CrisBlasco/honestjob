@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/sonner";
+import { localizeDocumentHead } from "@/lib/documentLocale";
 import { resolveLocale, setLocale } from "@/lib/i18n";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ import "./index.css";
 
 // Resolvemos el locale UNA vez al arrancar (es* -> ES, resto -> EN; sin selector en el MVP).
 setLocale(resolveLocale(navigator.language));
+localizeDocumentHead();
 
 const queryClient = new QueryClient({
   defaultOptions: {

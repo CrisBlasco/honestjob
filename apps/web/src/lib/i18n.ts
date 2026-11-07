@@ -97,8 +97,8 @@ const ui: UiDict = {
 
   // ui.landing.*
   "ui.landing.promesa": {
-    es: "Una banda. Un botín. Alguien está picoteando.",
-    en: "One crew. One haul. Someone's skimming.",
+    es: "Una banda. Un botín. Ningún amigo.",
+    en: "One crew. One haul. No friends.",
   },
   "ui.landing.btnCrear": { es: "Crear partida", en: "Create game" },
   "ui.landing.btnUnirme": { es: "Unirme con código", en: "Join with code" },
