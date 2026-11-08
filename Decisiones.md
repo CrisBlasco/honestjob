@@ -11,6 +11,12 @@
 
 ## 1. Decisiones CERRADAS
 
+- **El rol del HUD va oculto hasta pulsarlo (2026-11-08).** El chip de rol de la cabecera de juego se muestra
+  como `******` en color neutro; al pulsarlo se revela (con el color del bando) y se vuelve a ocultar solo a
+  los 4 s o al pulsar otra vez. *Porqué:* feedback de playtest; quien mire tu móvil no debe poder leer tu
+  bando (el color también lo delataba). *Código:* `apps/web/src/screens/game/GameHud.tsx` (`RoleChip`,
+  `ROLE_REVEAL_MS`); la maqueta `HudMock` usa el HUD real, así que queda en sync.
+
 - **La Combinación entra en el juego como segundo minijuego de recon (2026-11-08).** Tras probar la PoC,
   se integra «La Combinación» (descifrar el código de la alarma, tipo Mastermind) como alternativa a El
   Plano. **Reglas cerradas en la prueba:** 4 dígitos del 0 al 9 **sin repetidos en la combinación**, pero
