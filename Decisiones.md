@@ -11,6 +11,18 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Reveal del expulsado con build-up (2026-11-08).** La pantalla REVEAL-04 (al empezar la noche siguiente al
+  ajuste) deja de abrir con la tarjeta del bando ya revelado y pasa a tres tiempos: **(1)** El Perista anuncia
+  el recuento en dos frases encadenadas (*"El Perista ha hecho el recuento…"* → *"…y habéis decidido expulsar
+  a"*; si el expulsado eres tú, *"…expulsarte a ti"*); **(2)** aparece en fundido una **tarjeta boca abajo con
+  el nombre** del expulsado y la indicación *‹ toca para ver su bando ›*; **(3)** al tocarla **se voltea** y
+  revela el bando con el golpe de efecto por bando (buitre → anillo verde; honrado → temblor) y el copy de
+  `ajuste-expulsado-*`. "Continuar" solo se activa tras voltear. Tocar durante el recuento lo salta; con
+  `prefers-reduced-motion` se va directo a la tarjeta. *Porqué:* feedback de playtest — al volver (o siendo el
+  último en votar) lo primero era una tarjeta con "Honrado" y había que leer para saber quién: anticlimático.
+  *Docs:* `diseno/Wireframes-Pantallas-Clave.md` (resultado del ajuste), `diseno/i18n-Strings.md`
+  (`ajuste-recuento`). *Código:* `apps/web/src/screens/game/ExpulsionReveal.tsx`.
+
 - **Chat general siempre accesible — implementado (partes 1–3) + HUD fijo arriba (2026-11-08).** Se cablea en
   el juego real la decisión del 2026-11-05 (hasta ahora solo estaba en las maquetas): **botón 💬 en el HUD**
   con badge de no leídos que abre el general como **drawer desde la derecha** en cualquier pantalla de juego;

@@ -456,6 +456,13 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | 4 | "A votar. Aquí no hay urnas secretas." | "Time to vote. No secret ballots here." |
 | 5 | "Elige a quién entregas. Todos lo verán." | "Choose who you give up. Everyone will see." |
 
+**`ajuste-recuento`** *(build-up del reveal, antes de la tarjeta con el nombre; 2026-11-08)*
+| # | ES | EN |
+|---|---|---|
+| 1 | "El Perista ha hecho el recuento… / …y habéis decidido expulsar a" | "The Fence has counted the votes… / …and you've decided to throw out" |
+| 1-tú | "…y la banda ha decidido expulsarte a ti." | "…and the crew has decided to throw you out." |
+| tarjeta | "Fuera de la banda" · "‹ toca para ver su bando ›" | "Out of the crew" · "‹ tap to see their side ›" |
+
 **`ajuste-expulsado-honrado`** *(revela bando — público)*
 | # | ES | EN |
 |---|---|---|

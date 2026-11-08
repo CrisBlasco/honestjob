@@ -540,6 +540,9 @@ guarida donde, en un rincón, los buitres conspiraron de noche.)
 - **Resultado ⚡:** al cerrar, **expulsado + reveal de rol** 🌐 (animación una vez; copys
   `ajuste-expulsado-honrado/buitre`). Aquí el expulsado **puede ser de cualquier bando** — por eso el reveal
   es tenso: a diferencia del conclave (que siempre señala honrados), votar mal te cuesta un honrado.
+  **Build-up del reveal (2026-11-08):** recuento de El Perista en dos frases (`ajuste-recuento`) → tarjeta
+  boca abajo con el **nombre** del expulsado (fundido) → *toca para ver su bando* → la tarjeta **se voltea** y
+  muestra el bando + copy `ajuste-expulsado-*`. "Continuar" solo tras voltear; reduced-motion va directo a la tarjeta.
 - **Empate:** El Perista lanza **2ª vuelta** — el panel se **re-restringe a los empatados**, countdown corto
   (`ajuste-empate-segunda-vuelta`); si persiste, **azar entre los empatados** (`ajuste-empate-azar`). Siempre
   cae alguien.

@@ -317,7 +317,9 @@ describe("REVEAL-04 — reveal del expulsado al empezar la noche", () => {
       { route: "/room/AB9Z4Q/play" },
     );
     expect(screen.getByText(/ajuste de ayer/i)).toBeInTheDocument();
-    expect(screen.getByText("Buitre")).toBeInTheDocument();
+    expect(screen.getByText(/ha hecho el recuento/)).toBeInTheDocument();
+    // El bando no se ve hasta voltear la tarjeta (build-up).
+    expect(screen.queryByText("Buitre")).not.toBeInTheDocument();
   });
 });
 
