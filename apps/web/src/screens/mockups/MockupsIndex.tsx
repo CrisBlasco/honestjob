@@ -116,8 +116,8 @@ const ENTRIES: Entry[] = [
     code: "R-04",
     title: { es: "Reveal de expulsión", en: "Expulsion reveal" },
     desc: {
-      es: "El bando del expulsado por voto, por bando.",
-      en: "The voted-out player's side, by side.",
+      es: "Recuento → tarjeta con el nombre → al tocarla, el bando.",
+      en: "Vote count → card with the name → tap to reveal the side.",
     },
   },
   {

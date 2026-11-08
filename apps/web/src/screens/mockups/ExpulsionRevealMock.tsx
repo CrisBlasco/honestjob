@@ -1,108 +1,78 @@
-import { Screen } from "@/components/Screen";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { motion, useReducedMotion } from "framer-motion";
-import { Feather, ShieldCheck } from "lucide-react";
+import type { RoomView } from "@repo/contract";
 import { useState } from "react";
+import { ExpulsionReveal } from "../game/ExpulsionReveal";
+import { makeRoomView } from "../game/testFixtures";
 import { MockTopBar } from "./MockShell";
 import { mt } from "./mock";
 
+type Variant = "vulture" | "loyal" | "self";
+
+/** Sala de ejemplo: noche 2 tras expulsar en el ajuste de la ronda 1 a un buitre, a un honrado o a ti. */
+function roomFor(variant: Variant): RoomView {
+  const base = makeRoomView();
+  const role = variant === "vulture" ? "vulture" : "loyal";
+  const playerId = variant === "self" ? base.self.id : variant === "vulture" ? "chofer" : "nene";
+  return makeRoomView({
+    round: 2,
+    players: [
+      { id: base.self.id, nickname: "Tú", status: variant === "self" ? "expelled" : "alive" },
+      { id: "chofer", nickname: "El Chófer", status: variant === "vulture" ? "expelled" : "alive" },
+      { id: "nene", nickname: "El Nene", status: variant === "loyal" ? "expelled" : "alive" },
+    ],
+    lastExpulsion: { playerId, role, round: 1 },
+  });
+}
+
 /**
- * REVEAL-04 — Reveal del bando del expulsado por voto, al empezar la noche siguiente (espeja
- * `screens/game/ExpulsionReveal.tsx`). Golpe de efecto POR BANDO: buitre caído → anillo verde (buena
- * noticia); honrado caído → temblor (error caro). Gateado por `prefers-reduced-motion`. Toggle ambos bandos.
+ * REVEAL-04 — Monta el componente REAL `screens/game/ExpulsionReveal.tsx` (recuento → tarjeta con el nombre
+ * → volteo con el bando), así la maqueta queda en sync sola. Toggles de variante y "repetir" (remonta).
  */
 export function ExpulsionRevealMock() {
-  const reduce = useReducedMotion();
-  const [wasVulture, setWasVulture] = useState(true);
-  const [impact, setImpact] = useState(false);
-  const nick = wasVulture ? "El Chófer" : "El Nene";
-  const go = impact && !reduce;
-
-  const copy = wasVulture
-    ? mt(
-        `Fuera ${nick}. Era BUITRE. Buen ojo: una pluma menos… aunque la mesa todavía huele.`,
-        `${nick}'s out. VULTURE. Good eye: one feather fewer… though the table still reeks.`,
-      )
-    : mt(
-        `Os cargasteis a ${nick}. Era HONRADO. Mal día: habéis entregado a uno de los vuestros y la carroña sigue a la mesa, riéndose.`,
-        `You handed over ${nick}. LOYAL. Bad day: you gave up one of your own and the scavengers are still at the table, laughing.`,
-      );
-
-  function toggle() {
-    // Reinicia la animación de impacto al cambiar de bando.
-    setImpact(false);
-    setWasVulture((v) => !v);
-  }
+  const [variant, setVariant] = useState<Variant>("vulture");
+  const [run, setRun] = useState(0);
+  const variants: [Variant, string][] = [
+    ["vulture", mt("cayó un buitre", "a vulture fell")],
+    ["loyal", mt("cayó un honrado", "a loyal fell")],
+    ["self", mt("te expulsan a ti", "you're thrown out")],
+  ];
 
   return (
-    <Screen className="justify-between">
-      <MockTopBar title={mt("Expulsión · reveal", "Expulsion · reveal")} />
-
-      <div className="flex flex-1 flex-col items-center justify-center gap-6">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          {mt("Del ajuste de ayer", "From yesterday's reckoning")}
-        </p>
-
-        <motion.div
-          key={wasVulture ? "vulture" : "loyal"}
-          initial={reduce ? false : { scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.4 }}
-          onAnimationComplete={() => setImpact(true)}
-          className={cn(
-            "relative grid h-56 w-56 place-items-center rounded-2xl border bg-card shadow-glow-sm",
-            wasVulture ? "border-loyal/40" : "border-destructive/40",
-          )}
-        >
-          {/* Buitre caído → anillo verde expansivo (buena noticia para la banda). */}
-          {go && wasVulture && (
-            <motion.div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-loyal"
-              initial={{ scale: 0.6, opacity: 0.6 }}
-              animate={{ scale: 1.6, opacity: 0 }}
-              transition={{ duration: 0.9, ease: "easeOut" }}
-            />
-          )}
-          {/* Honrado caído → temblor (error que cuesta caro). */}
-          <motion.div
-            animate={go && !wasVulture ? { x: [0, -4, 4, -2, 0] } : {}}
-            transition={{ duration: 0.4 }}
-            className="flex flex-col items-center gap-3"
-          >
-            {wasVulture ? (
-              <Feather className="h-20 w-20 text-stash" strokeWidth={1.4} aria-hidden />
-            ) : (
-              <ShieldCheck className="h-20 w-20 text-loyal" strokeWidth={1.4} aria-hidden />
-            )}
-            <span
-              aria-live="polite"
-              className={cn(
-                "font-display text-3xl font-extrabold uppercase tracking-wide",
-                wasVulture ? "text-stash" : "text-loyal",
-              )}
+    <>
+      <div className="mx-auto w-full max-w-md px-4 pt-4">
+        <MockTopBar title={mt("Expulsión · reveal", "Expulsion · reveal")} />
+        {/* Controles de la maqueta (no existen en el juego). */}
+        <div className="mt-2 flex flex-wrap gap-2">
+          {variants.map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => {
+                setVariant(v);
+                setRun((r) => r + 1);
+              }}
+              className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                v === variant
+                  ? "border-primary text-foreground"
+                  : "border-border text-muted-foreground hover:text-foreground"
+              }`}
             >
-              {wasVulture ? mt("Buitre", "Vulture") : mt("Honrado", "Loyal")}
-            </span>
-          </motion.div>
-        </motion.div>
-
-        <p className="max-w-xs text-balance text-center text-muted-foreground">{copy}</p>
-
-        {/* Toggle de variante (solo maqueta): buitre caído ↔ honrado caído. */}
-        <button
-          type="button"
-          onClick={toggle}
-          className="self-center rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-        >
-          {wasVulture
-            ? mt("ver variante: cayó un honrado", "preview: a loyal fell")
-            : mt("ver variante: cayó un buitre", "preview: a vulture fell")}
-        </button>
+              {label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setRun((r) => r + 1)}
+            className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
+          >
+            {mt("↻ repetir", "↻ replay")}
+          </button>
+        </div>
       </div>
-
-      <Button size="lg">{mt("Continuar", "Continue")}</Button>
-    </Screen>
+      <ExpulsionReveal
+        key={`${variant}-${run}`}
+        room={roomFor(variant)}
+        onDone={() => setRun((r) => r + 1)}
+      />
+    </>
   );
 }

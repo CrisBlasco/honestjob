@@ -42,7 +42,7 @@ El **chat general** 🌐 es accesible **toda la partida** desde la cabecera (dec
 | night · conclave (reclutamiento) | oferta | `RecruitmentMock` | `conclave` |
 | day · amanecer | `Dawn` | `DawnMock` | `amanecer` |
 | day · reckoning | ajuste/deliberación | `DeliberationMock skin="reckoning"` | `reckoning` |
-| night · reveal expulsión | `ExpulsionReveal` (REVEAL-04) | `ExpulsionRevealMock` | — |
+| night · reveal expulsión | `ExpulsionReveal` (REVEAL-04) | `ExpulsionRevealMock` (monta el componente REAL; variantes buitre · honrado · tú) | — |
 | (transversal) tablón | `Board` | `BoardMock` | — (no es pantalla de fase) |
 | (transversal) chat general | `Chat`/drawer (S20) | `ChatMock` + `MockChatButton` en `MockTopBar` | — (accesible toda la partida) |
 | fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` | — |
