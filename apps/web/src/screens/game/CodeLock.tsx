@@ -67,14 +67,6 @@ export function CodeLock({
         </div>
       </header>
 
-      {deadlineAt != null && !view.finished && (
-        <AlarmTimer
-          remainingMs={Math.max(0, deadlineAt - now)}
-          totalMs={view.timerSeconds * 1000}
-          label={countdown ?? "0:00"}
-        />
-      )}
-
       <p className="text-balance text-sm text-muted-foreground">
         {mt(
           `Descifra el código de la alarma: ${view.length} dígitos del 0 al ${view.symbols - 1}${view.codeAllowsRepeats ? "" : " (la combinación no repite ninguno; tú sí puedes repetir para tantear)"}. Tienes ${view.timerSeconds} segundos o los sistemas de seguridad nos detectarán.`,
@@ -97,7 +89,20 @@ export function CodeLock({
           {mt("Se acabó el tiempo", "Time's up")}
         </p>
       ) : (
-        <>
+        // Reloj + entrada + teclado van JUNTOS y fijos abajo: con muchos intentos, el historial se desplaza
+        // pero el reloj y el teclado siguen a la vista (feedback de playtest 2026-11-08).
+        <div
+          className="sticky bottom-0 z-10 -mx-2 flex flex-col gap-3 rounded-t-xl bg-background/95 px-2 pb-3 pt-2 backdrop-blur"
+          data-testid="codelock-input"
+        >
+          {deadlineAt != null && (
+            <AlarmTimer
+              remainingMs={Math.max(0, deadlineAt - now)}
+              totalMs={view.timerSeconds * 1000}
+              label={countdown ?? "0:00"}
+            />
+          )}
+
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>
               {mt(`Intento ${view.history.length + 1}`, `Try ${view.history.length + 1}`)}
@@ -153,7 +158,7 @@ export function CodeLock({
               {mt("Probar", "Try it")}
             </Button>
           </div>
-        </>
+        </div>
       )}
     </div>
   );
@@ -281,7 +286,7 @@ function AlarmTimer({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 rounded-lg border-2 px-4 py-3",
+        "flex flex-col gap-1.5 rounded-lg border-2 px-4 py-2",
         warning ? "animate-pulse border-destructive bg-destructive/10" : "border-border bg-card/70",
       )}
       role="timer"
@@ -294,7 +299,7 @@ function AlarmTimer({
         />
         <span
           className={cn(
-            "font-mono text-5xl font-bold tabular-nums",
+            "font-mono text-4xl font-bold tabular-nums",
             warning ? "text-destructive" : "text-foreground",
           )}
         >
