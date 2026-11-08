@@ -113,6 +113,13 @@ Dos avisos:
 **Lo que te conviene:** si eres honrado, **esfuérzate**. No es solo por el dinero: contestar bien **te
 convierte en mejor detective**, porque destapa las tajadas.
 
+**Algunas noches no hay plano: hay que reventar la alarma («La Combinación»).** Si el anfitrión lo eligió
+(o la sala está en «Mezcla» y esa noche toca), en vez de la trivia cada uno descifra **su propio código** de
+4 dígitos del 0 al 9 (sin repetidos) en **60 segundos** y como mucho **8 intentos**. Tras cada intento, cada
+casilla te dice si el dígito **va ahí** ✅, **está en otra posición** ↔ o **no está** ✗. Cuantos menos
+intentos, mejor cuenta para la banda: resolverlo en 4 o menos vale como un 5/5 del Plano, en 5 un 4/5… y
+sin resolver, 0. Todo lo demás (botín, bóveda nítida o a ciegas, coartada) funciona igual.
+
 ---
 
 ## 4. La Bóveda (el golpe) y la tajada
@@ -260,9 +267,9 @@ delatan nunca**: puede ser un buitre protegiendo a los suyos.
 ### 🎮 Qué hace
 La **coartada** te protege de la **delación** por una noche.
 
-- Cada día, **una pregunta del reconocimiento es "especial"** — **en secreto**: nadie sabe cuál era.
-- Entre **todos los que la aciertan** (¡también los buitres!) se **sortea una** coartada para esa noche.
-  Si nadie la acierta, esa noche no hay coartada.
+- Cada **acierto del reconocimiento es una papeleta** (de 0 a 5; en La Combinación, según los intentos).
+- Entre **todos** (¡también los buitres!) se **sortea una** coartada para esa noche: **cuantas más
+  papeletas, más opciones**. Nadie sabe a quién le tocó. Si nadie acierta nada, esa noche no hay coartada.
 - Quien la tiene **no puede ser delatado** esa noche. Si los buitres lo intentan, **la delación falla y no
   cae nadie**: ellos ven que *"no se le pudo incriminar"* y el objetivo se entera de que **alguien lo
   intentó** (sin saber quién).

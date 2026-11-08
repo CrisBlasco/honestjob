@@ -47,6 +47,11 @@ El **chat general** 🌐 es accesible **toda la partida** desde la cabecera (dec
 | (transversal) chat general | `Chat`/drawer (S20) | `ChatMock` + `MockChatButton` en `MockTopBar` | — (accesible toda la partida) |
 | fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` | — |
 | fin | `Dossier`/Expediente | `DossierMock` | — |
+| night · recon (La Combinación) | `CodeLockRecon` → `CodeLock` | `CodeLockPoc` (`/mockups/codelock`) | `recon` |
+
+> **`CodeLockPoc`** usa el componente REAL `game/CodeLock` con un adaptador local de `@repo/rules` (la
+> combinación vive en memoria) y diales editables. El teclado/feedback/reloj se mantienen en sync solos; el
+> reveal previo (`CodeLockRecon`) no está maquetado aparte.
 
 > No-filtración: las maquetas también deben respetar qué es público vs privado. El `BoardMock` solo muestra
 > eventos **públicos** (caídas, votos); nunca reclutamiento ni coartada (ver `Decisiones.md §1` "Tablón · fuga

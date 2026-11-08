@@ -69,6 +69,53 @@ describe("GameRouter — enrutado por phase/step/self", () => {
     expect(screen.getByText(/Karen Cuilla/)).toBeInTheDocument();
   });
 
+  it("night/recon de La Combinación → reveal del golpe → abrir el teclado (startCodeLock)", async () => {
+    const user = userEvent.setup();
+    const codeLock = {
+      length: 4,
+      symbols: 10,
+      codeAllowsRepeats: false,
+      maxGuesses: 8,
+      timerSeconds: 60,
+      history: [],
+      started: false,
+      deadlineAt: null,
+      solved: false,
+      finished: false,
+      heistTarget: "la caja del sótano",
+    };
+    const { rerender } = renderRouter(
+      makeRoomView({ step: "recon", self: { ...makeRoomView().self, codeLock } }),
+    );
+    expect(screen.getByText(/El golpe de esta noche/)).toBeInTheDocument();
+    expect(screen.getByText(/la caja del sótano/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Abrir el teclado" }));
+    expect(mutate).toHaveBeenCalledWith({ type: "startCodeLock" });
+    // Con el teclado abierto (el servidor fija el reloj), se juega en la misma pantalla.
+    rerender(
+      <GameRouter
+        room={makeRoomView({
+          step: "recon",
+          self: {
+            ...makeRoomView().self,
+            codeLock: { ...codeLock, started: true, deadlineAt: Date.now() + 60_000 },
+          },
+        })}
+        action={fakeAction()}
+        revealDone={true}
+        onRevealDone={vi.fn()}
+        reconRecapDone={false}
+        onReconRecapDone={vi.fn()}
+        expulsionRevealDone={true}
+        onExpulsionRevealDone={vi.fn()}
+        finaleDone={true}
+        onFinaleDone={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("timer")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /probar/i })).toBeInTheDocument();
+  });
+
   it("night/vault con self.vault (buitre) → dial de tajada", () => {
     renderRouter(
       makeRoomView({

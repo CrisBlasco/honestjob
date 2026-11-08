@@ -125,6 +125,17 @@ const ui: UiDict = {
     es: "No disponible en bandas pequeñas",
     en: "Not available in small crews",
   },
+  "ui.onboarding.campoRecon": { es: "Reconocimiento", en: "Recon" },
+  "ui.onboarding.reconMezcla": {
+    es: "Mezcla (se sortea cada noche)",
+    en: "Mixed (drawn each night)",
+  },
+  "ui.onboarding.reconPlano": { es: "Solo El Plano", en: "Blueprint only" },
+  "ui.onboarding.reconCombinacion": { es: "Solo La Combinación", en: "Combination only" },
+  "ui.onboarding.ayudaRecon": {
+    es: "El Plano: estudiar el dossier y responder. La Combinación: descifrar el código de la alarma.",
+    en: "The Blueprint: study the dossier and answer. The Combination: crack the alarm code.",
+  },
   "ui.onboarding.vigiaOpcional": { es: "opcional", en: "optional" },
   "ui.onboarding.vigiaRecomendado": { es: "recomendado", en: "recommended" },
   "ui.onboarding.notaCorreo": {

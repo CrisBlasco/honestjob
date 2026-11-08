@@ -14,6 +14,7 @@ import { Privacy } from "@/screens/legal/Privacy";
 import { Terms } from "@/screens/legal/Terms";
 import { BoardMock } from "@/screens/mockups/BoardMock";
 import { ChatMock } from "@/screens/mockups/ChatMock";
+import { CodeLockPoc } from "@/screens/mockups/CodeLockPoc";
 import { DawnMock } from "@/screens/mockups/DawnMock";
 import { ConclaveMock, ReckoningMock } from "@/screens/mockups/DeliberationMock";
 import { DossierMock } from "@/screens/mockups/DossierMock";
@@ -106,6 +107,7 @@ export function App() {
         <Route path="/mockups/hud" element={<HudMock />} />
         <Route path="/mockups/reveal" element={<RevealMock />} />
         <Route path="/mockups/recon" element={<ReconMock />} />
+        <Route path="/mockups/codelock" element={<CodeLockPoc />} />
         <Route path="/mockups/lookout" element={<LookoutMock />} />
         <Route path="/mockups/vault-loyal" element={<LoyalVaultMock />} />
         <Route path="/mockups/vault" element={<VaultMock />} />

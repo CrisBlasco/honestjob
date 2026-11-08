@@ -9,6 +9,7 @@ import type {
   CompleteProfileInput,
   PlayerStatsView,
   RankingView,
+  ReconMinigame,
   RequestLinkInput,
   RoomPreview,
   RoomView,
@@ -146,7 +147,14 @@ export const api = {
   roomPreview: (code: string) => request<RoomPreview>(`/room/${code}/preview`, { method: "GET" }),
 
   // (POST /room/:code con una `op`)
-  createRoom: (code: string, config: { phaseDurationMinutes?: number; lookoutEnabled?: boolean }) =>
+  createRoom: (
+    code: string,
+    config: {
+      phaseDurationMinutes?: number;
+      lookoutEnabled?: boolean;
+      reconMinigame?: ReconMinigame;
+    },
+  ) =>
     request<RoomView>(`/room/${code}`, {
       method: "POST",
       body: JSON.stringify({ op: "create", ...config }),

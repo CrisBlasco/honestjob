@@ -3,7 +3,7 @@
 
 import { api } from "@/lib/api";
 import { createRoomWithRetry } from "@/lib/roomCode";
-import type { BoardView, ClientAction, RoomView } from "@repo/contract";
+import type { BoardView, ClientAction, ReconMinigame, RoomView } from "@repo/contract";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 const ROOM_POLL_MS = 2500;
@@ -31,7 +31,11 @@ export function useRoom(code: string | undefined, enabled = true) {
 /** Crea una sala (genera codigo + reintenta ante colision). Resuelve al codigo creado. */
 export function useCreateRoom() {
   return useMutation({
-    mutationFn: async (config: { phaseDurationMinutes?: number; lookoutEnabled?: boolean }) => {
+    mutationFn: async (config: {
+      phaseDurationMinutes?: number;
+      lookoutEnabled?: boolean;
+      reconMinigame?: ReconMinigame;
+    }) => {
       const code = await createRoomWithRetry((c) => api.createRoom(c, config));
       return code;
     },

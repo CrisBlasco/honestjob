@@ -2,7 +2,7 @@
 // Contrato de diseño: ideation/Recon-El-Plano-Generacion.md §8 (algoritmo paso a paso).
 //
 // Dos verdades viven aquí (🙈, nunca se serializan): el `Dossier` (dato de la ronda, compartido) y las
-// tandas de preguntas por jugador con su `correctIndex` y el flag `especial`. El cliente solo recibe
+// tandas de preguntas por jugador con su `correctIndex`. El cliente solo recibe
 // `{ id, text, options }` (ver serialize.ts). Cada operador es una consulta pura con una GUARDA de validez
 // que garantiza respuesta única; los distractores salen del mismo atributo (mismo formato → sin "soplo").
 
@@ -88,8 +88,6 @@ export interface ReconQuestion {
   options: string[];
   /** 🙈 Índice de la opción correcta (nunca se serializa). */
   correctIndex: number;
-  /** 🙈 Pregunta especial de la coartada (nunca se serializa). */
-  especial: boolean;
 }
 
 export interface ReconConfig {
@@ -150,7 +148,6 @@ function assemble(
     text,
     options,
     correctIndex: options.indexOf(answer),
-    especial: false,
   };
 }
 
@@ -395,7 +392,6 @@ const genCompare: Producer = (dossier, _cfg, rng, used, id) => {
           text: ad.text(a.name, b.name),
           options,
           correctIndex: options.indexOf(winner.name),
-          especial: false,
         };
       }
     }
@@ -462,7 +458,7 @@ const PRODUCERS: Record<ReconOperator, Producer> = {
 const ALL_OPERATORS: ReconOperator[] = ["lookup", "lookupInverse", "compare", "relational"];
 
 // ----------------------------------------------------------------------------
-// Paso 2+3 — Tanda por jugador + pregunta especial
+// Paso 2 — Tanda por jugador
 // ----------------------------------------------------------------------------
 
 function buildBatch(
@@ -485,12 +481,6 @@ function buildBatch(
         break;
       }
     }
-  }
-
-  // Paso 3 — marcar UNA pregunta como especial (al azar uniforme, sin sesgo de dificultad).
-  if (questions.length > 0) {
-    const idx = Math.floor(rng() * questions.length);
-    (questions[idx] as ReconQuestion).especial = true;
   }
   return questions;
 }
@@ -523,7 +513,7 @@ export interface ReconMerit {
 
 /**
  * Corrige el recon: aciertos por jugador, `reconTeamScore` (R = aciertos/preguntas de la sala) y los
- * elegibles a coartada (quien acertó su pregunta especial). No responder a una pregunta = fallo.
+ * elegibles a coartada (quien tiene ≥1 acierto = ≥1 papeleta, ver alibi.ts). No responder = fallo.
  */
 export function gradeRecon(
   questionsByPlayer: Record<string, ReconQuestion[]>,
@@ -544,8 +534,8 @@ export function gradeRecon(
     for (const q of questions) {
       const correct = answers[q.id] === q.correctIndex;
       if (correct) hits++;
-      if (q.especial && correct) alibiEligibleIds.push(playerId);
     }
+    if (hits > 0) alibiEligibleIds.push(playerId);
     reconMeritByPlayer[playerId] = { hits, asked: questions.length };
     totalHits += hits;
     totalAsked += questions.length;

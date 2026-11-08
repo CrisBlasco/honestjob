@@ -16,6 +16,7 @@ export async function routeAfterAuth(navigate: NavigateFunction, roomCode?: stri
     await api.createRoom(pending.code, {
       phaseDurationMinutes: pending.phaseDurationMinutes,
       lookoutEnabled: pending.lookoutEnabled,
+      reconMinigame: pending.reconMinigame,
     });
     navigate(`/room/${pending.code}`, { replace: true });
     return;

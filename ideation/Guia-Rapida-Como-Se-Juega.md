@@ -71,7 +71,8 @@ Preguntas sobre la ciudad: calles, rutas de huida, lo que haga falta. Todos cont
 
 - **El botín se incrementa.** Un buen plan rinde más. Parte del dinero de cada golpe depende de los aciertos, así que cada pregunta que aciertas suma.
 - **Sabéis cuánto debería haber en la bóveda.** Con un buen plan, el Perista sabe exactamente cuánto tiene que rendir el golpe. Si alguien picotea, falta dinero y se nota. Con un mal plan, la bóveda queda "a ciegas": alguien puede meter la mano sin que os deis cuenta.
-- **Puedes conseguir una coartada.** Cada día, una pregunta es "especial" y nadie sabe cuál es. Entre **todos los que la acierten** (también los Buitres) se sortea **una** coartada para esa noche. Si nadie la acierta, esa noche no hay coartada.
+- **Puedes conseguir una coartada.** Cada acierto es una **papeleta**; entre **todos** (también los Buitres) se sortea **una** coartada para esa noche, con más opciones cuantas más papeletas tengas. Si nadie acierta nada, esa noche no hay coartada.
+- **Algunas noches toca «La Combinación»** en vez de la trivia: descifrar el código de la alarma (4 dígitos, 60 s, máx. 8 intentos, feedback por casilla). Cuantos menos intentos, más cuenta; el resto funciona igual.
 
 Hay que fijarse en dos cosas:
 

@@ -378,7 +378,7 @@ Fase `RECON`. Todos (honrados y buitres) contestan la misma tanda de preguntas s
 | Elemento | Nota |
 |---|---|
 | Progreso | "Pregunta 3/5" + cuenta atrás ~10 s |
-| Pregunta + opciones | respuesta única; una de ellas es la **pregunta especial** de la coartada — **🙈 nadie sabe cuál es** (no se marca en el cliente) |
+| Pregunta + opciones | respuesta única. *(Desde 2026-11-08 no hay pregunta especial: la coartada se sortea por **papeletas = aciertos**; y algunas noches el recon es **La Combinación** en vez de la trivia — `Decisiones.md §1`.)* |
 | Selección | tocar una opción la **bloquea** (feedback de color) y **auto-avanza**; el resumen de aciertos por jugador va al Tablón/amanecer |
 | Envío | **automático** al contestar/agotar la 5ª (o al vencer el deadline) — sin botón de envío manual |
 | Si no entra a tiempo | *(auto)* cuenta como fallos esa ronda (afecta a su mérito-recon y al umbral de visibilidad) |

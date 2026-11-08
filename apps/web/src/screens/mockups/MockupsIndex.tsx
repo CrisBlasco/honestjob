@@ -37,6 +37,15 @@ const ENTRIES: Entry[] = [
     desc: { es: "Estudio del dossier → test contrarreloj.", en: "Study the dossier → timed quiz." },
   },
   {
+    to: "codelock",
+    code: "PoC",
+    title: { es: "La Combinación (PoC)", en: "The Combination (PoC)" },
+    desc: {
+      es: "Recon alternativo tipo Mastermind: código de la alarma + papeletas de coartada.",
+      en: "Mastermind-style alternative recon: alarm code + alibi tickets.",
+    },
+  },
+  {
     to: "lookout",
     code: "S15",
     title: { es: "Vigía: elegir objetivo", en: "Lookout: pick a target" },
