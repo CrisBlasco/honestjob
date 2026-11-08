@@ -444,7 +444,10 @@ type RoomRequest =
   // Acción de juego (fase night/day): el `action` lo valida el zod del contrato; el DO aplica las reglas.
   | { op: "action"; action: ClientAction }
   // Solo DEV (sin Resend): rellena la sala con jugadores de pega para testear sin abrir N navegadores.
-  | { op: "seedBots"; count?: number };
+  | { op: "seedBots"; count?: number }
+  // Chat general por POLLING (fuera del WebSocket del ajuste): leer historial / enviar un mensaje.
+  | { op: "chatHistory" }
+  | { op: "chatSend"; text?: unknown };
 
 /**
  * Upgrade del WebSocket del chat en vivo. Resuelve la sesión por cookie (401 si no hay) e inyecta la
@@ -615,6 +618,10 @@ export class GameRoom {
     }
 
     const body = (await request.json()) as RoomRequest;
+
+    // Chat general por polling: no toca el estado de juego (lo resuelve el módulo de chat del DO).
+    if (body.op === "chatHistory") return this.chat.restHistory(userId);
+    if (body.op === "chatSend") return this.chat.restSend(userId, nickname, body.text);
 
     try {
       let state = (await this.ctx.storage.get<RoomState>("room")) ?? null;

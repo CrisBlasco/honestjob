@@ -11,6 +11,17 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Chat general siempre accesible — implementado (partes 1–3) + HUD fijo arriba (2026-11-08).** Se cablea en
+  el juego real la decisión del 2026-11-05 (hasta ahora solo estaba en las maquetas): **botón 💬 en el HUD**
+  con badge de no leídos que abre el general como **drawer desde la derecha** en cualquier pantalla de juego;
+  **escriben vivos y caídos, de noche y de día** (`canSendToChannel('general')` = estar en la sala con la
+  partida en curso). **Transporte:** WebSocket en vivo solo **de día con el panel abierto**; el resto,
+  **polling REST** (`op: chatHistory` / `chatSend`, 3 s abierto · 15 s cerrado), con el mismo rate-limit
+  (5 msg / 10 s) y difusión a los sockets abiertos. **Pendientes:** menciones `@nick`/`@all` y sus push
+  (`Pendientes.md §6.5`). Además, el **HUD es sticky** al hacer scroll (feedback de playtest). *Código:*
+  `apps/server/src/chat/permissions.ts`, `room-chat.ts` (`restHistory`/`restSend`),
+  `apps/web/src/hooks/useGeneralChat.ts`, `screens/game/GeneralChatButton.tsx`, `GameHud.tsx`.
+
 - **El rol del HUD va oculto hasta pulsarlo (2026-11-08).** El chip de rol de la cabecera de juego se muestra
   como `******` en color neutro; al pulsarlo se revela (con el color del bando) y se vuelve a ocultar solo a
   los 4 s o al pulsar otra vez. *Porqué:* feedback de playtest; quien mire tu móvil no debe poder leer tu

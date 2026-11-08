@@ -323,7 +323,8 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   link de un solo uso 24 h; sesión ≈ 2 semanas por cookie HttpOnly) e implementado en D1 — ver §1 "Auth magic
   link + capa D1" y `tecnico/Auth-y-Datos.md`. *Falta en producción:* provisionar D1/Resend reales y residencia
   UE (frente `legal-privacidad`).
-- **Chat general siempre accesible + menciones (decidido 2026-11-05, §1) — impl. pendiente:** (a) **relajar
+- **Chat general siempre accesible + menciones (decidido 2026-11-05, §1) — ✅ (a), (b) y (e) hechos el
+  2026-11-08 (botón 💬 + drawer + polling REST; ver §1); quedan (c) y (d):** (a) **relajar
   `canSendToChannel('general')`** para permitir envío de **vivos y eliminados en cualquier fase** (el veto a
   eliminados vive en las acciones, no en el chat); (b) modelo de tiempo real **polling en frío + WS solo en el
   ajuste** (que el general no rompa el "escala a cero"); (c) **parseo de `@nick`/`@all` en el servidor** (campo

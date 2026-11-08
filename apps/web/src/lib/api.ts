@@ -13,6 +13,7 @@ import type {
   RequestLinkInput,
   RoomPreview,
   RoomView,
+  ServerChatMessage,
 } from "@repo/contract";
 
 const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
@@ -213,6 +214,19 @@ export const api = {
     request<RoomView>(`/room/${code}`, {
       method: "POST",
       body: JSON.stringify({ op: "seedBots", ...(count != null ? { count } : {}) }),
+    }),
+
+  // --- CHAT GENERAL por polling (fuera del WebSocket del ajuste) ---
+  chatHistory: (code: string) =>
+    request<{ messages: ServerChatMessage[] }>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "chatHistory" }),
+    }),
+
+  chatSend: (code: string, text: string) =>
+    request<{ message: ServerChatMessage }>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "chatSend", text }),
     }),
 
   // --- RANKING Y ESTADÍSTICAS (lecturas públicas) ---
