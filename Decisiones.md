@@ -11,6 +11,13 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Regla: maquetas en sync, forzada por hook (2026-11-08).** Si se modifica una pantalla de juego con
+  maqueta, se actualiza su maqueta en el mismo cambio. Ya estaba en la Definición de HECHO
+  (`tecnico/Convenciones-Desarrollo.md §8`) y en `mockups/CLAUDE.md`, pero se saltó (el reveal del expulsado
+  se cambió sin tocar `ExpulsionRevealMock`). Ahora: línea en el `CLAUDE.md` raíz, `screens/game/CLAUDE.md`
+  nuevo y **`.githooks/pre-commit` bloquea** el commit con una pantalla con maqueta y sin ninguna maqueta
+  (escape `SKIP_MOCKUP_CHECK=1` para cambios sin UI). Preferencia: maquetas que montan el componente real.
+
 - **Reveal del expulsado con build-up (2026-11-08).** La pantalla REVEAL-04 (al empezar la noche siguiente al
   ajuste) deja de abrir con la tarjeta del bando ya revelado y pasa a tres tiempos: **(1)** El Perista anuncia
   el recuento en dos frases encadenadas (*"El Perista ha hecho el recuento…"* → *"…y habéis decidido expulsar

@@ -10,6 +10,12 @@ en `App.tsx`). Son **referencia visual** del diseño: usan datos ficticios (`moc
 si se prototipa aquí, trasladarlo al front). Si no, `/mockups/` miente sobre cómo es el juego. Esto está en la
 **Definición de HECHO** (`tecnico/Convenciones-Desarrollo.md §8`).
 
+- **Forzado por el hook `.githooks/pre-commit`:** bloquea el commit si incluye una pantalla de juego con
+  maqueta (lista `mocked` del hook = la columna "Front real" del mapa de abajo) y ninguna maqueta. Si añades
+  una pantalla con maqueta, **añádela también a esa lista**. Escape para cambios sin UI: `SKIP_MOCKUP_CHECK=1`.
+- **Preferible: que la maqueta monte el componente REAL** con una `RoomView` de ejemplo
+  (`game/testFixtures` → `makeRoomView`), como `HudMock`, `CodeLockPoc` o `ExpulsionRevealMock`: así se
+  mantiene en sync sola.
 - Aplica a: layout, copy, estados, y **elementos transversales** como la **tira de pasos del HUD**
   (`GameHud` → `WindowSteps`, espejada aquí en `MockTopBar`/`MockWindowSteps` vía la prop `steps`) y el
   **chat general** (botón 💬 + drawer, ver abajo).

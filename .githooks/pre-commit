@@ -13,4 +13,21 @@ if [ "$branch" = "main" ]; then
   echo "   Excepción puntual: git commit --no-verify"
   exit 1
 fi
+
+# Maquetas en sync (regla, CLAUDE.md «Cómo trabajar» + apps/web/src/screens/mockups/CLAUDE.md): si se
+# commitea una pantalla de juego QUE TIENE MAQUETA y no se toca ninguna maqueta, se bloquea. La lista sale
+# del mapa pantalla ↔ maqueta de mockups/CLAUDE.md; si añades una pantalla con maqueta, añádela aquí.
+# Cambio sin efecto en la UI (solo lógica/tests):  SKIP_MOCKUP_CHECK=1 git commit …
+mocked='Reveal|Recon|Vault|LoyalVault|Conclave|Recruitment|Dawn|Reckoning|ExpulsionReveal|Board|ChatPanel|GeneralChatButton|GameHud|FinaleSequence|Dossier|CodeLock'
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+screens=$(printf '%s\n' "$staged" | grep -E "^apps/web/src/screens/game/($mocked)\.tsx$")
+if [ -n "$screens" ] && [ "$SKIP_MOCKUP_CHECK" != "1" ]; then
+  if ! printf '%s\n' "$staged" | grep -q '^apps/web/src/screens/mockups/'; then
+    echo "⛔ Cambias pantallas de juego con maqueta y no has tocado ninguna maqueta:"
+    printf '%s\n' "$screens" | sed 's/^/   · /'
+    echo "   Actualiza su maqueta en apps/web/src/screens/mockups/ (mapa en su CLAUDE.md)."
+    echo "   Si el cambio no afecta a la UI (solo lógica): SKIP_MOCKUP_CHECK=1 git commit …"
+    exit 1
+  fi
+fi
 exit 0
