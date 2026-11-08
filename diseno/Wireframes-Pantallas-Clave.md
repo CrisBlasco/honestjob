@@ -810,8 +810,9 @@ la pregunta. **5 seguidas, ~10 s c/u, sin pausa.**
 - **Autoenvío:** al contestar/agotar la **5.ª** (o al vencer el deadline) la tanda **se envía sola** —
   **sin botón de envío manual**. Si se agota el timer de una pregunta sin responder → cuenta **fallo** y
   avanza.
-- **Pregunta especial de la coartada:** **🙈 nadie sabe cuál es** — **no se marca** en el cliente (se ve una
-  pregunta normal). El icono 🙈 de este doc es nota interna, **no** UI.
+- ~~Pregunta especial de la coartada~~ — *retirada 2026-11-08:* la coartada se sortea por **papeletas =
+  aciertos** (nada que marcar en el cliente). Algunas noches el recon es **La Combinación** (teclado de alarma
+  0–9, feedback por casilla, reloj grande de 60 s; `apps/web/src/screens/game/CodeLockRecon.tsx`).
 - Copys: `recon-en-marcha` (al arrancar el test) · `recon-enviar` (al cerrar la tanda).
 
 ### F.5 Buitre y Vigía — misma UI, distinto dilema

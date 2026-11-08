@@ -458,7 +458,10 @@ function ReconRecap({
 }
 
 /** Selector del Vigía: a quién vigilar esta noche (jugadores vivos ≠ self). */
-function WatchPicker({ room, onChoose }: { room: RoomView; onChoose: (id: string) => void }) {
+export function WatchPicker({
+  room,
+  onChoose,
+}: { room: RoomView; onChoose: (id: string) => void }) {
   const watchables = room.players.filter((p) => p.status === "alive" && p.id !== room.self.id);
   const current = room.self.watchingPlayerId ?? null;
   const [target, setTarget] = useState<string | null>(current);

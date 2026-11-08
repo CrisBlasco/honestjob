@@ -52,6 +52,10 @@
    que el acoplamiento buitre↔rata queda **descartado** (el nombre no usa ningún animal). Ver §1 "Renombrado
    de marca → *An Honest Job*".
 
+7. ✅ **CERRADA (2026-11-08) — Recon alternativo «La Combinación».** Integrado en el juego (opción de sala
+   Mezcla / Solo El Plano / Solo La Combinación) junto con la coartada por papeletas. Ver §1 "La Combinación
+   entra en el juego". *A calibrar en playtest:* tasa de fallo honrado con 60 s / 8 intentos (§3).
+
 > El **reclutamiento** (lo último de mecánica que quedaba) quedó **cerrado** el 2026-10-25 → ver §1.
 > Siguiente paso de build: arquitectura/modelo de datos (§4).
 

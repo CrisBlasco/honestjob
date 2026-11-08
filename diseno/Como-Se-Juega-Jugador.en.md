@@ -117,6 +117,13 @@ Two warnings:
 **What's good for you:** if you're loyal, **put in the effort**. It's not just about the money: answering well
 **makes you a better detective**, because it exposes the cuts.
 
+**Some nights there's no blueprint: you crack the alarm ("The Combination").** If the host picked it (or the
+room is on "Mixed" and that night draws it), instead of the trivia each of you cracks **your own code** of 4
+digits from 0 to 9 (no repeats) in **60 seconds** and at most **8 tries**. After each try, every box tells you
+whether the digit **goes there** ✅, **is in another position** ↔ or **isn't in the code** ✗. The fewer tries,
+the better it counts for the crew: 4 or fewer is worth a 5/5 Blueprint, 5 a 4/5… and unsolved, 0. Everything
+else (loot, clear or blind vault, alibi) works the same.
+
 ---
 
 ## 4. The Vault (the job) and the cut
@@ -262,9 +269,9 @@ ratted out**: it could be a vulture protecting their own.
 ### 🎮 What it does
 The **alibi** protects you from the **tip-off** for one night.
 
-- Each day, **one recon question is "special"** — **in secret**: no one knows which one it was.
-- Among **everyone who gets it right** (vultures too!), **one** alibi for that night **is drawn by lot**. If no one
-  gets it right, there's no alibi that night.
+- Every **correct recon answer is a ticket** (0 to 5; in The Combination, based on your tries).
+- Among **everyone** (vultures too!), **one** alibi for that night **is drawn by lot**: **the more tickets, the
+  better your odds**. No one knows who got it. If nobody gets anything right, there's no alibi that night.
 - Whoever holds it **can't be ratted out** that night. If the vultures try, **the tip-off fails and no one falls**:
   they see that *"he couldn't be pinned"* and the target learns **someone tried** (without knowing who).
 - **Limits:** the alibi does **NOT** get you off the informant, **NOR** off the day's vote. And it's **not** made

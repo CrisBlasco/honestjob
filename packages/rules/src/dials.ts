@@ -34,6 +34,30 @@ export const RECON_NUM_EMPLOYEES = 8;
 /** `m` — multiplicador del umbral de visibilidad de la tajada: `U = m · (buitres / vivos)`. */
 export const SKIM_VISIBILITY_MULTIPLIER = 1.5;
 
+// --- La Combinación (PoC de recon tipo Mastermind) — todo A CALIBRAR en playtest ---
+/** Posiciones de la combinación. */
+export const CODE_LOCK_LENGTH = 4;
+/**
+ * Símbolos posibles: dígitos 0..N-1. 10 = teclado de alarma 0–9. Con feedback POR POSICIÓN, 6 símbolos
+ * eran demasiado fáciles (jugador lógico: mediana 3, siempre ≤4); con 10 la mediana vuelve a ~4.
+ */
+export const CODE_LOCK_SYMBOLS = 10;
+/** La COMBINACIÓN no repite dígitos (5.040 posibles). Los intentos sí pueden repetir. */
+export const CODE_LOCK_CODE_ALLOWS_REPEATS = false;
+/** Tope de intentos: la tabla de puntuación llega a 8; el fallo honrado (~20–30 %) lo marca el reloj. */
+export const CODE_LOCK_MAX_GUESSES = 8;
+/** En salas `mixed`, probabilidad de que una noche toque La Combinación en vez de El Plano. */
+export const CODE_LOCK_NIGHT_PROBABILITY = 0.5;
+/** Margen de red (ms) sobre el reloj de La Combinación antes de rechazar un intento por tiempo. */
+export const CODE_LOCK_GRACE_MS = 3_000;
+/** Reloj de la partida completa (segundos). */
+export const CODE_LOCK_TIMER_SECONDS = 60;
+/**
+ * Intentos usados → aciertos equivalentes (sobre `RECON_QUESTIONS_PER_PLAYER`) = papeletas de coartada.
+ * Índice = nº de intentos; más allá del final o sin resolver → 0.
+ */
+export const CODE_LOCK_SCORE_BY_GUESSES = [0, 5, 5, 5, 5, 4, 3, 2, 1] as const;
+
 // --- Reparto del botín honrado (Balance §6–§7) ---
 /** `μ` — fracción del botín que va por mérito (el resto, base igual). */
 export const MERIT_FRACTION = 0.5;

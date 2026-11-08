@@ -158,7 +158,6 @@ describe("serializeFor — recon: El Plano (dossier) sin filtrar secretos", () =
             text: "¿Qué coche conduce Karen?",
             options: ["Seat León", "Audi A3", "Mini", "Clio"],
             correctIndex: 0,
-            especial: true,
           },
         ],
       },

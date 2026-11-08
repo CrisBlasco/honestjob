@@ -7,6 +7,7 @@ import type { RoomView } from "@repo/contract";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { CodeLockRecon } from "./CodeLockRecon";
 import { Conclave } from "./Conclave";
 import { Dawn } from "./Dawn";
 import { Dossier } from "./Dossier";
@@ -205,6 +206,22 @@ export function GameRouter({
           room={room}
           submitting={action.isPending}
           onSubmit={(answers) => action.mutate({ type: "submitRecon", answers })}
+          onChooseWatch={(targetPlayerId) =>
+            action.mutate({ type: "chooseWatchTarget", targetPlayerId })
+          }
+          onRecapDone={onReconRecapDone}
+        />
+      );
+    }
+    // 1b) O La Combinación, si esta noche toca (en vez de El Plano). Igual: montada hasta cerrar el resultado.
+    if (room.self.codeLock && !reconRecapDone) {
+      return (
+        <CodeLockRecon
+          room={room}
+          pending={action.isPending}
+          onStart={() => action.mutate({ type: "startCodeLock" })}
+          onGuess={(guess) => action.mutate({ type: "submitCodeLockGuess", guess })}
+          onFinish={() => action.mutate({ type: "finishCodeLock" })}
           onChooseWatch={(targetPlayerId) =>
             action.mutate({ type: "chooseWatchTarget", targetPlayerId })
           }

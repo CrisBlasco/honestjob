@@ -16,9 +16,10 @@ import { clearActiveRoom, saveActiveRoom } from "@/lib/activeRoom";
 import { ApiError } from "@/lib/api";
 import { LOOKOUT_MIN_PLAYERS } from "@/lib/constants";
 import { copy, formatPhaseDuration, t } from "@/lib/i18n";
+import { reconMinigameLabel } from "@/lib/reconMinigame";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
-import type { PublicPlayer } from "@repo/contract";
+import type { PublicPlayer, ReconMinigame } from "@repo/contract";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, Crown, Eye, Loader2, LogOut, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -265,6 +266,7 @@ export function Lobby() {
       <RoomRules
         phaseDurationMinutes={room.config.phaseDurationMinutes}
         lookoutEnabled={room.config.lookoutEnabled}
+        reconMinigame={room.config.reconMinigame}
       />
 
       {/* Avisos Web Push: se oculta solo si no procede (no soportado / sin clave / ya suscrito). */}
@@ -439,9 +441,11 @@ function PlayerRow({
 function RoomRules({
   phaseDurationMinutes,
   lookoutEnabled,
+  reconMinigame,
 }: {
   phaseDurationMinutes: number;
   lookoutEnabled: boolean;
+  reconMinigame: ReconMinigame;
 }) {
   return (
     <dl className="flex flex-col gap-1 rounded-md border border-border bg-muted/30 px-4 py-3 text-sm">
@@ -454,6 +458,10 @@ function RoomRules({
         <dd className={cn("font-mono", lookoutEnabled ? "text-loyal" : "text-muted-foreground")}>
           {lookoutEnabled ? t("ui.lobby.reglasVigiaOn") : t("ui.lobby.reglasVigiaOff")}
         </dd>
+      </div>
+      <div className="flex justify-between">
+        <dt className="text-muted-foreground">{t("ui.onboarding.campoRecon")}</dt>
+        <dd className="font-mono">{reconMinigameLabel(reconMinigame)}</dd>
       </div>
       {/* El nº de buitres NUNCA se muestra (intriga): solo insinuamos que habrá topos. */}
       <p className="pt-1 text-xs italic text-muted-foreground">{t("ui.lobby.reglasTopos")}</p>

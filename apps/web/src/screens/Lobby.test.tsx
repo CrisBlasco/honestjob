@@ -42,6 +42,7 @@ function makeRoom(players: PublicPlayer[], overrides?: Partial<RoomView>): RoomV
       phaseDurationMinutes: 480,
       crewsEnabled: false,
       lookoutEnabled: false,
+      reconMinigame: "trivia",
       minPlayers: 5,
     },
     loot: 0,
@@ -114,6 +115,7 @@ describe("Lobby — gating del boton Empezar", () => {
         phaseDurationMinutes: 480,
         crewsEnabled: false,
         lookoutEnabled: true,
+        reconMinigame: "trivia",
         minPlayers: 5,
       },
     });
@@ -143,6 +145,7 @@ describe("Lobby — diálogo del Vigía con banda corta (<8)", () => {
         phaseDurationMinutes: 480,
         crewsEnabled: false,
         lookoutEnabled: true, // Vigía ON pero solo 5 jugadores (< LOOKOUT_MIN_PLAYERS = 8)
+        reconMinigame: "trivia",
         minPlayers: 5,
       },
     });
@@ -195,6 +198,7 @@ describe("Lobby — diálogo del Vigía con banda corta (<8)", () => {
         phaseDurationMinutes: 480,
         crewsEnabled: false,
         lookoutEnabled: true,
+        reconMinigame: "trivia",
         minPlayers: 5,
       },
     });

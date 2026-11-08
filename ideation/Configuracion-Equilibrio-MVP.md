@@ -72,7 +72,7 @@ los Honrados** es el Vigía.
 | **Traidor** | Traidores | Sí | Conoce a los demás traidores; vota el asesinato nocturno. |
 | **Fiel** | Fieles | Sí | Sin información; debe deducir y coordinar el voto. |
 | **Vidente / El Vigía** | Honrados | Sí (opcional por sala) | Vigila a **1** jugador y ve **si picoteó esa noche** (picotear es exclusivo de buitre → "picoteó" = culpa fiable; "no picoteó" no descarta). **Elige objetivo al inicio del RECON de cada ronda**; **recibe el resultado en privado tras la Bóveda**. Palanca principal de equilibrio. |
-| **Coartada** (ítem, no rol) | — | Sí | Se **sortea** entre quienes aciertan una **pregunta especial** (secreta) del recon. **Inmunidad a la DELACIÓN** de esa noche (no al Confidente ni a la expulsión del día). Si te delatan con coartada, falla y **no cae nadie**; el objetivo se entera del intento. Coartadas e intentos **no son públicos**. |
+| **Coartada** (ítem, no rol) | — | Sí | Se **sortea** con **papeletas = aciertos del recon** (más aciertos, más opciones; cambio 2026-11-07, antes «pregunta especial»). **Inmunidad a la DELACIÓN** de esa noche (no al Confidente ni a la expulsión del día). Si te delatan con coartada, falla y **no cae nadie**; el objetivo se entera del intento. Coartadas e intentos **no son públicos**. |
 
 Roles para iteraciones posteriores (no MVP): Médico/Protector, Cazador, Reclutamiento de
 traidores, roles de bando neutral.

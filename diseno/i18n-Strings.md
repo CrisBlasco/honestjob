@@ -836,6 +836,11 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.onboarding.ayudaDuracionFase` | "Cuánto dura cada fase (día o noche) antes de cerrarse sola. Más tiempo = partida más pausada." | "How long each phase (day or night) stays open before it auto-closes. Longer = a more relaxed pace." |
 | `ui.onboarding.campoVigia` | "Vigía" | "Lookout" |
 | `ui.onboarding.vigiaNoDisponible` | "No disponible en bandas pequeñas" | "Not available in small crews" |
+| `ui.onboarding.campoRecon` | "Reconocimiento" | "Recon" |
+| `ui.onboarding.reconMezcla` | "Mezcla (se sortea cada noche)" | "Mixed (drawn each night)" |
+| `ui.onboarding.reconPlano` | "Solo El Plano" | "Blueprint only" |
+| `ui.onboarding.reconCombinacion` | "Solo La Combinación" | "Combination only" |
+| `ui.onboarding.ayudaRecon` | "El Plano: estudiar el dossier y responder. La Combinación: descifrar el código de la alarma." | "The Blueprint: study the dossier and answer. The Combination: crack the alarm code." |
 | `ui.onboarding.vigiaOpcional` | "opcional" | "optional" |
 | `ui.onboarding.vigiaRecomendado` | "recomendado" | "recommended" |
 | `ui.onboarding.avanzado` | "Avanzado" | "Advanced" |

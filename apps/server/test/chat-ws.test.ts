@@ -46,7 +46,7 @@ const view = async (code: string, cookie: string): Promise<View> =>
 async function startedRoom(count: number): Promise<{ code: string; cookies: string[] }> {
   const code = uniqueCode();
   const host = await authenticate("Host");
-  await post(`/room/${code}`, { op: "create" }, host);
+  await post(`/room/${code}`, { op: "create", reconMinigame: "trivia" }, host);
   const cookies = [host];
   for (let i = 0; i < count - 1; i++) {
     const c = await authenticate(`J${i}`);

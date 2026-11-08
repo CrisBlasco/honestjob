@@ -143,8 +143,8 @@ sin cambios:
 
 - **`reconTeamScore`** 🌐 → el umbral de bóveda clara/a ciegas (`tajadaVisibilityThreshold = m·T/N`).
 - **El quinto del botín** (`reconBotinFraction`, ρ) proporcional a aciertos (`Balance §3`).
-- **La pregunta especial de la coartada:** marcar **una** de las preguntas generadas como especial 🙈
-  (quien la acierte entra en el sorteo de coartada). Trivial sobre este modelo.
+- **La coartada:** **papeletas = aciertos** de cada jugador → sorteo ponderado (`drawAlibi`, `alibi.ts`).
+  *(2026-11-07: sustituye a la «pregunta especial»; hasta la integración el código aún marca una `especial`.)*
 - **Mérito-recon `R`** por jugador (`reconMerit {hits, asked}` → reparto, `Balance §6`).
 - **`correctAnswer` 🙈:** el servidor lo conoce **porque generó el dato** (nunca se serializa al cliente).
 
@@ -206,7 +206,8 @@ Por jugador, recorrer el `esqueleto` barajado (p. ej. `[lookup, lookup, comparar
 > **Preguntas por usuario** (mismo dossier, tandas distintas) = defensa anti-copia. Compartir *datos del
 > plano* es lícito (es visible); copiar *respuestas* no sirve porque las preguntas difieren.
 
-**Paso 3 — Pregunta especial (coartada) 🙈**
+**Paso 3 — Pregunta especial (coartada) 🙈** — *⚠️ superado (2026-11-07): la coartada pasa a sortearse por
+papeletas = aciertos (§6); este paso se retira al integrar. Se conserva como descripción del código actual.*
 Marcar **una** pregunta **al azar (uniforme, sin sesgo de dificultad)** de cada tanda como `especial = true` (🙈). Quien **acierte su especial**
 entra en el sorteo de la coartada (`Mecanica §2`). *(Consecuencia de que las preguntas sean por usuario: la
 "pregunta especial" es un **slot por jugador**, no una compartida — así se realiza con tandas individuales.)*
@@ -261,3 +262,73 @@ honrados). Segundo motivo convergente: como el **recon por jugador es público**
 falla adrede **no cante** hace falta que los honrados también tengan notas mediocres y **dispersas** →
 más dificultad = más dispersión = mejor camuflaje. `U` cambia con la config (T=1 → U=18,75 % → ventana más
 baja), así que **dificultad y `m` se co-calibran por tramo**.
+
+---
+
+## 10. Segundo minijuego de recon: «La Combinación» (Mastermind)
+
+> **Estado: integrado en el juego (2026-11-08)** — ver `Decisiones.md §1`. Opción de sala: **Mezcla** (50 %
+> por noche, sorteado con la semilla), **Solo El Plano** o **Solo La Combinación**. El reloj lo lleva el
+> servidor (`startCodeLock` → `deadlineAt`). La PoC sigue en `/mockups/codelock` para tocar diales.
+
+**Qué es:** en vez del test, cada jugador descifra **su propia combinación** de la alarma (anti-copia, como
+las tandas por usuario): **4 dígitos del 0 al 9, sin repetidos en la combinación** (5.040 combinaciones). Los
+**intentos sí pueden repetir** dígitos (tantear con «1122» es estrategia clásica). La combinación 🙈 nunca
+viaja al cliente.
+
+**Feedback POR POSICIÓN (2026-11-08)** — sustituye a los totales del Mastermind clásico («1 en su sitio, 1
+mal colocado»), que confundían en el playtest (p. ej. con intentos repetidos como `5545`). Cada dígito del
+intento se marca en su casilla: ✅ **bien colocado** · ↔ **está, en otra posición** · ✗ **no está**. Un dígito
+repetido se marca en cada posición por separado (combinación `5123`, intento `5545` → ✅ ↔ ✗ ↔). El teclado
+recuerda lo sabido de cada dígito (lo tiñe), sin bloquearlo.
+
+**Enganches (mismo shape que la trivia):** los intentos se traducen a **aciertos sobre 5**, que alimentan sin
+cambios `reconMerit`, `reconTeamScore` (bóveda clara/a ciegas) y las **papeletas de coartada**:
+
+| Resuelto en | ≤4 | 5 | 6 | 7 | 8 | no resuelto |
+|---|---|---|---|---|---|---|
+| Aciertos (/5) = papeletas | 5 | 4 | 3 | 2 | 1 | 0 |
+
+**Diales** (`dials.ts`, todos a calibrar): `CODE_LOCK_LENGTH = 4`, `CODE_LOCK_SYMBOLS = 10` (0–9),
+`CODE_LOCK_CODE_ALLOWS_REPEATS = false`, `CODE_LOCK_MAX_GUESSES = 8`, `CODE_LOCK_TIMER_SECONDS = 60`,
+`CODE_LOCK_SCORE_BY_GUESSES`. La ventana de fallo honrado (~20–30 %, §9) se busca con el **reloj**.
+
+### 10.1 Equilibrio — re-evaluado con feedback por posición
+
+Simulación con un **jugador lógico** (cada intento es compatible con todo lo visto; es el suelo teórico, un
+humano necesitará más):
+
+| Variante (sin repetidos) | Combinaciones | Media | ≤3 | ≤4 | ≤5 | ≤6 |
+|---|---|---|---|---|---|---|
+| 4 pos · 6 símbolos (la de antes) | 360 | 3,0 | 85 % | 100 % | 100 % | 100 % |
+| 4 pos · 8 símbolos | 1.680 | 3,6 | 44 % | 92 % | 100 % | 100 % |
+| **4 pos · 10 símbolos (0–9) ← elegida** | 5.040 | 4,3 | 16 % | 65 % | 90 % | 99 % |
+| 5 pos · 8 símbolos | 6.720 | 3,6 | 47 % | 94 % | 100 % | 100 % |
+| 5 pos · 10 símbolos | 30.240 | 4,2 | 16 % | 72 % | 96 % | 100 % |
+
+*Referencia previa (totales clásicos, 4 de 6 sin repetidos): media 4,1.*
+
+**Lectura:**
+- La información por posición **abarata ~1 intento**: 4 de 6 se volvía trivial (todos con ≤4 = 5 papeletas, la
+  tabla no discriminaba). **Subir a 10 símbolos** devuelve la mediana lógica a ~4, como el diseño original, y
+  encaja con un teclado de alarma real 0–9. Más posiciones apenas endurece (la información crece con ellas).
+- **Humanos** (a medir en playtest): estimación **+1–2 intentos** sobre el lógico. Ahora es menos que el
+  +1,5–2,5 que estimábamos con los totales, porque el feedback por casilla y el teclado con memoria reducen
+  la carga mental. Esperado: mediana humana ~5–6 → 3–4 papeletas típicas, y el rango 5…1 de la tabla
+  discrimina.
+- **Fallo honrado ~20–30 %:** con 8 intentos casi nadie se queda sin resolver por intentos; el fallo lo
+  pondrá el **reloj (60 s; bajado de 180 → 120 → 60 en la prueba de la PoC, 2026-11-08: «muy fácil de deducir»)**, que es el dial a calibrar primero. Si sobra margen: bajar el tope a 7.
+- **Sabotaje del buitre:** igual que antes. Fallar adrede (o tardar) cuesta papeletas, y como el resultado
+  por jugador es graduado, sabotear a medias pasa desapercibido.
+
+**Código de la PoC:** motor puro `packages/rules/src/codeLock.ts` (`generateCodeLock`, `scoreGuess`,
+`recordGuess`, `gradeCodeLock`, `toCodeLockSelfView`) + `alibi.ts`; vista `CodeLockSelfView` y acción
+`submitCodeLockGuess` en `@repo/contract`; pantalla `apps/web/src/screens/game/CodeLock.tsx`.
+
+**Pasos de integración (hechos 2026-11-08):**
+1. `HeistState`: `reconKind: "trivia" | "codeLock"` + combinaciones e historiales por jugador.
+2. `openRecon` sortea el minijuego con la semilla; `resolveRecon` usa `gradeCodeLock` o `gradeRecon` y
+   sortea la coartada con `drawAlibi` (papeletas = aciertos, también en trivia; se retira `especial`).
+3. `serialize.ts`: `self.codeLock` vía `toCodeLockSelfView` + test de no-fuga.
+4. `GameRoom.applyAction`: `case "submitCodeLockGuess"`; `stepComplete` = resuelto o agotado.
+5. `Game.tsx`: pintar `<CodeLock>` con `useGameAction`; reloj por deadline del servidor.

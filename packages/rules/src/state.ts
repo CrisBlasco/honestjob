@@ -5,12 +5,16 @@
 import type {
   BoardEvent,
   BoardRoundVotes,
+  CodeLockGuess,
   Phase,
   PlayerStatus,
+  ReconKind,
+  ReconMinigame,
   ReconRoundResult,
   Role,
   Step,
 } from "@repo/contract";
+import type { CodeLockPuzzle } from "./codeLock";
 import type { Dossier, ReconMerit, ReconQuestion } from "./recon";
 
 export interface PlayerState {
@@ -36,6 +40,11 @@ export interface RoomConfig {
    * (misma señal de dev que los bots). Ausente/`false` en producción → mínimo normal (`MIN_PLAYERS` = 5).
    */
   devSmallGame?: boolean;
+  /**
+   * Minijuegos de recon de la sala (opción del anfitrión). Las salas nuevas nacen en `mixed` (se sortea
+   * cada noche); AUSENTE = `trivia` (salas creadas antes de La Combinación, y fixtures de tests).
+   */
+  reconMinigame?: ReconMinigame;
 }
 
 /**
@@ -51,10 +60,18 @@ export interface HeistState {
   questionsByPlayer: Record<string, ReconQuestion[]>;
   /** Respuestas recibidas: jugador → (idPregunta → opción elegida). */
   reconAnswers: Record<string, Record<string, number>>;
-  /** Jugadores que ya enviaron su tanda esta ronda. */
+  /** Jugadores que ya terminaron su recon esta ronda (tanda enviada, o Combinación cerrada). */
   reconSubmitted: string[];
   /** Vigía → a quién vigila esta noche. */
   watchTargetByLookout: Record<string, string>;
+  // --- Minijuego del recon de esta noche (AUSENTE = `trivia`: estados anteriores a La Combinación) ---
+  reconKind?: ReconKind;
+  /** 🙈 La Combinación de cada jugador (solo en noches `codeLock`). */
+  codeLockByPlayer?: Record<string, CodeLockPuzzle>;
+  /** Intentos ya corregidos de cada jugador (son suyos → se le muestran). */
+  codeLockHistory?: Record<string, CodeLockGuess[]>;
+  /** Cuándo abrió cada jugador el teclado (ms): el reloj lo lleva el SERVIDOR (anti-trampa). */
+  codeLockStartedAt?: Record<string, number>;
   // --- Resultado del recon (null hasta resolverlo) ---
   reconTeamScore: number | null;
   vaultBlind: boolean | null;

@@ -35,16 +35,30 @@ interface ReconView {
     role: "loyal" | "vulture";
     informantProbability: number;
     recon?: { questions: Array<{ id: string; options: string[] }>; submitted: boolean };
+    codeLock?: {
+      length: number;
+      started: boolean;
+      deadlineAt: number | null;
+      history: Array<{ guess: number[]; marks: string[] }>;
+      finished: boolean;
+      result?: { hits: number; asked: number; tickets: number };
+    };
     vault?: { cutMax: number; cut: number | null };
   };
   vulture?: { allyIds: string[]; canRecruit: boolean };
 }
 
-/** Crea una sala con `n` jugadores autenticados y la arranca. Devuelve code + cookies. */
-async function startedRoom(n: number): Promise<{ code: string; cookies: string[] }> {
+/**
+ * Crea una sala con `n` jugadores autenticados y la arranca. Devuelve code + cookies. El minijuego del
+ * recon se fija (por defecto El Plano) para que los tests no dependan del sorteo de `mixed`.
+ */
+async function startedRoom(
+  n: number,
+  reconMinigame: "trivia" | "codeLock" = "trivia",
+): Promise<{ code: string; cookies: string[] }> {
   const code = uniqueCode();
   const host = await authenticate("Host");
-  await post(`/room/${code}`, { op: "create" }, host);
+  await post(`/room/${code}`, { op: "create", reconMinigame }, host);
   const cookies = [host];
   for (let i = 0; i < n - 1; i++) {
     const c = await authenticate(`Jugador${i}`);
@@ -68,6 +82,7 @@ describe("flujo del recon (Capa 3 · PR1)", () => {
     // No se filtra la verdad en los bytes.
     expect(JSON.stringify(v)).not.toContain("correctIndex");
     expect(JSON.stringify(v)).not.toContain("especial");
+    expect(v.self.codeLock).toBeUndefined();
   });
 
   it("tras enviar el recon, la noche sigue abierta (UNA ventana, step `recon`) hasta que los buitres cierran", async () => {
@@ -429,5 +444,70 @@ describe("flujo del día (Capa 4 · PR6)", () => {
     expect(board.roster).toHaveLength(5);
     expect(board.deficitByRound).toHaveLength(1); // una noche jugada
     expect(board.timeline.length).toBeGreaterThanOrEqual(1); // la delación (o su bloqueo por coartada)
+  });
+});
+
+describe("flujo de La Combinación (recon alternativo)", () => {
+  const act = (code: string, cookie: string, action: unknown) =>
+    post(`/room/${code}`, { op: "action", action }, cookie);
+
+  it("en una sala «Solo La Combinación», cada jugador ve SU teclado y nunca la combinación", async () => {
+    const { code, cookies } = await startedRoom(5, "codeLock");
+    const v = await view(code, cookies[0] as string);
+    expect(v.step).toBe("recon");
+    expect(v.self.recon).toBeUndefined();
+    expect(v.self.codeLock).toMatchObject({ length: 4, started: false, deadlineAt: null });
+    // `code` (la combinación 🙈) no viaja: ni en la vista de La Combinación ni en ninguna otra parte
+    // (el único `code` de la respuesta es el de la SALA).
+    expect(Object.keys(v.self.codeLock ?? {})).not.toContain("code");
+    expect(JSON.stringify(v).match(/"code"/g)).toHaveLength(1);
+    expect(JSON.stringify(v)).not.toContain("puzzle");
+  });
+
+  it("abrir el teclado arranca el reloj del servidor; cada intento devuelve su feedback por casilla", async () => {
+    const { code, cookies } = await startedRoom(5, "codeLock");
+    const cookie = cookies[0] as string;
+    // Probar sin abrir el teclado se rechaza (el reloj lo lleva el servidor).
+    expect(
+      (await act(code, cookie, { type: "submitCodeLockGuess", guess: [1, 2, 3, 4] })).status,
+    ).toBe(400);
+    await act(code, cookie, { type: "startCodeLock" });
+    const started = (await view(code, cookie)).self.codeLock;
+    expect(started?.started).toBe(true);
+    expect(started?.deadlineAt).toBeGreaterThan(Date.now());
+    expect(
+      (await act(code, cookie, { type: "submitCodeLockGuess", guess: [1, 1, 2, 2] })).status,
+    ).toBe(200);
+    const after = (await view(code, cookie)).self.codeLock;
+    expect(after?.history).toHaveLength(1);
+    expect(after?.history[0]?.marks).toHaveLength(4);
+    for (const m of after?.history[0]?.marks ?? [])
+      expect(["exact", "present", "absent"]).toContain(m);
+  });
+
+  it("al acabarse el tiempo (finishCodeLock) se cierra con resultado; ya no admite intentos", async () => {
+    const { code, cookies } = await startedRoom(5, "codeLock");
+    const cookie = cookies[0] as string;
+    await act(code, cookie, { type: "startCodeLock" });
+    await act(code, cookie, { type: "finishCodeLock" });
+    const closed = (await view(code, cookie)).self.codeLock;
+    expect(closed?.finished).toBe(true);
+    expect(closed?.result).toMatchObject({ hits: 0, asked: 5 });
+    expect(
+      (await act(code, cookie, { type: "submitCodeLockGuess", guess: [1, 2, 3, 4] })).status,
+    ).toBe(400);
+  });
+
+  it("en noche de Combinación no se acepta el test de El Plano, y un intento malformado es 400", async () => {
+    const { code, cookies } = await startedRoom(5, "codeLock");
+    const cookie = cookies[0] as string;
+    const trivia = await act(code, cookie, {
+      type: "submitRecon",
+      answers: [{ questionId: "x", optionIndex: 0 }],
+    });
+    expect(trivia.status).toBe(400);
+    expect((await act(code, cookie, { type: "submitCodeLockGuess", guess: ["1"] })).status).toBe(
+      400,
+    );
   });
 });

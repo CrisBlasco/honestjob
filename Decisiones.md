@@ -7,9 +7,42 @@
 > **Pendientes, abiertas y parámetros a calibrar** → `Pendientes.md`. · **Índice de documentos** → `Pendientes.md §0`.
 >
 > Numeración de secciones **estable entre los dos archivos**: **§1 vive aquí**; §0 y §2–§6 en `Pendientes.md`.
-> Última actualización: 2026-11-06
+> Última actualización: 2026-11-08
 
 ## 1. Decisiones CERRADAS
+
+- **La Combinación entra en el juego como segundo minijuego de recon (2026-11-08).** Tras probar la PoC,
+  se integra «La Combinación» (descifrar el código de la alarma, tipo Mastermind) como alternativa a El
+  Plano. **Reglas cerradas en la prueba:** 4 dígitos del 0 al 9 **sin repetidos en la combinación**, pero
+  **los intentos sí pueden repetir** (tantear con «1122» es estrategia); **feedback POR POSICIÓN** (cada
+  casilla: bien colocado / está en otra posición / no está; los totales clásicos confundían); **8 intentos**
+  y **60 s** (180 → 120 → 60: «muy fácil de deducir»); intentos → aciertos/5 (≤4→5, 5→4, 6→3, 7→2, 8→1, sin
+  resolver→0) = papeletas. Equilibrio: con feedback por posición, 6 símbolos se volvía trivial; con 10, el
+  jugador lógico vuelve a mediana ~4 (`Recon §10.1`). En pantalla **no se mencionan las papeletas** y el
+  copy es temático («Tienes 60 segundos o los sistemas de seguridad nos detectarán»). **Opción del
+  anfitrión** al crear la sala: **Mezcla** (por defecto; 50 % cada noche, sorteado con la semilla), **Solo El
+  Plano** o **Solo La Combinación**; las salas anteriores (sin la opción) siguen con El Plano. **El reloj lo
+  lleva el servidor** (`startCodeLock` fija el inicio; un intento fuera de tiempo + 3 s de margen cierra la
+  Combinación sin contarlo) y cada jugador tiene su combinación (anti-copia). *Porqué:* más variedad y
+  temática más heist, sin tocar el resto del motor (produce el mismo `reconMerit`). *Docs:*
+  `ideation/Recon-El-Plano-Generacion.md §10`, `diseno/Como-Se-Juega-Jugador*.md`,
+  `apps/web/public/como-se-juega.html`, `ideation/Guia-Rapida-Como-Se-Juega.md`, `diseno/i18n-Strings.md`;
+  *código:* `packages/rules/src/codeLock.ts`, `night.ts` (`pickReconKind`, `recordCodeLock*`),
+  `serialize.ts`, `apps/web/src/screens/game/CodeLock*.tsx`. Cierra `Pendientes.md §2 #7`. Con esta
+  integración entra también en vigor la **coartada por papeletas** (entrada 2026-11-07): se retira la
+  pregunta especial del código.
+
+- **Coartada por PAPELETAS = aciertos del recon; adiós a la «pregunta especial» (2026-11-07).** El sorteo de
+  la coartada deja de ser uniforme entre quienes aciertan su pregunta especial: **cada acierto del recon es
+  una papeleta** (0–5) y el sorteo es **ponderado** por papeletas, igual para todos (buitres incluidos);
+  0 aciertos = 0 papeletas; si nadie tiene, esa noche no hay coartada. Vale para **cualquier minijuego de
+  recon** (trivia y, si se adopta, La Combinación, donde las papeletas salen de la tabla de intentos).
+  *Porqué:* premia hacerlo bien de forma gradual (no todo o nada en una pregunta), unifica el sorteo entre
+  minijuegos y endurece el dilema del buitre (sabotear el recon le cuesta papeletas). La incertidumbre se
+  mantiene: nadie sabe a quién le tocó. *Estado:* el sorteo puro ya existe (`packages/rules/src/alibi.ts`,
+  `drawAlibi`); **el juego vivo sigue con la pregunta especial hasta la integración** (quitar `especial` de
+  `recon.ts`, `resolveRecon` con `drawAlibi`, guías del jugador). *Docs:* `ideation/Reglas-del-Juego.md`,
+  `ideation/Configuracion-Equilibrio-MVP.md`, `ideation/Recon-El-Plano-Generacion.md §6/§8/§10`; `Pendientes.md §2`.
 
 - **Nuevo tagline: «Una banda. Un botín. Ningún amigo.» / "One crew. One haul. No friends." (2026-11-06).**
   Sustituye a «Alguien está picoteando» / "Someone's skimming", que no convencía a la dueña. *Porqué:* remate

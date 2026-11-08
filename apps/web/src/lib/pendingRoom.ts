@@ -4,12 +4,16 @@
 // al salto al cliente de correo y de vuelta (dev: al seguir el devLink en la misma pestana basta memoria,
 // pero en el flujo real el usuario abre el enlace y vuelve).
 
+import type { ReconMinigame } from "@repo/contract";
+
 const KEY = "honor:pendingRoom";
 
 export interface PendingRoom {
   code: string;
   phaseDurationMinutes: number;
   lookoutEnabled: boolean;
+  /** Ausente en salas pendientes guardadas antes de esta opción → el servidor usa `mixed`. */
+  reconMinigame?: ReconMinigame;
 }
 
 export function savePendingRoom(data: PendingRoom): void {
