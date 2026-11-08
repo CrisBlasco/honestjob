@@ -89,20 +89,9 @@ export function CodeLock({
           {mt("Se acabó el tiempo", "Time's up")}
         </p>
       ) : (
-        // Reloj + entrada + teclado van JUNTOS y fijos abajo: con muchos intentos, el historial se desplaza
-        // pero el reloj y el teclado siguen a la vista (feedback de playtest 2026-11-08).
-        <div
-          className="sticky bottom-0 z-10 -mx-2 flex flex-col gap-3 rounded-t-xl bg-background/95 px-2 pb-3 pt-2 backdrop-blur"
-          data-testid="codelock-input"
-        >
-          {deadlineAt != null && (
-            <AlarmTimer
-              remainingMs={Math.max(0, deadlineAt - now)}
-              totalMs={view.timerSeconds * 1000}
-              label={countdown ?? "0:00"}
-            />
-          )}
-
+        // El reloj va EN LA FILA de los botones ([reloj][Borrar][Probar]): siempre junto a donde se teclea,
+        // sin bloques fijos que muevan el scroll (feedback de playtest 2026-11-08).
+        <div className="flex flex-col gap-3" data-testid="codelock-input">
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>
               {mt(`Intento ${view.history.length + 1}`, `Try ${view.history.length + 1}`)}
@@ -142,10 +131,18 @@ export function CodeLock({
             })}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className={cn("grid gap-2", deadlineAt != null ? "grid-cols-3" : "grid-cols-2")}>
+            {deadlineAt != null && (
+              <AlarmTimer
+                remainingMs={Math.max(0, deadlineAt - now)}
+                totalMs={view.timerSeconds * 1000}
+                label={countdown ?? "0:00"}
+              />
+            )}
             <Button
               variant="outline"
               size="lg"
+              className="px-2"
               disabled={locked || draft.length === 0}
               onClick={() => setDraft(draft.slice(0, -1))}
               aria-label={mt("Borrar", "Delete")}
@@ -153,7 +150,12 @@ export function CodeLock({
               <Delete aria-hidden />
               {mt("Borrar", "Delete")}
             </Button>
-            <Button size="lg" disabled={locked || draft.length !== view.length} onClick={submit}>
+            <Button
+              size="lg"
+              className="px-2"
+              disabled={locked || draft.length !== view.length}
+              onClick={submit}
+            >
               <Lock aria-hidden />
               {mt("Probar", "Try it")}
             </Button>
@@ -273,8 +275,8 @@ function GuessRow({ index, guess }: { index: number; guess: CodeLockGuess }) {
 const ALARM_WARNING_MS = 10_000;
 
 /**
- * Cuenta atrás prominente: cifra grande + barra que se vacía. En los últimos segundos se pone en rojo y
- * late, para que la presión de «los sistemas de seguridad» se note.
+ * Cuenta atrás en la fila de los botones (misma altura): cifra grande + barra fina que se vacía. En los
+ * últimos segundos se pone en rojo y late, para que la presión de «los sistemas de seguridad» se note.
  */
 function AlarmTimer({
   remainingMs,
@@ -286,30 +288,28 @@ function AlarmTimer({
   return (
     <div
       className={cn(
-        "flex flex-col gap-1.5 rounded-lg border-2 px-4 py-2",
+        "relative flex h-12 items-center justify-center gap-1 overflow-hidden rounded-md border-2",
         warning ? "animate-pulse border-destructive bg-destructive/10" : "border-border bg-card/70",
       )}
       role="timer"
       aria-label={mt(`Tiempo restante: ${label}`, `Time left: ${label}`)}
     >
-      <div className="flex items-center justify-center gap-2">
-        <Timer
-          className={cn("h-7 w-7", warning ? "text-destructive" : "text-primary")}
-          aria-hidden
-        />
-        <span
-          className={cn(
-            "font-mono text-4xl font-bold tabular-nums",
-            warning ? "text-destructive" : "text-foreground",
-          )}
-        >
-          {label}
-        </span>
-      </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+      <Timer
+        className={cn("h-5 w-5 shrink-0", warning ? "text-destructive" : "text-primary")}
+        aria-hidden
+      />
+      <span
+        className={cn(
+          "font-mono text-2xl font-bold tabular-nums",
+          warning ? "text-destructive" : "text-foreground",
+        )}
+      >
+        {label}
+      </span>
+      <div className="absolute inset-x-0 bottom-0 h-1 bg-muted" aria-hidden>
         <div
           className={cn(
-            "h-full rounded-full transition-[width] duration-200 ease-linear",
+            "h-full transition-[width] duration-200 ease-linear",
             warning ? "bg-destructive" : "bg-primary",
           )}
           style={{ width: `${fraction * 100}%` }}

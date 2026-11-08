@@ -81,7 +81,7 @@ describe("CodeLock", () => {
     );
     const timer = screen.getByRole("timer");
     expect(timer).toHaveTextContent(/0:4\d/);
-    // El reloj va en el bloque fijo del teclado (no se pierde de vista al acumular intentos).
+    // El reloj va en la fila de los botones ([reloj][Borrar][Probar]), junto a donde se teclea.
     expect(screen.getByTestId("codelock-input")).toContainElement(timer);
     expect(screen.getByTestId("codelock-input")).toContainElement(
       screen.getByRole("button", { name: /probar/i }),

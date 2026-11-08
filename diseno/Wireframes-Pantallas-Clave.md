@@ -812,8 +812,8 @@ la pregunta. **5 seguidas, ~10 s c/u, sin pausa.**
   avanza.
 - ~~Pregunta especial de la coartada~~ — *retirada 2026-11-08:* la coartada se sortea por **papeletas =
   aciertos** (nada que marcar en el cliente). Algunas noches el recon es **La Combinación** (teclado de alarma
-  0–9, feedback por casilla, reloj grande de 60 s **junto al teclado, en un bloque fijo abajo** para que no
-  se pierda de vista al acumular intentos; `apps/web/src/screens/game/CodeLockRecon.tsx`).
+  0–9, feedback por casilla, reloj de 60 s **en la fila de los botones** («[reloj] [Borrar] [Probar]») para
+  que no se pierda de vista al acumular intentos; `apps/web/src/screens/game/CodeLockRecon.tsx`).
 - Copys: `recon-en-marcha` (al arrancar el test) · `recon-enviar` (al cerrar la tanda).
 
 ### F.5 Buitre y Vigía — misma UI, distinto dilema
