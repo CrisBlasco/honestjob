@@ -1,6 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { localizeDocumentHead } from "@/lib/documentLocale";
 import { resolveLocale, setLocale } from "@/lib/i18n";
+import { setupServiceWorkerUpdates } from "@/lib/swUpdate";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
@@ -11,6 +12,8 @@ import "./index.css";
 // Resolvemos el locale UNA vez al arrancar (es* -> ES, resto -> EN; sin selector en el MVP).
 setLocale(resolveLocale(navigator.language));
 localizeDocumentHead();
+// Tras un despliegue, cambia a la versión nueva en cuanto el SW nuevo toma el control (ver swUpdate.ts).
+setupServiceWorkerUpdates();
 
 const queryClient = new QueryClient({
   defaultOptions: {
