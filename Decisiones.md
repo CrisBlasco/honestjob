@@ -11,6 +11,19 @@
 
 ## 1. Decisiones CERRADAS
 
+- **La Huida, más rápida (2026-11-10).** Playtest: «todo el mundo llega a 5 checkpoints fácilmente».
+  - Se recalibra el conductor simulado (reacción 480 → **380 ms**, que reproduce lo observado: ~89 % completaba).
+  - Con él se sube la dificultad:
+    - aviso mínimo (tope de velocidad) 1,2 → **0,95 s**;
+    - rampa 24 → **18 s**;
+    - aviso al salir 2,4 → **2,0 s**;
+    - hueco entre filas 1400→500 a **1150→420 ms**;
+    - filas con 2 carriles cortados en el tope 70 → **75 %**.
+  - Resultado simulado: **~69 %** completa (media 4,3 / 5).
+  - El aviso mínimo sigue por encima del tiempo de reacción humano: el conductor rápido completa 500/500.
+  *Docs:* `ideation/Recon-El-Plano-Generacion.md §11`. *Código:* `packages/rules/src/dials.ts`
+  (`GETAWAY_*`), `getaway.ts` (`AVERAGE_DRIVER`).
+
 - **Los cómplices del buitre, evidentes en el reparto y en el HUD (2026-11-10).** Feedback de playtest: con
   varios buitres, cada uno no se enteraba de que había más (el 2.º tiempo del reveal dependía de un
   ‹toca otra vez› pequeño y de un [Entendido] desactivado, y los nombres eran una línea de texto). Ahora:

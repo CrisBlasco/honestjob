@@ -82,29 +82,30 @@ export const GETAWAY_LANES = 3;
 /** Distancia visible por delante del coche (unidades de pista; solo escala la velocidad). */
 export const GETAWAY_VIEW_DISTANCE = 100;
 /** Al salir, un obstáculo tarda esto en llegar desde que asoma en el horizonte. */
-export const GETAWAY_START_PREVIEW_MS = 2_400;
+export const GETAWAY_START_PREVIEW_MS = 2_000;
 /**
  * TOPE de velocidad: un obstáculo nunca tarda menos que esto en llegar desde que asoma. Por encima del
  * tiempo de reacción de elección de una persona normal (~400–500 ms + toque), así nunca es injugable.
+ * 1.200 → 950 (2026-11-10, playtest: «todo el mundo llega a 5 checkpoints fácilmente»).
  */
-export const GETAWAY_MIN_PREVIEW_MS = 1_200;
+export const GETAWAY_MIN_PREVIEW_MS = 950;
 /** Segundos hasta llegar al tope de velocidad (luego ya no acelera). */
-export const GETAWAY_RAMP_SECONDS = 24;
+export const GETAWAY_RAMP_SECONDS = 18;
 /** La primera fila llega a los… (ms desde la salida). */
 export const GETAWAY_FIRST_ROW_MS = 2_000;
 /**
- * Hueco base entre filas al salir y al llegar al tope (ms); se interpola con la rampa. Con 500 ms al final,
- * el conductor simulado medio completa ~73 % de carreras (≈ 27 % de fallo honrado, ventana §9).
+ * Hueco base entre filas al salir y al llegar al tope (ms); se interpola con la rampa. Con 420 ms al final,
+ * el conductor medio simulado (recalibrado con el playtest) completa ~69 % de carreras (≈ 31 % de fallo).
  */
-export const GETAWAY_ROW_GAP_START_MS = 1_400;
-export const GETAWAY_ROW_GAP_END_MS = 500;
+export const GETAWAY_ROW_GAP_START_MS = 1_150;
+export const GETAWAY_ROW_GAP_END_MS = 420;
 /** Variación aleatoria extra del hueco (0..N ms) para que el ritmo no sea predecible. */
 export const GETAWAY_ROW_GAP_JITTER_MS = 300;
 /** Tiempo extra que se garantiza por cada carril que haya que cruzar para llegar al hueco. */
 export const GETAWAY_LANE_SHIFT_MS = 180;
 /** Probabilidad de fila con 2 carriles cortados (nunca los 3), al salir y en el tope. */
 export const GETAWAY_DOUBLE_BLOCK_START = 0.2;
-export const GETAWAY_DOUBLE_BLOCK_END = 0.7;
+export const GETAWAY_DOUBLE_BLOCK_END = 0.75;
 /** Momentos de los 5 puntos de control (s desde la salida); el último es la meta. */
 export const GETAWAY_CHECKPOINT_SECONDS = [10, 19, 27, 34, 40] as const;
 /** Tope de toques que acepta el servidor en una carrera (anti-basura). */
