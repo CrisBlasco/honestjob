@@ -46,6 +46,15 @@ const ENTRIES: Entry[] = [
     },
   },
   {
+    to: "getaway",
+    code: "PoC",
+    title: { es: "La Huida (PoC)", en: "The Getaway (PoC)" },
+    desc: {
+      es: "Recon tipo carrera: esquiva vallas en 3 carriles; cada control es una papeleta.",
+      en: "Racing recon: dodge barriers on 3 lanes; each checkpoint is a ticket.",
+    },
+  },
+  {
     to: "lookout",
     code: "S15",
     title: { es: "Vigía: elegir objetivo", en: "Lookout: pick a target" },

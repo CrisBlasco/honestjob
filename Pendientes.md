@@ -56,6 +56,10 @@
    Mezcla / Solo El Plano / Solo La Combinación) junto con la coartada por papeletas. Ver §1 "La Combinación
    entra en el juego". *A calibrar en playtest:* tasa de fallo honrado con 60 s / 8 intentos (§3).
 
+8. 🟡 **ABIERTA (2026-11-10) — Recon alternativo «La Huida» (carrera).** PoC jugable en `/mockups/getaway`
+   (3 carriles, 5 controles = papeletas, velocidad con tope). Decidir si entra en el juego tras probarla;
+   parámetros y pasos de integración en `ideation/Recon-El-Plano-Generacion.md §11` y §1 "La Huida".
+
 > El **reclutamiento** (lo último de mecánica que quedaba) quedó **cerrado** el 2026-10-25 → ver §1.
 > Siguiente paso de build: arquitectura/modelo de datos (§4).
 

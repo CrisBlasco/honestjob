@@ -135,6 +135,55 @@ export interface CodeLockSelfView {
   result?: CodeLockResultView;
 }
 
+/** 🌐 Una fila de obstáculos de La Huida: a qué distancia está y qué carriles bloquea (0 = izquierda). */
+export interface GetawayRow {
+  at: number;
+  blocked: number[];
+}
+
+/**
+ * 🌐 La pista de La Huida de un jugador. NO es secreta (no revela nada de nadie): el cliente la necesita
+ * para pintar la carrera. El servidor guarda la misma y re-simula los toques para fijar el resultado.
+ */
+export interface GetawayTrack {
+  lanes: number;
+  /** Carril de salida. */
+  startLane: number;
+  /** Distancia visible por delante del coche (unidades de pista). */
+  viewDistance: number;
+  /** Velocidad inicial y tope (unidades/s) y aceleración (unidades/s²) hasta el tope. */
+  startSpeed: number;
+  maxSpeed: number;
+  acceleration: number;
+  rows: GetawayRow[];
+  /** Distancias de los puntos de control, en orden. El último es la meta. */
+  checkpoints: number[];
+}
+
+/** Un toque de La Huida: `t` ms desde la salida; `dir` −1 = carril a la izquierda, +1 = a la derecha. */
+export interface GetawayInput {
+  t: number;
+  dir: -1 | 1;
+}
+
+export interface GetawayResultView {
+  /** Puntos de control alcanzados = aciertos sobre `asked` (mismo shape que `ReconMerit`). */
+  hits: number;
+  asked: number;
+  /** Papeletas para el sorteo de la coartada (= puntos de control). */
+  tickets: number;
+}
+
+/** 🔒 La Huida del propio jugador (variante del recon en PoC). */
+export interface GetawaySelfView {
+  track: GetawayTrack;
+  /** `true` cuando el jugador ya arrancó (`startGetaway`): el reloj del servidor corre. */
+  started: boolean;
+  startedAt: number | null;
+  finished: boolean;
+  result?: GetawayResultView;
+}
+
 /** 🙈→ El dial de tajada del buitre en el paso `vault` (solo buitres vivos). */
 export interface VaultSelfView {
   /** Tope de tajada que puede picotear esta noche. */
