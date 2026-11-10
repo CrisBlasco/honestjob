@@ -11,6 +11,28 @@
 
 ## 1. Decisiones CERRADAS
 
+- **La Huida entra en el juego (2026-11-10).** Tras probar la PoC, la dueña la aprueba («pinta bien»). Opción
+  de sala **Solo La Huida** junto a Mezcla / Solo El Plano / Solo La Combinación, y **Mezcla sortea los tres
+  minijuegos a partes iguales** (antes, 50 % trivia / 50 % Combinación; se retira el dial
+  `CODE_LOCK_NIGHT_PROBABILITY`). **Reloj:** lo lleva el móvil; el servidor solo acota con el tiempo
+  transcurrido desde `startGetaway` (anti-trampa) y re-simula los toques de `finishGetaway`. **Recarga a mitad:**
+  los toques se guardan en el móvil y la carrera continúa donde va el reloj (sin pausa). *Docs:*
+  `ideation/Recon-El-Plano-Generacion.md §11`, guía del jugador (ES/EN + `como-se-juega.html`),
+  `Guia-Rapida-Como-Se-Juega.md`, wireframes, `i18n-Strings.md`. *Código:* `packages/rules/src/night.ts`
+  (`pickReconKind`, `recordGetawayStart`/`Finish`, `resolveRecon`), `serialize.ts`, acciones en
+  `@repo/contract`, `apps/server/src/index.ts`, `apps/web/src/screens/game/GetawayRecon.tsx`.
+
+- **«La Huida», tercer minijuego de recon — parámetros de la PoC (2026-11-10).** Carrera en **3 carriles**
+  con ◀ ▶; **5 puntos de control = 5 aciertos = papeletas**; **un choque termina** y **no se puede pausar**.
+  **v1 con condiciones fijas** (sin hora del día ni tipos de obstáculo); cambian solo los obstáculos, con una
+  pista por jugador y noche. **La velocidad tiene tope** pensado para la reacción humana: el aviso mínimo es
+  1,2 s desde que asoma un obstáculo y no acelera más a partir de los 24 s. Al integrar, **Mezcla reparte
+  1/3 a cada minijuego**. El cliente manda los toques y el servidor re-simula, así el resultado no lo dicta el
+  cliente. *Porqué:* propuesta de la dueña; fácil de desarrollar (una función pura comparte cliente y
+  servidor) y cada carrera es distinta. La entrada al juego sigue **abierta** hasta probar la PoC
+  (`Pendientes.md §2` #8). *Docs:* `ideation/Recon-El-Plano-Generacion.md §11`. *Código:*
+  `packages/rules/src/getaway.ts`, `apps/web/src/screens/game/Getaway.tsx`, `/mockups/getaway`.
+
 - **Regla: maquetas en sync, forzada por hook (2026-11-08).** Si se modifica una pantalla de juego con
   maqueta, se actualiza su maqueta en el mismo cambio. Ya estaba en la Definición de HECHO
   (`tecnico/Convenciones-Desarrollo.md §8`) y en `mockups/CLAUDE.md`, pero se saltó (el reveal del expulsado

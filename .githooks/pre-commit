@@ -18,7 +18,7 @@ fi
 # commitea una pantalla de juego QUE TIENE MAQUETA y no se toca ninguna maqueta, se bloquea. La lista sale
 # del mapa pantalla ↔ maqueta de mockups/CLAUDE.md; si añades una pantalla con maqueta, añádela aquí.
 # Cambio sin efecto en la UI (solo lógica/tests):  SKIP_MOCKUP_CHECK=1 git commit …
-mocked='Reveal|Recon|Vault|LoyalVault|Conclave|Recruitment|Dawn|Reckoning|ExpulsionReveal|Board|ChatPanel|GeneralChatButton|GameHud|FinaleSequence|Dossier|CodeLock'
+mocked='Reveal|Recon|Vault|LoyalVault|Conclave|Recruitment|Dawn|Reckoning|ExpulsionReveal|Board|ChatPanel|GeneralChatButton|GameHud|FinaleSequence|Dossier|CodeLock|Getaway'
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
 screens=$(printf '%s\n' "$staged" | grep -E "^apps/web/src/screens/game/($mocked)\.tsx$")
 if [ -n "$screens" ] && [ "$SKIP_MOCKUP_CHECK" != "1" ]; then

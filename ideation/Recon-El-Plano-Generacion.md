@@ -332,3 +332,59 @@ humano necesitará más):
 3. `serialize.ts`: `self.codeLock` vía `toCodeLockSelfView` + test de no-fuga.
 4. `GameRoom.applyAction`: `case "submitCodeLockGuess"`; `stepComplete` = resuelto o agotado.
 5. `Game.tsx`: pintar `<CodeLock>` con `useGameAction`; reloj por deadline del servidor.
+
+## 11. Tercer minijuego de recon: «La Huida» (carrera) — ✅ integrado (2026-11-10)
+
+**Temática:** antes del golpe hay que **conocer la ruta de escape**. El coche corre por una carretera de
+**3 carriles** que acelera; se maniobra solo de izquierda a derecha con dos botones (◀ ▶) y se esquivan las
+vallas de la pasma. Hay **5 puntos de control** y **cada control alcanzado = 1 acierto (sobre 5) = 1 papeleta**
+de coartada. **Un choque termina la carrera** y **no se puede pausar** (el tiempo es el del reloj).
+
+**Decidido con la dueña (2026-11-10):**
+- **Condiciones fijas en la v1** (misma carretera, misma hora, mismo tipo de obstáculo); lo que cambia en
+  cada partida son los **obstáculos** (una pista por jugador y noche, sembrada → anti-copia por chat).
+- **La velocidad tiene TOPE** pensado para la reacción de una persona normal: un obstáculo nunca tarda menos
+  de **1,2 s** en llegar desde que asoma (`GETAWAY_MIN_PREVIEW_MS`); a los 24 s ya no acelera más.
+- **3 carriles** (con 2 sería acertar uno de dos).
+- En salas **Mezcla**, los **tres minijuegos con la misma probabilidad** (al integrar).
+
+**Cómo se garantiza que siempre se puede:** la pista se genera en **tiempo**, no en distancia. Nunca se cortan
+los 3 carriles, y el hueco hasta la fila siguiente incluye **180 ms por cada carril que haya que cruzar** desde
+el peor carril libre de la fila anterior. Test: un conductor de reflejos rápidos (280 ms, sin despistes)
+completa **500 de 500** pistas.
+
+**Anti-trampa:** el cliente **no manda el resultado**, manda la **lista de toques** `{t, dir}`. El servidor
+re-simula con la misma función pura (`runGetaway`) y valida que los toques caben en el tiempo transcurrido
+desde `startGetaway` (+3 s). Un bot programado podría jugar, pero es el mismo riesgo que buscar la trivia en Google.
+
+**Calibración base (conductor medio simulado: reacción 480 ± 110 ms, toque 160 ms, 3 % de despistes; 1000 pistas):**
+
+| Controles | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| % de carreras | 0 | 0,2 | 6 | 11 | 9 | **73** |
+
+Media **4,5 / 5**, ≈ **27 % no completa** → dentro de la ventana de fallo honrado (~20–30 %, §9). Diales en
+`packages/rules/src/dials.ts` (`GETAWAY_*`); el primero a tocar en playtest es el hueco en el tope
+(`GETAWAY_ROW_GAP_END_MS = 500`). *Sabotaje del buitre:* chocar adrede cuesta papeletas y, como el resultado
+es graduado, chocar "a mitad" pasa desapercibido.
+
+**Código de la PoC:** motor puro `packages/rules/src/getaway.ts` (`generateGetaway`, `runGetaway`,
+`validateGetawayInputs`, `gradeGetaway`, `toGetawaySelfView`, `simulateDriver`); tipos `GetawayTrack` /
+`GetawayInput` / `GetawaySelfView` en `@repo/contract`; pantalla `apps/web/src/screens/game/Getaway.tsx`
+(canvas 2D con perspectiva falsa); prueba jugable en **`/mockups/getaway`** con diales y simulación.
+
+**Pasos de integración (hechos 2026-11-10):**
+1. `ReconKind` añade `"getaway"`; `HeistState`: pistas, toques y `getawayStartedAt` por jugador.
+2. `pickReconKind` en Mezcla reparte **1/3 a cada minijuego**; `openRecon` genera las pistas;
+   `resolveRecon` usa `gradeGetaway`.
+3. Acciones `startGetaway` / `finishGetaway { inputs }` en `applyAction` (valida con el reloj del servidor).
+4. `serialize.ts`: `self.getaway` vía `toGetawaySelfView`.
+5. Web: `GetawayRecon.tsx` (intro + carrera), ruta en `Game.tsx`, opción "La Huida" en el selector de sala,
+   ayuda en `HowToPlay`; copy en `diseno/i18n-Strings.md`.
+
+**Reloj y recargas (al integrar):** la carrera la cronometra el **móvil** (los relojes de móvil y servidor
+pueden diferir segundos). El servidor anota cuándo se pulsó «Arrancar» y, al entregar, exige que los toques
+y el final re-simulado quepan en el tiempo real transcurrido (− cuenta atrás de 3 s, + margen de 3 s). Los
+toques se guardan en el móvil: si se recarga a mitad, la carrera **sigue donde va el reloj** con los toques
+hechos (sin pausa; el coche ha seguido sin volante). Quien no entrega la carrera antes de cerrar el recon
+cuenta 0.

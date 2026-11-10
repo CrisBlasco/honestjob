@@ -27,6 +27,6 @@ export type Role = "loyal" | "vulture";
 export type PlayerStatus = "alive" | "detained" | "expelled" | "abandoned";
 
 /** Minijuego del recon de UNA noche: El Plano (trivia) o La Combinación (código de la alarma). */
-export type ReconKind = "trivia" | "codeLock";
+export type ReconKind = "trivia" | "codeLock" | "getaway";
 /** Qué minijuegos de recon usa la sala (opción del anfitrión). `mixed` = se sortea cada noche. */
 export type ReconMinigame = "mixed" | ReconKind;

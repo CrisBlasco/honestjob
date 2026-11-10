@@ -116,6 +116,32 @@ describe("GameRouter — enrutado por phase/step/self", () => {
     expect(screen.getByRole("button", { name: /probar/i })).toBeInTheDocument();
   });
 
+  it("night/recon de La Huida → reveal del golpe → arrancar (startGetaway) → carretera", async () => {
+    const user = userEvent.setup();
+    localStorage.clear();
+    const getaway = {
+      track: {
+        lanes: 3,
+        startLane: 1,
+        viewDistance: 100,
+        startSpeed: 40,
+        maxSpeed: 80,
+        acceleration: 2,
+        rows: [{ at: 120, blocked: [1] }],
+        checkpoints: [50, 100, 150, 200, 250],
+      },
+      started: false,
+      startedAt: null,
+      finished: false,
+      heistTarget: "la caja del sótano",
+    };
+    renderRouter(makeRoomView({ step: "recon", self: { ...makeRoomView().self, getaway } }));
+    expect(screen.getByText(/la caja del sótano/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Arrancar" }));
+    expect(mutate).toHaveBeenCalledWith({ type: "startGetaway" });
+    expect(screen.getByRole("img", { name: "Carretera de la huida" })).toBeInTheDocument();
+  });
+
   it("night/vault con self.vault (buitre) → dial de tajada", () => {
     renderRouter(
       makeRoomView({

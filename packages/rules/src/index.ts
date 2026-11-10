@@ -5,6 +5,7 @@ export * from "./dials";
 export * from "./loot";
 export * from "./recon";
 export * from "./codeLock";
+export * from "./getaway";
 export * from "./alibi";
 export * from "./state";
 export * from "./roles";

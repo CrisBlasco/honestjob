@@ -847,7 +847,8 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.onboarding.reconMezcla` | "Mezcla (se sortea cada noche)" | "Mixed (drawn each night)" |
 | `ui.onboarding.reconPlano` | "Solo El Plano" | "Blueprint only" |
 | `ui.onboarding.reconCombinacion` | "Solo La Combinación" | "Combination only" |
-| `ui.onboarding.ayudaRecon` | "El Plano: estudiar el dossier y responder. La Combinación: descifrar el código de la alarma." | "The Blueprint: study the dossier and answer. The Combination: crack the alarm code." |
+| `ui.onboarding.reconHuida` | "Solo La Huida" | "Getaway only" |
+| `ui.onboarding.ayudaRecon` | "El Plano: estudiar el dossier y responder. La Combinación: descifrar el código de la alarma. La Huida: esquivar vallas en la ruta de escape." | "The Blueprint: study the dossier and answer. The Combination: crack the alarm code. The Getaway: dodge barriers on the escape route." |
 | `ui.onboarding.vigiaOpcional` | "opcional" | "optional" |
 | `ui.onboarding.vigiaRecomendado` | "recomendado" | "recommended" |
 | `ui.onboarding.avanzado` | "Avanzado" | "Advanced" |

@@ -124,6 +124,12 @@ whether the digit **goes there** ✅, **is in another position** ↔ or **isn't 
 the better it counts for the crew: 4 or fewer is worth a 5/5 Blueprint, 5 a 4/5… and unsolved, 0. Everything
 else (loot, clear or blind vault, alibi) works the same.
 
+**Other nights you rehearse the getaway ("The Getaway").** Instead of the trivia, each of you drives **your
+own road** with 3 lanes: the car speeds up on its own (up to a limit) and you steer left and right with ◀ ▶
+to dodge the police barriers. There are **5 checkpoints**: each one you pass counts as a correct answer (5
+checkpoints = a 5/5 Blueprint). **One crash and it's over**, and there's no pausing. Everything else works the
+same.
+
 ---
 
 ## 4. The Vault (the job) and the cut
@@ -269,7 +275,7 @@ ratted out**: it could be a vulture protecting their own.
 ### 🎮 What it does
 The **alibi** protects you from the **tip-off** for one night.
 
-- Every **correct recon answer is a ticket** (0 to 5; in The Combination, based on your tries).
+- Every **correct recon answer is a ticket** (0 to 5; in The Combination, based on your tries; in The Getaway, one per checkpoint).
 - Among **everyone** (vultures too!), **one** alibi for that night **is drawn by lot**: **the more tickets, the
   better your odds**. No one knows who got it. If nobody gets anything right, there's no alibi that night.
 - Whoever holds it **can't be ratted out** that night. If the vultures try, **the tip-off fails and no one falls**:

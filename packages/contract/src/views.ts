@@ -135,6 +135,57 @@ export interface CodeLockSelfView {
   result?: CodeLockResultView;
 }
 
+/** 🌐 Una fila de obstáculos de La Huida: a qué distancia está y qué carriles bloquea (0 = izquierda). */
+export interface GetawayRow {
+  at: number;
+  blocked: number[];
+}
+
+/**
+ * 🌐 La pista de La Huida de un jugador. NO es secreta (no revela nada de nadie): el cliente la necesita
+ * para pintar la carrera. El servidor guarda la misma y re-simula los toques para fijar el resultado.
+ */
+export interface GetawayTrack {
+  lanes: number;
+  /** Carril de salida. */
+  startLane: number;
+  /** Distancia visible por delante del coche (unidades de pista). */
+  viewDistance: number;
+  /** Velocidad inicial y tope (unidades/s) y aceleración (unidades/s²) hasta el tope. */
+  startSpeed: number;
+  maxSpeed: number;
+  acceleration: number;
+  rows: GetawayRow[];
+  /** Distancias de los puntos de control, en orden. El último es la meta. */
+  checkpoints: number[];
+}
+
+/** Un toque de La Huida: `t` ms desde la salida; `dir` −1 = carril a la izquierda, +1 = a la derecha. */
+export interface GetawayInput {
+  t: number;
+  dir: -1 | 1;
+}
+
+export interface GetawayResultView {
+  /** Puntos de control alcanzados = aciertos sobre `asked` (mismo shape que `ReconMerit`). */
+  hits: number;
+  asked: number;
+  /** Papeletas para el sorteo de la coartada (= puntos de control). */
+  tickets: number;
+}
+
+/** 🔒 La Huida del propio jugador (variante del recon). */
+export interface GetawaySelfView {
+  track: GetawayTrack;
+  /** `true` cuando el jugador ya arrancó (`startGetaway`): el reloj del servidor corre. */
+  started: boolean;
+  startedAt: number | null;
+  finished: boolean;
+  result?: GetawayResultView;
+  /** Lo que se busca esta noche (del dossier), para el reveal previo a la carrera. */
+  heistTarget?: string;
+}
+
 /** 🙈→ El dial de tajada del buitre en el paso `vault` (solo buitres vivos). */
 export interface VaultSelfView {
   /** Tope de tajada que puede picotear esta noche. */
@@ -174,6 +225,8 @@ export interface SelfView {
   recon?: ReconSelfView;
   /** Tu Combinación; presente durante la ventana de una noche de La Combinación (en vez de `recon`). */
   codeLock?: CodeLockSelfView;
+  /** Tu carrera de La Huida; presente en el paso `recon` de una noche `getaway`. */
+  getaway?: GetawaySelfView;
   /** Tu dial de tajada; presente durante la ventana de la noche y solo si eres buitre vivo. */
   vault?: VaultSelfView;
 }

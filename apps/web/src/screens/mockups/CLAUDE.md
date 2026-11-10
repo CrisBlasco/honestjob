@@ -54,10 +54,15 @@ El **chat general** 🌐 es accesible **toda la partida** desde la cabecera (dec
 | fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` | — |
 | fin | `Dossier`/Expediente | `DossierMock` | — |
 | night · recon (La Combinación) | `CodeLockRecon` → `CodeLock` | `CodeLockPoc` (`/mockups/codelock`) | `recon` |
+| night · recon (La Huida) | `GetawayRecon` → `Getaway` | `GetawayPoc` (`/mockups/getaway`) | `recon` |
 
 > **`CodeLockPoc`** usa el componente REAL `game/CodeLock` con un adaptador local de `@repo/rules` (la
 > combinación vive en memoria) y diales editables. El teclado/feedback/reloj se mantienen en sync solos; el
 > reveal previo (`CodeLockRecon`) no está maquetado aparte.
+>
+> **`GetawayPoc`** igual: monta el componente REAL `game/Getaway` y re-simula los toques con `runGetaway`
+> como hace el servidor; diales editables + simulación del conductor medio para calibrar. El reveal previo
+> (`GetawayRecon`) no está maquetado aparte.
 
 > No-filtración: las maquetas también deben respetar qué es público vs privado. El `BoardMock` solo muestra
 > eventos **públicos** (caídas, votos); nunca reclutamiento ni coartada (ver `Decisiones.md §1` "Tablón · fuga

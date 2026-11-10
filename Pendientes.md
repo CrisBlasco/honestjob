@@ -56,6 +56,10 @@
    Mezcla / Solo El Plano / Solo La Combinación) junto con la coartada por papeletas. Ver §1 "La Combinación
    entra en el juego". *A calibrar en playtest:* tasa de fallo honrado con 60 s / 8 intentos (§3).
 
+8. ✅ **CERRADA (2026-11-10) — Recon alternativo «La Huida» (carrera).** Integrada en el juego (opción
+   Solo La Huida; Mezcla sortea los tres a partes iguales). Ver §1 "La Huida entra en el juego" y
+   `ideation/Recon-El-Plano-Generacion.md §11`. *A calibrar en playtest:* `GETAWAY_ROW_GAP_END_MS` (§3).
+
 > El **reclutamiento** (lo último de mecánica que quedaba) quedó **cerrado** el 2026-10-25 → ver §1.
 > Siguiente paso de build: arquitectura/modelo de datos (§4).
 

@@ -8,6 +8,7 @@
 
 import type {
   CodeLockSelfView,
+  GetawaySelfView,
   HeistView,
   PublicPlayer,
   ReconSelfView,
@@ -27,6 +28,7 @@ import {
   WINNING_SHARE,
 } from "./dials";
 import { computeDossier } from "./dossier";
+import { toGetawaySelfView } from "./getaway";
 import { informantProbability, lootPerRound } from "./loot";
 import { minPlayersFor } from "./roles";
 import type { PlayerState, RoomState } from "./state";
@@ -93,10 +95,26 @@ function buildCodeLockSelfView(state: RoomState, playerId: string): CodeLockSelf
   };
 }
 
+/** La carrera de La Huida del propio jugador, solo en el paso `recon` de una noche `getaway`. */
+function buildGetawaySelfView(state: RoomState, playerId: string): GetawaySelfView | undefined {
+  if (state.phase !== "night" || state.step !== "recon" || !state.heist) return undefined;
+  const heist = state.heist;
+  const track = heist.getawayByPlayer?.[playerId];
+  if (heist.reconKind !== "getaway" || !track) return undefined;
+  const closed = heist.reconSubmitted.includes(playerId);
+  return {
+    ...toGetawaySelfView(track, closed ? (heist.getawayInputs?.[playerId] ?? []) : undefined, {
+      startedAt: heist.getawayStartedAt?.[playerId] ?? null,
+      closed,
+    }),
+    heistTarget: heist.dossier.heistTarget,
+  };
+}
+
 /** La tanda de recon del propio jugador (sin la verdad), solo durante el paso `recon` de El Plano. */
 function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView | undefined {
   if (state.phase !== "night" || state.step !== "recon" || !state.heist) return undefined;
-  if (state.heist.reconKind === "codeLock") return undefined;
+  if ((state.heist.reconKind ?? "trivia") !== "trivia") return undefined;
   const questions = state.heist.questionsByPlayer[playerId];
   if (!questions) return undefined;
   const d = state.heist.dossier;
@@ -162,6 +180,8 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
   if (recon) self.recon = recon;
   const codeLock = buildCodeLockSelfView(state, playerId);
   if (codeLock) self.codeLock = codeLock;
+  const getaway = buildGetawaySelfView(state, playerId);
+  if (getaway) self.getaway = getaway;
   const vault = buildVaultSelfView(state, me);
   if (vault) self.vault = vault;
   // Aviso privado del confidente: saltó la tirada por ti pero te salvaste (solo buitre vivo).
