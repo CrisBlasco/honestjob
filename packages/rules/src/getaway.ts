@@ -326,11 +326,15 @@ export interface DriverProfile {
   lapseMs: number;
 }
 
-/** Persona normal jugando en el móvil (reacción de elección + toque). A calibrar con datos de playtest. */
+/**
+ * Persona normal jugando en el móvil (reacción de elección + toque). Recalibrado 2026-11-10 con el playtest:
+ * con 480 ms el modelo predecía 73 % de carreras completas y en la mesa las completaba casi todo el mundo;
+ * con 380 ms reproduce lo observado (~89 % con los diales viejos).
+ */
 export const AVERAGE_DRIVER: DriverProfile = {
-  reactionMs: 480,
-  reactionSdMs: 110,
-  tapMs: 160,
+  reactionMs: 380,
+  reactionSdMs: 90,
+  tapMs: 140,
   lapseProbability: 0.03,
   lapseMs: 400,
 };

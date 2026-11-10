@@ -344,7 +344,8 @@ de coartada. **Un choque termina la carrera** y **no se puede pausar** (el tiemp
 - **Condiciones fijas en la v1** (misma carretera, misma hora, mismo tipo de obstáculo); lo que cambia en
   cada partida son los **obstáculos** (una pista por jugador y noche, sembrada → anti-copia por chat).
 - **La velocidad tiene TOPE** pensado para la reacción de una persona normal: un obstáculo nunca tarda menos
-  de **1,2 s** en llegar desde que asoma (`GETAWAY_MIN_PREVIEW_MS`); a los 24 s ya no acelera más.
+  de **0,95 s** en llegar desde que asoma (`GETAWAY_MIN_PREVIEW_MS`); a los **18 s** ya no acelera más.
+  *(Arranque 1,2 s / 24 s; subido el 2026-11-10 tras el playtest — ver abajo.)*
 - **3 carriles** (con 2 sería acertar uno de dos).
 - En salas **Mezcla**, los **tres minijuegos con la misma probabilidad** (al integrar).
 
@@ -357,15 +358,20 @@ completa **500 de 500** pistas.
 re-simula con la misma función pura (`runGetaway`) y valida que los toques caben en el tiempo transcurrido
 desde `startGetaway` (+3 s). Un bot programado podría jugar, pero es el mismo riesgo que buscar la trivia en Google.
 
-**Calibración base (conductor medio simulado: reacción 480 ± 110 ms, toque 160 ms, 3 % de despistes; 1000 pistas):**
+**Calibración (1000 pistas por fila):**
 
-| Controles | 0 | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|---|
-| % de carreras | 0 | 0,2 | 6 | 11 | 9 | **73** |
+| Diales | Conductor simulado | 0 | 1 | 2 | 3 | 4 | 5 controles |
+|---|---|---|---|---|---|---|---|
+| Arranque (aviso 1,2 s · rampa 24 s · hueco final 500 ms) | medio original (reacción 480 ± 110 ms) | 0 | 0,2 | 6 | 11 | 9 | **73 %** |
+| Arranque | **realista** (380 ± 90 ms, toque 140 ms) | 0 | 0 | 2 | 5 | 4 | **89 %** |
+| **Actuales** (aviso 0,95 s · rampa 18 s · salida 2,0 s · hueco 1150→420 ms · 75 % dobles) | realista | 0 | 4 | 10 | 10 | 7 | **69 %** |
 
-Media **4,5 / 5**, ≈ **27 % no completa** → dentro de la ventana de fallo honrado (~20–30 %, §9). Diales en
-`packages/rules/src/dials.ts` (`GETAWAY_*`); el primero a tocar en playtest es el hueco en el tope
-(`GETAWAY_ROW_GAP_END_MS = 500`). *Sabotaje del buitre:* chocar adrede cuesta papeletas y, como el resultado
+**Playtest 2026-11-10:** «todo el mundo llega a 5 checkpoints fácilmente». El modelo original subestimaba a
+las personas (predecía 73 % y en la mesa completaba casi todo el mundo); con reacción 380 ms reproduce lo
+observado (89 %). Con ese conductor recalibrado se subió la dificultad hasta **~69 % completa (media 4,3 / 5,
+≈ 31 % de fallo honrado)**, sin bajar el aviso mínimo de un tiempo de reacción humano: un conductor rápido
+(280 ms) sigue completando 500/500 pistas. Diales en `packages/rules/src/dials.ts` (`GETAWAY_*`); el primero a
+tocar en el próximo playtest es el hueco en el tope (`GETAWAY_ROW_GAP_END_MS = 420`). *Sabotaje del buitre:* chocar adrede cuesta papeletas y, como el resultado
 es graduado, chocar "a mitad" pasa desapercibido.
 
 **Código de la PoC:** motor puro `packages/rules/src/getaway.ts` (`generateGetaway`, `runGetaway`,

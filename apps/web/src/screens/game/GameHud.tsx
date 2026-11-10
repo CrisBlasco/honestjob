@@ -129,6 +129,14 @@ function RoleChip({ room }: { room: RoomView }) {
       ? mt("Vigía", "Lookout")
       : mt("Honrado", "Loyal");
   const RoleIcon = isVulture ? Feather : isLookout ? Eye : Shield;
+  // REVEAL-05: el buitre recuerda con quién vuela al destapar su rol (solo buitres reciben `allyIds`).
+  const allies = isVulture
+    ? (room.vulture?.allyIds ?? []).map(
+        (id) => room.players.find((p) => p.id === id)?.nickname ?? id,
+      )
+    : [];
+  const alliesText =
+    allies.length > 0 ? mt(` · con ${allies.join(", ")}`, ` · with ${allies.join(", ")}`) : "";
   // Revelado: chip RELLENO (no solo borde) para que cada bando se distinga de un vistazo.
   const roleChip = isVulture
     ? "border-stash/50 bg-stash/15 text-stash"
@@ -144,8 +152,8 @@ function RoleChip({ room }: { room: RoomView }) {
       aria-label={
         revealed
           ? mt(
-              `Tu rol: ${roleName}. Pulsa para ocultarlo`,
-              `Your role: ${roleName}. Tap to hide it`,
+              `Tu rol: ${roleName}${alliesText}. Pulsa para ocultarlo`,
+              `Your role: ${roleName}${alliesText}. Tap to hide it`,
             )
           : mt("Rol oculto. Pulsa para verlo", "Role hidden. Tap to see it")
       }
@@ -156,8 +164,11 @@ function RoleChip({ room }: { room: RoomView }) {
     >
       {revealed ? (
         <>
-          <RoleIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
+          <RoleIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden />
           {roleName}
+          {alliesText && (
+            <span className="max-w-[9rem] truncate font-normal sm:max-w-[14rem]">{alliesText}</span>
+          )}
         </>
       ) : (
         <>

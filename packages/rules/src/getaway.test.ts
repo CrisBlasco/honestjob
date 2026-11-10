@@ -199,7 +199,7 @@ describe("calibración (conductor medio)", () => {
       "5/5",
       all5,
     );
-    // Base 2026-11-10: media ≈ 4,5 y ≈ 73 % completa → ≈ 27 % de fallo honrado (ventana 20–30 %, §9).
+    // Base 2026-11-10 (tras playtest): media ≈ 4,3 y ≈ 69 % completa → ≈ 31 % de fallo honrado (§9).
     expect(mean).toBeGreaterThan(4);
     expect(all5).toBeGreaterThan(0.6);
     expect(all5).toBeLessThan(0.85);

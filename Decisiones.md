@@ -11,6 +11,38 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Desenlace nocturno como llamada entrante (2026-11-10).** Feedback: al reveal final le faltaba "swag". En
+  un final de noche, el beat previo al ganador deja de ser un bloque de texto y pasa a ser una **tarjeta de
+  llamada entrante**: teléfono grande vibrando a golpes con ondas, vibración real del móvil, frases que
+  entran en dos tiempos (*«Suena el teléfono. Alguien ha dado el último nombre…»* → *«…y eso solo puede
+  significar una cosa.»*) y *‹ toca para descolgar ›* → ganador + buitres. Con `prefers-reduced-motion`, todo
+  quieto. *Docs:* `diseno/Flujo-de-Pantallas-y-Journeys.md` S23. *Código:*
+  `apps/web/src/screens/game/FinaleSequence.tsx` (`PhoneCall`).
+
+- **La Huida, más rápida (2026-11-10).** Playtest: «todo el mundo llega a 5 checkpoints fácilmente».
+  - Se recalibra el conductor simulado (reacción 480 → **380 ms**, que reproduce lo observado: ~89 % completaba).
+  - Con él se sube la dificultad:
+    - aviso mínimo (tope de velocidad) 1,2 → **0,95 s**;
+    - rampa 24 → **18 s**;
+    - aviso al salir 2,4 → **2,0 s**;
+    - hueco entre filas 1400→500 a **1150→420 ms**;
+    - filas con 2 carriles cortados en el tope 70 → **75 %**.
+  - Resultado simulado: **~69 %** completa (media 4,3 / 5).
+  - El aviso mínimo sigue por encima del tiempo de reacción humano: el conductor rápido completa 500/500.
+  *Docs:* `ideation/Recon-El-Plano-Generacion.md §11`. *Código:* `packages/rules/src/dials.ts`
+  (`GETAWAY_*`), `getaway.ts` (`AVERAGE_DRIVER`).
+
+- **Los cómplices del buitre, evidentes en el reparto y en el HUD (2026-11-10).** Feedback de playtest: con
+  varios buitres, cada uno no se enteraba de que había más (el 2.º tiempo del reveal dependía de un
+  ‹toca otra vez› pequeño y de un [Entendido] desactivado, y los nombres eran una línea de texto). Ahora:
+  - el 1.er tiempo avisa *«Y no vuelas solo.»*;
+  - el botón pasa a **[Ver a mis cómplices]**;
+  - el 2.º tiempo es un **recuadro "Tus cómplices"** con nombres grandes y *«Sois N buitres en la mesa.»*;
+  - el **chip de rol del HUD** muestra «Buitre · con {aliados}» al destaparlo.
+  No-filtración intacta: `allyIds` solo se serializa a buitres vivos. *Docs:*
+  `diseno/Wireframes-Pantallas-Clave.md §E.5`. *Código:* `apps/web/src/screens/game/Reveal.tsx`
+  (`AlliesPanel`), `GameHud.tsx` (`RoleChip`); maqueta `RevealMock` sobre el componente real.
+
 - **El último amanecer es como cualquier otro; luego el ganador y quiénes eran los buitres (2026-11-10).**
   Si la partida acaba en la noche, la secuencia de cierre (FIN-01) empieza por el **amanecer normal** (misma
   información pública y beats privados de siempre, también el informe del Vigía, que ahora la vista incluye

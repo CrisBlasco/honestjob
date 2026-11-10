@@ -716,8 +716,10 @@ su ranking**.
   (S16: botín/déficit, calidad del plano, quién cayó y los beats privados 🔒, incluido el informe del Vigía).
   **Nada del Expediente** (quién picoteó, quién tenía coartada) asoma ahí. *(Corregido 2026-11-10: la
   secuencia pintaba la crónica desclasificada y destapaba al buitre antes del desenlace.)*
-- Pantalla de desenlace: *"Se acabó el golpe."* → (si acabó de noche, un beat sellado: *"…y eso solo puede
-  significar una cosa"*) → **bando ganador** ⚡ + **quiénes eran los buitres** (sus nombres).
+- Pantalla de desenlace: *"Se acabó el golpe."* → (si acabó de noche, **tarjeta de llamada entrante**
+  (2026-11-10): teléfono vibrando a golpes con ondas + vibración real del móvil; *"Suena el teléfono. Alguien
+  ha dado el último nombre…"* → *"…y eso solo puede significar una cosa."* → *‹ toca para descolgar ›*) →
+  **bando ganador** ⚡ + **quiénes eran los buitres** (sus nombres).
 - **[Abrir el Expediente]** → S24.
 
 ---

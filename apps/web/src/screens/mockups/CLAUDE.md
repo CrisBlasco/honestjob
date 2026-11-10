@@ -39,7 +39,7 @@ El **chat general** 🌐 es accesible **toda la partida** desde la cabecera (dec
 
 | Fase · paso | Front real | Maqueta | `steps=` |
 |---|---|---|---|
-| night · reveal | `Reveal`/reparto | `RevealMock` | — (el HUD real no muestra pasos en el reveal) |
+| night · reveal | `Reveal`/reparto | `RevealMock` (monta el componente REAL) | — (el HUD real no muestra pasos en el reveal) |
 | night · recon | `Recon` | `ReconMock` (reveal→estudio→test) | `recon` (salvo el reveal del golpe) |
 | night · recon (Vigía) | selector de vigilado | `LookoutMock` | — (sub-vista) |
 | night · vault (buitre) | `Vault` | `VaultMock` | `vault` |
