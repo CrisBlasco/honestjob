@@ -1,25 +1,34 @@
 import { cn } from "@/lib/utils";
 import type { GetawayInput, GetawayTrack } from "@repo/contract";
-import { type GetawayOutcome, distanceAt, laneAt, runGetaway } from "@repo/rules";
+import {
+  GETAWAY_COUNTDOWN_MS,
+  type GetawayOutcome,
+  distanceAt,
+  laneAt,
+  runGetaway,
+} from "@repo/rules";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { mt } from "./gameCopy";
 
-/** Cuenta atrás antes de la salida (ms). El padre fija `startAt = ahora + COUNTDOWN`. */
-export const GETAWAY_COUNTDOWN_MS = 3_000;
+/** Cuenta atrás antes de la salida (ms; dial de @repo/rules). El padre fija `startAt = ahora + COUNTDOWN`. */
+export { GETAWAY_COUNTDOWN_MS };
 /** Duración de la animación visual del cambio de carril (la simulación es instantánea). */
 const LANE_ANIM_MS = 90;
 
 type Phase = "countdown" | "running" | "done";
 
 /**
- * La Huida (PoC de recon). Pinta la carrera en un canvas con la MISMA simulación que re-ejecuta el
+ * La Huida (recon). Pinta la carrera en un canvas con la MISMA simulación que re-ejecuta el
  * servidor (`runGetaway` de @repo/rules): esta pantalla solo registra los toques (`{t, dir}`) y, al
  * terminar (choque o meta), los entrega con `onFinish`. No se puede pausar: el tiempo es el del reloj.
+ * Si se remonta (recarga) con `initialInputs` y el mismo `startAt`, la carrera sigue donde va el reloj.
  */
 export function Getaway({
   track,
   startAt,
+  initialInputs = [],
+  onSteer,
   onFinish,
   doneAction,
   now = Date.now,
@@ -27,15 +36,20 @@ export function Getaway({
   track: GetawayTrack;
   /** ms epoch de la salida (tras la cuenta atrás). */
   startAt: number;
+  /** Toques ya hechos antes de remontar (recarga a mitad de carrera). */
+  initialInputs?: readonly GetawayInput[];
+  /** Tras cada toque, con todos los toques hasta ahora (para guardarlos). */
+  onSteer?: (inputs: GetawayInput[]) => void;
   onFinish: (inputs: GetawayInput[], outcome: GetawayOutcome) => void;
   /** Lo que se pinta bajo el resultado (p. ej. "Continuar"). */
   doneAction?: ReactNode;
   now?: () => number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const inputsRef = useRef<GetawayInput[]>([]);
-  const outcomeRef = useRef<GetawayOutcome>(runGetaway(track, []));
-  const laneAnimRef = useRef({ from: track.startLane, to: track.startLane, at: 0 });
+  const inputsRef = useRef<GetawayInput[]>([...initialInputs]);
+  const outcomeRef = useRef<GetawayOutcome>(runGetaway(track, initialInputs));
+  const resumeLane = laneAt(track, initialInputs, Number.POSITIVE_INFINITY);
+  const laneAnimRef = useRef({ from: resumeLane, to: resumeLane, at: 0 });
   const finishedRef = useRef(false);
   const [phase, setPhase] = useState<Phase>("countdown");
   const [countdown, setCountdown] = useState(Math.ceil(GETAWAY_COUNTDOWN_MS / 1000));
@@ -53,9 +67,10 @@ export function Getaway({
       const to = laneAt(track, inputs, Number.POSITIVE_INFINITY);
       laneAnimRef.current = { from, to, at: t };
       outcomeRef.current = runGetaway(track, inputs);
+      onSteer?.([...inputs]);
       if (navigator.vibrate) navigator.vibrate(8);
     },
-    [now, startAt, track],
+    [now, startAt, track, onSteer],
   );
 
   // Bucle de dibujo + fin de carrera. El estado React solo cambia en los saltos (control, fin).

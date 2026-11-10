@@ -174,7 +174,7 @@ export interface GetawayResultView {
   tickets: number;
 }
 
-/** 🔒 La Huida del propio jugador (variante del recon en PoC). */
+/** 🔒 La Huida del propio jugador (variante del recon). */
 export interface GetawaySelfView {
   track: GetawayTrack;
   /** `true` cuando el jugador ya arrancó (`startGetaway`): el reloj del servidor corre. */
@@ -182,6 +182,8 @@ export interface GetawaySelfView {
   startedAt: number | null;
   finished: boolean;
   result?: GetawayResultView;
+  /** Lo que se busca esta noche (del dossier), para el reveal previo a la carrera. */
+  heistTarget?: string;
 }
 
 /** 🙈→ El dial de tajada del buitre en el paso `vault` (solo buitres vivos). */
@@ -223,6 +225,8 @@ export interface SelfView {
   recon?: ReconSelfView;
   /** Tu Combinación; presente durante la ventana de una noche de La Combinación (en vez de `recon`). */
   codeLock?: CodeLockSelfView;
+  /** Tu carrera de La Huida; presente en el paso `recon` de una noche `getaway`. */
+  getaway?: GetawaySelfView;
   /** Tu dial de tajada; presente durante la ventana de la noche y solo si eres buitre vivo. */
   vault?: VaultSelfView;
 }

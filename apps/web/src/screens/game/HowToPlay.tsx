@@ -8,6 +8,7 @@ import { mt } from "./gameCopy";
 export type HelpScreen =
   | "recon"
   | "codeLock"
+  | "getaway"
   | "vault"
   | "conclave"
   | "amanecer"
@@ -62,6 +63,22 @@ export function helpText(screen: HelpScreen, room?: RoomView): string | null {
       return mt(
         "Esta noche toca reventar la alarma: cada casilla te dice si el dígito va ahí, si está en otro sitio o si no está. Cuantos menos intentos, más botín para la banda.",
         "Tonight you crack the alarm: each box tells you if the digit goes there, is elsewhere, or isn't in the code. Fewer tries, more haul for the crew.",
+      );
+
+    case "getaway":
+      if (isVulture)
+        return mt(
+          "Esta noche toca ensayar la huida: cada control que pases es una papeleta para la coartada y más botín para la banda. Chocar adrede emborrona tu tajada, pero te deja sin coartada.",
+          "Tonight you rehearse the getaway: every checkpoint you pass is an alibi ticket and more haul for the crew. Crashing on purpose blurs your cut, but leaves you without an alibi.",
+        );
+      if (isLookout)
+        return mt(
+          "Esta noche toca ensayar la huida: esquiva las vallas con ◀ ▶ y pasa los controles. Y elige a quién vigilar antes de arrancar.",
+          "Tonight you rehearse the getaway: dodge the barriers with ◀ ▶ and pass the checkpoints. And pick who to watch before you start.",
+        );
+      return mt(
+        "Esta noche toca ensayar la huida: esquiva las vallas con ◀ ▶ y pasa los controles. Acelera hasta un tope; un choque y se acabó. Cuantos más controles, más botín para la banda.",
+        "Tonight you rehearse the getaway: dodge the barriers with ◀ ▶ and pass the checkpoints. It speeds up to a limit; one crash and it's over. More checkpoints, more haul for the crew.",
       );
 
     case "vault":

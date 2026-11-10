@@ -13,6 +13,7 @@ import { Dawn } from "./Dawn";
 import { Dossier } from "./Dossier";
 import { ExpulsionReveal, hasSeenExpulsionReveal } from "./ExpulsionReveal";
 import { FinaleSequence, hasSeenFinale } from "./FinaleSequence";
+import { GetawayRecon } from "./GetawayRecon";
 import { LoyalVault } from "./LoyalVault";
 import { Reckoning } from "./Reckoning";
 import { Recon } from "./Recon";
@@ -222,6 +223,21 @@ export function GameRouter({
           onStart={() => action.mutate({ type: "startCodeLock" })}
           onGuess={(guess) => action.mutate({ type: "submitCodeLockGuess", guess })}
           onFinish={() => action.mutate({ type: "finishCodeLock" })}
+          onChooseWatch={(targetPlayerId) =>
+            action.mutate({ type: "chooseWatchTarget", targetPlayerId })
+          }
+          onRecapDone={onReconRecapDone}
+        />
+      );
+    }
+    // 1c) O La Huida (carrera), si esta noche toca. Igual: montada hasta cerrar el resultado.
+    if (room.self.getaway && !reconRecapDone) {
+      return (
+        <GetawayRecon
+          room={room}
+          pending={action.isPending}
+          onStart={() => action.mutate({ type: "startGetaway" })}
+          onFinish={(inputs) => action.mutate({ type: "finishGetaway", inputs })}
           onChooseWatch={(targetPlayerId) =>
             action.mutate({ type: "chooseWatchTarget", targetPlayerId })
           }

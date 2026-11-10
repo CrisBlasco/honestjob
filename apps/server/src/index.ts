@@ -29,6 +29,8 @@ import {
   recordCodeLockStart,
   recordCut,
   recordDawnAck,
+  recordGetawayFinish,
+  recordGetawayStart,
   recordRecon,
   recordRecruitmentOffer,
   recordRecruitmentResponse,
@@ -760,6 +762,12 @@ export class GameRoom {
         break;
       case "finishCodeLock":
         next = recordCodeLockFinish(next, userId);
+        break;
+      case "startGetaway":
+        next = recordGetawayStart(next, userId, now);
+        break;
+      case "finishGetaway":
+        next = recordGetawayFinish(next, userId, action.inputs, now);
         break;
       case "chooseWatchTarget":
         next = recordWatchTarget(next, userId, action.targetPlayerId);

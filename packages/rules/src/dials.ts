@@ -46,8 +46,6 @@ export const CODE_LOCK_SYMBOLS = 10;
 export const CODE_LOCK_CODE_ALLOWS_REPEATS = false;
 /** Tope de intentos: la tabla de puntuación llega a 8; el fallo honrado (~20–30 %) lo marca el reloj. */
 export const CODE_LOCK_MAX_GUESSES = 8;
-/** En salas `mixed`, probabilidad de que una noche toque La Combinación en vez de El Plano. */
-export const CODE_LOCK_NIGHT_PROBABILITY = 0.5;
 /** Margen de red (ms) sobre el reloj de La Combinación antes de rechazar un intento por tiempo. */
 export const CODE_LOCK_GRACE_MS = 3_000;
 /** Reloj de la partida completa (segundos). */
@@ -77,7 +75,7 @@ export const DEFAULT_RECON_SKELETON = [
   "lookupInverse",
 ] as const;
 
-// --- La Huida (PoC de recon tipo carrera: esquivar obstáculos en 3 carriles) — A CALIBRAR en playtest ---
+// --- La Huida (recon tipo carrera: esquivar obstáculos en 3 carriles) — A CALIBRAR en playtest ---
 // La dificultad se fija en TIEMPOS HUMANOS, no en velocidades: la velocidad sale de cuánto se ve por delante.
 /** Carriles de la carretera (decidido 2026-11-10: 3; con 2 sería acertar uno de dos). */
 export const GETAWAY_LANES = 3;
@@ -113,3 +111,5 @@ export const GETAWAY_CHECKPOINT_SECONDS = [10, 19, 27, 34, 40] as const;
 export const GETAWAY_MAX_INPUTS = 400;
 /** Margen de red (ms) al validar que los toques caben en el tiempo transcurrido en el servidor. */
 export const GETAWAY_GRACE_MS = 3_000;
+/** Cuenta atrás entre pulsar «Arrancar» y la salida (ms): el reloj de la carrera empieza tras ella. */
+export const GETAWAY_COUNTDOWN_MS = 3_000;

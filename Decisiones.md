@@ -11,6 +11,17 @@
 
 ## 1. Decisiones CERRADAS
 
+- **La Huida entra en el juego (2026-11-10).** Tras probar la PoC, la dueña la aprueba («pinta bien»). Opción
+  de sala **Solo La Huida** junto a Mezcla / Solo El Plano / Solo La Combinación, y **Mezcla sortea los tres
+  minijuegos a partes iguales** (antes, 50 % trivia / 50 % Combinación; se retira el dial
+  `CODE_LOCK_NIGHT_PROBABILITY`). **Reloj:** lo lleva el móvil; el servidor solo acota con el tiempo
+  transcurrido desde `startGetaway` (anti-trampa) y re-simula los toques de `finishGetaway`. **Recarga a mitad:**
+  los toques se guardan en el móvil y la carrera continúa donde va el reloj (sin pausa). *Docs:*
+  `ideation/Recon-El-Plano-Generacion.md §11`, guía del jugador (ES/EN + `como-se-juega.html`),
+  `Guia-Rapida-Como-Se-Juega.md`, wireframes, `i18n-Strings.md`. *Código:* `packages/rules/src/night.ts`
+  (`pickReconKind`, `recordGetawayStart`/`Finish`, `resolveRecon`), `serialize.ts`, acciones en
+  `@repo/contract`, `apps/server/src/index.ts`, `apps/web/src/screens/game/GetawayRecon.tsx`.
+
 - **«La Huida», tercer minijuego de recon — parámetros de la PoC (2026-11-10).** Carrera en **3 carriles**
   con ◀ ▶; **5 puntos de control = 5 aciertos = papeletas**; **un choque termina** y **no se puede pausar**.
   **v1 con condiciones fijas** (sin hora del día ni tipos de obstáculo); cambian solo los obstáculos, con una

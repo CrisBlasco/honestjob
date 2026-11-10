@@ -43,6 +43,11 @@ interface ReconView {
       finished: boolean;
       result?: { hits: number; asked: number; tickets: number };
     };
+    getaway?: {
+      track: { lanes: number; rows: unknown[]; checkpoints: number[] };
+      started: boolean;
+      finished: boolean;
+    };
     vault?: { cutMax: number; cut: number | null };
   };
   vulture?: { allyIds: string[]; canRecruit: boolean };
@@ -54,7 +59,7 @@ interface ReconView {
  */
 async function startedRoom(
   n: number,
-  reconMinigame: "trivia" | "codeLock" = "trivia",
+  reconMinigame: "trivia" | "codeLock" | "getaway" = "trivia",
 ): Promise<{ code: string; cookies: string[] }> {
   const code = uniqueCode();
   const host = await authenticate("Host");
@@ -509,5 +514,41 @@ describe("flujo de La Combinación (recon alternativo)", () => {
     expect((await act(code, cookie, { type: "submitCodeLockGuess", guess: ["1"] })).status).toBe(
       400,
     );
+  });
+});
+
+describe("flujo de La Huida (recon alternativo)", () => {
+  const act = (code: string, cookie: string, action: unknown) =>
+    post(`/room/${code}`, { op: "action", action }, cookie);
+
+  it("cada uno ve SU pista; arrancar fija la salida; entregar al instante se rechaza (anti-trampa)", async () => {
+    const { code, cookies } = await startedRoom(5, "getaway");
+    const [a, b] = cookies as [string, string];
+    const va = (await view(code, a)).self;
+    const vb = (await view(code, b)).self;
+    expect(va.getaway?.track.lanes).toBe(3);
+    expect(va.getaway?.track.checkpoints).toHaveLength(5);
+    expect(va.getaway?.track.rows).not.toEqual(vb.getaway?.track.rows);
+    expect(va.recon).toBeUndefined();
+
+    // Sin arrancar no se puede entregar.
+    expect((await act(code, a, { type: "finishGetaway", inputs: [] })).status).toBe(400);
+    expect((await act(code, a, { type: "startGetaway" })).status).toBe(200);
+    expect((await view(code, a)).self.getaway?.started).toBe(true);
+    // La carrera aún no ha podido terminar (ni siquiera ha pasado la cuenta atrás).
+    expect((await act(code, a, { type: "finishGetaway", inputs: [] })).status).toBe(400);
+    expect((await view(code, a)).self.getaway?.finished).toBe(false);
+  });
+
+  it("toques malformados son 400", async () => {
+    const { code, cookies } = await startedRoom(5, "getaway");
+    const cookie = cookies[0] as string;
+    await act(code, cookie, { type: "startGetaway" });
+    expect(
+      (await act(code, cookie, { type: "finishGetaway", inputs: [{ t: 10, dir: 2 }] })).status,
+    ).toBe(400);
+    expect(
+      (await act(code, cookie, { type: "finishGetaway", inputs: [{ t: -5, dir: 1 }] })).status,
+    ).toBe(400);
   });
 });

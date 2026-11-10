@@ -333,7 +333,7 @@ humano necesitará más):
 4. `GameRoom.applyAction`: `case "submitCodeLockGuess"`; `stepComplete` = resuelto o agotado.
 5. `Game.tsx`: pintar `<CodeLock>` con `useGameAction`; reloj por deadline del servidor.
 
-## 11. Tercer minijuego de recon: «La Huida» (carrera) — 🧪 PoC (2026-11-10)
+## 11. Tercer minijuego de recon: «La Huida» (carrera) — ✅ integrado (2026-11-10)
 
 **Temática:** antes del golpe hay que **conocer la ruta de escape**. El coche corre por una carretera de
 **3 carriles** que acelera; se maniobra solo de izquierda a derecha con dos botones (◀ ▶) y se esquivan las
@@ -373,7 +373,7 @@ es graduado, chocar "a mitad" pasa desapercibido.
 `GetawayInput` / `GetawaySelfView` en `@repo/contract`; pantalla `apps/web/src/screens/game/Getaway.tsx`
 (canvas 2D con perspectiva falsa); prueba jugable en **`/mockups/getaway`** con diales y simulación.
 
-**Pasos de integración (si gusta):**
+**Pasos de integración (hechos 2026-11-10):**
 1. `ReconKind` añade `"getaway"`; `HeistState`: pistas, toques y `getawayStartedAt` por jugador.
 2. `pickReconKind` en Mezcla reparte **1/3 a cada minijuego**; `openRecon` genera las pistas;
    `resolveRecon` usa `gradeGetaway`.
@@ -381,3 +381,10 @@ es graduado, chocar "a mitad" pasa desapercibido.
 4. `serialize.ts`: `self.getaway` vía `toGetawaySelfView`.
 5. Web: `GetawayRecon.tsx` (intro + carrera), ruta en `Game.tsx`, opción "La Huida" en el selector de sala,
    ayuda en `HowToPlay`; copy en `diseno/i18n-Strings.md`.
+
+**Reloj y recargas (al integrar):** la carrera la cronometra el **móvil** (los relojes de móvil y servidor
+pueden diferir segundos). El servidor anota cuándo se pulsó «Arrancar» y, al entregar, exige que los toques
+y el final re-simulado quepan en el tiempo real transcurrido (− cuenta atrás de 3 s, + margen de 3 s). Los
+toques se guardan en el móvil: si se recarga a mitad, la carrera **sigue donde va el reloj** con los toques
+hechos (sin pausa; el coche ha seguido sin volante). Quien no entrega la carrera antes de cerrar el recon
+cuenta 0.

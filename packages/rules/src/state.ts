@@ -6,6 +6,8 @@ import type {
   BoardEvent,
   BoardRoundVotes,
   CodeLockGuess,
+  GetawayInput,
+  GetawayTrack,
   Phase,
   PlayerStatus,
   ReconKind,
@@ -72,6 +74,12 @@ export interface HeistState {
   codeLockHistory?: Record<string, CodeLockGuess[]>;
   /** Cuándo abrió cada jugador el teclado (ms): el reloj lo lleva el SERVIDOR (anti-trampa). */
   codeLockStartedAt?: Record<string, number>;
+  /** La Huida: la pista de cada jugador (solo en noches `getaway`; no es secreta, pero es suya). */
+  getawayByPlayer?: Record<string, GetawayTrack>;
+  /** Toques entregados al terminar la carrera (el resultado sale de re-simularlos). */
+  getawayInputs?: Record<string, GetawayInput[]>;
+  /** Cuándo pulsó cada jugador «Arrancar» (ms, reloj del SERVIDOR): acota los toques posibles. */
+  getawayStartedAt?: Record<string, number>;
   // --- Resultado del recon (null hasta resolverlo) ---
   reconTeamScore: number | null;
   vaultBlind: boolean | null;

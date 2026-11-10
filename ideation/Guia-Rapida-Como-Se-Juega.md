@@ -73,6 +73,7 @@ Preguntas sobre la ciudad: calles, rutas de huida, lo que haga falta. Todos cont
 - **Sabéis cuánto debería haber en la bóveda.** Con un buen plan, el Perista sabe exactamente cuánto tiene que rendir el golpe. Si alguien picotea, falta dinero y se nota. Con un mal plan, la bóveda queda "a ciegas": alguien puede meter la mano sin que os deis cuenta.
 - **Puedes conseguir una coartada.** Cada acierto es una **papeleta**; entre **todos** (también los Buitres) se sortea **una** coartada para esa noche, con más opciones cuantas más papeletas tengas. Si nadie acierta nada, esa noche no hay coartada.
 - **Algunas noches toca «La Combinación»** en vez de la trivia: descifrar el código de la alarma (4 dígitos, 60 s, máx. 8 intentos, feedback por casilla). Cuantos menos intentos, más cuenta; el resto funciona igual.
+- **Otras noches toca «La Huida»**: una carrera en 3 carriles esquivando vallas con ◀ ▶ (acelera hasta un tope; un choque termina). Cada uno de los 5 puntos de control cuenta como un acierto. En salas «Mezcla», los tres minijuegos salen a partes iguales.
 
 Hay que fijarse en dos cosas:
 

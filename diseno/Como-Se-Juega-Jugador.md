@@ -120,6 +120,12 @@ casilla te dice si el dígito **va ahí** ✅, **está en otra posición** ↔ o
 intentos, mejor cuenta para la banda: resolverlo en 4 o menos vale como un 5/5 del Plano, en 5 un 4/5… y
 sin resolver, 0. Todo lo demás (botín, bóveda nítida o a ciegas, coartada) funciona igual.
 
+**Otras noches toca ensayar la huida («La Huida»).** En vez de la trivia, cada uno conduce **su propia
+carretera** de 3 carriles: el coche acelera solo (hasta un tope) y tú lo mueves a izquierda y derecha con
+◀ ▶ para esquivar las vallas de la pasma. Hay **5 puntos de control**: cada uno que pases cuenta como un
+acierto (5 controles = un 5/5 del Plano). **Un choque y se acabó**, y no se puede pausar. Todo lo demás
+funciona igual.
+
 ---
 
 ## 4. La Bóveda (el golpe) y la tajada
@@ -267,7 +273,7 @@ delatan nunca**: puede ser un buitre protegiendo a los suyos.
 ### 🎮 Qué hace
 La **coartada** te protege de la **delación** por una noche.
 
-- Cada **acierto del reconocimiento es una papeleta** (de 0 a 5; en La Combinación, según los intentos).
+- Cada **acierto del reconocimiento es una papeleta** (de 0 a 5; en La Combinación, según los intentos; en La Huida, uno por control).
 - Entre **todos** (¡también los buitres!) se **sortea una** coartada para esa noche: **cuantas más
   papeletas, más opciones**. Nadie sabe a quién le tocó. Si nadie acierta nada, esa noche no hay coartada.
 - Quien la tiene **no puede ser delatado** esa noche. Si los buitres lo intentan, **la delación falla y no

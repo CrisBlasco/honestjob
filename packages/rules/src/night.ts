@@ -2,7 +2,7 @@
 // Ciclo: recon → vault → conclave → (día: amanecer → reckoning) → siguiente noche. `advanceStep` resuelve
 // UN paso y avanza; `stepComplete` dice si el paso actual (noche o día) está listo. El día vive en day.ts.
 
-import type { ReconKind } from "@repo/contract";
+import type { GetawayInput, ReconKind } from "@repo/contract";
 import { alibiTicketsFromMerit, drawAlibi } from "./alibi";
 import {
   recordDayChronicle,
@@ -23,10 +23,11 @@ import { pickPack } from "./content/packs";
 import { dawnComplete, openDay, reckoningComplete, resolveReckoning } from "./day";
 import {
   CODE_LOCK_GRACE_MS,
-  CODE_LOCK_NIGHT_PROBABILITY,
   CONFISCATED_FRACTION,
   CUT_MAX_PER_NIGHT,
   DEFAULT_RECON_SKELETON,
+  GETAWAY_COUNTDOWN_MS,
+  GETAWAY_GRACE_MS,
   HEAT_RETAINED_WHEN_IDLE,
   LOOT_PER_ALIVE_PLAYER,
   RECON_LOOT_FRACTION,
@@ -38,6 +39,13 @@ import {
   WINNING_SHARE,
 } from "./dials";
 import { checkEndgame, finishGame } from "./dossier";
+import {
+  GETAWAY_CONFIG,
+  generateGetaway,
+  gradeGetaway,
+  runGetaway,
+  validateGetawayInputs,
+} from "./getaway";
 import { informantProbability, lootPerRound, roundLoot } from "./loot";
 import { advance } from "./machine";
 import { type ReconConfig, generateRecon, gradeRecon, isVaultBlind } from "./recon";
@@ -61,11 +69,15 @@ const aliveVultures = (state: RoomState): PlayerState[] =>
  * Minijuego del recon de esta noche según la opción de la sala. `mixed` se sortea con la semilla de la
  * ronda (auditable); sin opción (salas anteriores a La Combinación) → `trivia`.
  */
+/** Minijuegos que sortea una sala `mixed`, a partes iguales. */
+export const MIXED_RECON_KINDS: readonly ReconKind[] = ["trivia", "codeLock", "getaway"];
+
 export function pickReconKind(state: RoomState, seed: number): ReconKind {
   const minigame = state.config.reconMinigame ?? "trivia";
   if (minigame !== "mixed") return minigame;
+  // Mezcla: los tres minijuegos con la MISMA probabilidad (decidido 2026-11-10).
   const rng = createRng((seed ^ 0x0c0d_e10c) >>> 0);
-  return rng() < CODE_LOCK_NIGHT_PROBABILITY ? "codeLock" : "trivia";
+  return MIXED_RECON_KINDS[Math.floor(rng() * MIXED_RECON_KINDS.length)] as ReconKind;
 }
 
 /**
@@ -89,6 +101,10 @@ export function openRecon(state: RoomState, seed: number): RoomState {
     reconKind === "codeLock"
       ? generateCodeLock({ config: CODE_LOCK_CONFIG, players, seed }).puzzleByPlayer
       : {};
+  const getawayByPlayer =
+    reconKind === "getaway"
+      ? generateGetaway({ config: GETAWAY_CONFIG, players, seed }).trackByPlayer
+      : {};
   const heist: HeistState = {
     seed,
     dossier,
@@ -100,6 +116,9 @@ export function openRecon(state: RoomState, seed: number): RoomState {
     codeLockByPlayer,
     codeLockHistory: {},
     codeLockStartedAt: {},
+    getawayByPlayer,
+    getawayInputs: {},
+    getawayStartedAt: {},
     reconTeamScore: null,
     vaultBlind: null,
     reconMeritByPlayer: null,
@@ -227,6 +246,58 @@ export function recordCodeLockFinish(state: RoomState, playerId: string): RoomSt
   return { ...state, heist: closeCodeLock(heist, playerId) };
 }
 
+// --- La Huida ---------------------------------------------------------------
+
+/** El jugador vivo de una noche `getaway` con su pista (lanza si no procede). */
+function requireGetaway(state: RoomState, playerId: string): HeistState {
+  const heist = requireRecon(state);
+  const player = state.players.find((p) => p.id === playerId);
+  if (!player || player.status !== "alive") throw new Error("jugador no válido para el recon");
+  if (heist.reconKind !== "getaway" || !heist.getawayByPlayer?.[playerId]) {
+    throw new Error("esta noche no hay Huida");
+  }
+  if (heist.reconSubmitted.includes(playerId)) throw new Error("tu carrera ya terminó");
+  return heist;
+}
+
+/** El jugador pulsa «Arrancar»: fija su salida en el reloj del servidor (idempotente: no se reinicia). */
+export function recordGetawayStart(state: RoomState, playerId: string, now: number): RoomState {
+  const heist = requireGetaway(state, playerId);
+  const startedAt = heist.getawayStartedAt ?? {};
+  if (startedAt[playerId] != null) return state;
+  return { ...state, heist: { ...heist, getawayStartedAt: { ...startedAt, [playerId]: now } } };
+}
+
+/**
+ * Entrega los toques al terminar (choque o meta) y cierra la carrera. El servidor no se fía del cliente:
+ * los toques deben caber en el tiempo real transcurrido desde «Arrancar» (menos la cuenta atrás, más el
+ * margen de red), y la carrera re-simulada tampoco puede haber acabado ANTES de lo posible (GETAWAY-05).
+ */
+export function recordGetawayFinish(
+  state: RoomState,
+  playerId: string,
+  inputs: GetawayInput[],
+  now: number,
+): RoomState {
+  const heist = requireGetaway(state, playerId);
+  const startedAt = heist.getawayStartedAt?.[playerId];
+  if (startedAt == null) throw new Error("la carrera no ha empezado");
+  const elapsedMs = now - startedAt - GETAWAY_COUNTDOWN_MS + GETAWAY_GRACE_MS;
+  validateGetawayInputs(inputs, GETAWAY_CONFIG, elapsedMs);
+  const track = heist.getawayByPlayer?.[playerId];
+  if (track && runGetaway(track, inputs).endMs > elapsedMs) {
+    throw new Error("GETAWAY-05: la carrera aún no ha podido terminar");
+  }
+  return {
+    ...state,
+    heist: {
+      ...heist,
+      getawayInputs: { ...heist.getawayInputs, [playerId]: inputs },
+      reconSubmitted: [...heist.reconSubmitted, playerId],
+    },
+  };
+}
+
 /** El Vigía fija a quién vigila esta noche (solo él, vivo, durante el recon). */
 export function recordWatchTarget(
   state: RoomState,
@@ -285,15 +356,17 @@ export function recordCut(state: RoomState, vultureId: string, amount: number): 
 
 /**
  * Corrige el recon y pasa al paso `vault`: calcula `reconTeamScore`, bóveda clara/a ciegas y la coartada.
- * No responder a tiempo = fallo (las tandas sin respuesta / Combinaciones sin resolver cuentan como ceros).
- * Ambos minijuegos producen lo mismo (`reconMerit` por jugador), así que el resto no distingue.
+ * No responder a tiempo = fallo (tandas sin respuesta, Combinaciones sin resolver y carreras sin entregar
+ * cuentan como ceros). Los tres minijuegos producen lo mismo (`reconMerit` por jugador), así que el resto no distingue.
  */
 export function resolveRecon(state: RoomState): RoomState {
   const heist = requireRecon(state);
   const { reconMeritByPlayer, reconTeamScore, alibiEligibleIds } =
     heist.reconKind === "codeLock"
       ? gradeCodeLock(heist.codeLockByPlayer ?? {}, heist.codeLockHistory ?? {}, CODE_LOCK_CONFIG)
-      : gradeRecon(heist.questionsByPlayer, heist.reconAnswers);
+      : heist.reconKind === "getaway"
+        ? gradeGetaway(heist.getawayByPlayer ?? {}, heist.getawayInputs ?? {})
+        : gradeRecon(heist.questionsByPlayer, heist.reconAnswers);
   const vaultBlind = isVaultBlind(
     reconTeamScore,
     state.config.vulturesCount,
@@ -544,11 +617,11 @@ export function resolveConclave(state: RoomState): RoomState {
   };
 }
 
-/** `true` si el jugador tiene recon esta noche (tanda de El Plano o Combinación). */
+/** `true` si el jugador tiene recon esta noche (tanda de El Plano, Combinación o carrera de La Huida). */
 function hasReconTask(heist: HeistState, playerId: string): boolean {
-  return heist.reconKind === "codeLock"
-    ? heist.codeLockByPlayer?.[playerId] != null
-    : heist.questionsByPlayer[playerId] != null;
+  if (heist.reconKind === "codeLock") return heist.codeLockByPlayer?.[playerId] != null;
+  if (heist.reconKind === "getaway") return heist.getawayByPlayer?.[playerId] != null;
+  return heist.questionsByPlayer[playerId] != null;
 }
 
 /** `true` cuando el paso ACTUAL (noche o día) tiene a todos sus participantes listos. */

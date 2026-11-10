@@ -45,11 +45,16 @@ describe("pickReconKind — qué minijuego toca esta noche", () => {
     expect(pickReconKind(room(5, "codeLock"), 1)).toBe("codeLock");
   });
 
-  it("`mixed` sortea con la semilla: reproducible y salen ambos", () => {
+  it("`mixed` sortea con la semilla: reproducible y los tres a partes iguales", () => {
     const s = room(5, "mixed");
     expect(pickReconKind(s, 123)).toBe(pickReconKind(s, 123));
-    const kinds = new Set(Array.from({ length: 40 }, (_, seed) => pickReconKind(s, seed)));
-    expect(kinds).toEqual(new Set(["trivia", "codeLock"]));
+    const count: Record<string, number> = {};
+    for (let seed = 0; seed < 3000; seed++) {
+      const kind = pickReconKind(s, seed);
+      count[kind] = (count[kind] ?? 0) + 1;
+    }
+    expect(Object.keys(count).sort()).toEqual(["codeLock", "getaway", "trivia"]);
+    for (const n of Object.values(count)) expect(n / 3000).toBeGreaterThan(0.29);
   });
 });
 
