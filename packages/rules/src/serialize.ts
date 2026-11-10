@@ -2,10 +2,13 @@
 // REGLA DE ORO: los secretos no se "ocultan", directamente NO se incluyen en la vista.
 //  - el `role` de los demás solo aparece como `revealedRole` cuando el jugador ha caído;
 //  - `isLookout` (sub-rol Vigía) nunca se revela aquí (solo en el Expediente);
-//  - del recon, cada jugador recibe SOLO sus preguntas (texto+opciones), nunca `correctIndex` ni `especial`;
+//  - del recon, cada jugador recibe SOLO sus preguntas (texto+opciones), nunca `correctIndex`;
+//  - de La Combinación, solo SUS intentos con su feedback, nunca la combinación (`code`);
 //  - los extras de buitre (aliados) solo se incluyen si quien mira es buitre y sigue vivo.
 
 import type {
+  CodeLockSelfView,
+  GetawaySelfView,
   HeistView,
   PublicPlayer,
   ReconSelfView,
@@ -15,6 +18,7 @@ import type {
   VoteView,
   VultureExtras,
 } from "@repo/contract";
+import { CODE_LOCK_CONFIG, toCodeLockSelfView } from "./codeLock";
 import {
   CONFISCATED_FRACTION,
   CUT_MAX_PER_NIGHT,
@@ -24,6 +28,7 @@ import {
   WINNING_SHARE,
 } from "./dials";
 import { computeDossier } from "./dossier";
+import { toGetawaySelfView } from "./getaway";
 import { informantProbability, lootPerRound } from "./loot";
 import { minPlayersFor } from "./roles";
 import type { PlayerState, RoomState } from "./state";
@@ -76,9 +81,40 @@ function buildVaultSelfView(state: RoomState, me: PlayerState): VaultSelfView | 
   return { cutMax: CUT_MAX_PER_NIGHT, cut: state.heist.cutByVulture[me.id] ?? null };
 }
 
-/** La tanda de recon del propio jugador (sin la verdad), solo durante el paso `recon`. */
+/** La Combinación del propio jugador (sin la combinación), solo en el paso `recon` de una noche `codeLock`. */
+function buildCodeLockSelfView(state: RoomState, playerId: string): CodeLockSelfView | undefined {
+  if (state.phase !== "night" || state.step !== "recon" || !state.heist) return undefined;
+  const heist = state.heist;
+  if (heist.reconKind !== "codeLock" || !heist.codeLockByPlayer?.[playerId]) return undefined;
+  return {
+    ...toCodeLockSelfView(heist.codeLockHistory?.[playerId] ?? [], CODE_LOCK_CONFIG, {
+      startedAt: heist.codeLockStartedAt?.[playerId] ?? null,
+      closed: heist.reconSubmitted.includes(playerId),
+    }),
+    heistTarget: heist.dossier.heistTarget,
+  };
+}
+
+/** La carrera de La Huida del propio jugador, solo en el paso `recon` de una noche `getaway`. */
+function buildGetawaySelfView(state: RoomState, playerId: string): GetawaySelfView | undefined {
+  if (state.phase !== "night" || state.step !== "recon" || !state.heist) return undefined;
+  const heist = state.heist;
+  const track = heist.getawayByPlayer?.[playerId];
+  if (heist.reconKind !== "getaway" || !track) return undefined;
+  const closed = heist.reconSubmitted.includes(playerId);
+  return {
+    ...toGetawaySelfView(track, closed ? (heist.getawayInputs?.[playerId] ?? []) : undefined, {
+      startedAt: heist.getawayStartedAt?.[playerId] ?? null,
+      closed,
+    }),
+    heistTarget: heist.dossier.heistTarget,
+  };
+}
+
+/** La tanda de recon del propio jugador (sin la verdad), solo durante el paso `recon` de El Plano. */
 function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView | undefined {
   if (state.phase !== "night" || state.step !== "recon" || !state.heist) return undefined;
+  if ((state.heist.reconKind ?? "trivia") !== "trivia") return undefined;
   const questions = state.heist.questionsByPlayer[playerId];
   if (!questions) return undefined;
   const d = state.heist.dossier;
@@ -94,7 +130,7 @@ function buildReconSelfView(state: RoomState, playerId: string): ReconSelfView |
       }))
     : undefined;
   return {
-    // El cliente SOLO recibe {id, text, options}; `correctIndex`/`especial` nunca se serializan.
+    // El cliente SOLO recibe {id, text, options}; `correctIndex` nunca se serializa.
     questions: questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
     // El Plano: verdad compartida (todos leen lo mismo). Se mapea campo a campo (regla de oro:
     // enviar solo lo previsto), aunque el `Employee` no tenga hoy campos 🙈.
@@ -142,6 +178,10 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
   };
   const recon = buildReconSelfView(state, playerId);
   if (recon) self.recon = recon;
+  const codeLock = buildCodeLockSelfView(state, playerId);
+  if (codeLock) self.codeLock = codeLock;
+  const getaway = buildGetawaySelfView(state, playerId);
+  if (getaway) self.getaway = getaway;
   const vault = buildVaultSelfView(state, me);
   if (vault) self.vault = vault;
   // Aviso privado del confidente: saltó la tirada por ti pero te salvaste (solo buitre vivo).
@@ -170,11 +210,13 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
       self.conclaveDone = h.tipOffByVulture[me.id] != null || h.recruitment != null;
     }
   }
-  // Vigía: a quién vigila (en la noche) y, en el amanecer, su informe (¿picoteó el vigilado?).
+  // Vigía: a quién vigila (en la noche) y, en el amanecer, su informe (¿picoteó el vigilado?). Si la
+  // partida acabó en la noche, el último amanecer (FIN-01) también lleva su informe, como cualquier otro.
   if (me.isLookout && state.heist) {
     const watched = state.heist.watchTargetByLookout[me.id] ?? null;
     self.watchingPlayerId = watched;
-    if (state.phase === "day" && watched) {
+    const dawnShown = state.phase === "day" || (state.phase === "finished" && state.endedInNight);
+    if (dawnShown && watched) {
       self.lookoutReport = {
         watchedPlayerId: watched,
         skimmed: (state.heist.cutByVulture[watched] ?? 0) > 0,
@@ -207,6 +249,7 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
       phaseDurationMinutes: state.config.phaseDurationMinutes,
       crewsEnabled: state.config.crewsEnabled,
       lookoutEnabled: state.config.lookoutEnabled,
+      reconMinigame: state.config.reconMinigame ?? "trivia",
       minPlayers: minPlayersFor(state.config.devSmallGame ?? false),
     },
     loot: state.loot,

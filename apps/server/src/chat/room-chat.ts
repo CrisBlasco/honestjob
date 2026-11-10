@@ -2,7 +2,9 @@
 //   - aceptar el WebSocket (upgrade) y enviar el historial que cada usuario puede ver,
 //   - manejar los mensajes entrantes (parseo zod, rate-limit, permiso por canal),
 //   - difundir SOLO a los sockets elegibles (filtrado POR CONEXIÓN; la regla de oro),
-//   - persistir un historial por canal (catch-up al reconectar), recortado a los últimos N.
+//   - persistir un historial por canal (catch-up al reconectar), recortado a los últimos N,
+//   - y el acceso REST (polling) al canal GENERAL fuera del WebSocket: leer historial y enviar. Lo enviado
+//     por REST también se difunde a los sockets abiertos (todos ven lo mismo, vengan por donde vengan).
 //
 // La AUTORIDAD la ejerce leyendo el estado vivo (`RoomState`) en cada decisión; nunca confía en el cliente.
 // La lógica de permisos/rate-limit es pura (permissions.ts / rate-limit.ts); aquí solo está la orquestación.
@@ -134,32 +136,80 @@ export class RoomChat {
       return;
     }
 
-    // 2) Permiso por canal contra el ESTADO VIVO (rol/estado/fase reales; nunca confiar en el cliente).
-    const state = await this.readState();
-    if (!state || !canSendToChannel(state, attachment.userId, channel)) {
-      send(ws, {
-        type: "error",
-        code: "not_allowed",
-        message: "no puedes escribir en este canal ahora",
-      });
-      return;
-    }
+    const result = await this.post(attachment.userId, attachment.nickname, channel, text, now);
+    if (!result.ok) send(ws, { type: "error", code: result.code, message: result.message });
+  }
 
-    // 3) Construir el mensaje (nickname autoritativo del estado vivo; nada que venga del cliente).
+  /**
+   * Publica un mensaje (venga del socket o de REST): permiso contra el ESTADO VIVO (rol/estado/fase reales;
+   * nunca confiar en el cliente), nickname autoritativo, historial recortado y difusión a los elegibles.
+   */
+  private async post(
+    userId: string,
+    fallbackNickname: string,
+    channel: ChatChannel,
+    text: string,
+    now: number,
+  ): Promise<
+    { ok: true; message: ServerChatMessage } | { ok: false; code: "not_allowed"; message: string }
+  > {
+    const state = await this.readState();
+    if (!state || !canSendToChannel(state, userId, channel)) {
+      return { ok: false, code: "not_allowed", message: "no puedes escribir en este canal ahora" };
+    }
     const senderNickname =
-      state.players.find((p) => p.userId === attachment.userId)?.nickname ?? attachment.nickname;
+      state.players.find((p) => p.userId === userId)?.nickname ?? fallbackNickname;
     const chatMessage: ServerChatMessage = {
       id: crypto.randomUUID(),
       channel,
-      senderId: attachment.userId,
+      senderId: userId,
       senderNickname,
       text,
       timestamp: now,
     };
-
-    // 4) Persistir en el historial del canal (recortado) y difundir a los elegibles.
     await this.appendHistory(channel, chatMessage);
     await this.broadcast(state, channel, chatMessage);
+    return { ok: true, message: chatMessage };
+  }
+
+  // --- Acceso REST (polling) al canal GENERAL ---
+
+  /** Ventanas de rate-limit de los envíos por REST (en memoria del DO; si se descarga, se reinician). */
+  private restRecent = new Map<string, number[]>();
+
+  /** Historial del general para quien pueda recibirlo (lectura por polling). */
+  async restHistory(userId: string): Promise<Response> {
+    const state = await this.readState();
+    if (!state || !canReceiveChannel(state, userId, "general")) {
+      return Response.json({ error: "no puedes leer este canal" }, { status: 403 });
+    }
+    return Response.json({ messages: await this.readHistory("general") });
+  }
+
+  /** Envío al general por REST (mismas reglas que el socket: zod, rate-limit, permiso). */
+  async restSend(userId: string, nickname: string, text: unknown): Promise<Response> {
+    const parsed = clientChatMessage.safeParse({ type: "chat", channel: "general", text });
+    if (!parsed.success || parsed.data.type !== "chat") {
+      const message = parsed.success ? "mensaje inválido" : parsed.error.issues[0]?.message;
+      return Response.json(
+        { error: message ?? "mensaje inválido", code: "bad_message" },
+        { status: 400 },
+      );
+    }
+    const now = Date.now();
+    const rate = checkRateLimit(this.restRecent.get(userId) ?? [], now);
+    this.restRecent.set(userId, rate.timestamps);
+    if (!rate.allowed) {
+      return Response.json(
+        { error: "demasiados mensajes, espera un poco", code: "rate_limited" },
+        { status: 429 },
+      );
+    }
+    const result = await this.post(userId, nickname, "general", parsed.data.text, now);
+    if (!result.ok) {
+      return Response.json({ error: result.message, code: result.code }, { status: 403 });
+    }
+    return Response.json({ message: result.message });
   }
 
   // --- Difusión filtrada POR CONEXIÓN ---

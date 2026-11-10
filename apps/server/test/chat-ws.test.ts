@@ -46,7 +46,7 @@ const view = async (code: string, cookie: string): Promise<View> =>
 async function startedRoom(count: number): Promise<{ code: string; cookies: string[] }> {
   const code = uniqueCode();
   const host = await authenticate("Host");
-  await post(`/room/${code}`, { op: "create" }, host);
+  await post(`/room/${code}`, { op: "create", reconMinigame: "trivia" }, host);
   const cookies = [host];
   for (let i = 0; i < count - 1; i++) {
     const c = await authenticate(`J${i}`);
@@ -239,5 +239,47 @@ describe("chat en vivo por WebSocket (filtrado por conexión)", () => {
       headers: { Upgrade: "websocket" },
     });
     expect(res.status).toBe(401);
+  });
+});
+
+describe("chat general por polling (REST, toda la partida)", () => {
+  it("de noche se puede escribir en el general por REST y lo lee el resto de la sala", async () => {
+    const { code, cookies } = await startedRoom(5);
+    const [a, b] = cookies as [string, string];
+    const sent = await post(
+      `/room/${code}`,
+      { op: "chatSend", text: "¿quién ha visto la caja?" },
+      a,
+    );
+    expect(sent.status).toBe(200);
+    const history = (await (await post(`/room/${code}`, { op: "chatHistory" }, b)).json()) as {
+      messages: Array<{ text: string; senderNickname: string; channel: string }>;
+    };
+    expect(history.messages.at(-1)).toMatchObject({
+      text: "¿quién ha visto la caja?",
+      senderNickname: "Host",
+      channel: "general",
+    });
+  });
+
+  it("valida el texto (vacío → 400) y quien no está en la sala no lee ni escribe", async () => {
+    const { code, cookies } = await startedRoom(5);
+    expect((await post(`/room/${code}`, { op: "chatSend", text: "" }, cookies[0])).status).toBe(
+      400,
+    );
+    const outsider = await authenticate("Fuera");
+    expect((await post(`/room/${code}`, { op: "chatHistory" }, outsider)).status).toBe(403);
+    expect((await post(`/room/${code}`, { op: "chatSend", text: "hola" }, outsider)).status).toBe(
+      403,
+    );
+  });
+
+  it("rate-limit: más de 5 mensajes en 10 s → 429", async () => {
+    const { code, cookies } = await startedRoom(5);
+    const c = cookies[0] as string;
+    for (let i = 0; i < 5; i++) {
+      expect((await post(`/room/${code}`, { op: "chatSend", text: `m${i}` }, c)).status).toBe(200);
+    }
+    expect((await post(`/room/${code}`, { op: "chatSend", text: "otro" }, c)).status).toBe(429);
   });
 });

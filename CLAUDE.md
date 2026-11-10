@@ -71,6 +71,10 @@ Enmarcan toda decisión; si algo las rompe, hay que replantearlo:
 - **Registro de decisiones (regla):** toda decisión se anota en **`Decisiones.md §1` en el momento** de
   tomarla, con **fecha + porqué + docs afectados**. `Decisiones.md` es el log de decisiones; `Pendientes.md`
   recoge lo que queda abierto; este CLAUDE.md solo contiene reglas estables.
+- **Maquetas en sync (regla — obligatoria):** si se modifica una pantalla de juego que tiene maqueta
+  (`apps/web/src/screens/game/` ↔ `apps/web/src/screens/mockups/`), **se actualiza su maqueta en el mismo
+  cambio** (mejor aún: que la maqueta monte el componente real). Mapa pantalla ↔ maqueta en
+  `apps/web/src/screens/mockups/CLAUDE.md`; lo fuerza el hook `.githooks/pre-commit`.
 - Responder en **español**.
 
 ---

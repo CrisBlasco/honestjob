@@ -16,11 +16,13 @@ import { ApiError, api, devVerifyHref } from "@/lib/api";
 import { LOOKOUT_MIN_PLAYERS } from "@/lib/constants";
 import { formatPhaseDuration, t } from "@/lib/i18n";
 import { type PendingRoom, savePendingRoom } from "@/lib/pendingRoom";
+import { RECON_MINIGAME_OPTIONS, reconMinigameLabel } from "@/lib/reconMinigame";
 import { generateRoomCode } from "@/lib/roomCode";
 import { useAuth } from "@/providers/AuthProvider";
 import {
   DEV_PHASE_DURATION_PRESET,
   PHASE_DURATION_PRESETS,
+  type ReconMinigame,
   requestLinkInput,
 } from "@repo/contract";
 import { useEffect, useState } from "react";
@@ -54,6 +56,7 @@ export function Signup({ mode }: { mode: Mode }) {
     ? [DEV_PHASE_DURATION_PRESET, ...PHASE_DURATION_PRESETS]
     : [...PHASE_DURATION_PRESETS];
   const [lookoutEnabled, setLookoutEnabled] = useState(false);
+  const [reconMinigame, setReconMinigame] = useState<ReconMinigame>("mixed");
   // Al unirse, pedimos el nick del anfitrión (vista pública por código) para titular la pantalla.
   const [hostNickname, setHostNickname] = useState<string | null>(null);
 
@@ -92,7 +95,11 @@ export function Signup({ mode }: { mode: Mode }) {
     setError(null);
     setSubmitting(true);
     try {
-      const code = await createRoom.mutateAsync({ phaseDurationMinutes, lookoutEnabled });
+      const code = await createRoom.mutateAsync({
+        phaseDurationMinutes,
+        lookoutEnabled,
+        reconMinigame,
+      });
       navigate(`/room/${code}`);
     } catch (err) {
       setError(err instanceof ApiError && err.status !== 0 ? err.message : t("ui.error.red"));
@@ -118,7 +125,7 @@ export function Signup({ mode }: { mode: Mode }) {
       // Pre-generamos el código del host; la sala se crea al volver verificado (S4).
       const code = generateRoomCode();
       roomCode = code;
-      const pending: PendingRoom = { code, phaseDurationMinutes, lookoutEnabled };
+      const pending: PendingRoom = { code, phaseDurationMinutes, lookoutEnabled, reconMinigame };
       savePendingRoom(pending);
     }
 
@@ -187,6 +194,28 @@ export function Signup({ mode }: { mode: Mode }) {
                   </Select>
                   <p id="phaseDurationHelp" className="text-xs leading-snug text-muted-foreground">
                     {t("ui.onboarding.ayudaDuracionFase")}
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="reconMinigame">{t("ui.onboarding.campoRecon")}</Label>
+                  <Select
+                    value={reconMinigame}
+                    onValueChange={(v) => setReconMinigame(v as ReconMinigame)}
+                  >
+                    <SelectTrigger id="reconMinigame" aria-describedby="reconMinigameHelp">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {RECON_MINIGAME_OPTIONS.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {reconMinigameLabel(m)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p id="reconMinigameHelp" className="text-xs leading-snug text-muted-foreground">
+                    {t("ui.onboarding.ayudaRecon")}
                   </p>
                 </div>
 

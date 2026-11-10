@@ -9,9 +9,11 @@ import type {
   CompleteProfileInput,
   PlayerStatsView,
   RankingView,
+  ReconMinigame,
   RequestLinkInput,
   RoomPreview,
   RoomView,
+  ServerChatMessage,
 } from "@repo/contract";
 
 const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
@@ -146,7 +148,14 @@ export const api = {
   roomPreview: (code: string) => request<RoomPreview>(`/room/${code}/preview`, { method: "GET" }),
 
   // (POST /room/:code con una `op`)
-  createRoom: (code: string, config: { phaseDurationMinutes?: number; lookoutEnabled?: boolean }) =>
+  createRoom: (
+    code: string,
+    config: {
+      phaseDurationMinutes?: number;
+      lookoutEnabled?: boolean;
+      reconMinigame?: ReconMinigame;
+    },
+  ) =>
     request<RoomView>(`/room/${code}`, {
       method: "POST",
       body: JSON.stringify({ op: "create", ...config }),
@@ -205,6 +214,19 @@ export const api = {
     request<RoomView>(`/room/${code}`, {
       method: "POST",
       body: JSON.stringify({ op: "seedBots", ...(count != null ? { count } : {}) }),
+    }),
+
+  // --- CHAT GENERAL por polling (fuera del WebSocket del ajuste) ---
+  chatHistory: (code: string) =>
+    request<{ messages: ServerChatMessage[] }>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "chatHistory" }),
+    }),
+
+  chatSend: (code: string, text: string) =>
+    request<{ message: ServerChatMessage }>(`/room/${code}`, {
+      method: "POST",
+      body: JSON.stringify({ op: "chatSend", text }),
     }),
 
   // --- RANKING Y ESTADÍSTICAS (lecturas públicas) ---

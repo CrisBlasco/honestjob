@@ -7,11 +7,13 @@ import type { RoomView } from "@repo/contract";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { CodeLockRecon } from "./CodeLockRecon";
 import { Conclave } from "./Conclave";
 import { Dawn } from "./Dawn";
 import { Dossier } from "./Dossier";
 import { ExpulsionReveal, hasSeenExpulsionReveal } from "./ExpulsionReveal";
 import { FinaleSequence, hasSeenFinale } from "./FinaleSequence";
+import { GetawayRecon } from "./GetawayRecon";
 import { LoyalVault } from "./LoyalVault";
 import { Reckoning } from "./Reckoning";
 import { Recon } from "./Recon";
@@ -205,6 +207,37 @@ export function GameRouter({
           room={room}
           submitting={action.isPending}
           onSubmit={(answers) => action.mutate({ type: "submitRecon", answers })}
+          onChooseWatch={(targetPlayerId) =>
+            action.mutate({ type: "chooseWatchTarget", targetPlayerId })
+          }
+          onRecapDone={onReconRecapDone}
+        />
+      );
+    }
+    // 1b) O La Combinación, si esta noche toca (en vez de El Plano). Igual: montada hasta cerrar el resultado.
+    if (room.self.codeLock && !reconRecapDone) {
+      return (
+        <CodeLockRecon
+          room={room}
+          pending={action.isPending}
+          onStart={() => action.mutate({ type: "startCodeLock" })}
+          onGuess={(guess) => action.mutate({ type: "submitCodeLockGuess", guess })}
+          onFinish={() => action.mutate({ type: "finishCodeLock" })}
+          onChooseWatch={(targetPlayerId) =>
+            action.mutate({ type: "chooseWatchTarget", targetPlayerId })
+          }
+          onRecapDone={onReconRecapDone}
+        />
+      );
+    }
+    // 1c) O La Huida (carrera), si esta noche toca. Igual: montada hasta cerrar el resultado.
+    if (room.self.getaway && !reconRecapDone) {
+      return (
+        <GetawayRecon
+          room={room}
+          pending={action.isPending}
+          onStart={() => action.mutate({ type: "startGetaway" })}
+          onFinish={(inputs) => action.mutate({ type: "finishGetaway", inputs })}
           onChooseWatch={(targetPlayerId) =>
             action.mutate({ type: "chooseWatchTarget", targetPlayerId })
           }

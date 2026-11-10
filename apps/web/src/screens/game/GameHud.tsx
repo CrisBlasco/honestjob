@@ -1,8 +1,10 @@
 import { useNow } from "@/hooks/useNow";
 import { cn } from "@/lib/utils";
 import type { RoomView } from "@repo/contract";
-import { ClipboardList, Clock, Eye, Feather, Shield } from "lucide-react";
+import { ClipboardList, Clock, Eye, EyeOff, Feather, Shield } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { GeneralChatButton } from "./GeneralChatButton";
 import { formatCountdown, mt } from "./gameCopy";
 
 /** Nombre legible de la fase/paso actual (el "dónde estamos" del juego). */
@@ -102,10 +104,77 @@ function WindowSteps({ room }: { room: RoomView }) {
   );
 }
 
+/** Cuánto se ve el rol tras pulsar el chip, antes de ocultarse solo. */
+export const ROLE_REVEAL_MS = 4_000;
+
+/**
+ * Chip del rol propio, OCULTO por defecto (asteriscos + color neutro: el color del bando también lo
+ * delataría) para que nadie lo lea mirando tu móvil. Pulsar lo revela unos segundos; pulsar otra vez,
+ * o esperar `ROLE_REVEAL_MS`, lo vuelve a ocultar.
+ */
+function RoleChip({ room }: { room: RoomView }) {
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (!revealed) return;
+    const id = setTimeout(() => setRevealed(false), ROLE_REVEAL_MS);
+    return () => clearTimeout(id);
+  }, [revealed]);
+
+  const isVulture = room.self.role === "vulture";
+  const isLookout = !isVulture && room.self.isLookout;
+  const roleName = isVulture
+    ? mt("Buitre", "Vulture")
+    : isLookout
+      ? mt("Vigía", "Lookout")
+      : mt("Honrado", "Loyal");
+  const RoleIcon = isVulture ? Feather : isLookout ? Eye : Shield;
+  // Revelado: chip RELLENO (no solo borde) para que cada bando se distinga de un vistazo.
+  const roleChip = isVulture
+    ? "border-stash/50 bg-stash/15 text-stash"
+    : isLookout
+      ? "border-intel/50 bg-intel/15 text-intel"
+      : "border-loyal/50 bg-loyal/15 text-loyal";
+
+  return (
+    <button
+      type="button"
+      onClick={() => setRevealed((r) => !r)}
+      aria-pressed={revealed}
+      aria-label={
+        revealed
+          ? mt(
+              `Tu rol: ${roleName}. Pulsa para ocultarlo`,
+              `Your role: ${roleName}. Tap to hide it`,
+            )
+          : mt("Rol oculto. Pulsa para verlo", "Role hidden. Tap to see it")
+      }
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold sm:px-2.5 sm:py-1 sm:text-sm",
+        revealed ? roleChip : "border-border bg-muted/50 text-muted-foreground",
+      )}
+    >
+      {revealed ? (
+        <>
+          <RoleIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
+          {roleName}
+        </>
+      ) : (
+        <>
+          <EyeOff className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
+          <span className="font-mono tracking-widest" aria-hidden>
+            ******
+          </span>
+        </>
+      )}
+    </button>
+  );
+}
+
 /**
  * HUD común de las pantallas de juego: código de sala, ronda/fase, countdown, acceso al Tablón
  * y el rol propio (tras el reveal; no revisitable, vive aquí). Móvil-first, AA.
- * `showRole` solo se activa una vez pasado el gate de reveal.
+ * `showRole` solo se activa una vez pasado el gate de reveal. El rol va OCULTO hasta pulsarlo (ver `RoleChip`).
  */
 export function GameHud({
   room,
@@ -121,25 +190,13 @@ export function GameHud({
   const now = useNow(hasDeadline);
   const countdown = formatCountdown(room.deadline, now);
 
-  const isVulture = room.self.role === "vulture";
-  const isLookout = !isVulture && room.self.isLookout;
-  const roleName = isVulture
-    ? mt("Buitre", "Vulture")
-    : isLookout
-      ? mt("Vigía", "Lookout")
-      : mt("Honrado", "Loyal");
-  const RoleIcon = isVulture ? Feather : isLookout ? Eye : Shield;
-  // Chip de rol RELLENO (no solo borde) para que cada bando se distinga de un vistazo.
-  const roleChip = isVulture
-    ? "border-stash/50 bg-stash/15 text-stash"
-    : isLookout
-      ? "border-intel/50 bg-intel/15 text-intel"
-      : "border-loyal/50 bg-loyal/15 text-loyal";
   const lowTime = countdown != null && /^0:[0-5]?\d$/.test(countdown); // <1 min restante
 
   return (
     <>
-      <header className="flex flex-col gap-2 rounded-xl border border-border bg-card/80 px-3.5 py-2.5 shadow-sm">
+      {/* Fija arriba al hacer scroll (feedback de playtest 2026-11-08): fase, reloj, rol y accesos siempre a
+          mano. Fondo casi opaco + blur para que el contenido no se lea por debajo. */}
+      <header className="sticky top-2 z-30 flex flex-col gap-2 rounded-xl border border-border bg-card/95 px-3.5 py-2.5 shadow-sm backdrop-blur">
         {/* Fila 1: identidad de fase a ancho completo (el "dónde estamos"). */}
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="font-display text-[15px] font-semibold uppercase leading-tight tracking-[0.12em] text-primary sm:text-base">
@@ -167,24 +224,18 @@ export function GameHud({
             </span>
           )}
 
-          {showRole && (
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold sm:px-2.5 sm:py-1 sm:text-sm",
-                roleChip,
-              )}
-              aria-label={mt(`Tu rol: ${roleName}`, `Your role: ${roleName}`)}
-            >
-              <RoleIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
-              {roleName}
-            </span>
-          )}
+          {showRole && <RoleChip room={room} />}
+
+          {/* CHAT-01: el chat general, accesible en TODA pantalla de juego (drawer desde la derecha). */}
+          <span className="ml-auto">
+            <GeneralChatButton room={room} />
+          </span>
 
           {showBoard && (
             <button
               type="button"
               onClick={() => navigate(`/room/${room.code}/board`)}
-              className="ml-auto inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground hover:border-primary/50 hover:text-foreground"
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground hover:border-primary/50 hover:text-foreground"
               aria-label={mt("Ver el Tablón", "Open the Board")}
             >
               <ClipboardList className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />

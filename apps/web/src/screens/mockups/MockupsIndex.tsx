@@ -37,6 +37,24 @@ const ENTRIES: Entry[] = [
     desc: { es: "Estudio del dossier → test contrarreloj.", en: "Study the dossier → timed quiz." },
   },
   {
+    to: "codelock",
+    code: "PoC",
+    title: { es: "La Combinación (PoC)", en: "The Combination (PoC)" },
+    desc: {
+      es: "Recon alternativo tipo Mastermind: código de la alarma + papeletas de coartada.",
+      en: "Mastermind-style alternative recon: alarm code + alibi tickets.",
+    },
+  },
+  {
+    to: "getaway",
+    code: "PoC",
+    title: { es: "La Huida (PoC)", en: "The Getaway (PoC)" },
+    desc: {
+      es: "Recon tipo carrera: esquiva vallas en 3 carriles; cada control es una papeleta.",
+      en: "Racing recon: dodge barriers on 3 lanes; each checkpoint is a ticket.",
+    },
+  },
+  {
     to: "lookout",
     code: "S15",
     title: { es: "Vigía: elegir objetivo", en: "Lookout: pick a target" },
@@ -107,8 +125,8 @@ const ENTRIES: Entry[] = [
     code: "R-04",
     title: { es: "Reveal de expulsión", en: "Expulsion reveal" },
     desc: {
-      es: "El bando del expulsado por voto, por bando.",
-      en: "The voted-out player's side, by side.",
+      es: "Recuento → tarjeta con el nombre → al tocarla, el bando.",
+      en: "Vote count → card with the name → tap to reveal the side.",
     },
   },
   {
@@ -116,8 +134,8 @@ const ENTRIES: Entry[] = [
     code: "F-01",
     title: { es: "Secuencia de fin", en: "Finale sequence" },
     desc: {
-      es: "Cierre por chivatazo + reveal del ganador.",
-      en: "Tip-off close + winner reveal.",
+      es: "Último amanecer (como siempre) → desenlace → ganador y quiénes eran los buitres.",
+      en: "Last dawn (as always) → ending → winner and who the vultures were.",
     },
   },
   {

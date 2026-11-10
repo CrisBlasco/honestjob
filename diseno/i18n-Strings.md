@@ -456,6 +456,13 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | 4 | "A votar. Aquí no hay urnas secretas." | "Time to vote. No secret ballots here." |
 | 5 | "Elige a quién entregas. Todos lo verán." | "Choose who you give up. Everyone will see." |
 
+**`ajuste-recuento`** *(build-up del reveal, antes de la tarjeta con el nombre; 2026-11-08)*
+| # | ES | EN |
+|---|---|---|
+| 1 | "El Perista ha hecho el recuento… / …y habéis decidido expulsar a" | "The Fence has counted the votes… / …and you've decided to throw out" |
+| 1-tú | "…y la banda ha decidido expulsarte a ti." | "…and the crew has decided to throw you out." |
+| tarjeta | "Fuera de la banda" · "‹ toca para ver su bando ›" | "Out of the crew" · "‹ tap to see their side ›" |
+
 **`ajuste-expulsado-honrado`** *(revela bando — público)*
 | # | ES | EN |
 |---|---|---|
@@ -836,6 +843,12 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.onboarding.ayudaDuracionFase` | "Cuánto dura cada fase (día o noche) antes de cerrarse sola. Más tiempo = partida más pausada." | "How long each phase (day or night) stays open before it auto-closes. Longer = a more relaxed pace." |
 | `ui.onboarding.campoVigia` | "Vigía" | "Lookout" |
 | `ui.onboarding.vigiaNoDisponible` | "No disponible en bandas pequeñas" | "Not available in small crews" |
+| `ui.onboarding.campoRecon` | "Reconocimiento" | "Recon" |
+| `ui.onboarding.reconMezcla` | "Mezcla (se sortea cada noche)" | "Mixed (drawn each night)" |
+| `ui.onboarding.reconPlano` | "Solo El Plano" | "Blueprint only" |
+| `ui.onboarding.reconCombinacion` | "Solo La Combinación" | "Combination only" |
+| `ui.onboarding.reconHuida` | "Solo La Huida" | "Getaway only" |
+| `ui.onboarding.ayudaRecon` | "El Plano: estudiar el dossier y responder. La Combinación: descifrar el código de la alarma. La Huida: esquivar vallas en la ruta de escape." | "The Blueprint: study the dossier and answer. The Combination: crack the alarm code. The Getaway: dodge barriers on the escape route." |
 | `ui.onboarding.vigiaOpcional` | "opcional" | "optional" |
 | `ui.onboarding.vigiaRecomendado` | "recomendado" | "recommended" |
 | `ui.onboarding.avanzado` | "Avanzado" | "Advanced" |

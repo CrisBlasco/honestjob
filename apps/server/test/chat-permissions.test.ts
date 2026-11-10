@@ -100,7 +100,7 @@ describe("permisos del CONCLAVE (🙈 — solo buitres vivos)", () => {
   });
 });
 
-describe("permisos del canal GENERAL (ajuste de cuentas)", () => {
+describe("permisos del canal GENERAL (toda la partida, decidido 2026-11-05)", () => {
   const day = room("day", "reckoning", roster);
 
   it("un vivo puede ENVIAR en general durante day/reckoning", () => {
@@ -108,14 +108,21 @@ describe("permisos del canal GENERAL (ajuste de cuentas)", () => {
     expect(canSendToChannel(day, "v1", "general")).toBe(true);
   });
 
-  it("un caído NO puede enviar en general", () => {
-    expect(canSendToChannel(day, "l2", "general")).toBe(false);
-    expect(canSendToChannel(day, "v2", "general")).toBe(false);
+  it("un caído TAMBIÉN puede enviar en general (el veto vive en las acciones, no en el chat)", () => {
+    expect(canSendToChannel(day, "l2", "general")).toBe(true);
+    expect(canSendToChannel(day, "v2", "general")).toBe(true);
   });
 
-  it("no se puede enviar en general fuera del ajuste (p. ej. de noche)", () => {
+  it("se puede enviar en general de noche (el canal vive toda la partida)", () => {
     const night = room("night", "conclave", roster);
-    expect(canSendToChannel(night, "l1", "general")).toBe(false);
+    expect(canSendToChannel(night, "l1", "general")).toBe(true);
+    expect(canSendToChannel(night, "l2", "general")).toBe(true);
+  });
+
+  it("fuera de la partida (lobby/terminada) o sin estar en la sala, no se envía en general", () => {
+    expect(canSendToChannel(room("lobby", null, roster), "l1", "general")).toBe(false);
+    expect(canSendToChannel(room("finished", null, roster), "l1", "general")).toBe(false);
+    expect(canSendToChannel(day, "desconocido", "general")).toBe(false);
   });
 
   it("todos los de la sala pueden RECIBIR general (incluidos los caídos como lectores)", () => {

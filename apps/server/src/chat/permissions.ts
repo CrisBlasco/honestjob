@@ -4,8 +4,8 @@
 //   - `conclave`: SOLO buitres vivos, y solo con la sala en la NOCHE (una ventana; los buitres coordinan
 //     la delación mientras la noche está abierta). Un honrado o un caído NUNCA puede enviar ni recibir el
 //     conclave (🙈 — autorización de rol en el servidor).
-//   - `general`: enviar solo los VIVOS, con la sala en el DÍA (una ventana; el debate del ajuste). Los
-//     CAÍDOS pueden RECIBIRLO (siguen viendo la partida, PENDIENTES §1.12) pero no enviar.
+//   - `general`: canal público de TODA la partida (decidido 2026-11-05): envían vivos Y caídos, de noche y
+//     de día. El veto a los caídos vive en las ACCIONES (votar, conclave), no en el chat.
 
 import type { ChatChannel } from "@repo/contract";
 import type { PlayerState, RoomState } from "@repo/rules";
@@ -35,6 +35,11 @@ export function isReckoningOpen(state: RoomState): boolean {
   return state.phase === "day";
 }
 
+/** ¿La partida está en curso (reparto, noche o día)? El chat general vive durante toda ella. */
+export function isGameInProgress(state: RoomState): boolean {
+  return state.phase === "roleAssignment" || state.phase === "night" || state.phase === "day";
+}
+
 /**
  * ¿Puede este usuario ENVIAR en este canal AHORA? (fase/step + rol + vivo).
  * El DO comprueba esto en cada mensaje; si es `false` responde `{error:"not_allowed"}` solo a ese socket.
@@ -42,8 +47,8 @@ export function isReckoningOpen(state: RoomState): boolean {
 export function canSendToChannel(state: RoomState, userId: string, channel: ChatChannel): boolean {
   const player = findPlayer(state, userId);
   if (channel === "conclave") return isConclaveOpen(state) && isAliveVulture(player);
-  // general: solo los vivos envían, y solo durante el ajuste de cuentas.
-  return isReckoningOpen(state) && isAlive(player);
+  // general: cualquiera de la sala (vivo o caído), mientras dure la partida.
+  return isGameInProgress(state) && player != null;
 }
 
 /**

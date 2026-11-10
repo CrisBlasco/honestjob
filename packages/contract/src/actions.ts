@@ -19,6 +19,8 @@ export const PHASE_DURATION_PRESETS = [5, 10, 15, 60, 240, 480] as const;
  */
 export const DEV_PHASE_DURATION_PRESET = 2;
 
+export const reconMinigame = z.enum(["mixed", "trivia", "codeLock", "getaway"]);
+
 export const roomConfigPatch = z
   .object({
     phaseDurationMinutes: z
@@ -27,6 +29,7 @@ export const roomConfigPatch = z
         message: "duración de fase no permitida",
       }),
     lookoutEnabled: z.boolean(),
+    reconMinigame,
   })
   .partial();
 
@@ -46,6 +49,28 @@ export const clientAction = z.discriminatedUnion("type", [
     answers: z
       .array(z.object({ questionId: z.string().min(1), optionIndex: z.number().int().min(0) }))
       .min(1),
+  }),
+  // La Combinación (recon alternativo): abrir el teclado (arranca el reloj del servidor), un intento por
+  // acción, y cerrar al agotarse el tiempo.
+  z.object({ type: z.literal("startCodeLock") }),
+  z.object({
+    type: z.literal("submitCodeLockGuess"),
+    guess: z.array(z.number().int().min(0)).min(1),
+  }),
+  z.object({ type: z.literal("finishCodeLock") }),
+  // La Huida (recon alternativo): arrancar (fija el reloj del servidor) y entregar los toques al terminar.
+  // El servidor re-simula la carrera con ellos; el cliente nunca manda el resultado.
+  z.object({ type: z.literal("startGetaway") }),
+  z.object({
+    type: z.literal("finishGetaway"),
+    inputs: z
+      .array(
+        z.object({
+          t: z.number().finite().min(0),
+          dir: z.union([z.literal(-1), z.literal(1)]),
+        }),
+      )
+      .max(1000),
   }),
   z.object({ type: z.literal("chooseWatchTarget"), targetPlayerId: playerId }), // Vigía
 

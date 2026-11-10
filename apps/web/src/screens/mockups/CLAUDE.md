@@ -10,6 +10,12 @@ en `App.tsx`). Son **referencia visual** del diseño: usan datos ficticios (`moc
 si se prototipa aquí, trasladarlo al front). Si no, `/mockups/` miente sobre cómo es el juego. Esto está en la
 **Definición de HECHO** (`tecnico/Convenciones-Desarrollo.md §8`).
 
+- **Forzado por el hook `.githooks/pre-commit`:** bloquea el commit si incluye una pantalla de juego con
+  maqueta (lista `mocked` del hook = la columna "Front real" del mapa de abajo) y ninguna maqueta. Si añades
+  una pantalla con maqueta, **añádela también a esa lista**. Escape para cambios sin UI: `SKIP_MOCKUP_CHECK=1`.
+- **Preferible: que la maqueta monte el componente REAL** con una `RoomView` de ejemplo
+  (`game/testFixtures` → `makeRoomView`), como `HudMock`, `CodeLockPoc` o `ExpulsionRevealMock`: así se
+  mantiene en sync sola.
 - Aplica a: layout, copy, estados, y **elementos transversales** como la **tira de pasos del HUD**
   (`GameHud` → `WindowSteps`, espejada aquí en `MockTopBar`/`MockWindowSteps` vía la prop `steps`) y el
   **chat general** (botón 💬 + drawer, ver abajo).
@@ -42,11 +48,21 @@ El **chat general** 🌐 es accesible **toda la partida** desde la cabecera (dec
 | night · conclave (reclutamiento) | oferta | `RecruitmentMock` | `conclave` |
 | day · amanecer | `Dawn` | `DawnMock` | `amanecer` |
 | day · reckoning | ajuste/deliberación | `DeliberationMock skin="reckoning"` | `reckoning` |
-| night · reveal expulsión | `ExpulsionReveal` (REVEAL-04) | `ExpulsionRevealMock` | — |
+| night · reveal expulsión | `ExpulsionReveal` (REVEAL-04) | `ExpulsionRevealMock` (monta el componente REAL; variantes buitre · honrado · tú) | — |
 | (transversal) tablón | `Board` | `BoardMock` | — (no es pantalla de fase) |
 | (transversal) chat general | `Chat`/drawer (S20) | `ChatMock` + `MockChatButton` en `MockTopBar` | — (accesible toda la partida) |
-| fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` | — |
+| fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` (monta el componente REAL; noche/votación) | — |
 | fin | `Dossier`/Expediente | `DossierMock` | — |
+| night · recon (La Combinación) | `CodeLockRecon` → `CodeLock` | `CodeLockPoc` (`/mockups/codelock`) | `recon` |
+| night · recon (La Huida) | `GetawayRecon` → `Getaway` | `GetawayPoc` (`/mockups/getaway`) | `recon` |
+
+> **`CodeLockPoc`** usa el componente REAL `game/CodeLock` con un adaptador local de `@repo/rules` (la
+> combinación vive en memoria) y diales editables. El teclado/feedback/reloj se mantienen en sync solos; el
+> reveal previo (`CodeLockRecon`) no está maquetado aparte.
+>
+> **`GetawayPoc`** igual: monta el componente REAL `game/Getaway` y re-simula los toques con `runGetaway`
+> como hace el servidor; diales editables + simulación del conductor medio para calibrar. El reveal previo
+> (`GetawayRecon`) no está maquetado aparte.
 
 > No-filtración: las maquetas también deben respetar qué es público vs privado. El `BoardMock` solo muestra
 > eventos **públicos** (caídas, votos); nunca reclutamiento ni coartada (ver `Decisiones.md §1` "Tablón · fuga

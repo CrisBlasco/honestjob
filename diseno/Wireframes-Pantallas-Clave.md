@@ -540,6 +540,9 @@ guarida donde, en un rincón, los buitres conspiraron de noche.)
 - **Resultado ⚡:** al cerrar, **expulsado + reveal de rol** 🌐 (animación una vez; copys
   `ajuste-expulsado-honrado/buitre`). Aquí el expulsado **puede ser de cualquier bando** — por eso el reveal
   es tenso: a diferencia del conclave (que siempre señala honrados), votar mal te cuesta un honrado.
+  **Build-up del reveal (2026-11-08):** recuento de El Perista en dos frases (`ajuste-recuento`) → tarjeta
+  boca abajo con el **nombre** del expulsado (fundido) → *toca para ver su bando* → la tarjeta **se voltea** y
+  muestra el bando + copy `ajuste-expulsado-*`. "Continuar" solo tras voltear; reduced-motion va directo a la tarjeta.
 - **Empate:** El Perista lanza **2ª vuelta** — el panel se **re-restringe a los empatados**, countdown corto
   (`ajuste-empate-segunda-vuelta`); si persiste, **azar entre los empatados** (`ajuste-empate-azar`). Siempre
   cae alguien.
@@ -810,8 +813,12 @@ la pregunta. **5 seguidas, ~10 s c/u, sin pausa.**
 - **Autoenvío:** al contestar/agotar la **5.ª** (o al vencer el deadline) la tanda **se envía sola** —
   **sin botón de envío manual**. Si se agota el timer de una pregunta sin responder → cuenta **fallo** y
   avanza.
-- **Pregunta especial de la coartada:** **🙈 nadie sabe cuál es** — **no se marca** en el cliente (se ve una
-  pregunta normal). El icono 🙈 de este doc es nota interna, **no** UI.
+- ~~Pregunta especial de la coartada~~ — *retirada 2026-11-08:* la coartada se sortea por **papeletas =
+  aciertos** (nada que marcar en el cliente). Algunas noches el recon es **La Combinación** (teclado de alarma
+  0–9, feedback por casilla, reloj de 60 s **en la fila de los botones** («[reloj] [Borrar] [Probar]») para
+  que no se pierda de vista al acumular intentos; `apps/web/src/screens/game/CodeLockRecon.tsx`). Otras noches
+  es **La Huida** (carretera de 3 carriles en canvas, puntos de control arriba, botones ◀ ▶ grandes abajo,
+  cuenta atrás de 3 s; `GetawayRecon.tsx` → `Getaway.tsx`).
 - Copys: `recon-en-marcha` (al arrancar el test) · `recon-enviar` (al cerrar la tanda).
 
 ### F.5 Buitre y Vigía — misma UI, distinto dilema

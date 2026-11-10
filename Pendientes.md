@@ -52,6 +52,14 @@
    que el acoplamiento buitre↔rata queda **descartado** (el nombre no usa ningún animal). Ver §1 "Renombrado
    de marca → *An Honest Job*".
 
+7. ✅ **CERRADA (2026-11-08) — Recon alternativo «La Combinación».** Integrado en el juego (opción de sala
+   Mezcla / Solo El Plano / Solo La Combinación) junto con la coartada por papeletas. Ver §1 "La Combinación
+   entra en el juego". *A calibrar en playtest:* tasa de fallo honrado con 60 s / 8 intentos (§3).
+
+8. ✅ **CERRADA (2026-11-10) — Recon alternativo «La Huida» (carrera).** Integrada en el juego (opción
+   Solo La Huida; Mezcla sortea los tres a partes iguales). Ver §1 "La Huida entra en el juego" y
+   `ideation/Recon-El-Plano-Generacion.md §11`. *A calibrar en playtest:* `GETAWAY_ROW_GAP_END_MS` (§3).
+
 > El **reclutamiento** (lo último de mecánica que quedaba) quedó **cerrado** el 2026-10-25 → ver §1.
 > Siguiente paso de build: arquitectura/modelo de datos (§4).
 
@@ -319,7 +327,8 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   link de un solo uso 24 h; sesión ≈ 2 semanas por cookie HttpOnly) e implementado en D1 — ver §1 "Auth magic
   link + capa D1" y `tecnico/Auth-y-Datos.md`. *Falta en producción:* provisionar D1/Resend reales y residencia
   UE (frente `legal-privacidad`).
-- **Chat general siempre accesible + menciones (decidido 2026-11-05, §1) — impl. pendiente:** (a) **relajar
+- **Chat general siempre accesible + menciones (decidido 2026-11-05, §1) — ✅ (a), (b) y (e) hechos el
+  2026-11-08 (botón 💬 + drawer + polling REST; ver §1); quedan (c) y (d):** (a) **relajar
   `canSendToChannel('general')`** para permitir envío de **vivos y eliminados en cualquier fase** (el veto a
   eliminados vive en las acciones, no en el chat); (b) modelo de tiempo real **polling en frío + WS solo en el
   ajuste** (que el general no rompa el "escala a cero"); (c) **parseo de `@nick`/`@all` en el servidor** (campo

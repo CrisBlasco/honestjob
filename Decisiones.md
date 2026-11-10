@@ -7,9 +7,111 @@
 > **Pendientes, abiertas y parámetros a calibrar** → `Pendientes.md`. · **Índice de documentos** → `Pendientes.md §0`.
 >
 > Numeración de secciones **estable entre los dos archivos**: **§1 vive aquí**; §0 y §2–§6 en `Pendientes.md`.
-> Última actualización: 2026-11-06
+> Última actualización: 2026-11-08
 
 ## 1. Decisiones CERRADAS
+
+- **El último amanecer es como cualquier otro; luego el ganador y quiénes eran los buitres (2026-11-10).**
+  Si la partida acaba en la noche, la secuencia de cierre (FIN-01) empieza por el **amanecer normal** (misma
+  información pública y beats privados de siempre, también el informe del Vigía, que ahora la vista incluye
+  en ese caso). Después llegan el desenlace y el **bando ganador con los nombres de los buitres**, también en
+  el fin por votación. *Porqué:* bug de playtest. El bloque "Esa noche" leía la **crónica desclasificada del
+  Expediente** ("Movil picoteó 600…", "Movil tenía coartada…") y destapaba al buitre antes del desenlace; se
+  había decidido que el último amanecer diera la información como siempre. *Docs:*
+  `diseno/Flujo-de-Pantallas-y-Journeys.md` S23. *Código:* `apps/web/src/screens/game/FinaleSequence.tsx`,
+  `Dawn.tsx` (`final`), `packages/rules/src/serialize.ts` (informe del Vigía), maqueta `FinaleMock` sobre el
+  componente real.
+
+- **La Huida entra en el juego (2026-11-10).** Tras probar la PoC, la dueña la aprueba («pinta bien»). Opción
+  de sala **Solo La Huida** junto a Mezcla / Solo El Plano / Solo La Combinación, y **Mezcla sortea los tres
+  minijuegos a partes iguales** (antes, 50 % trivia / 50 % Combinación; se retira el dial
+  `CODE_LOCK_NIGHT_PROBABILITY`). **Reloj:** lo lleva el móvil; el servidor solo acota con el tiempo
+  transcurrido desde `startGetaway` (anti-trampa) y re-simula los toques de `finishGetaway`. **Recarga a mitad:**
+  los toques se guardan en el móvil y la carrera continúa donde va el reloj (sin pausa). *Docs:*
+  `ideation/Recon-El-Plano-Generacion.md §11`, guía del jugador (ES/EN + `como-se-juega.html`),
+  `Guia-Rapida-Como-Se-Juega.md`, wireframes, `i18n-Strings.md`. *Código:* `packages/rules/src/night.ts`
+  (`pickReconKind`, `recordGetawayStart`/`Finish`, `resolveRecon`), `serialize.ts`, acciones en
+  `@repo/contract`, `apps/server/src/index.ts`, `apps/web/src/screens/game/GetawayRecon.tsx`.
+
+- **«La Huida», tercer minijuego de recon — parámetros de la PoC (2026-11-10).** Carrera en **3 carriles**
+  con ◀ ▶; **5 puntos de control = 5 aciertos = papeletas**; **un choque termina** y **no se puede pausar**.
+  **v1 con condiciones fijas** (sin hora del día ni tipos de obstáculo); cambian solo los obstáculos, con una
+  pista por jugador y noche. **La velocidad tiene tope** pensado para la reacción humana: el aviso mínimo es
+  1,2 s desde que asoma un obstáculo y no acelera más a partir de los 24 s. Al integrar, **Mezcla reparte
+  1/3 a cada minijuego**. El cliente manda los toques y el servidor re-simula, así el resultado no lo dicta el
+  cliente. *Porqué:* propuesta de la dueña; fácil de desarrollar (una función pura comparte cliente y
+  servidor) y cada carrera es distinta. La entrada al juego sigue **abierta** hasta probar la PoC
+  (`Pendientes.md §2` #8). *Docs:* `ideation/Recon-El-Plano-Generacion.md §11`. *Código:*
+  `packages/rules/src/getaway.ts`, `apps/web/src/screens/game/Getaway.tsx`, `/mockups/getaway`.
+
+- **Regla: maquetas en sync, forzada por hook (2026-11-08).** Si se modifica una pantalla de juego con
+  maqueta, se actualiza su maqueta en el mismo cambio. Ya estaba en la Definición de HECHO
+  (`tecnico/Convenciones-Desarrollo.md §8`) y en `mockups/CLAUDE.md`, pero se saltó (el reveal del expulsado
+  se cambió sin tocar `ExpulsionRevealMock`). Ahora: línea en el `CLAUDE.md` raíz, `screens/game/CLAUDE.md`
+  nuevo y **`.githooks/pre-commit` bloquea** el commit con una pantalla con maqueta y sin ninguna maqueta
+  (escape `SKIP_MOCKUP_CHECK=1` para cambios sin UI). Preferencia: maquetas que montan el componente real.
+
+- **Reveal del expulsado con build-up (2026-11-08).** La pantalla REVEAL-04 (al empezar la noche siguiente al
+  ajuste) deja de abrir con la tarjeta del bando ya revelado y pasa a tres tiempos: **(1)** El Perista anuncia
+  el recuento en dos frases encadenadas (*"El Perista ha hecho el recuento…"* → *"…y habéis decidido expulsar
+  a"*; si el expulsado eres tú, *"…expulsarte a ti"*); **(2)** aparece en fundido una **tarjeta boca abajo con
+  el nombre** del expulsado y la indicación *‹ toca para ver su bando ›*; **(3)** al tocarla **se voltea** y
+  revela el bando con el golpe de efecto por bando (buitre → anillo verde; honrado → temblor) y el copy de
+  `ajuste-expulsado-*`. "Continuar" solo se activa tras voltear. Tocar durante el recuento lo salta; con
+  `prefers-reduced-motion` se va directo a la tarjeta. *Porqué:* feedback de playtest — al volver (o siendo el
+  último en votar) lo primero era una tarjeta con "Honrado" y había que leer para saber quién: anticlimático.
+  *Docs:* `diseno/Wireframes-Pantallas-Clave.md` (resultado del ajuste), `diseno/i18n-Strings.md`
+  (`ajuste-recuento`). *Código:* `apps/web/src/screens/game/ExpulsionReveal.tsx`.
+
+- **Chat general siempre accesible — implementado (partes 1–3) + HUD fijo arriba (2026-11-08).** Se cablea en
+  el juego real la decisión del 2026-11-05 (hasta ahora solo estaba en las maquetas): **botón 💬 en el HUD**
+  con badge de no leídos que abre el general como **drawer desde la derecha** en cualquier pantalla de juego;
+  **escriben vivos y caídos, de noche y de día** (`canSendToChannel('general')` = estar en la sala con la
+  partida en curso). **Transporte:** WebSocket en vivo solo **de día con el panel abierto**; el resto,
+  **polling REST** (`op: chatHistory` / `chatSend`, 3 s abierto · 15 s cerrado), con el mismo rate-limit
+  (5 msg / 10 s) y difusión a los sockets abiertos. **Pendientes:** menciones `@nick`/`@all` y sus push
+  (`Pendientes.md §6.5`). Además, el **HUD es sticky** al hacer scroll (feedback de playtest). *Código:*
+  `apps/server/src/chat/permissions.ts`, `room-chat.ts` (`restHistory`/`restSend`),
+  `apps/web/src/hooks/useGeneralChat.ts`, `screens/game/GeneralChatButton.tsx`, `GameHud.tsx`.
+
+- **El rol del HUD va oculto hasta pulsarlo (2026-11-08).** El chip de rol de la cabecera de juego se muestra
+  como `******` en color neutro; al pulsarlo se revela (con el color del bando) y se vuelve a ocultar solo a
+  los 4 s o al pulsar otra vez. *Porqué:* feedback de playtest; quien mire tu móvil no debe poder leer tu
+  bando (el color también lo delataba). *Código:* `apps/web/src/screens/game/GameHud.tsx` (`RoleChip`,
+  `ROLE_REVEAL_MS`); la maqueta `HudMock` usa el HUD real, así que queda en sync.
+
+- **La Combinación entra en el juego como segundo minijuego de recon (2026-11-08).** Tras probar la PoC,
+  se integra «La Combinación» (descifrar el código de la alarma, tipo Mastermind) como alternativa a El
+  Plano. **Reglas cerradas en la prueba:** 4 dígitos del 0 al 9 **sin repetidos en la combinación**, pero
+  **los intentos sí pueden repetir** (tantear con «1122» es estrategia); **feedback POR POSICIÓN** (cada
+  casilla: bien colocado / está en otra posición / no está; los totales clásicos confundían); **8 intentos**
+  y **60 s** (180 → 120 → 60: «muy fácil de deducir»); intentos → aciertos/5 (≤4→5, 5→4, 6→3, 7→2, 8→1, sin
+  resolver→0) = papeletas. Equilibrio: con feedback por posición, 6 símbolos se volvía trivial; con 10, el
+  jugador lógico vuelve a mediana ~4 (`Recon §10.1`). En pantalla **no se mencionan las papeletas** y el
+  copy es temático («Tienes 60 segundos o los sistemas de seguridad nos detectarán»). **Opción del
+  anfitrión** al crear la sala: **Mezcla** (por defecto; 50 % cada noche, sorteado con la semilla), **Solo El
+  Plano** o **Solo La Combinación**; las salas anteriores (sin la opción) siguen con El Plano. **El reloj lo
+  lleva el servidor** (`startCodeLock` fija el inicio; un intento fuera de tiempo + 3 s de margen cierra la
+  Combinación sin contarlo) y cada jugador tiene su combinación (anti-copia). *Porqué:* más variedad y
+  temática más heist, sin tocar el resto del motor (produce el mismo `reconMerit`). *Docs:*
+  `ideation/Recon-El-Plano-Generacion.md §10`, `diseno/Como-Se-Juega-Jugador*.md`,
+  `apps/web/public/como-se-juega.html`, `ideation/Guia-Rapida-Como-Se-Juega.md`, `diseno/i18n-Strings.md`;
+  *código:* `packages/rules/src/codeLock.ts`, `night.ts` (`pickReconKind`, `recordCodeLock*`),
+  `serialize.ts`, `apps/web/src/screens/game/CodeLock*.tsx`. Cierra `Pendientes.md §2 #7`. Con esta
+  integración entra también en vigor la **coartada por papeletas** (entrada 2026-11-07): se retira la
+  pregunta especial del código.
+
+- **Coartada por PAPELETAS = aciertos del recon; adiós a la «pregunta especial» (2026-11-07).** El sorteo de
+  la coartada deja de ser uniforme entre quienes aciertan su pregunta especial: **cada acierto del recon es
+  una papeleta** (0–5) y el sorteo es **ponderado** por papeletas, igual para todos (buitres incluidos);
+  0 aciertos = 0 papeletas; si nadie tiene, esa noche no hay coartada. Vale para **cualquier minijuego de
+  recon** (trivia y, si se adopta, La Combinación, donde las papeletas salen de la tabla de intentos).
+  *Porqué:* premia hacerlo bien de forma gradual (no todo o nada en una pregunta), unifica el sorteo entre
+  minijuegos y endurece el dilema del buitre (sabotear el recon le cuesta papeletas). La incertidumbre se
+  mantiene: nadie sabe a quién le tocó. *Estado:* el sorteo puro ya existe (`packages/rules/src/alibi.ts`,
+  `drawAlibi`); **el juego vivo sigue con la pregunta especial hasta la integración** (quitar `especial` de
+  `recon.ts`, `resolveRecon` con `drawAlibi`, guías del jugador). *Docs:* `ideation/Reglas-del-Juego.md`,
+  `ideation/Configuracion-Equilibrio-MVP.md`, `ideation/Recon-El-Plano-Generacion.md §6/§8/§10`; `Pendientes.md §2`.
 
 - **Nuevo tagline: «Una banda. Un botín. Ningún amigo.» / "One crew. One haul. No friends." (2026-11-06).**
   Sustituye a «Alguien está picoteando» / "Someone's skimming", que no convencía a la dueña. *Porqué:* remate

@@ -2,7 +2,7 @@
 // REGLA DE ORO (Traidores-Online-Diseno §6.6): los campos 🙈 no se serializan — no están en los bytes.
 // Separamos lo público (cualquiera), lo privado (solo su dueño) y los extras de buitre (solo buitres vivos).
 
-import type { Phase, PlayerStatus, Role, Step } from "./phases";
+import type { Phase, PlayerStatus, ReconMinigame, Role, Step } from "./phases";
 
 /** 🌐 Lo que CUALQUIERA ve de un jugador. */
 export interface PublicPlayer {
@@ -88,6 +88,104 @@ export interface ReconSelfView {
   results?: ReconResultView[];
 }
 
+/**
+ * Feedback de UNA posición de un intento de La Combinación:
+ * `exact` = dígito y posición correctos · `present` = el dígito está en la combinación, pero en otra
+ * posición · `absent` = el dígito no está en la combinación.
+ */
+export type CodeLockMark = "exact" | "present" | "absent";
+
+/** Un intento ya corregido (el intento es del propio jugador → no es secreto). `marks[i]` ↔ `guess[i]`. */
+export interface CodeLockGuess {
+  guess: number[];
+  marks: CodeLockMark[];
+}
+
+/** 🔒→ Resultado de La Combinación, presente SOLO al terminar (resuelta o agotada). */
+export interface CodeLockResultView {
+  /** Aciertos equivalentes sobre `asked` (mismo shape que `ReconMerit`). */
+  hits: number;
+  asked: number;
+  /** Papeletas para el sorteo de la coartada (= aciertos). */
+  tickets: number;
+}
+
+/**
+ * 🔒 La Combinación del propio jugador (variante del recon en PoC). NUNCA incluye la combinación
+ * (`code` 🙈): el servidor corrige cada intento y solo devuelve el feedback.
+ */
+export interface CodeLockSelfView {
+  length: number;
+  /** Nº de símbolos: dígitos 0..symbols-1. */
+  symbols: number;
+  /** Si la combinación puede repetir dígitos. Los intentos SIEMPRE pueden repetir. */
+  codeAllowsRepeats: boolean;
+  maxGuesses: number;
+  timerSeconds: number;
+  history: CodeLockGuess[];
+  /** `true` cuando el jugador ya abrió el teclado (`startCodeLock`): el reloj del servidor corre. */
+  started: boolean;
+  /** Fin del reloj (ms epoch), fijado por el servidor al empezar; `null` si aún no empezó. */
+  deadlineAt: number | null;
+  solved: boolean;
+  /** `true` si se resolvió, se agotaron los intentos o se acabó el tiempo. */
+  finished: boolean;
+  /** El objetivo del golpe de esta noche (para el reveal antes de empezar), en el juego. */
+  heistTarget?: string;
+  result?: CodeLockResultView;
+}
+
+/** 🌐 Una fila de obstáculos de La Huida: a qué distancia está y qué carriles bloquea (0 = izquierda). */
+export interface GetawayRow {
+  at: number;
+  blocked: number[];
+}
+
+/**
+ * 🌐 La pista de La Huida de un jugador. NO es secreta (no revela nada de nadie): el cliente la necesita
+ * para pintar la carrera. El servidor guarda la misma y re-simula los toques para fijar el resultado.
+ */
+export interface GetawayTrack {
+  lanes: number;
+  /** Carril de salida. */
+  startLane: number;
+  /** Distancia visible por delante del coche (unidades de pista). */
+  viewDistance: number;
+  /** Velocidad inicial y tope (unidades/s) y aceleración (unidades/s²) hasta el tope. */
+  startSpeed: number;
+  maxSpeed: number;
+  acceleration: number;
+  rows: GetawayRow[];
+  /** Distancias de los puntos de control, en orden. El último es la meta. */
+  checkpoints: number[];
+}
+
+/** Un toque de La Huida: `t` ms desde la salida; `dir` −1 = carril a la izquierda, +1 = a la derecha. */
+export interface GetawayInput {
+  t: number;
+  dir: -1 | 1;
+}
+
+export interface GetawayResultView {
+  /** Puntos de control alcanzados = aciertos sobre `asked` (mismo shape que `ReconMerit`). */
+  hits: number;
+  asked: number;
+  /** Papeletas para el sorteo de la coartada (= puntos de control). */
+  tickets: number;
+}
+
+/** 🔒 La Huida del propio jugador (variante del recon). */
+export interface GetawaySelfView {
+  track: GetawayTrack;
+  /** `true` cuando el jugador ya arrancó (`startGetaway`): el reloj del servidor corre. */
+  started: boolean;
+  startedAt: number | null;
+  finished: boolean;
+  result?: GetawayResultView;
+  /** Lo que se busca esta noche (del dossier), para el reveal previo a la carrera. */
+  heistTarget?: string;
+}
+
 /** 🙈→ El dial de tajada del buitre en el paso `vault` (solo buitres vivos). */
 export interface VaultSelfView {
   /** Tope de tajada que puede picotear esta noche. */
@@ -123,8 +221,12 @@ export interface SelfView {
   reckoningToday?: boolean;
   /** Noche: buitre que ya cerró su conclave (delató o gastó el reclutamiento) → el cliente lo deja en espera. */
   conclaveDone?: boolean;
-  /** Tu tanda de recon; presente durante toda la ventana de la noche. */
+  /** Tu tanda de recon (El Plano); presente durante la ventana de una noche de trivia. */
   recon?: ReconSelfView;
+  /** Tu Combinación; presente durante la ventana de una noche de La Combinación (en vez de `recon`). */
+  codeLock?: CodeLockSelfView;
+  /** Tu carrera de La Huida; presente en el paso `recon` de una noche `getaway`. */
+  getaway?: GetawaySelfView;
   /** Tu dial de tajada; presente durante la ventana de la noche y solo si eres buitre vivo. */
   vault?: VaultSelfView;
 }
@@ -173,6 +275,8 @@ export interface PublicRoomConfig {
   phaseDurationMinutes: number;
   crewsEnabled: boolean;
   lookoutEnabled: boolean;
+  /** Minijuegos de recon de la sala (`mixed` = se sortea cada noche). */
+  reconMinigame: ReconMinigame;
   /** Mínimo de jugadores EFECTIVO para empezar (5 normal; 4 solo en salas dev con `devSmallGame`). */
   minPlayers: number;
 }

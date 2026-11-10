@@ -71,11 +71,11 @@ describe("generateRecon — reproducible y bien formado", () => {
     expect(new Set(dossier.employees.map((e) => e.clave)).size).toBe(RECON_NUM_EMPLOYEES);
   });
 
-  it("cada jugador recibe una tanda completa con EXACTAMENTE una pregunta especial", () => {
+  it("cada jugador recibe una tanda completa (sin pregunta especial: la coartada va por papeletas)", () => {
     const { questionsByPlayer } = gen(99, 6);
     for (const qs of Object.values(questionsByPlayer)) {
       expect(qs).toHaveLength(RECON_QUESTIONS_PER_PLAYER);
-      expect(qs.filter((q) => q.especial)).toHaveLength(1);
+      expect(qs.every((q) => !("especial" in q))).toBe(true);
     }
   });
 });
@@ -140,7 +140,6 @@ describe("gradeRecon — corrección y enganches", () => {
         text: "",
         options: ["x", "y"],
         correctIndex: 0,
-        especial: false,
       },
       {
         id: "a:1",
@@ -149,7 +148,6 @@ describe("gradeRecon — corrección y enganches", () => {
         text: "",
         options: ["x", "y"],
         correctIndex: 1,
-        especial: true,
       },
     ],
     b: [
@@ -160,7 +158,6 @@ describe("gradeRecon — corrección y enganches", () => {
         text: "",
         options: ["x", "y"],
         correctIndex: 0,
-        especial: true,
       },
     ],
   };
@@ -181,10 +178,10 @@ describe("gradeRecon — corrección y enganches", () => {
     expect(res.reconMeritByPlayer.a).toEqual({ hits: 0, asked: 2 });
   });
 
-  it("elegible a coartada = quien acierta SU pregunta especial", () => {
+  it("elegible a coartada = quien tiene al menos un acierto (≥1 papeleta)", () => {
     const res = gradeRecon(questionsByPlayer, {
-      a: { "a:1": 1 }, // acierta su especial
-      b: { "b:0": 1 }, // falla su especial
+      a: { "a:1": 1 }, // 1 acierto
+      b: { "b:0": 1 }, // 0 aciertos
     });
     expect(res.alibiEligibleIds).toEqual(["a"]);
   });

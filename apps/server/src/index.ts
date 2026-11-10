@@ -8,8 +8,10 @@ import {
   RANKING_MIN_GAMES,
   type RankingSelfLine,
   type RankingView,
+  type ReconMinigame,
   clientAction,
   completeProfileInput,
+  reconMinigame,
   requestLinkInput,
 } from "@repo/contract";
 import {
@@ -22,8 +24,13 @@ import {
   deriveGameResults,
   minPlayersFor,
   openRecon,
+  recordCodeLockFinish,
+  recordCodeLockGuess,
+  recordCodeLockStart,
   recordCut,
   recordDawnAck,
+  recordGetawayFinish,
+  recordGetawayStart,
   recordRecon,
   recordRecruitmentOffer,
   recordRecruitmentResponse,
@@ -424,7 +431,12 @@ async function resolveSession(request: Request, env: Env): Promise<string | null
 // ----------------------------------------------------------------------------
 
 type RoomRequest =
-  | { op: "create"; phaseDurationMinutes?: number; lookoutEnabled?: boolean }
+  | {
+      op: "create";
+      phaseDurationMinutes?: number;
+      lookoutEnabled?: boolean;
+      reconMinigame?: ReconMinigame;
+    }
   | { op: "join" }
   | { op: "leave" } // jugador abandona el lobby (la sala sigue); el host no, usa `close`
   | { op: "close" } // el anfitrión cierra la sala en el lobby (libera a todos)
@@ -434,7 +446,10 @@ type RoomRequest =
   // Acción de juego (fase night/day): el `action` lo valida el zod del contrato; el DO aplica las reglas.
   | { op: "action"; action: ClientAction }
   // Solo DEV (sin Resend): rellena la sala con jugadores de pega para testear sin abrir N navegadores.
-  | { op: "seedBots"; count?: number };
+  | { op: "seedBots"; count?: number }
+  // Chat general por POLLING (fuera del WebSocket del ajuste): leer historial / enviar un mensaje.
+  | { op: "chatHistory" }
+  | { op: "chatSend"; text?: unknown };
 
 /**
  * Upgrade del WebSocket del chat en vivo. Resuelve la sesión por cookie (401 si no hay) e inyecta la
@@ -606,6 +621,10 @@ export class GameRoom {
 
     const body = (await request.json()) as RoomRequest;
 
+    // Chat general por polling: no toca el estado de juego (lo resuelve el módulo de chat del DO).
+    if (body.op === "chatHistory") return this.chat.restHistory(userId);
+    if (body.op === "chatSend") return this.chat.restSend(userId, nickname, body.text);
+
     try {
       let state = (await this.ctx.storage.get<RoomState>("room")) ?? null;
       // Instantánea del estado ANTES del avance: los disparadores comparan before/after (notifyTransitions).
@@ -629,6 +648,8 @@ export class GameRoom {
               phaseDurationMinutes: allowedPhaseDuration(body.phaseDurationMinutes, devSmallGame),
               // En producción (con Resend) queda `false` → mínimo normal de 5, sin ventana de 2 min.
               devSmallGame,
+              // Minijuegos del recon: por defecto se sortea cada noche (El Plano / La Combinación).
+              reconMinigame: reconMinigame.catch("mixed").parse(body.reconMinigame),
             },
           });
           state = addPlayer(state, { id: userId, userId, nickname });
@@ -728,9 +749,25 @@ export class GameRoom {
    */
   private applyAction(state: RoomState, userId: string, action: ClientAction): RoomState {
     let next = state;
+    const now = Date.now();
     switch (action.type) {
       case "submitRecon":
         next = recordRecon(next, userId, action.answers);
+        break;
+      case "startCodeLock":
+        next = recordCodeLockStart(next, userId, now);
+        break;
+      case "submitCodeLockGuess":
+        next = recordCodeLockGuess(next, userId, action.guess, now);
+        break;
+      case "finishCodeLock":
+        next = recordCodeLockFinish(next, userId);
+        break;
+      case "startGetaway":
+        next = recordGetawayStart(next, userId, now);
+        break;
+      case "finishGetaway":
+        next = recordGetawayFinish(next, userId, action.inputs, now);
         break;
       case "chooseWatchTarget":
         next = recordWatchTarget(next, userId, action.targetPlayerId);
@@ -757,7 +794,6 @@ export class GameRoom {
         // Resto de acciones (sendChat…): transversales, fuera de este slice.
         throw new Error("acción no disponible todavía");
     }
-    const now = Date.now();
     // Avanza los pasos (noche o día) que hayan quedado completos, sin esperar al reloj.
     while (stepComplete(next)) next = advanceStep(next, now, this.newSeed());
     return next;

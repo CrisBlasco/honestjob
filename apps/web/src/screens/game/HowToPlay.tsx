@@ -5,7 +5,15 @@ import { useState } from "react";
 import { mt } from "./gameCopy";
 
 /** Pantallas con ayuda contextual "¿Cómo se juega esta ronda?" (TIP-01). */
-export type HelpScreen = "recon" | "vault" | "conclave" | "amanecer" | "ajuste" | "tablon";
+export type HelpScreen =
+  | "recon"
+  | "codeLock"
+  | "getaway"
+  | "vault"
+  | "conclave"
+  | "amanecer"
+  | "ajuste"
+  | "tablon";
 
 /**
  * Copy role-aware de la ayuda por fase (TIP-01). Verbatim de `diseno/i18n-Strings.md §11` /
@@ -39,6 +47,38 @@ export function helpText(screen: HelpScreen, room?: RoomView): string | null {
       return mt(
         "El plano del golpe: cinco preguntas contrarreloj. Acierta — un buen plano llena el botín y deja a la vista a quien robe de más. Responde y pulsa [Enviar respuestas].",
         "The blueprint for the job: five questions against the clock. Get them right — a good blueprint fills the haul and exposes anyone who steals too much. Answer and tap [Submit answers].",
+      );
+
+    case "codeLock":
+      if (isVulture)
+        return mt(
+          "Esta noche no hay plano: hay que reventar la alarma. Cuantos menos intentos, mejor golpe… y más se verá tu tajada. Tardar o fallar la emborrona, pero deja rastro en el tablón.",
+          "No blueprint tonight: you have to crack the alarm. Fewer tries, a better job… and the more your cut will show. Stalling or failing blurs it, but leaves a trail on the board.",
+        );
+      if (isLookout)
+        return mt(
+          "Esta noche toca reventar la alarma: cada casilla te dice si el dígito va ahí, si está en otro sitio o si no está. Y elige a quién vigilar antes de empezar.",
+          "Tonight you crack the alarm: each box tells you if the digit goes there, is elsewhere, or isn't in the code. And pick who to watch before you start.",
+        );
+      return mt(
+        "Esta noche toca reventar la alarma: cada casilla te dice si el dígito va ahí, si está en otro sitio o si no está. Cuantos menos intentos, más botín para la banda.",
+        "Tonight you crack the alarm: each box tells you if the digit goes there, is elsewhere, or isn't in the code. Fewer tries, more haul for the crew.",
+      );
+
+    case "getaway":
+      if (isVulture)
+        return mt(
+          "Esta noche toca ensayar la huida: cada control que pases es una papeleta para la coartada y más botín para la banda. Chocar adrede emborrona tu tajada, pero te deja sin coartada.",
+          "Tonight you rehearse the getaway: every checkpoint you pass is an alibi ticket and more haul for the crew. Crashing on purpose blurs your cut, but leaves you without an alibi.",
+        );
+      if (isLookout)
+        return mt(
+          "Esta noche toca ensayar la huida: esquiva las vallas con ◀ ▶ y pasa los controles. Y elige a quién vigilar antes de arrancar.",
+          "Tonight you rehearse the getaway: dodge the barriers with ◀ ▶ and pass the checkpoints. And pick who to watch before you start.",
+        );
+      return mt(
+        "Esta noche toca ensayar la huida: esquiva las vallas con ◀ ▶ y pasa los controles. Acelera hasta un tope; un choque y se acabó. Cuantos más controles, más botín para la banda.",
+        "Tonight you rehearse the getaway: dodge the barriers with ◀ ▶ and pass the checkpoints. It speeds up to a limit; one crash and it's over. More checkpoints, more haul for the crew.",
       );
 
     case "vault":

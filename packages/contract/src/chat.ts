@@ -1,8 +1,8 @@
 // Protocolo del CHAT EN VIVO (WebSocket + Hibernation API del Durable Object).
 //
-// Solo hay chat en vivo en dos momentos (el resto es polling):
+// Solo hay chat EN VIVO en dos momentos (el resto es polling REST, `op: chatHistory`/`chatSend`):
 //   - `conclave`: de noche, SOLO buitres vivos (🙈 — nunca llega a un honrado ni a un caído).
-//   - `general`:  de día (ajuste de cuentas), entre los VIVOS (🌐 — los caídos pueden LEERLO pero no enviar).
+//   - `general`:  canal público de TODA la partida (vivos y caídos escriben); en vivo solo de día.
 //
 // REGLA DE ORO: el servidor filtra POR CONEXIÓN (sabe qué `userId`/rol/estado hay detrás de cada socket);
 // el canal secreto del conclave se cierra por AUTORIZACIÓN DE ROL en el servidor, no ocultando en el cliente.

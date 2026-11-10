@@ -219,10 +219,11 @@ más probable es que un confidente te delate**. Si te toca, la delación es **au
 
 El anfitrión puede activarlos para dar más chicha (recomendados en bandas medianas y grandes):
 
-- **La coartada:** cada día, una **pregunta del reconocimiento** es **especial** en secreto; entre
-  **todos los que la aciertan** (¡también los Buitres!) se **sortea una coartada** para esa noche —
-  un motivo más para responder bien, y nadie sabe cuál era la pregunta (si nadie la acierta, esa noche
-  no hay coartada). Quien la tiene **no puede ser delatado** esa noche (pero **sí** puede ser expulsado
+- **La coartada:** cada **acierto del reconocimiento es una papeleta**; entre **todos** (¡también los
+  Buitres!) se **sortea una coartada** para esa noche, con más opciones cuantas más papeletas tengas —
+  un motivo más para responder bien, y nadie sabe a quién le tocó (si nadie acierta nada, esa noche
+  no hay coartada). *(Cambio 2026-11-07: sustituye a la «pregunta especial»; se aplica al juego con la
+  integración, ver `Decisiones.md §1`.)* Quien la tiene **no puede ser delatado** esa noche (pero **sí** puede ser expulsado
   en el ajuste de cuentas, y **no** te libra del Confidente). Si los Buitres intentan delatar a
   alguien con coartada, **la delación falla y esa noche no cae nadie**: ellos ven que *"no has podido
   ser incriminado"* y **el objetivo se entera de que alguien lo intentó** (sin saber quién). **Nada de

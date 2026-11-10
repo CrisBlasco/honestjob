@@ -124,6 +124,22 @@ describe("informe del Vigía en el amanecer", () => {
     // Un honrado normal NO recibe informe de Vigía.
     expect(serializeFor(s, "L2").self.lookoutReport).toBeUndefined();
   });
+
+  it("si la partida acabó en la noche, el último amanecer también lleva el informe (FIN-01)", () => {
+    const players = [mk("V", "vulture"), mk("W", "loyal", { isLookout: true }), mk("L2", "loyal")];
+    const day = dayRoom({
+      players,
+      heist: { watchTargetByLookout: { W: "V" }, cutByVulture: { V: 0 } },
+    });
+    const endedAtNight = { ...day, phase: "finished" as const, step: null, endedInNight: true };
+    expect(serializeFor(endedAtNight, "W").self.lookoutReport).toEqual({
+      watchedPlayerId: "V",
+      skimmed: false,
+    });
+    // Acabada por votación (de día) no hay amanecer que mostrar: sin informe.
+    const endedByVote = { ...endedAtNight, endedInNight: false };
+    expect(serializeFor(endedByVote, "W").self.lookoutReport).toBeUndefined();
+  });
 });
 
 describe("ajuste de cuentas — voto y resolución", () => {
