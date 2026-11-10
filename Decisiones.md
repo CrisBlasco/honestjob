@@ -11,6 +11,14 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Desenlace nocturno como llamada entrante (2026-11-10).** Feedback: al reveal final le faltaba "swag". En
+  un final de noche, el beat previo al ganador deja de ser un bloque de texto y pasa a ser una **tarjeta de
+  llamada entrante**: teléfono grande vibrando a golpes con ondas, vibración real del móvil, frases que
+  entran en dos tiempos (*«Suena el teléfono. Alguien ha dado el último nombre…»* → *«…y eso solo puede
+  significar una cosa.»*) y *‹ toca para descolgar ›* → ganador + buitres. Con `prefers-reduced-motion`, todo
+  quieto. *Docs:* `diseno/Flujo-de-Pantallas-y-Journeys.md` S23. *Código:*
+  `apps/web/src/screens/game/FinaleSequence.tsx` (`PhoneCall`).
+
 - **La Huida, más rápida (2026-11-10).** Playtest: «todo el mundo llega a 5 checkpoints fácilmente».
   - Se recalibra el conductor simulado (reacción 480 → **380 ms**, que reproduce lo observado: ~89 % completaba).
   - Con él se sube la dificultad:

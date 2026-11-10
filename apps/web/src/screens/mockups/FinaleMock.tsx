@@ -101,7 +101,8 @@ function roomFor(variant: Variant): RoomView {
 
 /**
  * FIN-01 / S23 — Monta el componente REAL `screens/game/FinaleSequence.tsx`: si acaba en la noche, el último
- * amanecer (como cualquier otro, sin nada del Expediente) → desenlace → ganador + quiénes eran los buitres;
+ * amanecer (como cualquier otro, sin nada del Expediente) → llamada entrante (teléfono vibrando, «toca para
+ * descolgar») → ganador + quiénes eran los buitres;
  * si acaba por votación, el reveal directo. Toggles de variante y "repetir" (remonta).
  */
 export function FinaleMock() {

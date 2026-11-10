@@ -118,10 +118,17 @@ describe("FinaleSequence — fin en la noche (FIN-01)", () => {
       if (tap) await user.click(tap);
     }
     await user.click(screen.getByRole("button", { name: "Continuar" }));
-    expect(screen.getByText(/alguien dio el último nombre/)).toBeInTheDocument();
+    // Llamada entrante: el teléfono suena antes del ganador.
+    expect(screen.getByText("Llamada entrante")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Suena el teléfono\. Alguien ha dado el último nombre/),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText(/eso solo puede significar una cosa/, undefined, { timeout: 2500 }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Ganan los buitres/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Toca para seguir" }));
-    expect(screen.getByText(/Ganan los buitres/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Toca para descolgar" }));
+    expect(await screen.findByText(/Ganan los buitres/)).toBeInTheDocument();
     expect(screen.getByText("El buitre era")).toBeInTheDocument();
     expect(screen.getByText("Movil")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Abrir el Expediente/ }));
