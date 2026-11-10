@@ -51,7 +51,7 @@ El **chat general** 🌐 es accesible **toda la partida** desde la cabecera (dec
 | night · reveal expulsión | `ExpulsionReveal` (REVEAL-04) | `ExpulsionRevealMock` (monta el componente REAL; variantes buitre · honrado · tú) | — |
 | (transversal) tablón | `Board` | `BoardMock` | — (no es pantalla de fase) |
 | (transversal) chat general | `Chat`/drawer (S20) | `ChatMock` + `MockChatButton` en `MockTopBar` | — (accesible toda la partida) |
-| fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` | — |
+| fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` (monta el componente REAL; noche/votación) | — |
 | fin | `Dossier`/Expediente | `DossierMock` | — |
 | night · recon (La Combinación) | `CodeLockRecon` → `CodeLock` | `CodeLockPoc` (`/mockups/codelock`) | `recon` |
 | night · recon (La Huida) | `GetawayRecon` → `Getaway` | `GetawayPoc` (`/mockups/getaway`) | `recon` |

@@ -11,6 +11,17 @@
 
 ## 1. Decisiones CERRADAS
 
+- **El último amanecer es como cualquier otro; luego el ganador y quiénes eran los buitres (2026-11-10).**
+  Si la partida acaba en la noche, la secuencia de cierre (FIN-01) empieza por el **amanecer normal** (misma
+  información pública y beats privados de siempre, también el informe del Vigía, que ahora la vista incluye
+  en ese caso). Después llegan el desenlace y el **bando ganador con los nombres de los buitres**, también en
+  el fin por votación. *Porqué:* bug de playtest. El bloque "Esa noche" leía la **crónica desclasificada del
+  Expediente** ("Movil picoteó 600…", "Movil tenía coartada…") y destapaba al buitre antes del desenlace; se
+  había decidido que el último amanecer diera la información como siempre. *Docs:*
+  `diseno/Flujo-de-Pantallas-y-Journeys.md` S23. *Código:* `apps/web/src/screens/game/FinaleSequence.tsx`,
+  `Dawn.tsx` (`final`), `packages/rules/src/serialize.ts` (informe del Vigía), maqueta `FinaleMock` sobre el
+  componente real.
+
 - **La Huida entra en el juego (2026-11-10).** Tras probar la PoC, la dueña la aprueba («pinta bien»). Opción
   de sala **Solo La Huida** junto a Mezcla / Solo El Plano / Solo La Combinación, y **Mezcla sortea los tres
   minijuegos a partes iguales** (antes, 50 % trivia / 50 % Combinación; se retira el dial

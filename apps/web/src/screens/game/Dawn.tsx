@@ -13,15 +13,19 @@ import { bandReconConsequence, mt, nickOf, reconLootEffect, reconQualityLabel } 
  * S16 — Amanecer: bloques en secuencia (tap para avanzar). Botín = loot; déficit magnitud =
  * heist.totalDeficit (null → emborronado "a ciegas"); quién cayó = jugadores no-vivos con revealedRole;
  * beats privados 🔒 = lookoutReport / informantWarned / tipOffSurvived. Al final → acknowledgeDawn.
+ * `final`: el ÚLTIMO amanecer de una partida que acabó en la noche (FIN-01). Misma información pública y
+ * privada que siempre (nada del Expediente); sin HUD ni ayuda, y "Continuar" lleva al desenlace.
  */
 export function Dawn({
   room,
   onAcknowledge,
   pending,
+  final = false,
 }: {
   room: RoomView;
   onAcknowledge: () => void;
   pending: boolean;
+  final?: boolean;
 }) {
   // Jugadores caídos esta ronda: con revealedRole (el backend revela el bando al caer). Mostramos todos
   // los no-vivos revelados; el relato del Tablón es más fino, pero esto es suficiente y robusto.
@@ -39,9 +43,9 @@ export function Dawn({
 
   return (
     <Screen className="justify-between">
-      <GameHud room={room} showRole />
+      {!final && <GameHud room={room} showRole />}
 
-      <HowToPlay screen="amanecer" room={room} />
+      {!final && <HowToPlay screen="amanecer" room={room} />}
 
       <div
         className="flex flex-1 flex-col justify-center gap-4"
@@ -62,7 +66,9 @@ export function Dawn({
             {mt("Amanece", "Dawn breaks")}
           </p>
           <p className="text-muted-foreground">
-            {mt("«Amanece. Recuento.»", "«Dawn breaks. Count up.»")}
+            {final
+              ? mt("«Amanece. Último recuento.»", "«Dawn breaks. The final count.»")
+              : mt("«Amanece. Recuento.»", "«Dawn breaks. Count up.»")}
           </p>
         </header>
 

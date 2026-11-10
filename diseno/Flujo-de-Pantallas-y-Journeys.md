@@ -712,7 +712,12 @@ Comprobado tras S16 **y** tras S17. **No se termina por paridad a propósito:** 
 haya **más de 2 vivos**, la partida continúa — es la oportunidad de los buitres de **picotear más y engordar
 su ranking**.
 
-- Pantalla de desenlace: *"Se acabó el golpe."* + **bando ganador** ⚡.
+- **Si acaba en la noche** (delación o confidente): primero el **último amanecer, igual que cualquier otro**
+  (S16: botín/déficit, calidad del plano, quién cayó y los beats privados 🔒, incluido el informe del Vigía).
+  **Nada del Expediente** (quién picoteó, quién tenía coartada) asoma ahí. *(Corregido 2026-11-10: la
+  secuencia pintaba la crónica desclasificada y destapaba al buitre antes del desenlace.)*
+- Pantalla de desenlace: *"Se acabó el golpe."* → (si acabó de noche, un beat sellado: *"…y eso solo puede
+  significar una cosa"*) → **bando ganador** ⚡ + **quiénes eran los buitres** (sus nombres).
 - **[Abrir el Expediente]** → S24.
 
 ---

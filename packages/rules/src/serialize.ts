@@ -210,11 +210,13 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
       self.conclaveDone = h.tipOffByVulture[me.id] != null || h.recruitment != null;
     }
   }
-  // Vigía: a quién vigila (en la noche) y, en el amanecer, su informe (¿picoteó el vigilado?).
+  // Vigía: a quién vigila (en la noche) y, en el amanecer, su informe (¿picoteó el vigilado?). Si la
+  // partida acabó en la noche, el último amanecer (FIN-01) también lleva su informe, como cualquier otro.
   if (me.isLookout && state.heist) {
     const watched = state.heist.watchTargetByLookout[me.id] ?? null;
     self.watchingPlayerId = watched;
-    if (state.phase === "day" && watched) {
+    const dawnShown = state.phase === "day" || (state.phase === "finished" && state.endedInNight);
+    if (dawnShown && watched) {
       self.lookoutReport = {
         watchedPlayerId: watched,
         skimmed: (state.heist.cutByVulture[watched] ?? 0) > 0,

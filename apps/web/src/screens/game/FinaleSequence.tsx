@@ -2,10 +2,11 @@ import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { RoomView } from "@repo/contract";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Feather, Phone, ShieldCheck, Siren, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Feather, Phone, ShieldCheck } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { mt, reconQualityLabel } from "./gameCopy";
+import { Dawn } from "./Dawn";
+import { mt } from "./gameCopy";
 
 /** Flag local: este jugador ya vio la secuencia de fin de esta sala (no repetir al revisitar). */
 export function finaleKey(code: string): string {
@@ -30,146 +31,91 @@ function markSeen(code: string): void {
 
 /**
  * S23 — Fin de partida: reveal del bando ganador antes del Expediente. Dos variantes según cómo acabó:
- * - **Noche (chivatazo/confidente, FIN-01):** build-up paso a paso — último recon → eventos de la noche →
- *   beat del chivatazo → reveal del ganador (tap-to-advance, patrón de `Dawn.tsx`).
+ * - **Noche (FIN-01):** primero el ÚLTIMO AMANECER, igual que cualquier otro (`Dawn final`: solo lo público
+ *   y los beats privados de siempre — nunca la crónica desclasificada del Expediente, que destaparía quién
+ *   picoteó o tenía coartada); después el desenlace (tap) → ganador + quiénes eran los buitres.
  * - **Día (votación):** el día ya tuvo sus reveals (expulsado + ajuste público), así que el cierre es el
- *   reveal directo del ganador ("Se acabó el golpe." + bando), sin beats.
- * Reveal por bando con `prefers-reduced-motion`. Lee la vista ya terminada (pública) → igual para todos. Al
- * terminar, [Abrir el Expediente] va al Expediente.
+ *   reveal directo del ganador ("Se acabó el golpe." + bando + buitres), sin beats.
+ * Reveal por bando con `prefers-reduced-motion`. Al terminar, [Abrir el Expediente] va al Expediente.
  */
 export function FinaleSequence({ room, onDone }: { room: RoomView; onDone: () => void }) {
   const reduce = useReducedMotion();
   const dossier = room.dossier;
+  const endedInNight = dossier?.endedInNight ?? false;
+  const [stage, setStage] = useState<"dawn" | "outcome">(endedInNight ? "dawn" : "outcome");
+  // Noche: 0 = desenlace sellado (tap) · 1 = ganador. Día: directo al ganador.
+  const [beat, setBeat] = useState(endedInNight ? 0 : 1);
   if (!dossier) {
     onDone();
     return null;
   }
   const loyalsWin = dossier.winner === "loyals";
+  const vultures = dossier.payouts.filter((p) => p.role === "vulture").map((p) => p.nickname);
 
   function confirmEnd() {
     markSeen(room.code);
     onDone();
   }
 
-  // S23 — fin por VOTACIÓN (día): sin beats nocturnos, reveal directo del bando ganador.
-  if (!dossier.endedInNight) {
-    return (
-      <Screen className="justify-between">
-        <div className="flex flex-1 flex-col justify-center gap-4">
-          <header className="text-center">
-            <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
-              {mt("Se acabó el golpe.", "The job is over.")}
-            </p>
-          </header>
-          <WinnerReveal loyalsWin={loyalsWin} reduce={reduce ?? false} />
-        </div>
-        <Button size="lg" onClick={confirmEnd}>
-          {mt("Abrir el Expediente", "Open the Dossier")}
-        </Button>
-      </Screen>
-    );
+  if (stage === "dawn") {
+    return <Dawn room={room} final pending={false} onAcknowledge={() => setStage("outcome")} />;
   }
 
-  const lastRound = room.round;
-  // Eventos de la última noche (ya revelados en la crónica del Expediente), de esa ronda.
-  const nightEvents = dossier.chronicle.filter((e) => e.round === lastRound && e.phase === "night");
-  const lastRecon = [...dossier.reconByRound].reverse().find((r) => r.round === lastRound);
-
-  // Beats: 1) último recon · 2) qué pasó esa noche · 3) el chivatazo · 4) …y ganan… (reveal).
-  const totalSteps = 4;
-  const [step, setStep] = useState(0);
-  const next = () => setStep((s) => Math.min(s + 1, totalSteps));
-  const done = step >= totalSteps;
-
+  const revealed = beat >= 1;
   return (
     <Screen className="justify-between">
       <div
         className="flex flex-1 flex-col justify-center gap-4"
-        onClick={!done ? next : undefined}
+        onClick={!revealed ? () => setBeat(1) : undefined}
         onKeyDown={
-          !done
+          !revealed
             ? (e) => {
-                if (e.key === "Enter" || e.key === " ") next();
+                if (e.key === "Enter" || e.key === " ") setBeat(1);
               }
             : undefined
         }
-        role={!done ? "button" : undefined}
-        tabIndex={!done ? 0 : undefined}
-        aria-label={!done ? mt("Toca para seguir", "Tap to continue") : undefined}
+        role={!revealed ? "button" : undefined}
+        tabIndex={!revealed ? 0 : undefined}
+        aria-label={!revealed ? mt("Toca para seguir", "Tap to continue") : undefined}
       >
         <header className="text-center">
           <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
-            {mt("Amanece. Último recuento.", "Dawn. The final count.")}
+            {mt("Se acabó el golpe.", "The job is over.")}
           </p>
         </header>
 
-        <AnimatePresence>
-          {step >= 1 && (
-            <Block
-              key="recon"
-              icon={<Sparkles className="h-5 w-5 text-primary" />}
-              label={mt("El último plano", "The last blueprint")}
-            >
-              <p className="text-sm text-muted-foreground">
-                {lastRecon
-                  ? reconQualityLabel(lastRecon.teamScore)
-                  : mt("Recon cerrado", "Recon closed")}
-                {" — "}
-                {room.heist?.vaultBlind
-                  ? mt("la bóveda se fue a ciegas.", "the vault went blind.")
-                  : mt("la bóveda quedó clara.", "the vault came out clear.")}
-              </p>
-            </Block>
-          )}
+        {endedInNight && (
+          <Block
+            icon={<Phone className="h-5 w-5 text-stash" />}
+            label={mt("El desenlace", "The ending")}
+            sealed
+          >
+            <p className="text-sm">
+              {loyalsWin
+                ? mt(
+                    "Esa noche cayó el último pico de la mesa… y eso solo puede significar una cosa.",
+                    "That night the last beak at the table fell… and that can only mean one thing.",
+                  )
+                : mt(
+                    "Sonó el teléfono y alguien dio el último nombre… y eso solo puede significar una cosa.",
+                    "The phone rang and someone gave the last name… and that can only mean one thing.",
+                  )}
+            </p>
+          </Block>
+        )}
 
-          {step >= 2 && (
-            <Block
-              key="night"
-              icon={<Siren className="h-5 w-5 text-destructive" />}
-              label={mt("Esa noche", "That night")}
-              emphasis
-            >
-              {nightEvents.length > 0 ? (
-                <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-                  {nightEvents.map((e, i) => (
-                    <li key={`${e.type}-${e.timestamp}-${i}`}>{mt(e.summary, e.summaryEn)}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {mt("La noche se cerró en seco.", "The night closed sharp.")}
-                </p>
-              )}
-            </Block>
-          )}
+        {revealed && (
+          <WinnerReveal loyalsWin={loyalsWin} vultures={vultures} reduce={reduce ?? false} />
+        )}
 
-          {step >= 3 && (
-            <Block
-              key="tipoff"
-              icon={<Phone className="h-5 w-5 text-stash" />}
-              label={mt("El chivatazo", "The tip-off")}
-              sealed
-            >
-              <p className="text-sm">
-                {mt(
-                  "Sonó el teléfono y alguien dio el último nombre… y eso solo puede significar una cosa.",
-                  "The phone rang and someone gave the last name… and that can only mean one thing.",
-                )}
-              </p>
-            </Block>
-          )}
-        </AnimatePresence>
-
-        {done && <WinnerReveal loyalsWin={loyalsWin} reduce={reduce ?? false} />}
-
-        {!done && (
+        {!revealed && (
           <p className="text-center font-mono text-xs uppercase tracking-wider text-muted-foreground">
             {mt("‹ toca para seguir ›", "‹ tap to continue ›")}
           </p>
         )}
       </div>
 
-      {done && (
+      {revealed && (
         <Button size="lg" onClick={confirmEnd}>
           {mt("Abrir el Expediente", "Open the Dossier")}
         </Button>
@@ -178,8 +124,16 @@ export function FinaleSequence({ room, onDone }: { room: RoomView; onDone: () =>
   );
 }
 
-/** El gran reveal del equipo ganador (por bando, con reduced-motion). */
-function WinnerReveal({ loyalsWin, reduce }: { loyalsWin: boolean; reduce: boolean }) {
+/** El gran reveal del equipo ganador (por bando, con reduced-motion) y de quiénes eran los buitres. */
+function WinnerReveal({
+  loyalsWin,
+  vultures,
+  reduce,
+}: {
+  loyalsWin: boolean;
+  vultures: string[];
+  reduce: boolean;
+}) {
   const go = !reduce;
   return (
     <motion.div
@@ -227,6 +181,21 @@ function WinnerReveal({ loyalsWin, reduce }: { loyalsWin: boolean; reduce: boole
               "It's over, and the beak's still at the table.",
             )}
       </p>
+      {vultures.length > 0 && (
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: reduce ? 0 : 0.8, duration: 0.5 }}
+          className="mt-1 w-full border-t border-border/50 pt-3"
+        >
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            {vultures.length === 1
+              ? mt("El buitre era", "The vulture was")
+              : mt("Los buitres eran", "The vultures were")}
+          </p>
+          <p className="mt-1 font-display text-lg font-bold text-stash">{vultures.join(" · ")}</p>
+        </motion.div>
+      )}
     </motion.div>
   );
 }

@@ -134,8 +134,8 @@ const ENTRIES: Entry[] = [
     code: "F-01",
     title: { es: "Secuencia de fin", en: "Finale sequence" },
     desc: {
-      es: "Cierre por chivatazo + reveal del ganador.",
-      en: "Tip-off close + winner reveal.",
+      es: "Último amanecer (como siempre) → desenlace → ganador y quiénes eran los buitres.",
+      en: "Last dawn (as always) → ending → winner and who the vultures were.",
     },
   },
   {
