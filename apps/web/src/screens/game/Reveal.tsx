@@ -105,28 +105,36 @@ export function Reveal({ room, onDone }: { room: RoomView; onDone: () => void })
         </button>
 
         <AnimatePresence mode="wait">
-          {flipped && (
-            <motion.p
-              key={`${room.self.role}-${beat}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className="min-h-[3.5rem] max-w-xs text-balance text-center text-muted-foreground"
-            >
-              {beatCopy(isVulture, isLookout, beat, room, allyIds)}
-              {hasSecondBeat && beat === 1 && (
-                <span className="mt-2 block font-mono text-xs uppercase tracking-wide text-primary">
-                  {mt("‹ toca otra vez ›", "‹ tap again ›")}
-                </span>
-              )}
-            </motion.p>
+          {flipped && hasSecondBeat && beat === 2 ? (
+            <AlliesPanel key="allies" room={room} allyIds={allyIds} reduce={reduce ?? false} />
+          ) : (
+            flipped && (
+              <motion.p
+                key={`${room.self.role}-${beat}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="min-h-[3.5rem] max-w-xs text-balance text-center text-muted-foreground"
+              >
+                {beatCopy(isVulture, isLookout, beat, room, allyIds)}
+              </motion.p>
+            )
           )}
         </AnimatePresence>
       </div>
 
-      <Button size="lg" disabled={!flipped || !atLastBeat} onClick={confirm}>
-        {mt("Entendido", "Got it")}
-      </Button>
+      {/* REVEAL-05: con cómplices, el CTA del 1.er tiempo es "Ver a mis cómplices" (no un "Entendido"
+          desactivado que no explica por qué) → nadie se salta el 2.º tiempo. */}
+      {flipped && hasSecondBeat && beat === 1 ? (
+        <Button size="lg" onClick={() => setBeat(2)}>
+          <Feather aria-hidden />
+          {mt("Ver a mis cómplices", "See my accomplices")}
+        </Button>
+      ) : (
+        <Button size="lg" disabled={!flipped || !atLastBeat} onClick={confirm}>
+          {mt("Entendido", "Got it")}
+        </Button>
+      )}
     </Screen>
   );
 }
@@ -264,12 +272,70 @@ function beatCopy(
     if (allyIds.length === 0) {
       return `${base} ${mt("En este golpe trabajas sin cómplices.", "On this job you work without accomplices.")}`;
     }
-    return base;
+    // REVEAL-05: con cómplices se anuncia ya en el 1.er tiempo (feedback de playtest: pasaba desapercibido).
+    return `${base} ${mt("Y no vuelas solo.", "And you don't fly alone.")}`;
   }
   // 2º beat: solo existe con cómplices reales (REVEAL-01).
   const allyNames = allyIds.map((id) => nickOf(room.players, id)).join(" · ");
   return mt(
     `No vuelas solo: ${allyNames}. Fíate lo justo — el botín también es suyo.`,
     `You don't fly alone: ${allyNames}. Trust just enough — the haul's theirs too.`,
+  );
+}
+
+/**
+ * REVEAL-05 — 2.º tiempo del buitre con cómplices: recuadro destacado con los NOMBRES en grande (antes, una
+ * línea de texto que se leía de pasada). Solo se pinta a buitres: `allyIds` solo se serializa a ellos.
+ */
+function AlliesPanel({
+  room,
+  allyIds,
+  reduce,
+}: {
+  room: RoomView;
+  allyIds: string[];
+  reduce: boolean;
+}) {
+  return (
+    <motion.section
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4 }}
+      aria-labelledby="allies-title"
+      className="w-full max-w-xs rounded-2xl border border-stash/50 bg-stash/10 p-4 text-center shadow-glow-sm"
+    >
+      <h2
+        id="allies-title"
+        className="font-display text-lg font-extrabold uppercase tracking-wide text-stash"
+      >
+        {mt("Tus cómplices", "Your accomplices")}
+      </h2>
+      <p className="text-xs text-muted-foreground">
+        {mt(
+          `Sois ${allyIds.length + 1} buitres en la mesa.`,
+          `There are ${allyIds.length + 1} vultures at the table.`,
+        )}
+      </p>
+      <ul className="mt-3 flex flex-col gap-2">
+        {allyIds.map((id) => (
+          <li
+            key={id}
+            className="flex items-center justify-center gap-2 rounded-xl border border-stash/40 bg-card px-3 py-2"
+          >
+            <Feather className="h-5 w-5 text-stash" aria-hidden />
+            <span className="font-display text-xl font-bold text-foreground">
+              {nickOf(room.players, id)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-balance text-sm text-muted-foreground">
+        {mt(
+          "Fíate lo justo — el botín también es suyo. Os veis en el conclave.",
+          "Trust just enough — the haul's theirs too. You'll meet in the roost.",
+        )}
+      </p>
+    </motion.section>
   );
 }

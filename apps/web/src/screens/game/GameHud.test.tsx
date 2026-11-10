@@ -34,4 +34,19 @@ describe("GameHud — chip de rol oculto", () => {
     fireEvent.click(screen.getByRole("button", { name: /tu rol: buitre/i }));
     expect(screen.queryByText("Buitre")).not.toBeInTheDocument();
   });
+
+  it("el buitre con cómplices ve con quién vuela al destapar su rol (y no antes)", () => {
+    const room = makeRoomView({
+      self: { ...makeRoomView().self, role: "vulture" },
+      vulture: { allyIds: ["x"], canRecruit: false },
+      players: [
+        { id: "u1", nickname: "Jugador 1", status: "alive" },
+        { id: "x", nickname: "El Chófer", status: "alive" },
+      ],
+    });
+    renderWithProviders(<GameHud room={room} showRole />);
+    expect(screen.queryByText(/El Chófer/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /rol oculto/i }));
+    expect(screen.getByText(/con El Chófer/)).toBeInTheDocument();
+  });
 });

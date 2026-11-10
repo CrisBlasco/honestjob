@@ -676,6 +676,12 @@ El momento más tenso. **1.er beat**: te enteras de que eres buitre. **2.º beat
   honrado recibe nada del segundo beat buitre. El "de momento" del solitario anticipa el reclutamiento
   (comeback-only) **sin prometerlo**.
 - ‹Entrar al conclave› es un **acceso**, no obligatorio aquí; el chat del conclave vive en S13/S20.
+- **Más evidente (REVEAL-05, 2026-11-10 — feedback de playtest: con ≥2 buitres, cada uno no se enteraba de
+  que había más):** (1) el 1.er tiempo ya lo anuncia — *«…y que no te huelan. **Y no vuelas solo.**»*; (2) el
+  CTA del 1.er tiempo es **[Ver a mis cómplices]** (antes, un [Entendido] desactivado sin explicación junto a
+  un ‹toca otra vez› pequeño); (3) el 2.º tiempo es un **recuadro destacado "Tus cómplices"** con los nombres
+  en grande y *«Sois N buitres en la mesa.»*; (4) después, al destapar el rol oculto del **HUD**, el buitre ve
+  **«Buitre · con {aliados}»** (consulta en cualquier momento, no solo en el conclave).
 
 ### E.6 Qué muestra / qué NUNCA muestra (por rol)
 | | Honrado | Vigía | Buitre |
