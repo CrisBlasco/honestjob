@@ -1,6 +1,6 @@
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
-import { useBoard } from "@/hooks/useRoom";
+import { useBoard, useRoom } from "@/hooks/useRoom";
 import { cn } from "@/lib/utils";
 import type { BoardRoundVotes, BoardView, PublicPlayer } from "@repo/contract";
 // `Handcuffs` no existe en lucide-react 1.63.0 → usamos `Lock` para "presos/detenidos".
@@ -8,6 +8,7 @@ import { ChevronLeft, Loader2, Lock, UserX, Users } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Segmented } from "../mockups/BoardMock";
+import { GameHud } from "./GameHud";
 import { HowToPlay } from "./HowToPlay";
 import { mt, nickOf } from "./gameCopy";
 
@@ -29,6 +30,9 @@ export function Board() {
   const navigate = useNavigate();
   const { code = "" } = useParams();
   const { data: board, isLoading, isError } = useBoard(code);
+  // El HUD (fase, reloj, pasos, guía) también aquí: el Tablón se consulta en mitad de la ronda.
+  const { data: room } = useRoom(code);
+  const inRound = room?.phase === "night" || room?.phase === "day";
   const [lens, setLens] = useState<Lens>("timeline");
 
   if (isLoading) {
@@ -73,6 +77,7 @@ export function Board() {
 
   return (
     <Screen>
+      {room && inRound && <GameHud room={room} showRole showBoard={false} />}
       <header className="flex flex-col gap-3 rounded-xl border border-border bg-card/70 px-4 py-3">
         {/* Fila superior: botón atrás DISCRETO + título. La info manda sobre "volver". */}
         <div className="flex items-center gap-2">

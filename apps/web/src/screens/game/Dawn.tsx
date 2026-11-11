@@ -8,6 +8,7 @@ import { type ReactNode, useState } from "react";
 import { GameHud } from "./GameHud";
 import { HowToPlay } from "./HowToPlay";
 import { bandReconConsequence, mt, nickOf, reconLootEffect, reconQualityLabel } from "./gameCopy";
+import { fallLine, fallenInRound } from "./phaseGuide";
 
 /**
  * S16 — Amanecer: bloques en secuencia (tap para avanzar). Botín = loot; déficit magnitud =
@@ -27,13 +28,17 @@ export function Dawn({
   pending: boolean;
   final?: boolean;
 }) {
-  // Jugadores caídos esta ronda: con revealedRole (el backend revela el bando al caer). Mostramos todos
-  // los no-vivos revelados; el relato del Tablón es más fino, pero esto es suficiente y robusto.
-  const fallen = room.players.filter((p) => p.status !== "alive" && p.revealedRole);
+  // Caídos ESTA noche (por `fallenRound`), cada uno con su causa (playtest 2026-11-11: antes se listaban
+  // todos los caídos de la partida y no se entendía por qué ni cuándo). Sala anterior al dato → todos.
+  const legacy = room.players.every((p) => p.status === "alive" || p.fallenRound == null);
+  const fallen = legacy
+    ? room.players.filter((p) => p.status !== "alive" && p.revealedRole)
+    : fallenInRound(room);
+  const noVoteToday = room.self.reckoningToday === false;
   const hasPrivateBeats =
     room.self.lookoutReport != null || room.self.informantWarned || room.self.tipOffSurvived;
 
-  const totalSteps = 1 + (fallen.length > 0 ? 1 : 0) + (hasPrivateBeats ? 1 : 0);
+  const totalSteps = 2 + (hasPrivateBeats ? 1 : 0);
   const [step, setStep] = useState(0);
   const next = () => setStep((s) => Math.min(s + 1, totalSteps));
   const done = step >= totalSteps;
@@ -86,18 +91,23 @@ export function Dawn({
                     ¿?
                   </span>
                   {mt(
-                    " — con ese plano, cualquiera sabe cuánto.",
-                    " — with that blueprint, who knows how much.",
+                    " — bóveda a ciegas: con esa preparación no se sabe cuánto se ha robado.",
+                    " — blind vault: with that prep there's no telling how much was stolen.",
                   )}
                 </p>
               ) : (
                 <p className="text-sm">
                   {mt("Faltan ", "Short ")}
                   <span className="tabular font-semibold text-destructive">{deficit}</span>
-                  {mt(
-                    " del botín. Alguien metió el pico — y con este plano, se nota.",
-                    " from the haul. Someone skimmed — and with this blueprint, it shows.",
-                  )}
+                  {deficit === 0
+                    ? mt(
+                        " del botín: esta noche nadie ha robado.",
+                        " from the haul: nobody stole tonight.",
+                      )
+                    : mt(
+                        " del botín: alguien de la banda se lo ha quedado. Es dinero que perdéis todos.",
+                        " from the haul: someone in the crew kept it. That's money you all lose.",
+                      )}
                 </p>
               )}
               <p className="mt-1 font-mono text-xs text-muted-foreground">
@@ -117,20 +127,42 @@ export function Dawn({
             </Block>
           )}
 
-          {step >= 2 && fallen.length > 0 && (
+          {step >= 2 && (
             <Block
               key="fallen"
               icon={<Siren className="h-5 w-5 text-destructive" />}
               label={mt("¿Quién cayó?", "Who fell?")}
-              emphasis
+              emphasis={fallen.length > 0}
             >
-              <ul className="flex flex-col gap-1 text-sm">
-                {fallen.map((p) => (
-                  <li key={p.id}>
-                    <FallenLine player={p} />
-                  </li>
-                ))}
-              </ul>
+              {fallen.length > 0 ? (
+                <ul className="flex flex-col gap-1 text-sm">
+                  {fallen.map((p) => (
+                    <li key={p.id}>
+                      <FallenLine player={p} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm">
+                  {mt(
+                    "Esta noche no ha caído nadie: o los buitres no delataron, o alguien tenía la coartada.",
+                    "Nobody fell tonight: either the vultures didn't tip anyone off, or someone held the alibi.",
+                  )}
+                </p>
+              )}
+              {!final && (
+                <p className="mt-2 border-t border-border/50 pt-2 text-sm text-muted-foreground">
+                  {noVoteToday
+                    ? mt(
+                        "Hoy no se vota: la policía ya se ha llevado a un buitre.",
+                        "No vote today: the cops already took a vulture.",
+                      )
+                    : mt(
+                        "Ahora toca votar a quién echar. Al cierre del día, el más votado queda fuera.",
+                        "Now it's time to vote someone out. When the day closes, the most voted is out.",
+                      )}
+                </p>
+              )}
             </Block>
           )}
 
@@ -199,14 +231,8 @@ export function Dawn({
 function FallenLine({ player }: { player: PublicPlayer }) {
   const wasVulture = player.revealedRole === "vulture";
   return (
-    <span>
-      {mt("La poli se llevó a ", "The cops took ")}
-      <span className="font-semibold">{player.nickname}</span>
-      {mt(": era ", ": was ")}
-      <span className={cn("font-semibold", wasVulture ? "text-stash" : "text-loyal")}>
-        {wasVulture ? mt("BUITRE", "VULTURE") : mt("HONRADO", "LOYAL")}
-      </span>
-      .
+    <span className={cn("block border-l-2 pl-2", wasVulture ? "border-stash" : "border-loyal")}>
+      {fallLine(player)}
     </span>
   );
 }

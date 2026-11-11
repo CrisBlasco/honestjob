@@ -1,8 +1,10 @@
 import { cn } from "@/lib/utils";
 import type { RoomView } from "@repo/contract";
 import { HelpCircle } from "lucide-react";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { AutoIntroContext } from "./GuideSheet";
 import { mt } from "./gameCopy";
+import { isLearningGame } from "./phaseGuide";
 
 /** Pantallas con ayuda contextual "¿Cómo se juega esta ronda?" (TIP-01). */
 export type HelpScreen =
@@ -16,16 +18,16 @@ export type HelpScreen =
   | "tablon";
 
 /**
- * Copy role-aware de la ayuda por fase (TIP-01). Verbatim de `diseno/i18n-Strings.md §11` /
- * `Copys-El-Perista-Variantes.md`. NO-FILTRACIÓN: la variante honrado nunca nombra tajada/conclave; la
- * buitre sí; la vigía añade su poder. `null` si no hay copy para ese caso.
+ * Copy role-aware de la ayuda por fase (TIP-01), reescrito el 2026-11-11 en llano (causa → efecto primero;
+ * diseno/Explicar-El-Juego.md §5.7). NO-FILTRACIÓN: la variante honrado nunca habla de lo que solo sabe un
+ * buitre; la buitre sí; la vigía añade su poder. `null` si no hay copy para ese caso.
  */
 export function helpText(screen: HelpScreen, room?: RoomView): string | null {
   // El Tablón es público (sin rol): su ayuda es la misma para todos y no necesita `room`.
   if (screen === "tablon") {
     return mt(
-      "El muro de pruebas: votos, capturas, déficit y recon, ronda a ronda. Todo público; aquí no hay roles ni cuentas secretas. Crúzalo para saber de quién no fiarte.",
-      "The evidence wall: votes, captures, shortfall and recon, round by round. All public; no roles or secret tallies here. Cross-reference it to learn who not to trust.",
+      "Aquí está todo lo público, ronda a ronda: quién votó a quién, quién cayó y de qué bando era, cuánto se robó y cómo le fue a cada uno en la preparación. Crúzalo para decidir de quién no fiarte.",
+      "Everything public, round by round: who voted for whom, who fell and which side they were on, how much was stolen and how each player did in the prep. Cross-reference it to decide who not to trust.",
     );
   }
   if (!room) return null;
@@ -36,110 +38,110 @@ export function helpText(screen: HelpScreen, room?: RoomView): string | null {
     case "recon":
       if (isVulture)
         return mt(
-          "El plano del golpe: cinco preguntas, el reloj corre. Cuidado — si lo claváis, la bóveda queda nítida y tu tajada cantará. Fallar la emborrona… pero deja rastro. Tú decides cuánto miras.",
-          "The blueprint for the job: five questions, clock running. Careful — nail it and the vault turns crystal clear, and your cut will show. Missing blurs it… but leaves a trail. You decide how hard you look.",
+          "Preparación: cinco preguntas sobre el plano, contrarreloj. Si la banda acierta, el golpe da más dinero, pero se sabrá exactamente cuánto robáis. Fallar adrede lo esconde, pero da menos botín y se ve en el Tablón.",
+          "Prep: five questions on the blueprint, against the clock. If the crew does well, the job brings more money, but exactly how much you steal will show. Failing on purpose hides it, but means less haul and shows on the Board.",
         );
       if (isLookout)
         return mt(
-          "El plano del golpe: cinco preguntas con prisa. Acierta para llenar el botín; y no olvides elegir a quién vigilar esta noche antes de entrar a la caja. Responde y pulsa [Enviar respuestas].",
-          "The blueprint for the job: five questions in a hurry. Get them right to fill the haul; and don't forget to pick who to watch tonight before you hit the vault. Answer and tap [Submit answers].",
+          "Preparación: cinco preguntas sobre el plano, contrarreloj. Cada acierto da más dinero al golpe y una papeleta para la coartada de esta noche. Antes, elige a quién vigilar: al amanecer sabrás si robó.",
+          "Prep: five questions on the blueprint, against the clock. Each hit adds money to the job and a ticket for tonight's alibi. First, pick who to watch: at dawn you'll learn if they stole.",
         );
       return mt(
-        "El plano del golpe: cinco preguntas contrarreloj. Acierta — un buen plano llena el botín y deja a la vista a quien robe de más. Responde y pulsa [Enviar respuestas].",
-        "The blueprint for the job: five questions against the clock. Get them right — a good blueprint fills the haul and exposes anyone who steals too much. Answer and tap [Submit answers].",
+        "Preparación: cinco preguntas sobre el plano, contrarreloj. Cada acierto da más dinero al golpe y una papeleta para la coartada de esta noche (te protege si los buitres te delatan).",
+        "Prep: five questions on the blueprint, against the clock. Each hit adds money to the job and a ticket for tonight's alibi (it protects you if the vultures tip you off).",
       );
 
     case "codeLock":
       if (isVulture)
         return mt(
-          "Esta noche no hay plano: hay que reventar la alarma. Cuantos menos intentos, mejor golpe… y más se verá tu tajada. Tardar o fallar la emborrona, pero deja rastro en el tablón.",
-          "No blueprint tonight: you have to crack the alarm. Fewer tries, a better job… and the more your cut will show. Stalling or failing blurs it, but leaves a trail on the board.",
+          "Preparación: descifra la alarma. Cada casilla te dice si el dígito va ahí, si está en otro sitio o si no está. Cuantos menos intentos, más dinero… y más se notará cuánto robáis. Fallar adrede lo esconde, pero se ve en el Tablón.",
+          "Prep: crack the alarm. Each box tells you if the digit goes there, is elsewhere, or isn't in the code. Fewer tries, more money… and the more your stealing will show. Failing on purpose hides it, but shows on the Board.",
         );
       if (isLookout)
         return mt(
-          "Esta noche toca reventar la alarma: cada casilla te dice si el dígito va ahí, si está en otro sitio o si no está. Y elige a quién vigilar antes de empezar.",
-          "Tonight you crack the alarm: each box tells you if the digit goes there, is elsewhere, or isn't in the code. And pick who to watch before you start.",
+          "Preparación: descifra la alarma. Cada casilla te dice si el dígito va ahí, si está en otro sitio o si no está. Cuantos menos intentos, más dinero y más papeletas para la coartada. Antes, elige a quién vigilar.",
+          "Prep: crack the alarm. Each box tells you if the digit goes there, is elsewhere, or isn't in the code. Fewer tries, more money and more alibi tickets. First, pick who to watch.",
         );
       return mt(
-        "Esta noche toca reventar la alarma: cada casilla te dice si el dígito va ahí, si está en otro sitio o si no está. Cuantos menos intentos, más botín para la banda.",
-        "Tonight you crack the alarm: each box tells you if the digit goes there, is elsewhere, or isn't in the code. Fewer tries, more haul for the crew.",
+        "Preparación: descifra la alarma. Cada casilla te dice si el dígito va ahí, si está en otro sitio o si no está. Cuantos menos intentos, más dinero para la banda y más papeletas para la coartada.",
+        "Prep: crack the alarm. Each box tells you if the digit goes there, is elsewhere, or isn't in the code. Fewer tries, more money for the crew and more alibi tickets.",
       );
 
     case "getaway":
       if (isVulture)
         return mt(
-          "Esta noche toca ensayar la huida: cada control que pases es una papeleta para la coartada y más botín para la banda. Chocar adrede emborrona tu tajada, pero te deja sin coartada.",
-          "Tonight you rehearse the getaway: every checkpoint you pass is an alibi ticket and more haul for the crew. Crashing on purpose blurs your cut, but leaves you without an alibi.",
+          "Preparación: esquiva las vallas con ◀ ▶. Cada control que pases da más dinero y una papeleta para la coartada. Chocar adrede esconde cuánto robáis, pero te deja sin coartada.",
+          "Prep: dodge the barriers with ◀ ▶. Every checkpoint you pass adds money and an alibi ticket. Crashing on purpose hides how much you steal, but leaves you without an alibi.",
         );
       if (isLookout)
         return mt(
-          "Esta noche toca ensayar la huida: esquiva las vallas con ◀ ▶ y pasa los controles. Y elige a quién vigilar antes de arrancar.",
-          "Tonight you rehearse the getaway: dodge the barriers with ◀ ▶ and pass the checkpoints. And pick who to watch before you start.",
+          "Preparación: esquiva las vallas con ◀ ▶ y pasa los controles. Cada control da más dinero y una papeleta para la coartada. Antes, elige a quién vigilar.",
+          "Prep: dodge the barriers with ◀ ▶ and pass the checkpoints. Each checkpoint adds money and an alibi ticket. First, pick who to watch.",
         );
       return mt(
-        "Esta noche toca ensayar la huida: esquiva las vallas con ◀ ▶ y pasa los controles. Acelera hasta un tope; un choque y se acabó. Cuantos más controles, más botín para la banda.",
-        "Tonight you rehearse the getaway: dodge the barriers with ◀ ▶ and pass the checkpoints. It speeds up to a limit; one crash and it's over. More checkpoints, more haul for the crew.",
+        "Preparación: esquiva las vallas con ◀ ▶ y pasa los controles. Acelera hasta un tope; un choque y se acabó. Cada control da más dinero y una papeleta para la coartada.",
+        "Prep: dodge the barriers with ◀ ▶ and pass the checkpoints. It speeds up to a limit; one crash and it's over. Each checkpoint adds money and an alibi ticket.",
       );
 
     case "vault":
       if (isVulture)
         return mt(
-          "La caja, y tu gran decisión: cuánto picotear. Con el dial coges tu tajada — a más pico, más huele (déficit y confidente). Decide, pulsa [Confirmar tajada] y bajad al conclave.",
-          "The haul, and your big call: how much to skim. The dial sets your cut — the more you dip, the more it reeks (shortfall and informant). Decide, tap [Confirm cut], and head down to the roost.",
+          "Golpe: eliges cuánto robar esta noche. Va a tu bolsillo (alijo) y es tuyo pase lo que pase. Pero cuanto más robes, y más seguido, más fácil que el Confidente te delate, y menos botín queda para repartir. Confirma y pasa a la delación.",
+          "Heist: choose how much to steal tonight. It goes to your pocket (stash) and it's yours no matter what. But the more you steal, and the more often, the likelier the Informant rats you out, and the less haul is left to share. Confirm and move on to the tip-off.",
         );
       return mt(
-        "La caja de esta noche. Tú juegas limpio: pon tu parte entera y a dormir. Hoy no decides nada más; ya habrá día para señalar al que metió el pico.",
-        "Tonight's haul. You play clean: put in your full share and turn in. Nothing else to decide today; there'll be a day to point at whoever dipped a beak.",
+        "Golpe: pones tu parte entera y ya está; esta noche no decides nada más. Mañana verás cuánto falta del botín y quién ha caído, y votaréis a quién echar.",
+        "Heist: you put in your full share and that's it; nothing else to decide tonight. Tomorrow you'll see how much is missing from the haul and who fell, and you'll vote someone out.",
       );
 
     case "conclave": {
       const allies = room.vulture?.allyIds.length ?? 0;
       if (allies > 0)
         return mt(
-          "El rincón a oscuras, solo para los tuyos. Hay que darle un nombre a la poli: elegís a qué honrado delatáis esta noche. Poneos de acuerdo y pulsad [Delatar].",
-          "The dark corner, just for your own. The cops need a name: you choose which loyal one to rat out tonight. Agree and tap [Rat out].",
+          "Delación: elegís a un honrado y lo entregáis a la policía. Al cerrar la noche cae, salvo que tenga la coartada. Poneos de acuerdo en el chat secreto y pulsad [Delatar].",
+          "Tip-off: you choose a loyal player and hand them to the cops. When the night closes they fall, unless they hold the alibi. Agree in the secret chat and tap [Rat out].",
         );
       if (room.vulture?.canRecruit)
         return mt(
-          "Te has quedado solo en el nido. Puedes delatar a un honrado… o tentar a uno para que pique contigo — un aliado cuesta medio botín. Elige tu jugada.",
-          "You're alone in the roost. You can rat out a loyal one… or tempt one to skim with you — an ally costs half the haul. Pick your play.",
+          "Te has quedado solo. Puedes delatar a un honrado… o, una sola vez, ofrecerle unirse a ti. Si acepta, sois dos (y el botín se parte entre los dos); si se niega, cae igual.",
+          "You're on your own. You can tip off a loyal player… or, once only, offer them to join you. If they accept, you're two (and the haul is split between you); if they refuse, they fall anyway.",
         );
       return mt(
-        "Solo quedas tú, y ya jugaste tu carta de reclutar. No queda más remedio: elige a qué honrado delatas esta noche.",
-        "Only you left, and you've already played your recruit card. No other way: choose which loyal one to rat out tonight.",
+        "Delación: solo quedas tú y ya usaste el reclutamiento. Elige a qué honrado entregas a la policía esta noche.",
+        "Tip-off: only you left, and you've already used your recruit. Choose which loyal player to hand to the cops tonight.",
       );
     }
 
     case "amanecer":
       if (isVulture)
         return mt(
-          "El recuento de la noche. Mira a quién cazó la poli y cuánto déficit quedó a la vista — eso dice si tu tajada cantó. Léelo y calcula tu próxima jugada.",
-          "The night's headcount. See who the cops caught and how much shortfall showed — that tells you whether your cut gave you away. Read it and plan your next move.",
+          "Resultado: quién cayó esta noche (y por qué) y cuánto falta del botín. Lo que falta lo ve todo el mundo, aunque no quién lo cogió. Léelo y prepara la votación.",
+          "Results: who fell tonight (and why) and how much is missing from the haul. Everyone sees what's missing, though not who took it. Read it and get ready for the vote.",
         );
       if (isLookout)
         return mt(
-          "El recuento de la noche. Lee quién cayó y cómo pinta el botín; y revisa tu informe de vigilancia: puede valer oro en el debate… si sabes cuándo soltarlo.",
-          "The night's headcount. Read who fell and how the haul looks; and check your lookout report: it can be worth gold in the debate… if you know when to drop it.",
+          "Resultado: quién cayó esta noche (y por qué) y cuánto falta del botín. Al final, tu informe secreto: si el que vigilaste robó. Decide si lo cuentas: si hablas de más, los buitres irán a por ti.",
+          "Results: who fell tonight (and why) and how much is missing from the haul. At the end, your secret report: whether the one you watched stole. Decide whether to tell: talk too much and the vultures will come for you.",
         );
       return mt(
-        "El recuento de la noche. Mira quién cayó y de qué bando era, y si el botín cuadra o falta: ahí se esconde una pista. Léelo bien y pásate al Tablón.",
-        "The night's headcount. See who fell and which side they were on, and whether the haul adds up or comes short: a clue hides there. Read it carefully and head to the Board.",
+        "Resultado: quién cayó esta noche (y por qué) y cuánto falta del botín. Lo que falta solo dice cuánto se robó, no quién: para eso, mira en el Tablón quién vota a quién y a quién delatan.",
+        "Results: who fell tonight (and why) and how much is missing from the haul. What's missing only says how much was stolen, not by whom: for that, check the Board for who votes for whom and who gets tipped off.",
       );
 
     case "ajuste":
       if (isVulture)
         return mt(
-          "La banda a la mesa. Habla, siembra dudas y empuja el voto lejos de ti. El voto es secreto hasta el cierre; después se ve todo, así que cuida a quién señalas.",
-          "The crew at the table. Talk, sow doubt, and push the vote away from yourself. The ballot is secret until close; after that it all shows, so mind who you point at.",
+          "Votación: debatid en el chat y votad a quién echar. Tu voto es secreto hasta el cierre; luego se ve quién votó a quién. Desvía las sospechas lejos de ti y de los tuyos.",
+          "Vote: debate in the chat and vote someone out. Your vote is secret until close; then everyone sees who voted for whom. Steer suspicion away from you and yours.",
         );
       if (isLookout)
         return mt(
-          "La banda a la mesa. Aquí decides si usas lo que viste vigilando — pesa el riesgo: hablar de más te delata. Vota: secreto hasta el cierre, luego público.",
-          "The crew at the table. Here you decide whether to use what you saw on lookout — weigh the risk: talking too much gives you away. Vote: secret until close, then public.",
+          "Votación: debatid en el chat y votad a quién echar. Aquí decides si usas lo que viste vigilando: puede convencer a la banda, pero te expone ante los buitres. Voto secreto hasta el cierre.",
+          "Vote: debate in the chat and vote someone out. Here you decide whether to use what you saw on lookout: it may convince the crew, but it exposes you to the vultures. Vote is secret until close.",
         );
       return mt(
-        "La banda a la mesa, a cara descubierta. Debatid y entregad al que más huela a traición — aciertas, cae un culpable; fallas, pierdes a uno de los tuyos. El voto es secreto hasta el cierre.",
-        "The crew at the table, faces bare. Debate and give up whoever reeks most of betrayal — get it right and a guilty one falls; get it wrong and you lose one of your own. The ballot is secret until close.",
+        "Votación: debatid en el chat y votad a quién echar. Al cierre se ve quién votó a quién; el más votado queda fuera y se revela su bando. Si aciertas, cae un buitre; si fallas, perdéis a uno de los vuestros.",
+        "Vote: debate in the chat and vote someone out. At close everyone sees who voted for whom; the most voted is out and their side is revealed. Get it right and a vulture falls; get it wrong and you lose one of your own.",
       );
 
     default:
@@ -157,12 +159,18 @@ function helpOpenKey(screen: HelpScreen): string {
  */
 export function HowToPlay({ screen, room }: { screen: HelpScreen; room?: RoomView }) {
   const text = helpText(screen, room);
+  // En maquetas (AutoIntroContext = false) no se abre sola ni gasta partidas de aprendizaje.
+  const autoOpen = useContext(AutoIntroContext);
+  // Abierta por defecto en las primeras partidas (decisión 2026-11-11); si el jugador la abre o cierra a
+  // mano, se respeta su elección.
   const [open, setOpen] = useState(() => {
     try {
-      return localStorage.getItem(helpOpenKey(screen)) === "1";
+      const stored = localStorage.getItem(helpOpenKey(screen));
+      if (stored != null) return stored === "1";
     } catch {
-      return false;
+      /* noop */
     }
+    return autoOpen && room?.code ? isLearningGame(room.code) : false;
   });
   if (!text) return null;
 
@@ -190,12 +198,12 @@ export function HowToPlay({ screen, room }: { screen: HelpScreen; room?: RoomVie
         )}
       >
         <HelpCircle className="h-3.5 w-3.5" aria-hidden />
-        {mt("¿Cómo se juega?", "How to play?")}
+        {mt("¿Qué hago aquí?", "What do I do here?")}
       </button>
       {open && (
         <section
           aria-label={mt("Cómo jugar esta ronda", "How to play this round")}
-          className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs leading-snug text-muted-foreground"
+          className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm leading-snug text-foreground/90"
         >
           {text}
         </section>

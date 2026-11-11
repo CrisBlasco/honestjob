@@ -19,18 +19,22 @@ dirección de arte de las pantallas.
   opciones de cada una, journeys de onboarding (host sin cuenta, invitado con/sin cuenta) y **todas las
   bifurcaciones** del ciclo (con/sin Vigía, delación, coartada, confidente, reclutamiento aceptado/fallado,
   recon bueno/malo), con una partida de ejemplo de 8 jugadores de principio a fin. Base para los wireframes.
-- **`Como-Se-Juega-Jugador.md`** — **texto "Cómo se juega" de cara al JUGADOR**: explica **todas las
-  mecánicas** (bandos, ciclo noche/día, El Plano, La Bóveda y tajada, botín/alijo, el Confidente y el calor,
-  la huella blanda, delación, coartada, amanecer, Vigía, reclutamiento, ajuste de cuentas, condiciones de
-  victoria y reparto base+mérito) con **dos capas por mecánica**: una **intro narrativa en voz de El
-  Perista** ("🎭 En la guarida") y la **explicación llana** ("🎮 Qué hace"). Para la futura pantalla "Cómo se
-  juega" de la app (cableado a i18n pendiente). Se apoya en `Voz-El-Perista.md` y en los docs de reglas de
-  `../ideation/`. **Versión EN espejo en `Como-Se-Juega-Jugador.en.md`** (misma estructura; el ES es la
-  fuente de verdad verificada contra el código, para la página estática bilingüe ES/EN).
-  **Entregada esa página:** `apps/web/public/como-se-juega.html` — HTML autocontenido (CSS + JS vanilla
-  inline, sin build), bilingüe ES/EN con conmutador por `localStorage`, buscador en vivo, índice pegajoso y
-  la atmósfera/tokens de marca copiados de `apps/web/src/index.css`. Iconos en
-  `apps/web/public/como-se-juega/`. *(Decisión 2026-10-30.)*
+- **`Como-Se-Juega-Jugador.md`** — **guía "Cómo se juega" de cara al JUGADOR**, reescrita el 2026-11-11
+  tras el playtest. Dos partes: **Lo imprescindible** (1 Qué es · 2 Cómo se gana · 3 Las fases, con dibujo
+  de la ronda y qué pasa al cierre · 4 Cómo se cae y qué cobras si caes), en frase llana y con **los mismos
+  textos que la app** (fuente: `Explicar-El-Juego.md §3`); y **A fondo + consulta** (5 mecánicas: botín y
+  alijo, Confidente y calor, coartada, Vigía, reclutamiento, reparto, minijuegos, cómo se descubre a un
+  buitre — con la capa narrativa 🎭 de El Perista y la llana 🎮 — y 6 glosario). Verificada contra el código.
+  **Versión EN espejo en `Como-Se-Juega-Jugador.en.md`** (glosario EN de `i18n-Strings.md`; el ES manda).
+  **Página pública:** `apps/web/public/como-se-juega.html` — HTML autocontenido (CSS + JS vanilla inline,
+  sin build), bilingüe ES/EN con conmutador por `localStorage`, buscador en vivo, índice pegajoso agrupado
+  (imprescindible / a fondo / consulta), secciones 1–4 destacadas y la atmósfera/tokens de marca copiados de
+  `apps/web/src/index.css`. Iconos en `apps/web/public/como-se-juega/`. *(Página: 2026-10-30; nueva
+  estructura: 2026-11-11.)*
+- **`Explicar-El-Juego.md`** — **implementado (fase 1, 2026-11-11)** para que el juego se entienda: diagnóstico del
+  playtest, **textos canónicos compartidos** (el juego en 3 frases, cómo se gana, las fases, cómo se cae,
+  pantalla del caído) que reutilizan la **guía reescrita** y el **HUD**, bocetos de interfaz y desajustes
+  docs↔código. En revisión; al cerrarse, sus textos pasan a `i18n-Strings.md` y reescriben `Como-Se-Juega-Jugador`.
 - **`Voz-El-Perista.md`** — guía de **tono y voz** del narrador (El Perista): quién es, principios de voz,
   **reglas duras de no-filtración** en el copy, y un **banco de microcopys** por momento del juego
   (invitación, reparto de rol, recon, bóveda, conclave, amanecer, voto, fin, push, errores) + los

@@ -7,9 +7,52 @@
 > **Pendientes, abiertas y parámetros a calibrar** → `Pendientes.md`. · **Índice de documentos** → `Pendientes.md §0`.
 >
 > Numeración de secciones **estable entre los dos archivos**: **§1 vive aquí**; §0 y §2–§6 en `Pendientes.md`.
-> Última actualización: 2026-11-08
+> Última actualización: 2026-11-11
 
 ## 1. Decisiones CERRADAS
+
+- **Explicar el juego: prioridades (2026-11-11).** Playtest: la gente (incluso quien conoce el pueblo
+  duerme) no entendía **el objetivo**, **por qué y cuándo caía** ni **el flujo**; los minijuegos sí. Acordado:
+  - **Primero, una interfaz que se explique sola**; la partida de práctica con bots queda para después.
+  - **Reescribir la guía** en este orden: qué es → cómo se gana → las fases → cómo se cae → mecánicas a fondo
+    → glosario. Las 4 primeras secciones comparten texto con el HUD.
+  - **HUD:** visible en todas las pantallas de partida, pasos más grandes y que expliquen cada fase.
+  - **Pantalla propia para el jugador caído**, según rol y causa (el buitre caído nunca cobra botín, solo su
+    alijo; el honrado caído cobra si ganan los honrados).
+  - **El déficit no se presenta como pista** en la UI: sin cuadrillas solo dice cuánto se robó, no quién.
+  *Porqué:* feedback de playtest; las ayudas actuales eran pequeñas, en metáfora y la guía no se enlazaba.
+  El detalle y lo que queda por decidir, en `diseno/Explicar-El-Juego.md` (propuesta) y `Pendientes.md §2.9`.
+  **Cerradas las 5 decisiones abiertas (2026-11-11, la dueña: «avanza con el plan» → se aplican las
+  recomendaciones de `Explicar-El-Juego.md §9`):**
+  1. Marcador del HUD **«Quedáis N · se acaba al quedar 2»**, **sin** nº de buitres (se mantiene la decisión
+     de no mostrarlo).
+  2. Pasos en llano: **Preparación · Golpe · Delación | Resultado · Votación** (EN: Prep · Heist · Tip-off |
+     Results · Vote); el nombre heist queda como título de pantalla.
+  3. Tarjetas de entrada a fase y ayudas abiertas **en las 2 primeras partidas** del jugador (contador local
+     del dispositivo); después, solo al tocar el paso.
+  4. Empate y «nadie vota»: **los docs se corrigen al código** (sorteo directo entre empatados; si nadie vota,
+     sorteo entre todos los vivos). Sin segunda vuelta (costaría otra ventana asíncrona).
+  5. La guía corta (secciones 1–4) es un **componente de la app** que comparte los textos con el HUD; la
+     página estática conserva la guía completa.
+  Además: el servidor publica **en qué ronda cayó cada jugador** (`PublicPlayer.fallenRound`, dato público)
+  para que el amanecer cuente solo las caídas de esa noche con su causa (antes listaba todas las de la partida).
+  **Implementado (2026-11-11, fase 1 — interfaz que se explica sola):**
+  - **Textos compartidos** en `apps/web/src/screens/game/phaseGuide.ts` (fuente: `Explicar-El-Juego.md §3`).
+  - **HUD:** tira de pasos **dentro** de la cabecera fija, en llano y tocable (ficha del paso), línea «Al
+    cierre (hora)», marcador «Quedáis N · se acaba al quedar 2» y botón «?» → **guía corta** en hoja
+    (`GuideSheet.tsx`). Ahora también en el Tablón.
+  - **Tarjeta de entrada a fase** la 1.ª vez en cada paso, en las 2 primeras partidas del dispositivo (contador
+    local `ahj.learning.rooms`); las maquetas la apagan con `AutoIntroContext`.
+  - **Pantalla del caído** (`Fallen.tsx`, S22) por rol × causa, con lo que pasó en la última ventana.
+  - **Amanecer:** solo las caídas de la noche, con su causa; «nadie ha caído»; si hoy se vota; déficit como
+    dinero perdido. **Esperas** y bóveda honrada explican qué pasa al cierre y avisan de la delación.
+  - **Reparto:** tres líneas por rol. **Ayudas** reescritas en llano y abiertas en las primeras partidas.
+  - **Guía** `Como-Se-Juega-Jugador.md`/`.en.md` + `como-se-juega.html` reescritas con la estructura nueva y
+    enlazadas desde el pie de todas las pantallas y la hoja del HUD.
+  - Corrección de reglas en los textos: el riesgo del Confidente depende de lo robado **en las últimas noches**
+    (el calor se enfría), no del total; empate y «nadie vota» corregidos en `Reglas-del-Juego.md` y `Guia-Rapida`.
+  *Maquetas:* `MockTopBar` monta la `StepStrip` real; `DawnMock` y la nueva `FallenMock` montan el componente
+  real; `HudMock` añade la variante de día; `LoyalVaultMock` con el copy nuevo.
 
 - **Desenlace nocturno como llamada entrante (2026-11-10).** Feedback: al reveal final le faltaba "swag". En
   un final de noche, el beat previo al ganador deja de ser un bloque de texto y pasa a ser una **tarjeta de

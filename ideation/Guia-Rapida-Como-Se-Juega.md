@@ -106,7 +106,7 @@ El Perista cuenta:
 
 Se debate y se vota a quién entregar. **Mientras se decide, tu voto es secreto**; cuando se acaba el tiempo **se revelan todos a la vez** y veis a quién votó cada uno **de verdad** (más allá de lo que dijera en el debate). El más votado queda fuera y se revela si era honrado o buitre.
 
-Si hay **empate**, El Perista da **una segunda vuelta solo entre los empatados**; si aun así no os ponéis de acuerdo, **la policía elige al azar** entre ellos. Siempre cae alguien.
+Si hay **empate**, no hay segunda vuelta: **la policía elige al azar** entre los empatados. Y si **nadie vota**, el sorteo es entre **todos los que siguen en la banda**. Siempre cae alguien.
 
 El déficit dice que *alguien* robó y *cuánto*, pero no quién (en el golpe estáis todos). Para señalar, mira:
 

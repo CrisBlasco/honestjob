@@ -59,8 +59,8 @@ export function ownReconFeedback(
   }
   return good
     ? mt(
-        "Tú mirabas: clavaste el plano. Si la banda estuvo tan fina, hoy el que meta el pico deja marca.",
-        "You were watching: you nailed the blueprint. If the crew was this sharp, tonight whoever skims leaves a mark.",
+        "Lo clavaste: más dinero para el golpe y más papeletas para la coartada. Si la banda también acierta, se sabrá cuánto se roba.",
+        "You nailed it: more money for the job and more alibi tickets. If the crew does well too, you'll know how much gets stolen.",
       )
     : mt(
         "Se te escapó medio plano. Esperemos que el resto mirara mejor que tú.",
@@ -106,8 +106,8 @@ export function bandReconConsequence(vaultBlind: boolean, isVulture: boolean): s
           "The vault kept its secret well. A good night for whoever made the most of it.",
         )
       : mt(
-          "Bóveda nítida. Terreno malo para la carroña — meter la mano aquí deja rastro.",
-          "Clear vault. Bad ground for scavengers — dipping a beak here leaves a trail.",
+          "Bóveda nítida: todos ven cuánto se robó entre todos (no quién). Robar mucho aquí sube la sospecha.",
+          "Clear vault: everyone sees how much was stolen in total (not by whom). Stealing a lot here raises suspicion.",
         );
   }
   return vaultBlind
@@ -116,7 +116,7 @@ export function bandReconConsequence(vaultBlind: boolean, isVulture: boolean): s
         "Stealing in the dark. If someone skimmed, who knows how much.",
       )
     : mt(
-        "La bóveda quedó clara. El que metió el pico esta noche, deja marca.",
-        "The vault came out clear. Whoever skimmed tonight left a mark.",
+        "La bóveda quedó clara: sabéis exactamente cuánto se robó, aunque no quién.",
+        "The vault came out clear: you know exactly how much was stolen, though not by whom.",
       );
 }

@@ -95,9 +95,10 @@ votado **queda fuera** y se revela si era **honrado** o **buitre**. El historial
 consultable: con quién vota cada cual ronda tras ronda es de las mejores pistas. Es vuestra principal arma: expulsad a los Buitres
 antes de que os vendan.
 
-> **Si hay empate:** El Perista os da **una segunda vuelta** — un último cruce de acusaciones y otro
-> voto, pero **solo entre los empatados**. Si aun así seguís sin decidiros, **la policía se lleva a uno
-> al azar** de entre ellos. En el ajuste de cuentas **siempre cae alguien**: el bloqueo no os salva.
+> **Si hay empate:** no hay segunda vuelta: **la policía se lleva a uno al azar** de entre los
+> empatados. Y **si nadie vota**, el sorteo es **entre todos los que siguen en la banda**. En el ajuste
+> de cuentas **siempre cae alguien**: el bloqueo no os salva. *(Ajustado al código el 2026-11-11:
+> `packages/rules/src/day.ts`, `resolveReckoning`; ver `Decisiones.md §1`, "Explicar el juego".)*
 
 > Se vota **en caliente**, con la información del golpe de anoche recién revelada. El déficit te dice
 > que *alguien* robó y *cuánto* — pero no *quién* (en el golpe estáis todos). Para señalar, fíjate en

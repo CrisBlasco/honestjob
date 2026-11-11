@@ -22,7 +22,7 @@ describe("VAULT-01 · feedback del Reconocimiento (gameCopy)", () => {
   });
 
   it("honrado: buen recon es buena señal", () => {
-    expect(ownReconFeedback(good, false)).toMatch(/clavaste el plano/);
+    expect(ownReconFeedback(good, false)).toMatch(/Lo clavaste: más dinero/);
   });
 
   it("sin resultados → null (no hay feedback)", () => {
@@ -36,7 +36,7 @@ describe("VAULT-01 · feedback del Reconocimiento (gameCopy)", () => {
   });
 
   it("consecuencia de banda invertida por rol y visibilidad", () => {
-    expect(bandReconConsequence(false, false)).toMatch(/deja marca/); // honrado, bóveda clara
+    expect(bandReconConsequence(false, false)).toMatch(/cuánto se robó/); // honrado, bóveda clara
     expect(bandReconConsequence(true, true)).toMatch(/Buena noche/); // buitre, a ciegas → le conviene
   });
 });

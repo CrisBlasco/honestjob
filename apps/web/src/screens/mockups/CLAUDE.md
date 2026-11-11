@@ -17,8 +17,11 @@ si se prototipa aquí, trasladarlo al front). Si no, `/mockups/` miente sobre c�
   (`game/testFixtures` → `makeRoomView`), como `HudMock`, `CodeLockPoc` o `ExpulsionRevealMock`: así se
   mantiene en sync sola.
 - Aplica a: layout, copy, estados, y **elementos transversales** como la **tira de pasos del HUD**
-  (`GameHud` → `WindowSteps`, espejada aquí en `MockTopBar`/`MockWindowSteps` vía la prop `steps`) y el
-  **chat general** (botón 💬 + drawer, ver abajo).
+  (`GameHud` → `StepStrip`, que `MockTopBar`/`MockWindowSteps` **monta tal cual** vía la prop `steps`, con su
+  ficha `StepSheet` al tocar un paso) y el **chat general** (botón 💬 + drawer, ver abajo).
+- **Las maquetas no gastan las «primeras partidas»:** todas las rutas `/mockups/*` van dentro de
+  `AutoIntroContext.Provider value={false}` (en `App.tsx`), así el HUD y las ayudas reales no abren solos la
+  tarjeta de entrada a fase ni registran la sala como partida de aprendizaje.
 - Si el elemento es transversal, cambiarlo en el componente compartido (p. ej. `MockShell`) y comprobar
   todas las maquetas de fase, no solo una.
 
@@ -46,10 +49,11 @@ El **chat general** 🌐 es accesible **toda la partida** desde la cabecera (dec
 | night · vault (honrado) | `Vault` (honrado) | `LoyalVaultMock` | `vault` |
 | night · conclave | `Conclave`/deliberación | `DeliberationMock skin="conclave"` | `conclave` |
 | night · conclave (reclutamiento) | oferta | `RecruitmentMock` | `conclave` |
-| day · amanecer | `Dawn` | `DawnMock` | `amanecer` |
+| day · amanecer | `Dawn` | `DawnMock` (monta el componente REAL con su HUD; variantes: delación nítida · a ciegas · sin caídas · Confidente; + Vigía) | — (la pone el HUD real) |
 | day · reckoning | ajuste/deliberación | `DeliberationMock skin="reckoning"` | `reckoning` |
 | night · reveal expulsión | `ExpulsionReveal` (REVEAL-04) | `ExpulsionRevealMock` (monta el componente REAL; variantes buitre · honrado · tú) | — |
-| (transversal) tablón | `Board` | `BoardMock` | — (no es pantalla de fase) |
+| (transversal) tablón | `Board` (lleva el `GameHud` real en ronda) | `BoardMock` | — (no es pantalla de fase) |
+| caído (noche/día) | `Fallen` (S22) | `FallenMock` (monta el componente REAL; rol × causa) | — (la pone el HUD real) |
 | (transversal) chat general | `Chat`/drawer (S20) | `ChatMock` + `MockChatButton` en `MockTopBar` | — (accesible toda la partida) |
 | fin · secuencia | `FinaleSequence` (FIN-01) | `FinaleMock` (monta el componente REAL; noche/votación) | — |
 | fin | `Dossier`/Expediente | `DossierMock` | — |

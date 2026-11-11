@@ -139,6 +139,15 @@ const ENTRIES: Entry[] = [
     },
   },
   {
+    to: "fallen",
+    code: "S22",
+    title: { es: "El caído", en: "The fallen" },
+    desc: {
+      es: "Por qué has caído, qué cobras y qué puedes seguir haciendo.",
+      en: "Why you fell, what you get and what you can still do.",
+    },
+  },
+  {
     to: "dossier",
     code: "S24",
     title: { es: "El Expediente", en: "The Dossier" },

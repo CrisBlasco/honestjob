@@ -167,6 +167,7 @@ describe("ajuste de cuentas — voto y resolución", () => {
     const resolved = resolveReckoning(s, 5);
     expect(resolved.day?.expelledId).toBe("V"); // 2 votos a V, 1 a L1
     expect(resolved.players.find((p) => p.id === "V")?.status).toBe("expelled");
+    expect(resolved.players.find((p) => p.id === "V")?.fallenRound).toBe(s.round);
     // L1 y L2 votaron al buitre → acierto; L3 votó a un honrado → no.
     expect(resolved.meritByPlayer.L1?.voteHits).toBe(1);
     expect(resolved.meritByPlayer.L3?.voteHits).toBe(0);

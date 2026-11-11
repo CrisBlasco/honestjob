@@ -1,11 +1,36 @@
 import { useNow } from "@/hooks/useNow";
 import { cn } from "@/lib/utils";
 import type { RoomView } from "@repo/contract";
-import { ClipboardList, Clock, Eye, EyeOff, Feather, Shield } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  Check,
+  ClipboardList,
+  Clock,
+  Eye,
+  EyeOff,
+  Feather,
+  HelpCircle,
+  Moon,
+  Shield,
+  Sun,
+  Users,
+} from "lucide-react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GeneralChatButton } from "./GeneralChatButton";
+import { AutoIntroContext, GuideSheet, StepSheet } from "./GuideSheet";
 import { formatCountdown, mt } from "./gameCopy";
+import {
+  DAY_STEPS,
+  NIGHT_STEPS,
+  type RoundStep,
+  countdownToEnd,
+  hasSeenStepIntro,
+  isLearningGame,
+  markStepIntroSeen,
+  stepLabel,
+  windowCloseShort,
+} from "./phaseGuide";
 
 /** Nombre legible de la fase/paso actual (el "dónde estamos" del juego). */
 function phaseLabel(room: RoomView): string {
@@ -33,72 +58,109 @@ function phaseLabel(room: RoomView): string {
 
 /**
  * Paso EFECTIVO para resaltar en la tira, derivado por JUGADOR (una ventana por fase):
- * - noche: recon → (buitre) bóveda → conclave, según lo que ya ha hecho; honrado se queda en recon.
- * - día: amanecer → ajuste, según si ya reconoció.
+ * - noche: preparación → golpe → (buitre) delación, según lo que ya ha hecho. El honrado, tras la
+ *   preparación, se queda en el golpe (no participa en la delación).
+ * - día: resultado (amanecer) → votación, según si ya reconoció.
  */
-function currentStep(room: RoomView): string {
+export function currentStep(room: RoomView): RoundStep | null {
   if (room.phase === "night") {
-    if (room.self.recon && !room.self.recon.submitted) return "recon";
-    if (room.self.vault) return room.self.vault.cut == null ? "vault" : "conclave";
-    return "recon";
+    const { recon, codeLock, getaway, vault } = room.self;
+    const prepPending =
+      (recon && !recon.submitted) ||
+      (codeLock && !codeLock.finished) ||
+      (getaway && !getaway.finished);
+    if (prepPending) return "recon";
+    if (vault) return vault.cut == null ? "vault" : "conclave";
+    return recon || codeLock || getaway ? "vault" : "recon";
   }
   if (room.phase === "day") return room.self.dawnAcked ? "reckoning" : "amanecer";
-  return room.step ?? "";
-}
-
-/** Pasos de la ventana actual (en orden), para la tira "dónde estamos dentro de esta noche/día". */
-function windowSteps(room: RoomView): { step: string; label: string }[] | null {
-  if (room.phase === "night") {
-    return [
-      { step: "recon", label: mt("Reconocimiento", "Recon") },
-      { step: "vault", label: mt("Golpe", "Heist") },
-      { step: "conclave", label: mt("Conclave", "Roost") },
-    ];
-  }
-  if (room.phase === "day") {
-    return [
-      { step: "amanecer", label: mt("Amanecer", "Dawn") },
-      { step: "reckoning", label: mt("Ajuste", "Reckoning") },
-    ];
-  }
   return null;
 }
 
+/** Hora local de cierre de la ventana ("21:00"), o `null` sin reloj. */
+function closeClock(deadline: number | null): string | null {
+  if (deadline == null) return null;
+  try {
+    return new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(
+      new Date(deadline),
+    );
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Tira de pasos bajo el HUD: aclara que el reloj cubre TODA la ventana (noche/día), no solo esta pantalla.
- * Resalta el paso actual y recuerda que el reloj es solo el tope (si actúan todos, avanza sola). No se
- * muestra en el gate de reveal (ahí no hay pasos que recorrer).
+ * Tira de pasos DENTRO de la cabecera fija (feedback de playtest 2026-11-11: fuera de ella se perdía al hacer
+ * scroll, era pequeña y nadie explicaba qué era cada paso). Pasos en llano y tocables (→ ficha del paso), y
+ * una línea con lo que pasará al cierre de la ventana.
  */
-function WindowSteps({ room }: { room: RoomView }) {
-  const steps = windowSteps(room);
-  const current = currentStep(room);
-  if (!steps || !steps.some((s) => s.step === current)) return null;
-  const closeLabel =
-    room.phase === "night"
-      ? mt("Cierre de la noche", "Night closes")
-      : mt("Cierre del día", "Day closes");
+export function StepStrip({
+  phase,
+  current,
+  deadline,
+  onOpenStep,
+}: {
+  phase: RoomView["phase"];
+  current: RoundStep | null;
+  deadline: number | null;
+  onOpenStep: (s: RoundStep) => void;
+}) {
+  if (phase !== "night" && phase !== "day") return null;
+  const night = phase === "night";
+  const steps = night ? NIGHT_STEPS : DAY_STEPS;
+  const clock = closeClock(deadline);
+  const WindowIcon = night ? Moon : Sun;
+  const NextIcon = night ? Sun : Moon;
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border bg-card/40 px-3 py-2">
-      <ol className="flex flex-wrap items-center gap-1.5 font-mono text-xs" aria-label={closeLabel}>
-        {steps.map((s, i) => (
-          <li key={s.step} className="flex items-center gap-1.5">
-            {i > 0 && <span className="text-muted-foreground/50">▸</span>}
-            <span
-              className={cn(
-                s.step === current ? "font-semibold text-primary" : "text-muted-foreground/70",
-              )}
-              aria-current={s.step === current ? "step" : undefined}
-            >
-              {s.label}
-            </span>
-          </li>
-        ))}
+    <div className="flex flex-col gap-1.5 border-t border-border/60 pt-2">
+      <ol
+        className="flex flex-wrap items-center gap-1"
+        aria-label={
+          night ? mt("Pasos de la noche", "Night steps") : mt("Pasos del día", "Day steps")
+        }
+      >
+        <li aria-hidden>
+          <WindowIcon className={cn("h-4 w-4", night ? "text-intel" : "text-primary")} />
+        </li>
+        {steps.map((s, i) => {
+          const isCurrent = s === current;
+          const done = current != null && steps.indexOf(current) > i;
+          return (
+            <li key={s} className="flex items-center gap-1">
+              {i > 0 && <ArrowRight className="h-3 w-3 text-muted-foreground/60" aria-hidden />}
+              <button
+                type="button"
+                onClick={() => onOpenStep(s)}
+                aria-current={isCurrent ? "step" : undefined}
+                aria-label={mt(`${stepLabel(s)}: qué es`, `${stepLabel(s)}: what it is`)}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-sm",
+                  isCurrent
+                    ? "border-primary/60 bg-primary/15 font-semibold text-primary"
+                    : done
+                      ? "border-transparent text-muted-foreground line-through decoration-muted-foreground/40"
+                      : "border-border/70 text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {done && <Check className="h-3.5 w-3.5" aria-hidden />}
+                {stepLabel(s)}
+              </button>
+            </li>
+          );
+        })}
+        <li className="flex items-center gap-1 pl-0.5 text-muted-foreground/60" aria-hidden>
+          <ArrowRight className="h-3 w-3" />
+          <NextIcon className="h-3.5 w-3.5" />
+        </li>
       </ol>
-      <p className="text-[11px] leading-snug text-muted-foreground/70">
-        {mt(
-          `${closeLabel}: el reloj es solo el tope. Si actuáis todos, avanza sola.`,
-          `${closeLabel}: the clock is just the deadline. If everyone acts, it advances on its own.`,
-        )}
+      <p className="text-xs leading-snug text-muted-foreground">
+        <span className="font-semibold text-foreground">
+          {clock
+            ? mt(`Al cierre (${clock}): `, `At close (${clock}): `)
+            : mt("Al cierre: ", "At close: ")}
+        </span>
+        {windowCloseShort(night ? "night" : "day")}.{" "}
+        {mt("Si actuáis todos, se cierra antes.", "If everyone acts, it closes sooner.")}
       </p>
     </div>
   );
@@ -183,9 +245,11 @@ function RoleChip({ room }: { room: RoomView }) {
 }
 
 /**
- * HUD común de las pantallas de juego: código de sala, ronda/fase, countdown, acceso al Tablón
- * y el rol propio (tras el reveal; no revisitable, vive aquí). Móvil-first, AA.
+ * HUD común de las pantallas de juego, FIJO arriba: fase, ronda, marcador («Quedáis N · se acaba al quedar
+ * 2»), reloj, rol propio, chat, Tablón, guía («?») y la tira de pasos de la ventana. Móvil-first, AA.
  * `showRole` solo se activa una vez pasado el gate de reveal. El rol va OCULTO hasta pulsarlo (ver `RoleChip`).
+ * En las primeras partidas (`isLearningGame`), la primera vez que el jugador llega a cada paso se abre su
+ * ficha como tarjeta de entrada a fase (diseno/Explicar-El-Juego.md §5.2).
  */
 export function GameHud({
   room,
@@ -196,19 +260,39 @@ export function GameHud({
   showRole?: boolean;
   showBoard?: boolean;
 }) {
+  const autoIntro = useContext(AutoIntroContext);
   const navigate = useNavigate();
   const hasDeadline = room.deadline != null;
   const now = useNow(hasDeadline);
   const countdown = formatCountdown(room.deadline, now);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [openStep, setOpenStep] = useState<{ step: RoundStep; intro: boolean } | null>(null);
 
   const lowTime = countdown != null && /^0:[0-5]?\d$/.test(countdown); // <1 min restante
+  const inRound = room.phase === "night" || room.phase === "day";
+  const alive = room.players.find((p) => p.id === room.self.id)?.status === "alive";
+  const step = currentStep(room);
+  const viewer = { isVulture: room.self.role === "vulture", isLookout: room.self.isLookout };
+
+  // Tarjeta de entrada a fase: la 1.ª vez en cada paso, solo vivos y solo en las primeras partidas.
+  useEffect(() => {
+    if (!autoIntro || !showRole || !alive || !step) return;
+    if (hasSeenStepIntro(room.code, step) || !isLearningGame(room.code)) return;
+    setOpenStep({ step, intro: true });
+  }, [autoIntro, showRole, alive, step, room.code]);
+
+  function closeStep(open: boolean) {
+    if (open) return;
+    if (openStep?.intro) markStepIntroSeen(room.code, openStep.step);
+    setOpenStep(null);
+  }
 
   return (
     <>
-      {/* Fija arriba al hacer scroll (feedback de playtest 2026-11-08): fase, reloj, rol y accesos siempre a
-          mano. Fondo casi opaco + blur para que el contenido no se lea por debajo. */}
+      {/* Fija arriba al hacer scroll: fase, reloj, rol, accesos y PASOS siempre a mano (los pasos iban fuera
+          de la cabecera y se perdían al hacer scroll — playtest 2026-11-11). Fondo casi opaco + blur. */}
       <header className="sticky top-2 z-30 flex flex-col gap-2 rounded-xl border border-border bg-card/95 px-3.5 py-2.5 shadow-sm backdrop-blur">
-        {/* Fila 1: identidad de fase a ancho completo (el "dónde estamos"). */}
+        {/* Fila 1: identidad de fase + marcador del objetivo. */}
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="font-display text-[15px] font-semibold uppercase leading-tight tracking-[0.12em] text-primary sm:text-base">
             {phaseLabel(room)}
@@ -217,9 +301,23 @@ export function GameHud({
             {room.round > 0 && `${mt("Ronda", "Round")} ${room.round} · `}
             {room.code}
           </span>
+          {inRound && (
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              className="inline-flex w-fit items-center gap-1 text-xs text-foreground/90 underline decoration-dotted underline-offset-4 hover:text-primary"
+              aria-label={mt(
+                `${countdownToEnd(room)}. Ver cómo se gana`,
+                `${countdownToEnd(room)}. See how to win`,
+              )}
+            >
+              <Users className="h-3.5 w-3.5 text-loyal" aria-hidden />
+              {countdownToEnd(room)}
+            </button>
+          )}
         </div>
 
-        {/* Fila 2: chips (reloj, rol) + acceso al Tablón empujado a la derecha. */}
+        {/* Fila 2: chips (reloj, rol) + accesos (guía, chat, Tablón) empujados a la derecha. */}
         <div className="flex flex-wrap items-center gap-1.5">
           {countdown && (
             <span
@@ -237,8 +335,16 @@ export function GameHud({
 
           {showRole && <RoleChip room={room} />}
 
-          {/* CHAT-01: el chat general, accesible en TODA pantalla de juego (drawer desde la derecha). */}
-          <span className="ml-auto">
+          <span className="ml-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              aria-label={mt("Cómo se juega", "How to play")}
+              className="grid h-8 w-8 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+            >
+              <HelpCircle className="h-4 w-4" aria-hidden />
+            </button>
+            {/* CHAT-01: el chat general, accesible en TODA pantalla de juego (drawer desde la derecha). */}
             <GeneralChatButton room={room} />
           </span>
 
@@ -254,8 +360,36 @@ export function GameHud({
             </button>
           )}
         </div>
+
+        {showRole && (
+          <StepStrip
+            phase={room.phase}
+            current={step}
+            deadline={room.deadline}
+            onOpenStep={(s) => setOpenStep({ step: s, intro: false })}
+          />
+        )}
       </header>
-      <WindowSteps room={room} />
+
+      <GuideSheet
+        open={guideOpen}
+        onOpenChange={setGuideOpen}
+        viewer={showRole ? viewer : undefined}
+        current={step}
+      />
+      {openStep && (
+        <StepSheet
+          step={openStep.step}
+          open
+          onOpenChange={closeStep}
+          viewer={viewer}
+          intro={openStep.intro}
+          onOpenGuide={() => {
+            closeStep(false);
+            setGuideOpen(true);
+          }}
+        />
+      )}
     </>
   );
 }

@@ -12,7 +12,7 @@ function room(role: "loyal" | "vulture", isLookout = false): RoomView {
 
 describe("TIP-01 · ayuda por fase (helpText)", () => {
   it("el Tablón no necesita rol (room opcional)", () => {
-    expect(helpText("tablon")).toMatch(/muro de pruebas/);
+    expect(helpText("tablon")).toMatch(/todo lo público/);
   });
 
   it("recon HONRADO no menciona tajada/conclave/picotear (no-filtración)", () => {
@@ -21,8 +21,8 @@ describe("TIP-01 · ayuda por fase (helpText)", () => {
     expect(t).toMatch(/plano/i);
   });
 
-  it("recon BUITRE sí habla de su tajada", () => {
-    expect(helpText("recon", room("vulture"))).toMatch(/tajada/i);
+  it("recon BUITRE sí habla de cuánto roban", () => {
+    expect(helpText("recon", room("vulture"))).toMatch(/robáis/i);
   });
 
   it("el Vigía tiene su propia ayuda en recon (elegir a quién vigilar)", () => {
@@ -32,5 +32,13 @@ describe("TIP-01 · ayuda por fase (helpText)", () => {
   it("ajuste honrado no filtra conclave/tajada", () => {
     const t = helpText("ajuste", room("loyal")) ?? "";
     expect(t).not.toMatch(/tajada|conclave/i);
+  });
+
+  it("las ayudas del honrado no presentan el déficit como pista de quién robó", () => {
+    for (const screen of ["recon", "vault", "amanecer", "ajuste"] as const) {
+      const t = helpText(screen, room("loyal")) ?? "";
+      expect(t).not.toMatch(/tajada|conclave|se esconde una pista|deja marca/i);
+    }
+    expect(helpText("amanecer", room("loyal"))).toMatch(/no quién/);
   });
 });

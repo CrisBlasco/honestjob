@@ -235,6 +235,7 @@ export function serializeFor(state: RoomState, playerId: string): RoomView {
     const pub: PublicPlayer = { id: p.id, nickname: p.nickname, status: p.status };
     // El bando solo se revela cuando el jugador ha caído (nunca el de un vivo).
     if (p.status !== "alive") pub.revealedRole = p.role;
+    if (p.fallenRound != null) pub.fallenRound = p.fallenRound;
     return pub;
   });
 

@@ -50,3 +50,48 @@ describe("GameHud — chip de rol oculto", () => {
     expect(screen.getByText(/con El Chófer/)).toBeInTheDocument();
   });
 });
+
+describe("GameHud — pasos de la ronda y guía", () => {
+  beforeEach(() => setLocale("es"));
+
+  it("enseña los pasos en llano, marca el actual y dice qué pasa al cierre", () => {
+    renderWithProviders(<GameHud room={makeRoomView()} showRole />);
+    const current = screen.getByRole("button", { name: /Preparación: qué es/ });
+    expect(current).toHaveAttribute("aria-current", "step");
+    expect(screen.getByRole("button", { name: /Golpe: qué es/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Delación: qué es/ })).toBeInTheDocument();
+    expect(screen.getByText(/se da el golpe y se sabrá quién cae/)).toBeInTheDocument();
+  });
+
+  it("el marcador dice cuántos quedáis y cuándo acaba (sin nº de buitres)", () => {
+    renderWithProviders(<GameHud room={makeRoomView()} showRole />);
+    expect(screen.getByText("Quedáis 6 · se acaba al quedar 2")).toBeInTheDocument();
+  });
+
+  it("tocar un paso abre su ficha (qué pasa, qué haces tú, al cierre)", () => {
+    renderWithProviders(<GameHud room={makeRoomView()} showRole />);
+    fireEvent.click(screen.getByRole("button", { name: /Delación: qué es/ }));
+    expect(screen.getByText(/Los buitres eligen a quién entregar/)).toBeInTheDocument();
+    expect(screen.getByText(/Esta noche puedes caer/)).toBeInTheDocument();
+  });
+
+  it("el botón «?» abre la guía corta", () => {
+    renderWithProviders(<GameHud room={makeRoomView()} showRole />);
+    fireEvent.click(screen.getByRole("button", { name: "Cómo se juega" }));
+    expect(screen.getByText("2 · Cómo se gana")).toBeInTheDocument();
+    expect(screen.getByText("4 · Cómo se cae")).toBeInTheDocument();
+  });
+
+  it("en una primera partida, la 1.ª vez en un paso abre la tarjeta de entrada", () => {
+    localStorage.removeItem("ahj.learning.rooms");
+    renderWithProviders(<GameHud room={makeRoomView({ code: "NEW001" })} showRole />);
+    expect(screen.getByRole("button", { name: "Entendido" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Entendido" }));
+    expect(localStorage.getItem("ahj.intro.NEW001.recon")).toBe("1");
+  });
+
+  it("partidas siguientes: sin tarjeta automática", () => {
+    renderWithProviders(<GameHud room={makeRoomView({ code: "OLD001" })} showRole />);
+    expect(screen.queryByRole("button", { name: "Entendido" })).not.toBeInTheDocument();
+  });
+});

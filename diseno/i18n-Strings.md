@@ -675,6 +675,13 @@ noir inglés ofrece vocabulario natural para cada pieza:
 
 ## 12. Tooltips "¿Cómo se juega?" por pantalla × rol (no rotables)
 
+> **2026-11-11 — reescritos en llano y nuevos textos de explicación.** Tras el playtest, las ayudas por
+> pantalla (chip «¿Qué hago aquí?») se reescribieron con **la frase llana primero** (causa → efecto) y sin
+> presentar el déficit como pista; las de la tabla de abajo quedan como **histórico de tono**. La **fuente
+> vigente** de estos textos y de los nuevos (pasos del HUD, fichas de fase, «Al cierre», marcador, cómo se
+> gana, cómo se cae, pantalla del caído, resumen de rol del reparto) es **`Explicar-El-Juego.md §3`**,
+> implementada en `apps/web/src/screens/game/phaseGuide.ts` (textos compartidos) y `HowToPlay.tsx` (ayudas).
+
 > Un string por key (role-aware vía `serializeFor`). La variante **honrado** nunca nombra picotear/tajada/
 > alijo/conclave; la **buitre** sí; la **vigía** añade su poder. Placeholders `{nick}` idénticos.
 
@@ -954,6 +961,10 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.fase.amanecer` | "Amanecer" | "Daybreak" |
 | `ui.fase.ajuste` | "Ajuste de cuentas" | "The Reckoning" |
 | `ui.fase.fin` | "Fin de partida" | "Game over" |
+
+**Pasos de la tira del HUD (llano, 2026-11-11)** — el nombre heist de arriba queda como título de pantalla:
+Preparación / *Prep* · Golpe / *Heist* · Delación / *Tip-off* · Resultado / *Results* · Votación / *Vote*
+(`stepLabel` en `phaseGuide.ts`).
 
 ### 13.7 Recon / El Plano (`ui.recon.*`)
 | key | ES | EN |

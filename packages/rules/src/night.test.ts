@@ -196,6 +196,7 @@ describe("resolveConclave — delación, coartada y reclutamiento", () => {
     const resolved = resolveConclave(s);
     expect(resolved.heist?.tipOffDetainedId).toBe(loyal);
     expect(resolved.players.find((p) => p.id === loyal)?.status).toBe("detained");
+    expect(resolved.players.find((p) => p.id === loyal)?.fallenRound).toBe(s.round);
   });
 
   it("la coartada bloquea la delación (no cae nadie, se avisa al objetivo)", () => {
@@ -437,6 +438,7 @@ describe("resolveInformant — la tirada del confidente", () => {
     const caught = r.players.find((p) => p.id === "v1");
     expect(caught?.status).toBe("detained");
     expect(caught?.stashTotal).toBe(2_000); // confisca f = 50 %
+    expect(caught?.fallenRound).toBe(r.round); // la ronda de la caída (explica el amanecer)
   });
 
   it("máximo 1 cazado por ronda; los demás que saltan la tirada reciben aviso", () => {

@@ -28,14 +28,25 @@ export function HudMock() {
       <MockTopBar title="HUD" />
       <p className="text-sm text-muted-foreground">
         {mt(
-          "La barra superior real de las pantallas de juego, en los tres roles. Fíjate en la jerarquía del bloque de fase, el reloj de ventana y el chip de rol (relleno por color).",
-          "The real top bar of the game screens, in the three roles. Note the phase block hierarchy, the window clock and the role chip (filled by color).",
+          "La barra superior real de las pantallas de juego, en los tres roles: fase, marcador «Quedáis N», reloj, rol (relleno por color), guía «?», y la tira de pasos en llano. Toca un paso para ver su ficha, o «?» para la guía corta.",
+          "The real top bar of the game screens, in the three roles: phase, «N left» counter, clock, role (filled by color), «?» guide and the plain-language step strip. Tap a step for its card, or «?» for the short guide.",
         )}
       </p>
 
       <Variant label={mt("Honrado", "Loyal")} room={room("loyal", false)} />
       <Variant label={mt("Vigía (honrado)", "Lookout (loyal)")} room={room("loyal", true)} />
       <Variant label={mt("Buitre", "Vulture")} room={room("vulture", false)} />
+      <Variant
+        label={mt("De día (votación)", "By day (vote)")}
+        room={makeRoomView({
+          code: "ABCD12",
+          round: 3,
+          phase: "day",
+          step: "amanecer",
+          deadline,
+          self: { ...base.self, dawnAcked: true, reckoningToday: true },
+        })}
+      />
     </Screen>
   );
 }

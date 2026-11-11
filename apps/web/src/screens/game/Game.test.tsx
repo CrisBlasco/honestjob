@@ -245,7 +245,7 @@ describe("GameRouter — enrutado por phase/step/self", () => {
         self: { ...makeRoomView().self, dawnAcked: true, reckoningToday: false },
       }),
     );
-    expect(screen.getByText(/no hay votación/)).toBeInTheDocument();
+    expect(screen.getByText(/Hoy no se vota/)).toBeInTheDocument();
   });
 
   it("finished → Expediente", () => {

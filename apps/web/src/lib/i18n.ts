@@ -439,7 +439,8 @@ export function getLocale(): Locale {
  * Las páginas aún no existen (enlaces "pendientes"), pero el slug ya es coherente con el locale.
  */
 const staticSlugs = {
-  howToPlay: { es: "/como-se-juega", en: "/how-to-play" },
+  // La guía es UNA página estática bilingüe (conmutador ES/EN propio) servida solo en /como-se-juega.
+  howToPlay: { es: "/como-se-juega", en: "/como-se-juega" },
   terms: { es: "/terminos", en: "/terms" },
   privacy: { es: "/privacidad", en: "/privacy" },
   account: { es: "/cuenta", en: "/account" },
