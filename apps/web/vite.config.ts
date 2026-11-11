@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -16,6 +17,24 @@ const API_TARGET = process.env.VITE_DEV_API_TARGET ?? "http://localhost:8787";
 // pasar a Vite (index.html) las navegaciones y proxyamos solo las llamadas de datos.
 const serveSpaOnNavigation = (req: { headers: { accept?: string } }) =>
   (req.headers.accept ?? "").includes("text/html") ? "/index.html" : undefined;
+
+// Última actualización de las maquetas (se muestra en /mockups): fecha del último commit que tocó las
+// maquetas o las pantallas de juego que montan. Sin git (o sin historial), la hora del build.
+function mockupsUpdatedAt(): string {
+  try {
+    const iso = execSync("git log -1 --format=%cI -- src/screens/mockups src/screens/game", {
+      cwd: fileURLToPath(new URL(".", import.meta.url)),
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .toString()
+      .trim();
+    if (iso) return iso;
+  } catch {
+    /* sin git: cae a la hora del build */
+  }
+  return new Date().toISOString();
+}
+process.env.VITE_MOCKUPS_UPDATED_AT ??= mockupsUpdatedAt();
 
 // El tagline sale del diccionario de i18n para no duplicar el texto en la config.
 const taglineIn = (locale: Locale) => {
