@@ -1,13 +1,13 @@
 # Cómo se juega — An Honest Job
 
-> **Para jugadores.** Primero **lo imprescindible** (secciones 1–4, unos 2 minutos): qué es, cómo se gana,
-> las fases y cómo se cae. Después, **a fondo** (sección 5) cada mecánica con más detalle, y el
-> **glosario** (sección 6).
+> **Para jugadores.** Primero **lo imprescindible** (secciones 1–5, unos 3 minutos): qué es, cómo se gana,
+> las fases, cómo se cae y cómo se descubre a un buitre. Después, **a fondo** (sección 6) cada mecánica con
+> más detalle, y el **glosario** (sección 7).
 >
-> - **Secciones 1–4:** frase llana, sin metáforas. Son **los mismos textos que verás en la app** (pasos del
+> - **Secciones 1–5:** frase llana, sin metáforas. Son **los mismos textos que verás en la app** (pasos del
 >   HUD, tarjetas de fase, pantalla del caído). Fuente: `./Explicar-El-Juego.md §3` («Textos canónicos
 >   compartidos»); si cambia una regla, se cambia allí y aquí a la vez.
-> - **Sección 5:** cada mecánica con dos capas: **🎭 En la guarida** (te lo cuenta El Perista, para poner
+> - **Sección 6:** cada mecánica con dos capas: **🎭 En la guarida** (te lo cuenta El Perista, para poner
 >   ambiente) y **🎮 Qué hace** (en claro).
 >
 > No desvela el rol de nadie: todos leéis lo mismo. Las cantidades que aún se están calibrando se dan en
@@ -88,6 +88,9 @@ Cada paso tiene un **nombre llano** (el que ves en la barra de arriba de la app)
 | ☀️ 4 | **Resultado** (El Amanecer) | Se cuenta la noche: cuánto dinero entró, cuánto se robó, **quién cayó y por qué**. | Léelo: quién cayó y de qué bando era. | Lo mismo, y mira si tu robo se notó. |
 | ☀️ 5 | **Votación** (Ajuste de cuentas) | Debatís en el chat y votáis a quién echar. | Vota a quien creas buitre. Fíjate en quién vota a quién. | Desvía los votos lejos de ti y de los tuyos. |
 
+**El Vigía** (solo en partidas de **8 o más jugadores**, si el anfitrión lo activa): un honrado secreto que,
+al empezar cada noche, elige a quién vigilar y al amanecer sabe si robó. Más en 6.4.
+
 **Qué pasa al cierre**
 
 - **Noche:** se da el golpe: se cuenta el dinero, la policía detiene a quien delataron (salvo coartada) y
@@ -131,11 +134,33 @@ toda la verdad.
 
 ---
 
+## 5. Cómo se descubre a un buitre
+
+El dinero que falta solo dice **cuánto** se robó, no **quién**. Para descubrir a un buitre, cruzad lo que
+es público (todo queda en el **Tablón**):
+
+- **Los votos:** al cierre de cada día se ve quién votó a quién. Quien salva siempre a la misma persona, o
+  vota siempre a quien acaba siendo honrado, da pistas.
+- **Las delaciones:** los buitres eligen a quién entregar. ¿A quién no tocan nunca?
+- **La preparación:** cómo le fue a cada uno. Fallar mucho puede ser despiste… o una forma de esconder lo
+  que se roba.
+- **Las caídas:** cada caído revela su bando. Cuando cae un buitre, mira quién le defendía.
+- **El Vigía**, si lo hay: sabe si alguien robó, pero tiene que convenceros sin delatarse.
+
+> 💬 **Usad el chat en todas las fases.** El chat general está abierto toda la partida, de día y de noche
+> (también escriben los caídos). Contad lo que veis, pedid explicaciones y poneos de acuerdo antes de votar:
+> si los votos se reparten, se salva el buitre. *(Los buitres tienen además su chat secreto por la noche.)*
+
+> 🎭 *"Yo canto lo que es público. El resto lo ponéis vosotros: quién vota a quién, a quién se llevan de
+> noche, quién dice una cosa y hace otra. Atad cabos."* — El Perista
+
+---
+
 # A fondo
 
-## 5. Las mecánicas, una a una
+## 6. Las mecánicas, una a una
 
-### 5.1 Botín y alijo: las dos bolsas de dinero
+### 6.1 Botín y alijo: las dos bolsas de dinero
 
 #### 🎭 En la guarida
 > *"Hay dos bolsillos. El botín: la caja común, que crece cada noche y se reparte al final entre los que
@@ -144,7 +169,7 @@ toda la verdad.
 > a sus propios compañeros."*
 
 #### 🎮 Qué hace
-- **El botín** crece con cada golpe y se reparte al final **solo entre el bando ganador** (ver 5.6).
+- **El botín** crece con cada golpe y se reparte al final **solo entre el bando ganador** (ver 6.6).
 - **El alijo** solo lo tiene el buitre: es lo que se queda en el golpe (su **tajada**). Es **dinero
   seguro**: se lo queda aunque pierda (salvo la parte que confisca la policía si lo caza el Confidente).
 - **Lo que roban los buitres sale del botín de todos.** Al amanecer se canta el **déficit**: el dinero que
@@ -164,7 +189,7 @@ arriesgarte, salen a cuentas parecidas. Elige tu estilo.
 
 ---
 
-### 5.2 El Confidente y el calor
+### 6.2 El Confidente y el calor
 
 #### 🎭 En la guarida
 > *"Hay un soplón en la ciudad. No sabe quién eres… pero huele el dinero. Cada vez que picoteas dejas un
@@ -191,7 +216,7 @@ y a quién defendía.
 
 ---
 
-### 5.3 La coartada
+### 6.3 La coartada
 
 #### 🎭 En la guarida
 > *"A veces tienes una buena excusa para esa noche. La poli llama a tu puerta… y no hay nadie en casa.
@@ -214,7 +239,7 @@ pero tenía coartada», puede ser verdad… o un farol.
 
 ---
 
-### 5.4 El Vigía
+### 6.4 El Vigía
 
 #### 🎭 En la guarida
 > *"Entre los honrados puede haber un par de ojos extra: el vigía. Cada noche elige a uno y, cuando sale el
@@ -234,7 +259,7 @@ delatan. Convence sin quemarte.
 
 ---
 
-### 5.5 El reclutamiento
+### 6.5 El reclutamiento
 
 #### 🎭 En la guarida
 > *"Te has quedado solo. El último de los tuyos. Puedes seguir delatando… o tentar a un honrado: comprar su
@@ -255,7 +280,7 @@ decides a qué juegas.
 
 ---
 
-### 5.6 El reparto del botín
+### 6.6 El reparto del botín
 
 #### 🎭 En la guarida
 > *"Y llega el momento de la verdad: abro el expediente. Quién robó, cuánto, quién fingió mejor y cuánto se
@@ -281,7 +306,7 @@ Al acabar, El Perista **revela todos los roles** y reparte.
 
 ---
 
-### 5.7 Los minijuegos de la preparación
+### 6.7 Los minijuegos de la preparación
 
 #### 🎭 En la guarida
 > *"Antes de forzar nada, el plano. Estudiáis el sitio, la alarma, la ruta de huida. Si os sabéis la casa,
@@ -304,34 +329,16 @@ En los tres, el resultado de **toda la banda** decide lo mismo:
 1. **Cuánto dinero da el golpe**: mejor preparación, más botín.
 2. **Si la bóveda queda clara o a ciegas**: con buena preparación, el déficit de la noche se sabe con
    exactitud; con mala, va emborronado.
-3. **Las papeletas de la coartada** (ver 5.3).
+3. **Las papeletas de la coartada** (ver 6.3).
 
 Cuenta el resultado de la banda entera, no el tuyo solo: un buitre que falla adrede **no basta** para
 dejar la bóveda a ciegas. Y **cómo le fue a cada uno** queda en el Tablón.
 
 ---
 
-### 5.8 Cómo se descubre a un buitre
-
-#### 🎭 En la guarida
-> *"Yo canto lo que es público. El resto lo ponéis vosotros: quién vota a quién, a quién se llevan de
-> noche, quién dice una cosa y hace otra. Atad cabos."*
-
-#### 🎮 Qué hace
-El déficit dice cuánto se robó, no quién. Las pistas que **sí** distinguen a unos de otros:
-
-- **Los votos son públicos** al cierre del día y quedan en el Tablón: quién salva siempre al mismo, quién
-  ataca siempre a quien acaba siendo honrado.
-- **A quién delatan los buitres** cada noche (y a quién no delatan nunca).
-- **Cómo le fue a cada uno en la preparación**.
-- **El Vigía**, si lo hay (y si consigue que le creáis).
-- **Un buitre cazado** por el Confidente o echado en la votación: mira con quién se llevaba.
-
----
-
 # Consulta
 
-## 6. Glosario
+## 7. Glosario
 
 | Palabra | Qué es |
 |---|---|

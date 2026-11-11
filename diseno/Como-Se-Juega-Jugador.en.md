@@ -5,13 +5,13 @@
 > re-synced. Do not change rules here — translate only. Domain terms follow the EN glossary in
 > `./i18n-Strings.md §1` (the haul, stash, the Fence, the Roost, the File…).
 
-> **For players.** First **the essentials** (sections 1–4, about 2 minutes): what it is, how to win, the
-> phases and how you go down. Then **in depth** (section 5), each mechanic in more detail, and the
-> **glossary** (section 6).
+> **For players.** First **the essentials** (sections 1–5, about 3 minutes): what it is, how to win, the
+> phases, how you go down and how to find a vulture. Then **in depth** (section 6), each mechanic in more
+> detail, and the **glossary** (section 7).
 >
-> - **Sections 1–4:** plain sentences, no metaphors. They are **the same texts you'll see in the app** (HUD
+> - **Sections 1–5:** plain sentences, no metaphors. They are **the same texts you'll see in the app** (HUD
 >   steps, phase cards, the knocked-out screen). Source: `./Explicar-El-Juego.md §3`.
-> - **Section 5:** each mechanic in two layers: **🎭 In the hideout** (the Fence tells it, for atmosphere)
+> - **Section 6:** each mechanic in two layers: **🎭 In the hideout** (the Fence tells it, for atmosphere)
 >   and **🎮 What it does** (plainly).
 >
 > It gives away no one's role: you all read the same thing. Amounts still being tuned are given
@@ -89,6 +89,9 @@ Each step has a **plain name** (the one in the app's top bar) and, in brackets, 
 | ☀️ 4 | **Results** (Daybreak) | The night is counted: how much money came in, how much was skimmed, **who fell and why**. | Read it: who fell and which side they were on. | Same, and check whether your skim showed. |
 | ☀️ 5 | **Vote** (The Reckoning) | You debate in the chat and vote someone out. | Vote for whoever you think is a vulture. Watch who votes for whom. | Steer the votes away from you and yours. |
 
+**The Lookout** (only in games of **8 or more players**, if the host turns it on): a secret loyal player
+who picks someone to watch at the start of each night and learns at dawn whether they stole. More in 6.4.
+
 **What happens at close**
 
 - **Night:** the job goes down: the money's counted, the cops pick up whoever was tipped off (unless they
@@ -134,11 +137,33 @@ You no longer vote, but you can check the Board and speak up in the general chat
 
 ---
 
+## 5. How to find a vulture
+
+The missing money only says **how much** was stolen, not **by whom**. To find a vulture, cross-check what's
+public (it all stays on the **Board**):
+
+- **The votes:** at the close of each day everyone sees who voted for whom. Whoever always saves the same
+  person, or always votes for someone who turns out loyal, is a lead.
+- **The tip-offs:** the vultures choose who to hand over. Who do they never touch?
+- **The prep:** how each player did. Missing a lot can be carelessness… or a way to hide the stealing.
+- **The falls:** every fallen player reveals their side. When a vulture falls, look at who was defending them.
+- **The Lookout**, if there is one: they know whether someone stole, but they have to convince you without
+  exposing themselves.
+
+> 💬 **Use the chat in every phase.** The general chat is open all game, day and night (fallen players can
+> write too). Share what you see, ask for explanations and agree before voting: if the votes are scattered,
+> the vulture walks. *(The vultures also have their secret chat at night.)*
+
+> 🎭 *"I call out what's public. The rest is up to you: who votes for whom, who gets taken at night, who
+> says one thing and does another. Connect the dots."* — The Fence
+
+---
+
 # In depth
 
-## 5. The mechanics, one by one
+## 6. The mechanics, one by one
 
-### 5.1 Haul and stash: the two money bags
+### 6.1 Haul and stash: the two money bags
 
 #### 🎭 In the hideout
 > *"There are two pockets. The haul: the shared pot, which grows every night and is split at the end among
@@ -147,7 +172,7 @@ You no longer vote, but you can check the Board and speak up in the general chat
 > robbing their own partners too."*
 
 #### 🎮 What it does
-- **The haul** grows with every job and is split at the end **only among the winning side** (see 5.6).
+- **The haul** grows with every job and is split at the end **only among the winning side** (see 6.6).
 - **The stash** belongs to vultures only: it's what they keep from the job (their **cut**). It's **safe
   money**: they keep it even if they lose (except the part the cops seize if the Informant catches them).
 - **What the vultures skim comes out of everyone's haul.** At daybreak the **shortfall** is announced: the
@@ -168,7 +193,7 @@ the safe side and taking the risk, come out about even. Pick your style.
 
 ---
 
-### 5.2 The Informant and heat
+### 6.2 The Informant and heat
 
 #### 🎭 In the hideout
 > *"There's a snitch in town. Doesn't know who you are… but smells money. Every time you skim you leave a
@@ -194,7 +219,7 @@ they defended.
 
 ---
 
-### 5.3 The alibi
+### 6.3 The alibi
 
 #### 🎭 In the hideout
 > *"Sometimes you've got a good excuse for the night. The cops knock on your door… and nobody's home. You
@@ -217,7 +242,7 @@ but I had an alibi", it may be true… or a bluff.
 
 ---
 
-### 5.4 The Lookout
+### 6.4 The Lookout
 
 #### 🎭 In the hideout
 > *"Among the loyals there may be an extra pair of eyes: the lookout. Every night they pick someone and, when
@@ -238,7 +263,7 @@ Convince without burning yourself.
 
 ---
 
-### 5.5 Recruitment
+### 6.5 Recruitment
 
 #### 🎭 In the hideout
 > *"You're on your own. The last of your kind. You can keep tipping people off… or tempt a loyal: buy their
@@ -260,7 +285,7 @@ loyal… you decide which game you're playing.
 
 ---
 
-### 5.6 Splitting the haul
+### 6.6 Splitting the haul
 
 #### 🎭 In the hideout
 > *"And here comes the moment of truth: I open the file. Who skimmed, how much, who faked it best and how
@@ -288,7 +313,7 @@ When it's over, the Fence **reveals every role** and pays out.
 
 ---
 
-### 5.7 The prep mini-games
+### 6.7 The prep mini-games
 
 #### 🎭 In the hideout
 > *"Before you force anything, the blueprint. You study the place, the alarm, the way out. If you know the
@@ -313,34 +338,16 @@ In all three, the result of **the whole crew** decides the same things:
 1. **How much money the job brings in**: better prep, bigger haul.
 2. **Whether the vault is clear or blind**: with good prep, the night's shortfall is known exactly; with
    bad prep, it's blurred.
-3. **The alibi tickets** (see 5.3).
+3. **The alibi tickets** (see 6.3).
 
 It's the whole crew's result that counts, not yours alone: one vulture failing on purpose **isn't enough**
 to leave the vault blind. And **how each player did** stays on the Board.
 
 ---
 
-### 5.8 How a vulture gets found out
-
-#### 🎭 In the hideout
-> *"I call what's public. The rest is on you: who votes for whom, who gets taken at night, who says one thing
-> and does another. Connect the dots."*
-
-#### 🎮 What it does
-The shortfall tells you how much was skimmed, not who. The clues that **do** tell people apart:
-
-- **Votes are public** when the day closes and stay on the Board: who always saves the same person, who
-  always goes after someone who turns out to be loyal.
-- **Who the vultures tip off** each night (and who they never do).
-- **How each player did in the prep**.
-- **The Lookout**, if there is one (and if they get you to believe them).
-- **A caught vulture**, by the Informant or the vote: look at who they were close to.
-
----
-
 # Reference
 
-## 6. Glossary
+## 7. Glossary
 
 | Word | What it is |
 |---|---|

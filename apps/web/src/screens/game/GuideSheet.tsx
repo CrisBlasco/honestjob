@@ -8,15 +8,19 @@ import {
 } from "@/components/ui/sheet";
 import { slug } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Moon, Sun } from "lucide-react";
+import { ArrowRight, MessageSquare, Moon, Sun } from "lucide-react";
 import { type ReactNode, createContext } from "react";
 import { mt } from "./gameCopy";
 import {
   DAY_STEPS,
   NIGHT_STEPS,
   type RoundStep,
+  chatTip,
   fallWays,
   gameInThreeLines,
+  lookoutNote,
+  spotVultureClues,
+  spotVultureIntro,
   stepGuide,
   stepHeistName,
   stepLabel,
@@ -104,8 +108,8 @@ export function StepCard({ step, viewer }: { step: RoundStep; viewer: Viewer }) 
 }
 
 /**
- * La guía CORTA (secciones 1–4 de `diseno/Explicar-El-Juego.md §4`): qué es, cómo se gana, las fases y
- * cómo se cae. Con `viewer` muestra "lo que haces tú" de tu rol; sin él (fuera de partida), las dos variantes.
+ * La guía CORTA (secciones 1–5 de `diseno/Explicar-El-Juego.md §4`): qué es, cómo se gana, las fases,
+ * cómo se cae y cómo se descubre a un buitre (+ usar el chat). Con `viewer` muestra "lo que haces tú" de tu rol; sin él (fuera de partida), las dos variantes.
  */
 export function GuideContent({ viewer, current }: { viewer?: Viewer; current?: RoundStep | null }) {
   return (
@@ -136,6 +140,7 @@ export function GuideContent({ viewer, current }: { viewer?: Viewer; current?: R
           {windowRules().map((r) => (
             <li key={r}>· {r}</li>
           ))}
+          <li>· {lookoutNote()}</li>
         </ul>
         <ul className="flex flex-col gap-3">
           {[...NIGHT_STEPS, ...DAY_STEPS].map((s) => (
@@ -198,6 +203,19 @@ export function GuideContent({ viewer, current }: { viewer?: Viewer; current?: R
             "Toda caída revela el bando de quien cae. Si caes, sigues mirando: el honrado caído cobra si ganan los honrados; el buitre caído se queda su alijo, pero no el botín.",
             "Every fall reveals the fallen player's side. If you fall, you keep watching: a fallen loyal player gets paid if the loyal side wins; a fallen vulture keeps their stash, but not the haul.",
           )}
+        </p>
+      </Section>
+
+      <Section title={mt("5 · Cómo se descubre a un buitre", "5 · How to find a vulture")}>
+        <p className="text-sm text-foreground">{spotVultureIntro()}</p>
+        <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+          {spotVultureClues().map((c) => (
+            <li key={c}>· {c}</li>
+          ))}
+        </ul>
+        <p className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">
+          <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+          {chatTip()}
         </p>
       </Section>
 

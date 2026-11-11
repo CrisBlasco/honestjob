@@ -231,6 +231,55 @@ export function countdownToEnd(room: RoomView): string {
   return mt(`Quedáis ${alive} · se acaba al quedar 2`, `${alive} left · it ends at 2`);
 }
 
+/** El Vigía: cuándo existe (tabla de roles: solo desde 8 jugadores y si el anfitrión lo activa). */
+export function lookoutNote(): string {
+  return mt(
+    "El Vigía (solo en partidas de 8 o más jugadores, si el anfitrión lo activa): un honrado secreto que, al empezar cada noche, elige a quién vigilar y al amanecer sabe si robó.",
+    "The Lookout (only in games of 8 or more players, if the host turns it on): a secret loyal player who picks someone to watch at the start of each night and learns at dawn whether they stole.",
+  );
+}
+
+// --- Cómo se descubre a un buitre (§3.5 bis) ---
+
+export function spotVultureIntro(): string {
+  return mt(
+    "El dinero que falta solo dice cuánto se robó, no quién. Para descubrir a un buitre, cruzad lo que es público (todo queda en el Tablón):",
+    "The missing money only says how much was stolen, not by whom. To find a vulture, cross-check what's public (it all stays on the Board):",
+  );
+}
+
+export function spotVultureClues(): string[] {
+  return [
+    mt(
+      "Los votos: al cierre de cada día se ve quién votó a quién. Quien salva siempre a la misma persona, o vota siempre a quien acaba siendo honrado, da pistas.",
+      "The votes: at the close of each day everyone sees who voted for whom. Whoever always saves the same person, or always votes for someone who turns out loyal, is a lead.",
+    ),
+    mt(
+      "Las delaciones: los buitres eligen a quién entregar. ¿A quién no tocan nunca?",
+      "The tip-offs: the vultures choose who to hand over. Who do they never touch?",
+    ),
+    mt(
+      "La preparación: cómo le fue a cada uno. Fallar mucho puede ser despiste… o una forma de esconder lo que se roba.",
+      "The prep: how each player did. Missing a lot can be carelessness… or a way to hide the stealing.",
+    ),
+    mt(
+      "Las caídas: cada caído revela su bando. Cuando cae un buitre, mira quién le defendía.",
+      "The falls: every fallen player reveals their side. When a vulture falls, look at who was defending them.",
+    ),
+    mt(
+      "El Vigía, si lo hay: sabe si alguien robó, pero tiene que convenceros sin delatarse.",
+      "The Lookout, if there is one: they know whether someone stole, but they have to convince you without exposing themselves.",
+    ),
+  ];
+}
+
+export function chatTip(): string {
+  return mt(
+    "Usad el chat en todas las fases. El chat general está abierto toda la partida, de día y de noche (también escriben los caídos). Contad lo que veis, pedid explicaciones y poneos de acuerdo antes de votar: si los votos se reparten, se salva el buitre.",
+    "Use the chat in every phase. The general chat is open all game, day and night (fallen players can write too). Share what you see, ask for explanations and agree before voting: if the votes are scattered, the vulture walks.",
+  );
+}
+
 // --- Cómo se cae (§3.4) ---
 
 export type FallCause = "tipOff" | "informant" | "vote";

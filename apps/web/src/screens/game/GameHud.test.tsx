@@ -95,3 +95,15 @@ describe("GameHud — pasos de la ronda y guía", () => {
     expect(screen.queryByRole("button", { name: "Entendido" })).not.toBeInTheDocument();
   });
 });
+
+describe("GameHud — guía corta: descubrir buitres, chat y Vigía", () => {
+  beforeEach(() => setLocale("es"));
+
+  it("la guía incluye cómo se descubre a un buitre, el consejo del chat y cuándo hay Vigía", () => {
+    renderWithProviders(<GameHud room={makeRoomView()} showRole />);
+    fireEvent.click(screen.getByRole("button", { name: "Cómo se juega" }));
+    expect(screen.getByText("5 · Cómo se descubre a un buitre")).toBeInTheDocument();
+    expect(screen.getByText(/Usad el chat en todas las fases/)).toBeInTheDocument();
+    expect(screen.getByText(/solo en partidas de 8 o más jugadores/)).toBeInTheDocument();
+  });
+});

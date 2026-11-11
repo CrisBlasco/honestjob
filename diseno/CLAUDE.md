@@ -21,10 +21,10 @@ dirección de arte de las pantallas.
   recon bueno/malo), con una partida de ejemplo de 8 jugadores de principio a fin. Base para los wireframes.
 - **`Como-Se-Juega-Jugador.md`** — **guía "Cómo se juega" de cara al JUGADOR**, reescrita el 2026-11-11
   tras el playtest. Dos partes: **Lo imprescindible** (1 Qué es · 2 Cómo se gana · 3 Las fases, con dibujo
-  de la ronda y qué pasa al cierre · 4 Cómo se cae y qué cobras si caes), en frase llana y con **los mismos
-  textos que la app** (fuente: `Explicar-El-Juego.md §3`); y **A fondo + consulta** (5 mecánicas: botín y
-  alijo, Confidente y calor, coartada, Vigía, reclutamiento, reparto, minijuegos, cómo se descubre a un
-  buitre — con la capa narrativa 🎭 de El Perista y la llana 🎮 — y 6 glosario). Verificada contra el código.
+  de la ronda y qué pasa al cierre · 4 Cómo se cae y qué cobras si caes · 5 Cómo se descubre a un buitre y usar el chat), en frase llana y con **los mismos
+  textos que la app** (fuente: `Explicar-El-Juego.md §3`); y **A fondo + consulta** (6 mecánicas: botín y
+  alijo, Confidente y calor, coartada, Vigía, reclutamiento, reparto, minijuegos — con la capa narrativa 🎭
+  de El Perista y la llana 🎮 — y 7 glosario). Verificada contra el código.
   **Versión EN espejo en `Como-Se-Juega-Jugador.en.md`** (glosario EN de `i18n-Strings.md`; el ES manda).
   **Página pública:** `apps/web/public/como-se-juega.html` — HTML autocontenido (CSS + JS vanilla inline,
   sin build), bilingüe ES/EN con conmutador por `localStorage`, buscador en vivo, índice pegajoso agrupado

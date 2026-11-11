@@ -11,6 +11,16 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Guía: «Cómo se descubre a un buitre» y el chat pasan a lo imprescindible; Vigía solo con 8+ (2026-11-12).**
+  Petición de la dueña tras ver la guía nueva. La guía (`Como-Se-Juega-Jugador.md`/`.en.md`, página
+  `/como-se-juega` y hoja «?» del HUD) pasa a **1 Qué es · 2 Cómo se gana · 3 Las fases · 4 Cómo se cae ·
+  5 Cómo se descubre a un buitre** (antes 5.8, en «a fondo») · 6 A fondo · 7 Glosario. La sección 5 incluye el
+  consejo de **usar el chat en todas las fases** (el general está abierto día y noche; también escriben los
+  caídos). En «Las fases» se aclara que **el Vigía solo existe en partidas de 8 o más jugadores** y si el
+  anfitrión lo activa (`roles.ts`). *Porqué:* sin cuadrillas, saber de dónde salen las pistas y coordinarse por
+  el chat es lo que permite cazar buitres; el Vigía aparecía sin decir cuándo existe. *Docs:*
+  `diseno/Explicar-El-Juego.md §3.6/§4`; textos en `apps/web/src/screens/game/phaseGuide.ts`.
+
 - **Explicar el juego: prioridades (2026-11-11).** Playtest: la gente (incluso quien conoce el pueblo
   duerme) no entendía **el objetivo**, **por qué y cuándo caía** ni **el flujo**; los minijuegos sí. Acordado:
   - **Primero, una interfaz que se explique sola**; la partida de práctica con bots queda para después.

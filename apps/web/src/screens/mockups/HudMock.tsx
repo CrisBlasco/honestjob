@@ -28,8 +28,8 @@ export function HudMock() {
       <MockTopBar title="HUD" />
       <p className="text-sm text-muted-foreground">
         {mt(
-          "La barra superior real de las pantallas de juego, en los tres roles: fase, marcador «Quedáis N», reloj, rol (relleno por color), guía «?», y la tira de pasos en llano. Toca un paso para ver su ficha, o «?» para la guía corta.",
-          "The real top bar of the game screens, in the three roles: phase, «N left» counter, clock, role (filled by color), «?» guide and the plain-language step strip. Tap a step for its card, or «?» for the short guide.",
+          "La barra superior real de las pantallas de juego, en los tres roles: fase, marcador «Quedáis N», reloj, rol (relleno por color), guía «?», y la tira de pasos en llano. Toca un paso para ver su ficha, o «?» para la guía corta (qué es, cómo se gana, las fases, cómo se cae y cómo se descubre a un buitre, con el consejo del chat).",
+          "The real top bar of the game screens, in the three roles: phase, «N left» counter, clock, role (filled by color), «?» guide and the plain-language step strip. Tap a step for its card, or «?» for the short guide (what it is, how to win, the phases, how you fall and how to find a vulture, with the chat tip).",
         )}
       </p>
 

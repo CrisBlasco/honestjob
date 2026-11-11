@@ -141,6 +141,17 @@ Una pantalla propia, distinta según el rol y la causa. Siempre: **por qué has 
 `stashTotal * (1 − CONFISCATED_FRACTION)`; honrados caídos reparten (`status !== "abandoned"`).
 **No filtración:** la pantalla solo habla del propio rol, que tras caer ya es público.
 
+### 3.6 Cómo se descubre a un buitre (y el chat)
+
+Texto en `phaseGuide.ts` (`spotVultureIntro`, `spotVultureClues`, `chatTip`): el déficit dice cuánto, no
+quién; las pistas públicas del Tablón son **los votos**, **las delaciones** (¿a quién no tocan nunca?), **la
+preparación** de cada uno, **las caídas** (quién defendía al buitre caído) y **el Vigía**. Y **usad el chat en
+todas las fases**: el general está abierto toda la partida, de día y de noche (también escriben los caídos);
+si los votos se reparten, se salva el buitre.
+
+**El Vigía, cuándo existe** (`lookoutNote`, en la sección de fases): solo en partidas de **8 o más jugadores**
+y si el anfitrión lo activa (tabla de roles, `packages/rules/src/roles.ts`).
+
 ## 4. La guía, reescrita
 
 | # | Sección | Contenido | Dónde |
@@ -149,12 +160,13 @@ Una pantalla propia, distinta según el rol y la causa. Siempre: **por qué has 
 | 2 | **Cómo se gana** | §3.2. | Hoja **y** página |
 | 3 | **Las fases** | Dibujo de la ronda + §3.3 (es el mismo texto que el HUD). | Hoja **y** página |
 | 4 | **Cómo se cae** | §3.4 + qué cobras si caes (§3.5 resumido). | Hoja **y** página |
-| 5 | **A fondo** | Botín y alijo, coartada, Confidente, Vigía, reclutamiento, reparto y prima, minijuegos. Lo de `Como-Se-Juega-Jugador.md`, más corto, sin vender el déficit como pista. | Solo página |
-| 6 | **Glosario** | Igual que ahora. | Solo página |
+| 5 | **Cómo se descubre a un buitre** | §3.6: las pistas públicas (votos, delaciones, preparación, caídas, Vigía) + **usar el chat en todas las fases**. *(Añadida a lo imprescindible por la dueña, 2026-11-12.)* | Hoja **y** página |
+| 6 | **A fondo** | Botín y alijo, coartada, Confidente, Vigía, reclutamiento, reparto y prima, minijuegos. Lo de `Como-Se-Juega-Jugador.md`, más corto, sin vender el déficit como pista. | Solo página |
+| 7 | **Glosario** | Igual que ahora. | Solo página |
 
-- **Secciones 1–4**: lo imprescindible, ~2 minutos. Se abren como **hoja** desde el HUD y el lobby.
+- **Secciones 1–5**: lo imprescindible, ~3 minutos. Se abren como **hoja** desde el HUD y el lobby.
 - **Página completa** (`/como-se-juega`): enlazada desde portada, lobby y la hoja.
-- **Capa narrativa** (🎭 El Perista): se mantiene **solo en la sección 5**. En 1–4 manda la frase llana.
+- **Capa narrativa** (🎭 El Perista): se mantiene **solo en la sección 6**. En 1–5 manda la frase llana.
 - `Como-Se-Juega-Jugador.md` / `.en.md` se reescriben con esta estructura (siguen siendo la fuente de la página).
 
 ## 5. Interfaz
