@@ -46,7 +46,7 @@ export function GetawayPoc() {
 
   return (
     <Screen>
-      <MockTopBar title="PoC" steps="recon" />
+      <MockTopBar title="PoC" steps="recon" context={{ minigame: "getaway" }} />
 
       {startAt == null ? (
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">

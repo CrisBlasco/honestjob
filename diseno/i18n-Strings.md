@@ -675,6 +675,9 @@ noir inglés ofrece vocabulario natural para cada pieza:
 
 ## 12. Tooltips "¿Cómo se juega?" por pantalla × rol (no rotables)
 
+> **2026-11-12 — el chip por pantalla se ELIMINA** (una sola fuente de ayuda: el «?» del HUD abre la ficha
+> del paso según rol y situación; `stepGuide` en `phaseGuide.ts`). Lo de abajo queda como histórico.
+>
 > **2026-11-11 — reescritos en llano y nuevos textos de explicación.** Tras el playtest, las ayudas por
 > pantalla (chip «¿Qué hago aquí?») se reescribieron con **la frase llana primero** (causa → efecto) y sin
 > presentar el déficit como pista; las de la tabla de abajo quedan como **histórico de tono**. La **fuente

@@ -97,7 +97,7 @@ Nombres de los pasos: **llano en el HUD**, heist como título de la pantalla. *(
 | # | HUD (ES / EN) | Pantalla | Qué pasa | Si eres honrado | Si eres buitre |
 |---|---|---|---|---|---|
 | 🌙1 | **Preparación** / *Prep* | Reconocimiento · La Combinación · La Huida | Un minijuego corto que juega toda la banda. | Hazlo lo mejor que puedas: cuanto mejor lo haga la banda, **más dinero** da el golpe. Cada acierto es una papeleta para la **coartada** de esta noche. *(Vigía: antes eliges a quién vigilar.)* | También juegas. Fallar adrede esconde cuánto robáis, pero da menos botín y se ve en el Tablón. |
-| 🌙2 | **Golpe** / *Heist* | La Bóveda | Cada uno pone su parte del golpe. | Confirmas tu parte. No decides nada. | Eliges **cuánto robar**; va a tu bolsillo (alijo). Cuanto más robes, y más seguido, más fácil que el Confidente te delate. |
+| 🌙2 | **Golpe** / *Heist* | La Bóveda | Cada uno pone su parte del golpe. | Confirmas tu parte. No decides nada más, pero **mientras, los buitres deciden a quién delatar**: si te eligen, caes al cerrar la noche (salvo coartada). | Eliges **cuánto robar**; va a tu bolsillo (alijo). Cuanto más robes, y más seguido, más fácil que el Confidente te delate. |
 | 🌙3 | **Delación** / *Tip-off* | El Conclave | Los buitres eligen a quién entregar a la policía. | No haces nada. **Esta noche puedes caer**, salvo que tengas la coartada. | Elegís a un honrado. *(Si quedas solo, puede que puedas reclutar.)* |
 | ☀️4 | **Resultado** / *Results* | El Amanecer | Se cuenta la noche: cuánto dinero entró, cuánto se robó, **quién cayó y por qué**. | Léelo: quién cayó y de qué bando era. | Lo mismo, y mira si tu robo se notó. |
 | ☀️5 | **Votación** / *Vote* | Ajuste de cuentas | Debatís en el chat y votáis a quién echar. | Vota a quien creas buitre. Fíjate en quién vota a quién. | Desvía los votos lejos de ti y de los tuyos. |
@@ -179,7 +179,8 @@ y si el anfitrión lo activa (tabla de roles, `packages/rules/src/roles.ts`).
 - **Cada paso se puede tocar** → la ficha de esa fase (§3.3: qué pasa, tú, al cierre).
 - **Línea «Ahora»**: tu acción + su motivo. **Línea «Al cierre»**: qué pasará + hora.
 - **Marcador**: «Quedáis N · se acaba al quedar 2» → al tocarlo, «Cómo se gana» (§3.2).
-- **Botón «?»** → hoja de la guía (secciones 1–4).
+- **Botón «?»** → **ficha del paso actual** según tu rol y situación (única ayuda contextual, 2026-11-12);
+  desde ella, la guía completa. El marcador abre «Cómo se gana».
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -241,10 +242,12 @@ amanece y verás qué ha pasado.»* Igual en el día: *«Has votado. Al cierre s
 Tras la carta, tres líneas por rol: **tu objetivo**, **qué haces cada noche**, **cómo ganas y qué cobras**
 (de §3.2/§3.3). La variante honrado no menciona nada que solo sepa un buitre.
 
-### 5.7 Ayudas por pantalla (`HowToPlay.tsx`)
+### 5.7 Ayudas por pantalla → una sola ayuda (2026-11-12)
 
-- Reescribir con **frase llana primero** y sabor después; quitar el déficit como «pista».
-- **Abiertas por defecto** en las primeras partidas del jugador; después, plegadas.
+~~Chip «¿Qué hago aquí?» en cada pantalla~~ — **eliminado** (la dueña: «siempre se busca en el mismo
+sitio»). La única ayuda contextual es el **«?» del HUD**, que abre la **ficha del paso actual** según rol y
+situación (`stepGuide(step, viewer, StepContext)`): minijuego de la noche, buitre acompañado / solo / que
+puede reclutar, Vigía. Desde la ficha se llega a la guía completa.
 
 ### 5.8 Enlaces
 

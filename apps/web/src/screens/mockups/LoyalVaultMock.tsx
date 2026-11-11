@@ -2,10 +2,9 @@ import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { HowToPlay } from "../game/HowToPlay";
 import { ownReconFeedback } from "../game/gameCopy";
 import { MockTopBar } from "./MockShell";
-import { HEIST_PITCH, mockHelpRoom, mt } from "./mock";
+import { HEIST_PITCH, mt } from "./mock";
 
 const SHARE = 500; // tu parte esperada
 
@@ -41,9 +40,6 @@ export function LoyalVaultMock() {
           {mt(HEIST_PITCH.es, HEIST_PITCH.en)}
         </p>
       </header>
-
-      {/* TIP-01: chip plegable "¿Cómo se juega?" (variante honrado). */}
-      <HowToPlay screen="vault" room={mockHelpRoom("loyal")} />
 
       <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
         <ShieldCheck className="h-14 w-14 text-loyal" strokeWidth={1.4} aria-hidden />

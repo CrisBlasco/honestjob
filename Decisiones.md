@@ -11,6 +11,27 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Una sola fuente de ayuda: el «?» del HUD abre la ficha del paso actual (2026-11-12).** La dueña: «No
+  podemos tener múltiples fuentes de ayuda. Siempre se busca en el mismo sitio». Revisando la maqueta de la
+  bóveda vio además que al buitre no le hablaba de robar ni del Confidente (la tira de las maquetas fijaba
+  el rol a honrado; el juego real sí distinguía).
+  - El **«?»** del HUD abre la **ficha del paso en que estás**, según tu **rol** y tu **situación** (qué
+    minijuego toca esta noche; buitre acompañado, solo o que puede reclutar; Vigía). Desde la ficha, «Ver la
+    guía completa». El marcador «Quedáis N» sigue abriendo la guía (cómo se gana).
+  - **Se elimina el chip «¿Qué hago aquí?» (`HowToPlay`, TIP-01) de todas las pantallas**; su contenido
+    específico pasa a la ficha (`stepGuide` + `StepContext` en `phaseGuide.ts`). **Sustituye** a «Mini "cómo
+    se juega" por rol en TODA pantalla (2026-10-27)» y a la parte «ayudas abiertas en las primeras partidas»
+    de la entrada del 2026-11-11. Se mantiene la tarjeta de entrada a fase automática (la misma ficha), que
+    ahora recuerda que se vuelve a ver con el «?».
+  - **Golpe del honrado:** su ficha avisa de que, mientras, los buitres deciden a quién delatar y que si le
+    eligen cae al cerrar la noche (salvo coartada); el honrado no pasa por el paso de Delación.
+  - **El paso «Delación» va en el color de los buitres** (y con su pluma) en la tira del HUD y en la guía,
+    para todos: es exclusivo de ellos (regla pública, no filtra nada).
+  - **Minijuegos:** sin cambios de momento (la dueña prefiere centrarse en las ayudas contextuales).
+  - **Maquetas:** `MockTopBar` recibe el rol (`viewer`) y la situación (`context`) y lleva el mismo «?»;
+    `VaultMock` y el Conclave van como buitre.
+  *Docs:* `diseno/Explicar-El-Juego.md §5.1/§5.7`, `diseno/i18n-Strings.md §12`, `apps/web/src/screens/mockups/CLAUDE.md`.
+
 - **Guía: «Cómo se descubre a un buitre» y el chat pasan a lo imprescindible; Vigía solo con 8+ (2026-11-12).**
   Petición de la dueña tras ver la guía nueva. La guía (`Como-Se-Juega-Jugador.md`/`.en.md`, página
   `/como-se-juega` y hoja «?» del HUD) pasa a **1 Qué es · 2 Cómo se gana · 3 Las fases · 4 Cómo se cae ·
@@ -1334,7 +1355,7 @@
   máx. 1") y evita cascadas de capturas. *Docs:* `ideation/Mecanica-Huella-Confidente §2.2`, Flujo S16.
   *(Pendiente de contenido: variante de copy "confidente-por-los-pelos" para el banco de `Copys`.)*
 
-- **Mini "cómo se juega" por rol en TODA pantalla (2026-10-27).** Componente transversal: cada pantalla lleva
+- **Mini "cómo se juega" por rol en TODA pantalla (2026-10-27).** *(SUSTITUIDA el 2026-11-12 por «Una sola fuente de ayuda»: el chip se eliminó.)* Componente transversal: cada pantalla lleva
   un ayudante breve **"¿Cómo se juega?"** que explica, **según el rol de quien mira** (honrado / buitre /
   vigía), **qué es esta pantalla y qué busca su bando aquí**. Requisitos: **role-aware** vía `serializeFor`
   (la ayuda del buitre puede hablar de picotear/alijo; la del honrado **nunca** insinúa info de buitres — no

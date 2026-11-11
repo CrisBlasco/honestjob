@@ -11,10 +11,9 @@ import {
 import { cn } from "@/lib/utils";
 import { Globe, Lock, Send } from "lucide-react";
 import { useState } from "react";
-import { HowToPlay } from "../game/HowToPlay";
 import { renderWithMentions } from "./ChatMock";
 import { MockTopBar } from "./MockShell";
-import { PLAYERS, mockHelpRoom, mt } from "./mock";
+import { PLAYERS, mt } from "./mock";
 
 type Skin = "conclave" | "reckoning";
 
@@ -108,6 +107,8 @@ function Deliberation({
       <MockTopBar
         title={isConclave ? "Conclave · S13" : "Ajuste · S17"}
         steps={isConclave ? "conclave" : "reckoning"}
+        viewer={{ isVulture: isConclave, isLookout: false }}
+        context={isConclave ? { alone: false } : undefined}
       />
 
       {/* Cabecera */}
@@ -145,12 +146,6 @@ function Deliberation({
           )}
         </span>
       </div>
-
-      {/* TIP-01: chip plegable "¿Cómo se juega?" (role-aware). Conclave → buitre; Ajuste → honrado. */}
-      <HowToPlay
-        screen={isConclave ? "conclave" : "ajuste"}
-        room={mockHelpRoom(isConclave ? "vulture" : "loyal")}
-      />
 
       {/* Río de chat — CONC-01: el buitre solitario (sin cómplices) no tiene con quién conspirar, no hay chat. */}
       {hasChat ? (

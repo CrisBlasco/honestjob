@@ -28,6 +28,7 @@ import {
   hasSeenStepIntro,
   isLearningGame,
   markStepIntroSeen,
+  stepContextFor,
   stepLabel,
   windowCloseShort,
 } from "./phaseGuide";
@@ -125,6 +126,9 @@ export function StepStrip({
         {steps.map((s, i) => {
           const isCurrent = s === current;
           const done = current != null && steps.indexOf(current) > i;
+          // La delación es cosa SOLO de los buitres: va en su color (y con su pluma, no solo color) para
+          // todos. No filtra nada: que los buitres delatan de noche es una regla pública.
+          const vultureOnly = s === "conclave";
           return (
             <li key={s} className="flex items-center gap-1">
               {i > 0 && <ArrowRight className="h-3 w-3 text-muted-foreground/60" aria-hidden />}
@@ -136,13 +140,18 @@ export function StepStrip({
                 className={cn(
                   "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-sm",
                   isCurrent
-                    ? "border-primary/60 bg-primary/15 font-semibold text-primary"
+                    ? vultureOnly
+                      ? "border-stash/60 bg-stash/15 font-semibold text-stash"
+                      : "border-primary/60 bg-primary/15 font-semibold text-primary"
                     : done
                       ? "border-transparent text-muted-foreground line-through decoration-muted-foreground/40"
-                      : "border-border/70 text-muted-foreground hover:text-foreground",
+                      : vultureOnly
+                        ? "border-stash/40 bg-stash/5 text-stash/90 hover:text-stash"
+                        : "border-border/70 text-muted-foreground hover:text-foreground",
                 )}
               >
                 {done && <Check className="h-3.5 w-3.5" aria-hidden />}
+                {vultureOnly && !done && <Feather className="h-3.5 w-3.5" aria-hidden />}
                 {stepLabel(s)}
               </button>
             </li>
@@ -336,10 +345,13 @@ export function GameHud({
           {showRole && <RoleChip room={room} />}
 
           <span className="ml-auto flex items-center gap-1.5">
+            {/* La ÚNICA ayuda contextual: la ficha del paso actual según tu rol (y desde ella, la guía). */}
             <button
               type="button"
-              onClick={() => setGuideOpen(true)}
-              aria-label={mt("Cómo se juega", "How to play")}
+              onClick={() =>
+                step && inRound ? setOpenStep({ step, intro: false }) : setGuideOpen(true)
+              }
+              aria-label={mt("Qué hago ahora", "What do I do now")}
               className="grid h-8 w-8 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
             >
               <HelpCircle className="h-4 w-4" aria-hidden />
@@ -383,6 +395,7 @@ export function GameHud({
           open
           onOpenChange={closeStep}
           viewer={viewer}
+          context={stepContextFor(room)}
           intro={openStep.intro}
           onOpenGuide={() => {
             closeStep(false);

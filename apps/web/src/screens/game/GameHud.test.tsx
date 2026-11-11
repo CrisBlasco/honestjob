@@ -75,11 +75,35 @@ describe("GameHud — pasos de la ronda y guía", () => {
     expect(screen.getByText(/Esta noche puedes caer/)).toBeInTheDocument();
   });
 
-  it("el botón «?» abre la guía corta", () => {
+  it("el «?» abre la ficha del paso ACTUAL y desde ella se llega a la guía completa", () => {
     renderWithProviders(<GameHud room={makeRoomView()} showRole />);
-    fireEvent.click(screen.getByRole("button", { name: "Cómo se juega" }));
+    fireEvent.click(screen.getByRole("button", { name: "Qué hago ahora" }));
+    expect(screen.getByText(/Hazlo lo mejor que puedas/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ver la guía completa" }));
     expect(screen.getByText("2 · Cómo se gana")).toBeInTheDocument();
     expect(screen.getByText("4 · Cómo se cae")).toBeInTheDocument();
+  });
+
+  it("la ficha distingue rol: al buitre en el golpe le habla de robar y del Confidente", () => {
+    const room = makeRoomView({
+      self: { ...makeRoomView().self, role: "vulture", vault: { cutMax: 100, cut: null } },
+      vulture: { allyIds: [], canRecruit: false },
+    });
+    renderWithProviders(<GameHud room={room} showRole />);
+    fireEvent.click(screen.getByRole("button", { name: "Qué hago ahora" }));
+    expect(screen.getByText(/Eliges cuánto robar esta noche/)).toBeInTheDocument();
+    expect(screen.getByText(/Confidente te delate/)).toBeInTheDocument();
+  });
+
+  it("al honrado, en el mismo paso, no le habla de robar", () => {
+    const room = makeRoomView({
+      self: { ...makeRoomView().self, recon: undefined, codeLock: undefined },
+    });
+    renderWithProviders(<GameHud room={room} showRole />);
+    fireEvent.click(screen.getByRole("button", { name: /Golpe: qué es/ }));
+    expect(screen.getByText(/Pones tu parte entera/)).toBeInTheDocument();
+    expect(screen.getByText(/los buitres deciden a quién delatar/)).toBeInTheDocument();
+    expect(screen.queryByText(/cuánto robar/)).not.toBeInTheDocument();
   });
 
   it("en una primera partida, la 1.ª vez en un paso abre la tarjeta de entrada", () => {
@@ -101,7 +125,7 @@ describe("GameHud — guía corta: descubrir buitres, chat y Vigía", () => {
 
   it("la guía incluye cómo se descubre a un buitre, el consejo del chat y cuándo hay Vigía", () => {
     renderWithProviders(<GameHud room={makeRoomView()} showRole />);
-    fireEvent.click(screen.getByRole("button", { name: "Cómo se juega" }));
+    fireEvent.click(screen.getByRole("button", { name: /Quedáis 6/ }));
     expect(screen.getByText("5 · Cómo se descubre a un buitre")).toBeInTheDocument();
     expect(screen.getByText(/Usad el chat en todas las fases/)).toBeInTheDocument();
     expect(screen.getByText(/solo en partidas de 8 o más jugadores/)).toBeInTheDocument();

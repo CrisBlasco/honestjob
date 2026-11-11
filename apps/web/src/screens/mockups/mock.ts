@@ -240,31 +240,6 @@ function mtText(es: string, en: string): string {
   return mt(es, en);
 }
 
-/**
- * TIP-01 — `RoomView` MÍNIMO para alimentar el chip real `HowToPlay` desde las maquetas sin cablear el
- * backend. `helpText` solo lee `self.role`, `self.isLookout` y `vulture?.{allyIds,canRecruit}`; el resto
- * del contrato no se consulta para la ayuda, así que un parcial casteado es seguro AQUÍ (solo maquetas).
- * Variantes: honrado, buitre (con cómplices) y vigía (honrado con poder).
- */
-export type MockHelpRole = "loyal" | "vulture" | "lookout";
-
-export function mockHelpRoom(role: MockHelpRole): RoomView {
-  const isVulture = role === "vulture";
-  const base = {
-    self: {
-      role: isVulture ? "vulture" : "loyal",
-      isLookout: role === "lookout",
-    },
-  } as unknown as RoomView;
-  if (isVulture) {
-    (base as { vulture?: { allyIds: string[]; canRecruit: boolean } }).vulture = {
-      allyIds: ["p5"], // El Chófer — un cómplice (variante "buitre acompañado")
-      canRecruit: false,
-    };
-  }
-  return base;
-}
-
 export const HEIST_PITCH = {
   es: "El Serena IV. Mar abierto, un magnate dormido y una caja en el camarote de proa.",
   en: "The Serena IV. Open sea, a sleeping tycoon and a safe in the forward cabin.",

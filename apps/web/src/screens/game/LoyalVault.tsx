@@ -2,7 +2,6 @@ import { Screen } from "@/components/Screen";
 import type { RoomView } from "@repo/contract";
 import { ShieldCheck } from "lucide-react";
 import { GameHud } from "./GameHud";
-import { HowToPlay } from "./HowToPlay";
 import { mt, ownReconFeedback } from "./gameCopy";
 
 /**
@@ -24,8 +23,6 @@ export function LoyalVault({ room }: { room: RoomView }) {
           {mt("El golpe está en marcha.", "The job's underway.")}
         </p>
       </header>
-
-      <HowToPlay screen="vault" room={room} />
 
       <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
         <ShieldCheck className="h-14 w-14 text-loyal" strokeWidth={1.4} aria-hidden />

@@ -8,13 +8,14 @@ import {
 } from "@/components/ui/sheet";
 import { slug } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { ArrowRight, MessageSquare, Moon, Sun } from "lucide-react";
+import { ArrowRight, Feather, MessageSquare, Moon, Sun } from "lucide-react";
 import { type ReactNode, createContext } from "react";
 import { mt } from "./gameCopy";
 import {
   DAY_STEPS,
   NIGHT_STEPS,
   type RoundStep,
+  type StepContext,
   chatTip,
   fallWays,
   gameInThreeLines,
@@ -67,10 +68,15 @@ export function RoundStrip({ current }: { current?: RoundStep | null }) {
           {i > 0 && <ArrowRight className="h-3 w-3 text-muted-foreground/60" aria-hidden />}
           <span
             className={cn(
-              "rounded-md px-1.5 py-0.5",
-              s === current ? "bg-primary/15 font-semibold text-primary" : "text-foreground",
+              "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5",
+              s === "conclave"
+                ? cn("text-stash", s === current && "bg-stash/15 font-semibold")
+                : s === current
+                  ? "bg-primary/15 font-semibold text-primary"
+                  : "text-foreground",
             )}
           >
+            {s === "conclave" && <Feather className="h-3.5 w-3.5" aria-hidden />}
             {stepLabel(s)}
           </span>
         </span>
@@ -86,8 +92,16 @@ export function RoundStrip({ current }: { current?: RoundStep | null }) {
 }
 
 /** Ficha de UN paso: qué pasa, qué haces tú y qué pasa al cierre. */
-export function StepCard({ step, viewer }: { step: RoundStep; viewer: Viewer }) {
-  const g = stepGuide(step, viewer);
+export function StepCard({
+  step,
+  viewer,
+  context,
+}: {
+  step: RoundStep;
+  viewer: Viewer;
+  context?: StepContext;
+}) {
+  const g = stepGuide(step, viewer, context);
   return (
     <div className="flex flex-col gap-2 text-sm">
       <p className="text-foreground">{g.what}</p>
@@ -264,14 +278,16 @@ export function GuideSheet({
 }
 
 /**
- * Ficha de un paso en una hoja: al tocar un paso del HUD, o la PRIMERA vez que llegas a él en tus primeras
- * partidas (tarjeta de entrada a fase, `intro`).
+ * Ficha de un paso en una hoja: la ÚNICA ayuda contextual (decisión 2026-11-12). Se abre con el «?» del HUD
+ * (paso actual), al tocar un paso, o sola la PRIMERA vez que llegas a él en tus primeras partidas (`intro`).
+ * Distingue rol y situación; desde ella se llega a la guía general.
  */
 export function StepSheet({
   step,
   open,
   onOpenChange,
   viewer,
+  context,
   intro = false,
   onOpenGuide,
 }: {
@@ -279,6 +295,8 @@ export function StepSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   viewer: Viewer;
+  /** Situación concreta (minijuego de la noche, buitre solo/reclutar) para afinar la ficha. */
+  context?: StepContext;
   intro?: boolean;
   onOpenGuide?: () => void;
 }) {
@@ -299,7 +317,15 @@ export function StepSheet({
             <SheetDescription>{stepHeistName(step)}</SheetDescription>
           </SheetHeader>
           <RoundStrip current={step} />
-          <StepCard step={step} viewer={viewer} />
+          <StepCard step={step} viewer={viewer} context={context} />
+          {intro && (
+            <p className="text-xs text-muted-foreground">
+              {mt(
+                "Puedes volver a verlo cuando quieras con el «?» de la barra de arriba.",
+                "You can see this again any time with the «?» in the top bar.",
+              )}
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             {onOpenGuide && (
               <button
@@ -307,7 +333,7 @@ export function StepSheet({
                 onClick={onOpenGuide}
                 className="text-sm font-medium text-primary underline-offset-4 hover:underline"
               >
-                {mt("Ver cómo se juega", "See how to play")}
+                {mt("Ver la guía completa", "See the full guide")}
               </button>
             )}
             <Button className="ml-auto" onClick={() => onOpenChange(false)}>

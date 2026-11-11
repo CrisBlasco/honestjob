@@ -54,27 +54,73 @@ export interface StepGuide {
   you: string;
 }
 
-/** Qué pasa y qué haces tú en cada paso (§3.3). `role` = el de quien mira (o `null` para la guía genérica). */
+/**
+ * Situación concreta de quien mira, para afinar la ficha del paso (única fuente de ayuda contextual,
+ * decisión 2026-11-12): qué minijuego toca esta noche y la situación del buitre en la delación. Sin contexto
+ * (guía general), textos genéricos.
+ */
+export interface StepContext {
+  minigame?: "trivia" | "codeLock" | "getaway";
+  /** Buitre vivo sin cómplices. */
+  alone?: boolean;
+  /** Buitre que puede reclutar esta noche. */
+  canRecruit?: boolean;
+}
+
+/** Contexto de la ficha a partir de la vista (solo datos que ya tiene quien mira). */
+export function stepContextFor(room: RoomView): StepContext {
+  const { codeLock, getaway, recon } = room.self;
+  return {
+    minigame: codeLock ? "codeLock" : getaway ? "getaway" : recon ? "trivia" : undefined,
+    alone: room.vulture ? room.vulture.allyIds.length === 0 : undefined,
+    canRecruit: room.vulture?.canRecruit,
+  };
+}
+
+function prepWhat(minigame: StepContext["minigame"]): string {
+  switch (minigame) {
+    case "trivia":
+      return mt(
+        "Esta noche: cinco preguntas sobre el plano del golpe, contrarreloj. Juega toda la banda.",
+        "Tonight: five questions on the blueprint, against the clock. The whole crew plays.",
+      );
+    case "codeLock":
+      return mt(
+        "Esta noche, La Combinación: descifra el código de la alarma. Cada casilla te dice si el dígito va ahí, si está en otro sitio o si no está. Cuantos menos intentos, mejor. Juega toda la banda.",
+        "Tonight, The Combination: crack the alarm code. Each box tells you if the digit goes there, is elsewhere, or isn't in the code. Fewer tries, better. The whole crew plays.",
+      );
+    case "getaway":
+      return mt(
+        "Esta noche, La Huida: una carrera en tres carriles. Esquiva las vallas con ◀ ▶ y pasa los controles; un choque termina. Juega toda la banda.",
+        "Tonight, The Getaway: a three-lane race. Dodge the barriers with ◀ ▶ and pass the checkpoints; one crash ends it. The whole crew plays.",
+      );
+    default:
+      return mt(
+        "Un minijuego corto que juega toda la banda.",
+        "A short minigame the whole crew plays.",
+      );
+  }
+}
+
+/** Qué pasa y qué haces tú en cada paso (§3.3), según tu rol y, si se da, tu situación concreta. */
 export function stepGuide(
   step: RoundStep,
   view: { isVulture: boolean; isLookout: boolean },
+  ctx: StepContext = {},
 ): StepGuide {
   const { isVulture, isLookout } = view;
   switch (step) {
     case "recon":
       return {
-        what: mt(
-          "Un minijuego corto que juega toda la banda.",
-          "A short minigame the whole crew plays.",
-        ),
+        what: prepWhat(ctx.minigame),
         you: isVulture
           ? mt(
-              "También juegas. Fallar adrede esconde cuánto robáis, pero da menos botín y se ve en el Tablón.",
-              "You play too. Failing on purpose hides how much you steal, but means less haul and shows on the Board.",
+              "También juegas. Si la banda lo hace bien, el golpe da más dinero, pero se sabrá exactamente cuánto robáis. Fallar adrede lo esconde, pero da menos botín, te quita papeletas de coartada y se ve en el Tablón.",
+              "You play too. If the crew does well, the job brings more money, but exactly how much you steal will show. Failing on purpose hides it, but means less haul, costs you alibi tickets and shows on the Board.",
             )
           : mt(
-              `Hazlo lo mejor que puedas: cuanto mejor lo haga la banda, más dinero da el golpe. Cada acierto es una papeleta para la coartada de esta noche.${isLookout ? " Antes, elige a quién vigilar." : ""}`,
-              `Do your best: the better the crew does, the more money the job brings. Each hit is a ticket for tonight's alibi.${isLookout ? " First, pick who to watch." : ""}`,
+              `Hazlo lo mejor que puedas: cuanto mejor lo haga la banda, más dinero da el golpe. Cada acierto es una papeleta para la coartada de esta noche (te protege si los buitres te delatan).${isLookout ? " Antes, elige a quién vigilar: al amanecer sabrás si robó." : ""}`,
+              `Do your best: the better the crew does, the more money the job brings. Each hit is a ticket for tonight's alibi (it protects you if the vultures tip you off).${isLookout ? " First, pick who to watch: at dawn you'll learn if they stole." : ""}`,
             ),
       };
     case "vault":
@@ -82,12 +128,12 @@ export function stepGuide(
         what: mt("Cada uno pone su parte del golpe.", "Everyone puts in their share of the job."),
         you: isVulture
           ? mt(
-              "Eliges cuánto robar; va a tu bolsillo (alijo). Cuanto más robes, y más seguido, más fácil que el Confidente te delate.",
-              "You choose how much to steal; it goes to your pocket (stash). The more you steal, and the more often, the likelier the Informant rats you out.",
+              "Eliges cuánto robar esta noche. Va a tu bolsillo (alijo) y es tuyo pase lo que pase. Pero cuanto más robes, y más seguido, más fácil que el Confidente te delate (y la policía se queda una parte de lo robado), y menos botín queda para repartir si ganáis.",
+              "You choose how much to steal tonight. It goes to your pocket (stash) and it's yours no matter what. But the more you steal, and the more often, the likelier the Informant rats you out (and the cops keep part of it), and the less haul is left to share if you win.",
             )
           : mt(
-              "Confirmas tu parte. No decides nada más.",
-              "You confirm your share. Nothing else to decide.",
+              "Pones tu parte entera y ya está; esta noche no decides nada más. Pero ojo: mientras, los buitres deciden a quién delatar. Si te eligen, al cerrar la noche caes (salvo que tengas la coartada). Mañana verás quién ha caído y cuánto falta del botín.",
+              "You put in your full share and that's it; nothing else to decide tonight. But watch out: meanwhile, the vultures decide who to tip off. If they pick you, you fall when the night closes (unless you hold the alibi). Tomorrow you'll see who fell and how much is missing from the haul.",
             ),
       };
     case "conclave":
@@ -96,15 +142,25 @@ export function stepGuide(
           "Los buitres eligen a quién entregar a la policía.",
           "The vultures choose who to hand to the cops.",
         ),
-        you: isVulture
+        you: !isVulture
           ? mt(
-              "Elegís a un honrado para delatarlo. Si te quedas solo, quizá puedas reclutar a uno en su lugar.",
-              "You pick a loyal one to tip off. If you're left alone, you may be able to recruit one instead.",
-            )
-          : mt(
               "No haces nada. Esta noche puedes caer, salvo que tengas la coartada.",
               "Nothing to do. You could fall tonight, unless you hold the alibi.",
-            ),
+            )
+          : ctx.canRecruit
+            ? mt(
+                "Te has quedado solo. Puedes delatar a un honrado o, una sola vez, ofrecerle unirse a ti. Si acepta, sois dos (y el botín se parte entre los dos); si se niega, cae igual.",
+                "You're on your own. You can tip off a loyal player or, once only, offer them to join you. If they accept, you're two (and the haul is split between you); if they refuse, they fall anyway.",
+              )
+            : ctx.alone
+              ? mt(
+                  "Eliges tú solo a qué honrado entregas a la policía. Al cerrar la noche cae, salvo que tenga la coartada.",
+                  "You alone choose which loyal player to hand to the cops. When the night closes they fall, unless they hold the alibi.",
+                )
+              : mt(
+                  "Elegís entre todos a un honrado para delatarlo: poneos de acuerdo en el chat secreto. Al cerrar la noche cae, salvo que tenga la coartada.",
+                  "Together you pick a loyal player to tip off: agree in the secret chat. When the night closes they fall, unless they hold the alibi.",
+                ),
       };
     case "amanecer":
       return {
@@ -114,13 +170,18 @@ export function stepGuide(
         ),
         you: isVulture
           ? mt(
-              "Léelo: quién cayó y si vuestro robo se notó.",
-              "Read it: who fell and whether your stealing showed.",
+              "Léelo: quién cayó y si vuestro robo se notó. Lo que falta lo ve todo el mundo, aunque no quién lo cogió.",
+              "Read it: who fell and whether your stealing showed. Everyone sees what's missing, though not who took it.",
             )
-          : mt(
-              "Léelo: quién cayó y de qué bando era.",
-              "Read it: who fell and which side they were on.",
-            ),
+          : isLookout
+            ? mt(
+                "Léelo: quién cayó y de qué bando era. Al final verás tu informe secreto: si el que vigilaste robó. Decide si lo cuentas: si hablas de más, los buitres irán a por ti.",
+                "Read it: who fell and which side they were on. At the end you'll see your secret report: whether the one you watched stole. Decide whether to tell: talk too much and the vultures will come for you.",
+              )
+            : mt(
+                "Léelo: quién cayó y de qué bando era. Lo que falta solo dice cuánto se robó, no quién: para eso, mira en el Tablón quién vota a quién y a quién delatan.",
+                "Read it: who fell and which side they were on. What's missing only says how much was stolen, not by whom: for that, check the Board for who votes for whom and who gets tipped off.",
+              ),
       };
     case "reckoning":
       return {
@@ -130,13 +191,18 @@ export function stepGuide(
         ),
         you: isVulture
           ? mt(
-              "Desvía los votos lejos de ti y de los tuyos.",
-              "Steer the votes away from you and yours.",
+              "Desvía las sospechas lejos de ti y de los tuyos. Al cierre se ve quién votó a quién, así que cuida a quién señalas.",
+              "Steer suspicion away from you and yours. At close everyone sees who voted for whom, so mind who you point at.",
             )
-          : mt(
-              "Vota a quien creas buitre. Fíjate en quién vota a quién.",
-              "Vote for whoever you think is a vulture. Watch who votes for whom.",
-            ),
+          : isLookout
+            ? mt(
+                "Vota a quien creas buitre. Decide si usas lo que viste vigilando: puede convencer a la banda, pero te expone ante los buitres.",
+                "Vote for whoever you think is a vulture. Decide whether to use what you saw on lookout: it may convince the crew, but it exposes you to the vultures.",
+              )
+            : mt(
+                "Vota a quien creas buitre. Fíjate en quién vota a quién. Si aciertas, cae un buitre; si fallas, perdéis a uno de los vuestros.",
+                "Vote for whoever you think is a vulture. Watch who votes for whom. Get it right and a vulture falls; get it wrong and you lose one of your own.",
+              ),
       };
   }
 }

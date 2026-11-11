@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, HelpCircle } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { StepStrip } from "../game/GameHud";
-import { StepSheet } from "../game/GuideSheet";
+import { StepSheet, type Viewer } from "../game/GuideSheet";
+import type { StepContext } from "../game/phaseGuide";
 import { MockChatButton } from "./ChatMock";
 import { mt } from "./mock";
 
@@ -15,7 +16,18 @@ export type MockStep = "recon" | "vault" | "conclave" | "amanecer" | "reckoning"
  * la MISMA tira de pasos que el `GameHud` real (Preparación → Golpe → Delación / Resultado → Votación) con lo
  * que pasa al cierre — así las maquetas no se desincronizan del juego (regla en mockups/CLAUDE.md).
  */
-export function MockTopBar({ title, steps }: { title: string; steps?: MockStep }) {
+export function MockTopBar({
+  title,
+  steps,
+  viewer = { isVulture: false, isLookout: false },
+  context,
+}: {
+  title: string;
+  steps?: MockStep;
+  /** Rol de quien mira la maqueta: la ficha del paso cambia por rol (como en el juego). */
+  viewer?: Viewer;
+  context?: StepContext;
+}) {
   const navigate = useNavigate();
   return (
     <div className="flex flex-col gap-2">
@@ -32,7 +44,7 @@ export function MockTopBar({ title, steps }: { title: string; steps?: MockStep }
           <MockChatButton />
         </div>
       </div>
-      {steps && <MockWindowSteps current={steps} />}
+      {steps && <MockWindowSteps current={steps} viewer={viewer} context={context} />}
     </div>
   );
 }
@@ -42,11 +54,28 @@ export function MockTopBar({ title, steps }: { title: string; steps?: MockStep }
  * llano, tocables (abren la ficha real del paso) y la línea «Al cierre». Montar el componente real la
  * mantiene en sync sola (regla en mockups/CLAUDE.md).
  */
-function MockWindowSteps({ current }: { current: MockStep }) {
+function MockWindowSteps({
+  current,
+  viewer,
+  context,
+}: {
+  current: MockStep;
+  viewer: Viewer;
+  context?: StepContext;
+}) {
   const [open, setOpen] = useState<MockStep | null>(null);
   const isNight = current === "recon" || current === "vault" || current === "conclave";
   return (
-    <div className="rounded-xl border border-border bg-card/95 px-3.5 py-2.5">
+    <div className="relative rounded-xl border border-border bg-card/95 px-3.5 py-2.5">
+      {/* Espejo del «?» del HUD real: abre la ficha del paso actual según el rol (única ayuda). */}
+      <button
+        type="button"
+        onClick={() => setOpen(current)}
+        aria-label={mt("Qué hago ahora", "What do I do now")}
+        className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
+      >
+        <HelpCircle className="h-4 w-4" aria-hidden />
+      </button>
       <StepStrip
         phase={isNight ? "night" : "day"}
         current={current}
@@ -58,7 +87,8 @@ function MockWindowSteps({ current }: { current: MockStep }) {
           step={open}
           open
           onOpenChange={(o) => !o && setOpen(null)}
-          viewer={{ isVulture: false, isLookout: false }}
+          viewer={viewer}
+          context={context}
         />
       )}
     </div>

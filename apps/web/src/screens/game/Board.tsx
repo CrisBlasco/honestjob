@@ -9,7 +9,6 @@ import { type ReactNode, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Segmented } from "../mockups/BoardMock";
 import { GameHud } from "./GameHud";
-import { HowToPlay } from "./HowToPlay";
 import { mt, nickOf } from "./gameCopy";
 
 type Lens = "timeline" | "votes" | "band" | "box" | "recon";
@@ -113,8 +112,6 @@ export function Board() {
           />
         </div>
       </header>
-
-      <HowToPlay screen="tablon" />
 
       <Segmented
         items={lenses.map((l) => ({ id: l.id, label: l.label }))}

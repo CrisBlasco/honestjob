@@ -102,6 +102,25 @@ describe("phaseGuide · textos por rol sin filtrar", () => {
   });
 });
 
+describe("phaseGuide · la ficha se adapta a la situación", () => {
+  const loyal = { isVulture: false, isLookout: false };
+  const vulture = { isVulture: true, isLookout: false };
+
+  it("la preparación explica el minijuego de esta noche", () => {
+    expect(stepGuide("recon", loyal, { minigame: "codeLock" }).what).toMatch(/La Combinación/);
+    expect(stepGuide("recon", loyal, { minigame: "getaway" }).what).toMatch(/La Huida/);
+    expect(stepGuide("recon", loyal, { minigame: "trivia" }).what).toMatch(/cinco preguntas/);
+  });
+
+  it("la delación del buitre cambia si está acompañado, solo o puede reclutar", () => {
+    expect(stepGuide("conclave", vulture, { alone: false }).you).toMatch(/chat secreto/);
+    expect(stepGuide("conclave", vulture, { alone: true }).you).toMatch(/tú solo/);
+    expect(stepGuide("conclave", vulture, { alone: true, canRecruit: true }).you).toMatch(
+      /ofrecerle unirse/,
+    );
+  });
+});
+
 describe("phaseGuide · primeras partidas", () => {
   beforeEach(() => localStorage.removeItem("ahj.learning.rooms"));
 
