@@ -37,8 +37,9 @@ El **chat general** 🌐 es accesible **toda la partida** desde la cabecera (dec
   escriben pero **no votan**), avisos de **El Perista**, y **@menciones** resaltadas (`renderWithMentions`:
   azul = `@nick` dirigida; oro = `@all`). La nota recuerda que **`@all` es solo del host** en el MVP.
 - La maqueta autónoma `ChatMock` (índice `S20`, `/mockups/chat`) muestra el panel abierto.
-- El chat EN VIVO del **ajuste** (`DeliberationMock` skin `reckoning`) reutiliza `renderWithMentions` y también
-  muestra a un eliminado escribiendo — debe quedar coherente con `ChatPanel`.
+- El **ajuste** (`DeliberationMock` skin `reckoning`) ya **no** tiene chat en pantalla (2026-11-12): solo el voto
+  y una invitación [Abrir el chat de la banda] que abre el panel lateral (`MockChatButton`, controlable desde
+  `MockTopBar chatOpen/onChatOpenChange`), igual que `Reckoning.tsx`. El Conclave sí conserva su chat.
 
 ## Mapa pantalla (real) ↔ maqueta
 

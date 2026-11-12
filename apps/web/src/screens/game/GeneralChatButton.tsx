@@ -48,8 +48,19 @@ export function unreadCount(
  * no leídos que abre el canal como drawer desde la derecha, SIN sacar al jugador de la fase en curso.
  * Escriben vivos y caídos (el veto de los caídos está en las acciones). Maqueta: `mockups/ChatMock`.
  */
-export function GeneralChatButton({ room }: { room: RoomView }) {
-  const [open, setOpen] = useState(false);
+export function GeneralChatButton({
+  room,
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  room: RoomView;
+  /** Opcional: la pantalla puede abrir el panel (p. ej. el ajuste invita a debatir antes de votar). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
   const chat = useGeneralChat(room, open);
   const selfId = room.self.id;
   const [seenAt, setSeenAt] = useState(() => loadSeen(room.code, selfId));

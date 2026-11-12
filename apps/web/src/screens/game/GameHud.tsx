@@ -271,10 +271,15 @@ export function GameHud({
   room,
   showRole = false,
   showBoard = true,
+  chatOpen,
+  onChatOpenChange,
 }: {
   room: RoomView;
   showRole?: boolean;
   showBoard?: boolean;
+  /** Opcional: controla el panel del chat general desde la pantalla (ajuste de cuentas). */
+  chatOpen?: boolean;
+  onChatOpenChange?: (open: boolean) => void;
 }) {
   const autoIntro = useContext(AutoIntroContext);
   const navigate = useNavigate();
@@ -364,7 +369,7 @@ export function GameHud({
               <HelpCircle className="h-4 w-4" aria-hidden />
             </button>
             {/* CHAT-01: el chat general, accesible en TODA pantalla de juego (drawer desde la derecha). */}
-            <GeneralChatButton room={room} />
+            <GeneralChatButton room={room} open={chatOpen} onOpenChange={onChatOpenChange} />
           </span>
 
           {showBoard && (

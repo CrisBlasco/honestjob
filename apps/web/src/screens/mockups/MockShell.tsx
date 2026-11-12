@@ -21,9 +21,14 @@ export function MockTopBar({
   steps,
   viewer = { isVulture: false, isLookout: false },
   context,
+  chatOpen,
+  onChatOpenChange,
 }: {
   title: string;
   steps?: MockStep;
+  /** Opcional: la maqueta puede abrir el chat (como el ajuste real con su invitación). */
+  chatOpen?: boolean;
+  onChatOpenChange?: (open: boolean) => void;
   /** Rol de quien mira la maqueta: la ficha del paso cambia por rol (como en el juego). */
   viewer?: Viewer;
   context?: StepContext;
@@ -41,7 +46,7 @@ export function MockTopBar({
             {title}
           </span>
           {/* CHAT-01: el chat general es accesible desde la cabecera en TODA pantalla (drawer derecho). */}
-          <MockChatButton />
+          <MockChatButton open={chatOpen} onOpenChange={onChatOpenChange} />
         </div>
       </div>
       {steps && <MockWindowSteps current={steps} viewer={viewer} context={context} />}

@@ -179,11 +179,25 @@ export function ChatPanel() {
  * Botón de chat con badge de no leídos para la cabecera (transversal). Abre el `ChatPanel` como drawer
  * desde la derecha (`Sheet side="right"`). Al abrir, el badge se pone a cero.
  */
-export function MockChatButton({ unread = 3 }: { unread?: number }) {
+export function MockChatButton({
+  unread = 3,
+  open,
+  onOpenChange,
+}: {
+  unread?: number;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const [seen, setSeen] = useState(false);
-  const pending = seen ? 0 : unread;
+  const pending = seen || open ? 0 : unread;
   return (
-    <Sheet onOpenChange={(open) => open && setSeen(true)}>
+    <Sheet
+      open={open}
+      onOpenChange={(o) => {
+        if (o) setSeen(true);
+        onOpenChange?.(o);
+      }}
+    >
       <SheetTrigger asChild>
         <button
           type="button"

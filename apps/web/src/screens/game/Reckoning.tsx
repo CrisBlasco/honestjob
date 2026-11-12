@@ -7,19 +7,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useChat } from "@/hooks/useChat";
 import type { RoomView } from "@repo/contract";
-import { Globe } from "lucide-react";
+import { Globe, MessageSquare } from "lucide-react";
 import { useState } from "react";
-import { ChatPanel } from "./ChatPanel";
 import { GameHud } from "./GameHud";
 import { mt, nickOf } from "./gameCopy";
 
 /**
  * S17 — Ajuste de cuentas (voto público). El voto es SECRETO hasta el cierre: `votes` llega vacío y no
  * hay recuento en vivo (contrato). Solo mostramos tu voto (cambiable) + "se revela al cerrar".
- * Con chat en vivo del canal `general` (🌐): escriben los vivos; los caídos pueden LEER (el router
- * suele mandar a los caídos a una espera, así que aquí el caso normal es un jugador vivo).
+ * La pantalla tiene UNA acción: votar. El debate va en el chat general (el mismo panel lateral de la burbuja
+ * 💬 del HUD; decisión 2026-11-12: antes había un chat aquí además del lateral) y una tarjeta invita a abrirlo.
  */
 export function Reckoning({
   room,
@@ -38,16 +36,11 @@ export function Reckoning({
   const candidates = room.players.filter((p) => p.status === "alive" && p.id !== room.self.id);
   const targetNick = nickOf(room.players, picked);
 
-  // Chat general: habilitado durante el DÍA (una ventana; el step vivo es `amanecer`, no `reckoning`).
-  // Gatea por `phase`, igual que el servidor (`isReckoningOpen = phase === "day"`), que revalida el envío
-  // (solo vivos envían; los caídos leen en modo solo lectura).
-  const selfAlive = room.players.find((p) => p.id === room.self.id)?.status === "alive";
-  const chatEnabled = room.phase === "day";
-  const chat = useChat(room.code, "general", chatEnabled);
+  const [chatOpen, setChatOpen] = useState(false);
 
   return (
     <Screen className="justify-between">
-      <GameHud room={room} showRole />
+      <GameHud room={room} showRole chatOpen={chatOpen} onChatOpenChange={setChatOpen} />
 
       <div className="flex items-center justify-between rounded-xl border border-intel/30 bg-intel/5 px-4 py-3">
         <div>
@@ -73,15 +66,20 @@ export function Reckoning({
         </span>
       </div>
 
-      <ChatPanel
-        skin="reckoning"
-        messages={chat.messages}
-        selfId={room.self.id}
-        status={chat.status}
-        error={chat.error}
-        send={chat.send}
-        readOnly={!selfAlive}
-      />
+      {/* Invitación a debatir: abre el chat general (mismo panel que la burbuja 💬 del HUD). */}
+      <section className="flex flex-col items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-center">
+        <MessageSquare className="h-7 w-7 text-primary" strokeWidth={1.5} aria-hidden />
+        <p className="text-sm text-foreground">
+          {mt(
+            "Antes de votar, decidid con la banda en el chat a quién entregar. Si los votos se reparten, se salva el buitre.",
+            "Before voting, decide with the crew in the chat who to hand over. If the votes are scattered, the vulture walks.",
+          )}
+        </p>
+        <Button variant="outline" onClick={() => setChatOpen(true)}>
+          <MessageSquare aria-hidden />
+          {mt("Abrir el chat de la banda", "Open the crew chat")}
+        </Button>
+      </section>
 
       <div className="flex flex-col gap-3">
         <section className="flex flex-col gap-3 rounded-xl border border-intel/30 p-4">

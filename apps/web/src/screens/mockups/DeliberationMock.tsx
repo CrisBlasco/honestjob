@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { Globe, Lock, Send } from "lucide-react";
+import { Globe, Lock, MessageSquare, Send } from "lucide-react";
 import { useState } from "react";
 import { renderWithMentions } from "./ChatMock";
 import { MockTopBar } from "./MockShell";
@@ -41,29 +41,6 @@ const CONCLAVE_CHAT: ChatMsg[] = [
   },
 ];
 
-const RECKONING_CHAT: ChatMsg[] = [
-  {
-    nick: "El Relojero",
-    text: {
-      es: "@La Gata falló todo el recon, sospechoso.",
-      en: "@La Gata missed the whole recon, suspicious.",
-    },
-  },
-  {
-    nick: "La Gata",
-    text: { es: "¡Yo aporté entera mi parte!", en: "I handed in my full share!" },
-  },
-  // CHAT-01 (2026-11-05): los eliminados también escriben en el general (no votan).
-  {
-    nick: "El Nene",
-    statusLabel: { es: "fuera", en: "out" },
-    text: {
-      es: "Yo ya estoy fuera, pero vigilad a @El Chófer.",
-      en: "I'm already out, but keep an eye on @El Chófer.",
-    },
-  },
-];
-
 /** S13 — Conclave del buitre (🔒). CONC-01: con 2+ buitres hay chat; con un buitre solitario (sin
  *  cómplices) NO hay chat ni compositor, solo el selector de a quién delatar. La maqueta se puede
  *  previsualizar en ambos casos. */
@@ -89,13 +66,15 @@ function Deliberation({
 }) {
   const isConclave = skin === "conclave";
   // El chat solo existe con cómplices (buitre acompañado) o en el ajuste público.
-  const hasChat = isConclave ? !solo : true;
+  // El chat del ajuste vive en el panel lateral (burbuja 💬 del HUD); aquí solo el del conclave.
+  const hasChat = isConclave && !solo;
+  const [chatOpen, setChatOpen] = useState(false);
   // En el conclave solo se señala a honrados vivos; en el ajuste, a cualquier vivo.
   const candidates = PLAYERS.filter(
     (p) => p.status === "alive" && (isConclave ? p.band === "loyal" : true),
   );
   const [target, setTarget] = useState<string | null>(null);
-  const chat = isConclave ? CONCLAVE_CHAT : RECKONING_CHAT;
+  const chat = CONCLAVE_CHAT;
 
   const title = isConclave
     ? mt("El Conclave", "The Roost")
@@ -109,6 +88,8 @@ function Deliberation({
         steps={isConclave ? "conclave" : "reckoning"}
         viewer={{ isVulture: isConclave, isLookout: false }}
         context={isConclave ? { alone: false } : undefined}
+        chatOpen={chatOpen}
+        onChatOpenChange={setChatOpen}
       />
 
       {/* Cabecera */}
@@ -148,7 +129,22 @@ function Deliberation({
       </div>
 
       {/* Río de chat — CONC-01: el buitre solitario (sin cómplices) no tiene con quién conspirar, no hay chat. */}
-      {hasChat ? (
+      {!isConclave ? (
+        // Ajuste: UNA acción (votar) + invitación a debatir en el chat general (panel lateral del HUD).
+        <section className="flex flex-col items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-center">
+          <MessageSquare className="h-7 w-7 text-primary" strokeWidth={1.5} aria-hidden />
+          <p className="text-sm text-foreground">
+            {mt(
+              "Antes de votar, decidid con la banda en el chat a quién entregar. Si los votos se reparten, se salva el buitre.",
+              "Before voting, decide with the crew in the chat who to hand over. If the votes are scattered, the vulture walks.",
+            )}
+          </p>
+          <Button variant="outline" onClick={() => setChatOpen(true)}>
+            <MessageSquare aria-hidden />
+            {mt("Abrir el chat de la banda", "Open the crew chat")}
+          </Button>
+        </section>
+      ) : hasChat ? (
         <div className="flex flex-1 flex-col justify-end gap-2 overflow-y-auto py-2">
           {chat.map((m) => (
             <div

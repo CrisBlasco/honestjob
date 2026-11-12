@@ -11,6 +11,14 @@
 
 ## 1. Decisiones CERRADAS
 
+- **Ajuste de cuentas: una sola acción (votar) y el debate en el chat lateral (2026-11-12).** Había dos chats a
+  la vez: el de la propia pantalla del ajuste y el panel lateral de la burbuja 💬 del HUD (mismo canal general).
+  Se **quita el chat de la pantalla**; queda solo el voto y una tarjeta que invita a *«decidir con la banda en
+  el chat a quién entregar»* con el botón **[Abrir el chat de la banda]**, que abre **el mismo panel lateral**
+  del HUD (`GeneralChatButton` controlable vía `GameHud chatOpen/onChatOpenChange`). El chat sigue en vivo
+  (WebSocket) de día. El Conclave conserva su chat secreto en pantalla. *Porqué:* la dueña — una sola vía para
+  cada cosa, como con la ayuda. *Código:* `Reckoning.tsx`; maqueta `DeliberationMock` (skin `reckoning`).
+
 - **Una sola fuente de ayuda: el «?» del HUD abre la ficha del paso actual (2026-11-12).** La dueña: «No
   podemos tener múltiples fuentes de ayuda. Siempre se busca en el mismo sitio». Revisando la maqueta de la
   bóveda vio además que al buitre no le hablaba de robar ni del Confidente (la tira de las maquetas fijaba
