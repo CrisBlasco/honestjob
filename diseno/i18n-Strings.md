@@ -913,6 +913,17 @@ noir inglés ofrece vocabulario natural para cada pieza:
 | `ui.lobby.reglasVigiaOff` | "Vigía: no" | "Lookout: no" |
 | `ui.lobby.reglasTopos` | "La banda tendrá buitres." | "The crew will have vultures." |
 | `ui.lobby.btnEmpezar` | "Empezar partida" | "Start game" |
+| `ui.lobby.btnIntro` | "Cómo funciona el juego" (aria del «?») | "How the game works" |
+| `ui.intro.titulo` | "Cómo funciona el juego" | "How the game works" |
+| `ui.intro.subtitulo` | "Mientras llega la banda, lo que tienes que saber:" | "While the crew gathers, here's what you need to know:" |
+| `ui.intro.banda` | "**Sois una banda de ladrones.** Cada noche dais un golpe y el dinero va a una caja común: **el botín**. Cuanto mejor salga la preparación (un minijuego corto), más dinero entra." | "**You're a crew of thieves.** Every night you pull a job and the money goes into a shared pot: **the haul**. The better the prep (a short minigame), the more money comes in." |
+| `ui.intro.buitres` | "**Entre vosotros hay buitres.** No sabes quiénes son. Roban del botín a escondidas y cada noche **entregan a uno de vosotros a la policía**." | "**Some of you are vultures.** You don't know who. They secretly skim from the haul and every night **hand one of you to the cops**." |
+| `ui.intro.voto` | "**Cada día votáis a quién echar.** Debatís en el chat y el más votado queda fuera. Fíjate en quién vota a quién y en a quién entregan." | "**Every day you vote someone out.** Talk it over in the chat; whoever gets the most votes is out. Watch who votes for whom, and who gets handed over." |
+| `ui.intro.ganar` | "**Cómo se gana.** Si echáis a **todos los buitres**, ganan los honrados y se reparten el botín. Si los buitres aguantan hasta que **solo quedéis dos**, ganan ellos." | "**How to win.** Throw out **every vulture** and the loyal crew wins and splits the haul. If the vultures last until **only two of you are left**, they win." |
+| `ui.intro.pie` | "Al empezar la partida sabrás de qué lado estás." | "When the game starts you'll find out which side you're on." |
+| `ui.intro.noMostrar` | "No volver a mostrar" | "Don't show again" |
+| `ui.intro.btnEntendido` | "Entendido" | "Got it" |
+| `ui.intro.guiaCompleta` | "Guía completa" | "Full guide" |
 | `ui.lobby.avisoFaltan` | "Faltan jugadores para empezar." | "Not enough players to start yet." |
 | `ui.lobby.vaEmpezar` | "La sala va a empezar." | "The room is about to start." |
 | `ui.lobby.vigiaDialogoTitulo` | "El Vigía necesita más manos" | "The Lookout needs more hands" |

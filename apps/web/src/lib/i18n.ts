@@ -251,6 +251,36 @@ const ui: UiDict = {
   },
   "ui.lobby.cerrarDialogoConfirmar": { es: "Sí, cerrar", en: "Yes, close it" },
   "ui.lobby.cerrarDialogoCancelar": { es: "Seguir esperando", en: "Keep waiting" },
+  // Intro del juego en el lobby (decisión 2026-11-12): 4 puntos, igual para todos (aún no hay rol).
+  "ui.lobby.btnIntro": { es: "Cómo funciona el juego", en: "How the game works" },
+  "ui.intro.titulo": { es: "Cómo funciona el juego", en: "How the game works" },
+  "ui.intro.subtitulo": {
+    es: "Mientras llega la banda, lo que tienes que saber:",
+    en: "While the crew gathers, here's what you need to know:",
+  },
+  "ui.intro.banda": {
+    es: "**Sois una banda de ladrones.** Cada noche dais un golpe y el dinero va a una caja común: **el botín**. Cuanto mejor salga la preparación (un minijuego corto), más dinero entra.",
+    en: "**You're a crew of thieves.** Every night you pull a job and the money goes into a shared pot: **the haul**. The better the prep (a short minigame), the more money comes in.",
+  },
+  "ui.intro.buitres": {
+    es: "**Entre vosotros hay buitres.** No sabes quiénes son. Roban del botín a escondidas y cada noche **entregan a uno de vosotros a la policía**.",
+    en: "**Some of you are vultures.** You don't know who. They secretly skim from the haul and every night **hand one of you to the cops**.",
+  },
+  "ui.intro.voto": {
+    es: "**Cada día votáis a quién echar.** Debatís en el chat y el más votado queda fuera. Fíjate en quién vota a quién y en a quién entregan.",
+    en: "**Every day you vote someone out.** Talk it over in the chat; whoever gets the most votes is out. Watch who votes for whom, and who gets handed over.",
+  },
+  "ui.intro.ganar": {
+    es: "**Cómo se gana.** Si echáis a **todos los buitres**, ganan los honrados y se reparten el botín. Si los buitres aguantan hasta que **solo quedéis dos**, ganan ellos.",
+    en: "**How to win.** Throw out **every vulture** and the loyal crew wins and splits the haul. If the vultures last until **only two of you are left**, they win.",
+  },
+  "ui.intro.pie": {
+    es: "Al empezar la partida sabrás de qué lado estás.",
+    en: "When the game starts you'll find out which side you're on.",
+  },
+  "ui.intro.noMostrar": { es: "No volver a mostrar", en: "Don't show again" },
+  "ui.intro.btnEntendido": { es: "Entendido", en: "Got it" },
+  "ui.intro.guiaCompleta": { es: "Guía completa", en: "Full guide" },
   // Solo DEV: botón para rellenar la sala con bots (no aparece en producción).
   "ui.lobby.btnRellenarBots": {
     es: "🤖 Rellenar con bots (dev)",

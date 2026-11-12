@@ -7,9 +7,21 @@
 > **Pendientes, abiertas y parámetros a calibrar** → `Pendientes.md`. · **Índice de documentos** → `Pendientes.md §0`.
 >
 > Numeración de secciones **estable entre los dos archivos**: **§1 vive aquí**; §0 y §2–§6 en `Pendientes.md`.
-> Última actualización: 2026-11-11
+> Última actualización: 2026-11-12
 
 ## 1. Decisiones CERRADAS
+
+- **Intro del juego en el lobby + «Cómo se juega» en la portada (2026-11-12).** Al entrar al **lobby** (S7) se
+  abre sola una hoja **«Cómo funciona el juego»** con **4 puntos**: la banda y el botín, los buitres, la votación
+  y cómo se gana. Tiene casilla **«No volver a mostrar»**, que se guarda en el **dispositivo** (`localStorage`
+  `ahj.gameIntro.hidden`, no en la cuenta). El lobby estrena una **cabecera** con **«?»** (el mismo botón que el
+  HUD) que la **reabre siempre** y deja desmarcar la casilla. El **tono es neutro**, sin la voz de El Perista, y
+  el texto es **igual para todos** (aún no hay rol). La **portada** (S0) gana un botón **«¿Cómo se juega?»** →
+  `/como-se-juega`. *Porqué:* la dueña — en el lobby siempre hay tiempo muerto; antes de empezar importa que se
+  entienda la mecánica, no meterse en la historia; los 4 puntos atacan lo que el playtest no entendía
+  (objetivo y cuándo acaba). Sustituye la idea de mostrarla entre el lobby y el reparto.
+  *Docs:* `diseno/Explicar-El-Juego.md §5.8–§5.9`, `diseno/i18n-Strings.md §13.4` (`ui.intro.*`).
+  *Código:* `components/GameIntro.tsx`, `screens/Lobby.tsx`, `screens/Landing.tsx`.
 
 - **Ajuste de cuentas: una sola acción (votar) y el debate en el chat lateral (2026-11-12).** Había dos chats a
   la vez: el de la propia pantalla del ajuste y el panel lateral de la burbuja 💬 del HUD (mismo canal general).
