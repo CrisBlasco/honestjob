@@ -30,7 +30,6 @@ import {
   markStepIntroSeen,
   stepContextFor,
   stepLabel,
-  windowCloseShort,
 } from "./phaseGuide";
 
 /** Nombre legible de la fase/paso actual (el "dónde estamos" del juego). */
@@ -82,9 +81,11 @@ export function currentStep(room: RoomView): RoundStep | null {
 function closeClock(deadline: number | null): string | null {
   if (deadline == null) return null;
   try {
-    return new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(
-      new Date(deadline),
-    );
+    // 24 h en ES; en EN, formato británico (también 24 h) para no mezclar «AM» con el texto.
+    return new Intl.DateTimeFormat(mt("es-ES", "en-GB"), {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(deadline));
   } catch {
     return null;
   }
@@ -162,15 +163,21 @@ export function StepStrip({
           <NextIcon className="h-3.5 w-3.5" />
         </li>
       </ol>
-      <p className="text-xs leading-snug text-muted-foreground">
-        <span className="font-semibold text-foreground">
-          {clock
-            ? mt(`Al cierre (${clock}): `, `At close (${clock}): `)
-            : mt("Al cierre: ", "At close: ")}
-        </span>
-        {windowCloseShort(night ? "night" : "day")}.{" "}
-        {mt("Si actuáis todos, se cierra antes.", "If everyone acts, it closes sooner.")}
-      </p>
+      {/* Cuándo acaba la ventana, en una línea (feedback 2026-11-12: «Al cierre: …» era largo). Qué pasa al
+          cierre está en la ficha de cada paso. */}
+      {clock && (
+        <p className="text-xs leading-snug text-muted-foreground">
+          {night
+            ? mt(
+                `La noche termina a las ${clock}, o antes si todos actúan.`,
+                `The night ends at ${clock}, or sooner if everyone acts.`,
+              )
+            : mt(
+                `El día termina a las ${clock}, o antes si todos actúan.`,
+                `The day ends at ${clock}, or sooner if everyone acts.`,
+              )}
+        </p>
+      )}
     </div>
   );
 }

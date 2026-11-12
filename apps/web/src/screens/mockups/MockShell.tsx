@@ -54,6 +54,9 @@ export function MockTopBar({
  * llano, tocables (abren la ficha real del paso) y la línea «Al cierre». Montar el componente real la
  * mantiene en sync sola (regla en mockups/CLAUDE.md).
  */
+/** Cierre de ejemplo (hoy a las 21:05) para que la línea «La noche termina a las…» se vea como en el juego. */
+const MOCK_DEADLINE = new Date().setHours(21, 5, 0, 0);
+
 function MockWindowSteps({
   current,
   viewer,
@@ -79,7 +82,7 @@ function MockWindowSteps({
       <StepStrip
         phase={isNight ? "night" : "day"}
         current={current}
-        deadline={null}
+        deadline={MOCK_DEADLINE}
         onOpenStep={setOpen}
       />
       {open && (

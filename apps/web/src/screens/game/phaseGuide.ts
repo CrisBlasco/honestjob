@@ -220,13 +220,6 @@ export function windowCloseText(phase: "night" | "day"): string {
       );
 }
 
-/** Frase corta del cierre para el HUD (una línea). */
-export function windowCloseShort(phase: "night" | "day"): string {
-  return phase === "night"
-    ? mt("se da el golpe y se sabrá quién cae", "the job goes down and we'll see who falls")
-    : mt("el más votado queda fuera", "the most voted is out");
-}
-
 /** Reglas comunes de la ventana (§3.3): reloj, cierre anticipado y qué pasa si no actúas. */
 export function windowRules(): string[] {
   return [

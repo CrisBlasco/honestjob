@@ -54,13 +54,16 @@ describe("GameHud — chip de rol oculto", () => {
 describe("GameHud — pasos de la ronda y guía", () => {
   beforeEach(() => setLocale("es"));
 
-  it("enseña los pasos en llano, marca el actual y dice qué pasa al cierre", () => {
-    renderWithProviders(<GameHud room={makeRoomView()} showRole />);
+  it("enseña los pasos en llano, marca el actual y dice cuándo termina la noche", () => {
+    const deadline = new Date(2026, 10, 12, 21, 5).getTime();
+    renderWithProviders(<GameHud room={makeRoomView({ deadline })} showRole />);
     const current = screen.getByRole("button", { name: /Preparación: qué es/ });
     expect(current).toHaveAttribute("aria-current", "step");
     expect(screen.getByRole("button", { name: /Golpe: qué es/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Delación: qué es/ })).toBeInTheDocument();
-    expect(screen.getByText(/se da el golpe y se sabrá quién cae/)).toBeInTheDocument();
+    expect(
+      screen.getByText("La noche termina a las 21:05, o antes si todos actúan."),
+    ).toBeInTheDocument();
   });
 
   it("el marcador dice cuántos quedáis y cuándo acaba (sin nº de buitres)", () => {

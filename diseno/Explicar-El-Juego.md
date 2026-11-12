@@ -177,7 +177,7 @@ y si el anfitrión lo activa (tabla de roles, `packages/rules/src/roles.ts`).
   a pantalla completa (reparto, reveal de expulsión, final). Diagnosticar por qué el `sticky` falla en algunas.
 - **Pasos grandes**: icono + palabra llana (§3.3). Paso actual destacado; los hechos, marcados.
 - **Cada paso se puede tocar** → la ficha de esa fase (§3.3: qué pasa, tú, al cierre).
-- **Línea «Ahora»**: tu acción + su motivo. **Línea «Al cierre»**: qué pasará + hora.
+- **Línea de cierre** (simplificada 2026-11-12): *«La noche termina a las 21:05, o antes si todos actúan.»* Qué pasa al cierre va en la ficha de cada paso.
 - **Marcador**: «Quedáis N · se acaba al quedar 2» → al tocarlo, «Cómo se gana» (§3.2).
 - **Botón «?»** → **ficha del paso actual** según tu rol y situación (única ayuda contextual, 2026-11-12);
   desde ella, la guía completa. El marcador abre «Cómo se gana».
