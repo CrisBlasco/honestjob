@@ -2,7 +2,6 @@ import { Screen } from "@/components/Screen";
 import type { RoomView } from "@repo/contract";
 import { ShieldCheck } from "lucide-react";
 import { GameHud } from "./GameHud";
-import { HowToPlay } from "./HowToPlay";
 import { mt, ownReconFeedback } from "./gameCopy";
 
 /**
@@ -25,8 +24,6 @@ export function LoyalVault({ room }: { room: RoomView }) {
         </p>
       </header>
 
-      <HowToPlay screen="vault" room={room} />
-
       <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
         <ShieldCheck className="h-14 w-14 text-loyal" strokeWidth={1.4} aria-hidden />
         <p className="max-w-xs text-balance text-muted-foreground">
@@ -34,8 +31,8 @@ export function LoyalVault({ room }: { room: RoomView }) {
         </p>
         <p className="max-w-xs text-balance text-sm text-muted-foreground">
           {mt(
-            "Esta noche no decides nada más. Mañana tocará señalar a quien metió el pico.",
-            "Nothing else to decide tonight. Tomorrow you point at whoever skimmed.",
+            "Esta noche no decides nada más. Mientras, los buitres eligen a quién entregar a la policía: si mañana no estás, ha sido eso (salvo que tengas la coartada).",
+            "Nothing else to decide tonight. Meanwhile, the vultures pick who to hand to the cops: if you're gone tomorrow, that's why (unless you hold the alibi).",
           )}
         </p>
         {ownRecon && (
@@ -46,7 +43,10 @@ export function LoyalVault({ room }: { room: RoomView }) {
       </div>
 
       <p className="text-center font-mono text-xs text-muted-foreground">
-        {mt("Espera al amanecer.", "Wait for dawn.")}
+        {mt(
+          "Cuando acaben todos (o se acabe el reloj) amanece y verás qué ha pasado.",
+          "When everyone's done (or the clock runs out) dawn breaks and you'll see what happened.",
+        )}
       </p>
     </Screen>
   );

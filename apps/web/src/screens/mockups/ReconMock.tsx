@@ -4,17 +4,9 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronUp, Eye, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { HowToPlay } from "../game/HowToPlay";
 import { DossierList } from "../game/Recon";
 import { MockTopBar } from "./MockShell";
-import {
-  HEIST_PITCH,
-  HEIST_REVEAL,
-  RECON_DOSSIER,
-  RECON_QUESTIONS,
-  mockHelpRoom,
-  mt,
-} from "./mock";
+import { HEIST_PITCH, HEIST_REVEAL, RECON_DOSSIER, RECON_QUESTIONS, mt } from "./mock";
 
 // RECON-01: tras el test se muestra el REPASO (✅/❌) y, al continuar, el "enviado".
 type Phase = "reveal" | "study" | "test" | "recap" | "done";
@@ -100,7 +92,7 @@ export function ReconMock() {
   if (phase === "study") {
     return (
       <Screen>
-        <MockTopBar title="Recon · S10" steps="recon" />
+        <MockTopBar title="Recon · S10" steps="recon" context={{ minigame: "trivia" }} />
         <header className="flex flex-col gap-1">
           <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
             {mt("Reconocimiento · Ronda 3", "Recon · Round 3")}
@@ -113,9 +105,6 @@ export function ReconMock() {
             )}
           </p>
         </header>
-
-        {/* TIP-01: chip plegable "¿Cómo se juega?" (variante honrado). */}
-        <HowToPlay screen="recon" room={mockHelpRoom("loyal")} />
 
         <DossierList dossier={RECON_DOSSIER} />
 
@@ -143,7 +132,7 @@ export function ReconMock() {
   if (phase === "recap") {
     return (
       <Screen className="justify-between">
-        <MockTopBar title="Recon · S10" steps="recon" />
+        <MockTopBar title="Recon · S10" steps="recon" context={{ minigame: "trivia" }} />
 
         <header className="flex flex-col gap-1">
           <p className="font-display text-sm uppercase tracking-[0.2em] text-primary">
@@ -213,7 +202,7 @@ export function ReconMock() {
   if (phase === "done") {
     return (
       <Screen className="justify-center">
-        <MockTopBar title="Recon · S10" steps="recon" />
+        <MockTopBar title="Recon · S10" steps="recon" context={{ minigame: "trivia" }} />
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <Check className="h-14 w-14 text-success" aria-hidden />
           <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-gold">
@@ -237,7 +226,7 @@ export function ReconMock() {
   const pct = (secs / PER_QUESTION_SECONDS) * 100;
   return (
     <Screen className="justify-between">
-      <MockTopBar title="Recon · S10" steps="recon" />
+      <MockTopBar title="Recon · S10" steps="recon" context={{ minigame: "trivia" }} />
 
       <div className="flex items-center justify-between font-mono text-sm">
         <span className="text-muted-foreground">

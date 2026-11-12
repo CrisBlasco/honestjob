@@ -1,9 +1,23 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 
 afterEach(() => {
   cleanup();
+});
+
+// Por defecto, el dispositivo de test ya ha jugado sus partidas de aprendizaje: sin tarjetas de entrada a
+// fase ni ayudas abiertas solas (tapan la pantalla). Se re-siembra también tras `localStorage.clear()`. Los
+// tests de esas ayudas quitan la clave con `localStorage.removeItem(LEARNING_KEY)`.
+const LEARNING_KEY = "ahj.learning.rooms";
+const seedVeteran = () => localStorage.setItem(LEARNING_KEY, JSON.stringify(["VET1", "VET2"]));
+const originalClear = Storage.prototype.clear;
+Storage.prototype.clear = function clear(this: Storage) {
+  originalClear.call(this);
+  if (this === localStorage) seedVeteran();
+};
+beforeEach(() => {
+  seedVeteran();
 });
 
 // jsdom no implementa matchMedia (lo usan algunos primitivos de UI).

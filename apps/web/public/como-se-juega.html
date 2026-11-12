@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cómo se juega — An Honest Job</title>
-<meta name="description" content="Cómo se juega a An Honest Job: todas las mecánicas del juego de robos, mentiras y deducción. Bilingüe ES/EN.">
+<meta name="description" content="Cómo se juega a An Honest Job: lo imprescindible en 2 minutos (qué es, cómo se gana, las fases, cómo se cae) y cada mecánica a fondo. Bilingüe ES/EN.">
 <link rel="icon" href="./favicon-32.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -416,6 +416,109 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
   }
   .text-gold { animation: none; background-position: 0 0; }
 }
+
+/* ==================== Estructura 2026-11-11: imprescindible / a fondo ==================== */
+/* Cabecera de parte (Lo imprescindible · A fondo · Consulta) */
+.part-head { margin: 0 0 22px; scroll-margin-top: 90px; }
+.part-head .eyebrow { display: block; margin-bottom: 6px; }
+.part-head h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+.part-head p { margin: 8px 0 0; color: hsl(var(--muted-foreground)); font-size: 0.98rem; max-width: 640px; }
+.part-head.core h2 { color: hsl(var(--primary)); }
+.part-divider { border-top: 1px dashed hsl(var(--border)); margin: 56px 0 30px; padding-top: 30px; }
+body.searching .part-head { display: none; }
+
+/* Secciones imprescindibles: tarjeta destacada con brillo oro */
+.sec.core {
+  border: 1px solid hsl(var(--primary) / 0.35); border-radius: 20px;
+  background: linear-gradient(160deg, hsl(var(--card)) 0%, hsl(var(--background)) 100%);
+  box-shadow: var(--shadow-glow); padding: 24px 22px 22px; margin-bottom: 28px;
+}
+.sec.core .sec-head { margin-bottom: 14px; }
+.sec.core p { margin: 0 0 12px; }
+.sec.core p:last-child { margin-bottom: 0; }
+.sec.core ul { margin: 0 0 12px; padding-left: 20px; }
+.sec.core li { margin-bottom: 6px; }
+.sec.core strong { color: hsl(var(--foreground)); }
+.sec.core h3 {
+  font-size: 1.15rem; margin: 22px 0 10px; color: hsl(var(--primary));
+}
+.lead-plain { font-size: 1.08rem; line-height: 1.6; }
+.bridge {
+  margin: 14px 0; padding: 12px 14px; border-radius: 10px; font-style: italic;
+  border-left: 3px solid hsl(var(--intel) / 0.7); background: hsl(var(--intel) / 0.06);
+  color: hsl(var(--foreground) / 0.9);
+}
+.counter {
+  display: inline-block; margin-top: 4px; padding: 8px 14px; border-radius: 999px;
+  font-family: "IBM Plex Mono", monospace; font-size: 0.85rem;
+  border: 1px solid hsl(var(--primary) / 0.5); color: hsl(var(--primary)); background: hsl(var(--primary) / 0.08);
+}
+
+/* Bandos: dos tarjetas lado a lado */
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 14px; }
+.side { border: 1px solid hsl(var(--border)); border-radius: 14px; padding: 14px 16px; background: hsl(var(--background) / 0.5); }
+.sides .side h3 { margin: 0 0 10px; font-family: "Big Shoulders Display", sans-serif; font-weight: 800; font-size: 1.25rem; text-transform: uppercase; }
+.side.loyal { border-top: 3px solid hsl(var(--loyal)); }
+.side.loyal h4 { color: hsl(var(--loyal)); }
+.side.vulture { border-top: 3px solid hsl(var(--stash)); }
+.side.vulture h4 { color: hsl(var(--stash)); }
+.side dl { margin: 0; }
+.side dt { font-family: "IBM Plex Mono", monospace; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin-top: 10px; }
+.side dt:first-child { margin-top: 0; }
+.side dd { margin: 3px 0 0; font-size: 0.95rem; }
+
+/* Pasos de la ronda: tarjetas */
+.steps { display: grid; gap: 12px; margin: 6px 0 16px; }
+.step { border: 1px solid hsl(var(--border)); border-radius: 14px; padding: 14px 16px; background: hsl(var(--background) / 0.5); }
+.step.night { border-left: 3px solid hsl(var(--intel) / 0.8); }
+.step.day { border-left: 3px solid hsl(var(--primary) / 0.8); }
+.step-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+.step-title b { font-family: "Big Shoulders Display", sans-serif; font-weight: 800; font-size: 1.3rem; text-transform: uppercase; color: hsl(var(--foreground)); }
+.step-title .scr { font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; color: hsl(var(--muted-foreground)); letter-spacing: 0.04em; }
+.step > p { margin: 0 0 10px; }
+.step-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.step-roles div { font-size: 0.92rem; padding: 10px 12px; border-radius: 10px; background: hsl(var(--card)); }
+.step-roles .who { display: block; font-family: "IBM Plex Mono", monospace; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; }
+.step-roles .r-loyal .who { color: hsl(var(--loyal)); }
+.step-roles .r-vulture .who { color: hsl(var(--stash)); }
+
+/* Recuadro "al cierre" */
+.callout {
+  border: 1px solid hsl(var(--primary) / 0.3); border-radius: 12px; padding: 14px 16px;
+  background: hsl(var(--primary) / 0.06); margin: 0 0 12px;
+}
+.callout ul { margin: 0; padding-left: 20px; }
+.callout li { margin-bottom: 6px; }
+.callout li:last-child { margin-bottom: 0; }
+
+/* Formas de caer: tarjetas */
+.falls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0 14px; }
+.fall { border: 1px solid hsl(var(--border)); border-radius: 14px; padding: 14px 16px; background: hsl(var(--background) / 0.5); }
+.falls .fall h3 { margin: 0 0 8px; font-family: "Big Shoulders Display", sans-serif; font-weight: 800; font-size: 1.25rem; text-transform: uppercase; color: hsl(var(--primary)); display: flex; align-items: center; gap: 8px; }
+.falls .fall h3 img { width: 24px; height: 24px; }
+.fall dl { margin: 0; }
+.fall dt { font-family: "IBM Plex Mono", monospace; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin-top: 8px; }
+.fall dt:first-child { margin-top: 0; }
+.fall dd { margin: 2px 0 0; font-size: 0.92rem; }
+
+/* Subtítulo de mecánica a fondo (6.1, 6.2…) */
+.sec-num.sm { font-size: clamp(1.8rem, 5vw, 2.4rem); }
+
+/* Índice: títulos de grupo */
+.toc .toc-group {
+  font-family: "IBM Plex Mono", monospace; font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: hsl(var(--primary)); margin: 14px 0 4px 10px; list-style: none;
+}
+.toc .toc-group:first-child { margin-top: 0; }
+
+@media (max-width: 880px) {
+  .toc .toc-group { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .sides, .falls, .step-roles { grid-template-columns: 1fr; }
+  .sec.core { padding: 18px 16px; }
+}
+
 </style>
 </head>
 <body>
@@ -462,36 +565,12 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
       <span class="lang-en">Heists, lies<br>and <span class="text-gold">deduction</span></span>
     </h1>
     <p class="subtitle">
-      <span class="lang-es">Una cuadrilla de ladrones da un golpe cada noche por un botín común. Unos juegan con honor; otros picotean y piensan venderos. Suerte distinguiéndolos.</span>
-      <span class="lang-en">A crew of thieves pulls a job every night for a common haul. Some play with honor; others skim and mean to sell you off. Good luck telling them apart.</span>
+      <span class="lang-es">Primero <strong>lo imprescindible</strong> (unos 2 minutos): qué es, cómo se gana, las fases y cómo se cae. Después, cada mecánica <strong>a fondo</strong> y el glosario, para consultar.</span>
+      <span class="lang-en">First <strong>the essentials</strong> (about 2 minutes): what it is, how to win, the phases and how you go down. Then every mechanic <strong>in depth</strong> and the glossary, for reference.</span>
     </p>
     <span class="perista-tag">
       <span class="lang-es">Narra: El Perista</span><span class="lang-en">Narrated by: The Fence</span>
     </span>
-  </section>
-</div>
-
-<!-- =================== EL JUEGO EN TRES FRASES (destacado) ================ -->
-<div class="wrap">
-  <section class="three" id="tres-frases" data-search>
-    <h2>
-      <span class="lang-es">El juego en tres frases</span>
-      <span class="lang-en">The game in three sentences</span>
-    </h2>
-    <ol>
-      <li>
-        <span class="lang-es"><strong>El botín</strong> se construye entre todos cada noche y se reparte al final entre los que ganen.</span>
-        <span class="lang-en"><strong>The loot</strong> is built by everyone each night and split at the end among the winners.</span>
-      </li>
-      <li>
-        <span class="lang-es"><strong>Picotear</strong> te asegura una parte (que sale del botín de todos), pero cuanto más robas más huellas dejas, y si te pasas, <strong>el confidente te delata</strong>: pierdes parte de lo robado y toda opción al botín.</span>
-        <span class="lang-en"><strong>Skimming</strong> secures you a share (which comes out of everyone's loot), but the more you steal the more prints you leave, and if you overreach, <strong>the informant rats you out</strong>: you lose part of what you stole and any shot at the loot.</span>
-      </li>
-      <li>
-        <span class="lang-es">Por eso <strong>robar poco y aspirar al gran botín</strong> o <strong>picotear sobre seguro y arriesgarte a que te pillen</strong> salen a cuentas parecidas — y tocar <strong>honrado</strong> o <strong>buitre</strong> da lo mismo a la larga.</span>
-        <span class="lang-en">That's why <strong>stealing little and going for the big loot</strong> or <strong>skimming on the safe side and risking getting caught</strong> come out about even — and drawing <strong>loyal</strong> or <strong>vulture</strong> evens out in the long run.</span>
-      </li>
-    </ol>
   </section>
 </div>
 
@@ -504,759 +583,746 @@ mark.hit { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground))
       <button type="button" class="toc-close" id="tocCloseBtn" aria-label="Cerrar índice / Close contents">✕</button>
       <p class="toc-title"><span class="lang-es">En esta página</span><span class="lang-en">On this page</span></p>
       <ol>
-        <li><a href="#intro"><span class="n">·</span><span class="lang-es">De qué va esto</span><span class="lang-en">What this is about</span></a></li>
-        <li><a href="#s1"><span class="n">1</span><span class="lang-es">Los dos bandos y el objetivo</span><span class="lang-en">The two sides and the goal</span></a></li>
-        <li><a href="#s2"><span class="n">2</span><span class="lang-es">El ritmo: noche y día</span><span class="lang-en">The rhythm: night and day</span></a></li>
-        <li><a href="#s3"><span class="n">3</span><span class="lang-es">El reconocimiento — "El Plano"</span><span class="lang-en">The recon — "The Blueprint"</span></a></li>
-        <li><a href="#s4"><span class="n">4</span><span class="lang-es">La Bóveda y la tajada</span><span class="lang-en">The Vault and the cut</span></a></li>
-        <li><a href="#s5"><span class="n">5</span><span class="lang-es">Botín y alijo</span><span class="lang-en">Loot and stash</span></a></li>
-        <li><a href="#s6"><span class="n">6</span><span class="lang-es">El Confidente y el "calor"</span><span class="lang-en">The Informant and "heat"</span></a></li>
-        <li><a href="#s7"><span class="n">7</span><span class="lang-es">Cómo te deducen (huella blanda)</span><span class="lang-en">How partners deduce you</span></a></li>
-        <li><a href="#s8"><span class="n">8</span><span class="lang-es">La delación</span><span class="lang-en">The tip-off</span></a></li>
-        <li><a href="#s9"><span class="n">9</span><span class="lang-es">La coartada</span><span class="lang-en">The alibi</span></a></li>
-        <li><a href="#s10"><span class="n">10</span><span class="lang-es">El amanecer</span><span class="lang-en">Daybreak</span></a></li>
-        <li><a href="#s11"><span class="n">11</span><span class="lang-es">El Vigía</span><span class="lang-en">The Lookout</span></a></li>
-        <li><a href="#s12"><span class="n">12</span><span class="lang-es">El reclutamiento</span><span class="lang-en">Recruitment</span></a></li>
-        <li><a href="#s13"><span class="n">13</span><span class="lang-es">El ajuste de cuentas</span><span class="lang-en">The Reckoning</span></a></li>
-        <li><a href="#s14"><span class="n">14</span><span class="lang-es">Cómo termina y quién gana</span><span class="lang-en">How it ends and who wins</span></a></li>
-        <li><a href="#s15"><span class="n">15</span><span class="lang-es">El reparto del botín</span><span class="lang-en">The loot split</span></a></li>
-        <li><a href="#tres-frases"><span class="n">★</span><span class="lang-es">El juego en tres frases</span><span class="lang-en">The game in three sentences</span></a></li>
-        <li><a href="#chuleta"><span class="n">☰</span><span class="lang-es">Chuleta de términos</span><span class="lang-en">Cheat sheet</span></a></li>
+        <li class="toc-group" aria-hidden="true"><span class="lang-es">Lo imprescindible</span><span class="lang-en">The essentials</span></li>
+        <li><a href="#s1"><span class="n">1</span><span class="lang-es">Qué es</span><span class="lang-en">What it is</span></a></li>
+        <li><a href="#s2"><span class="n">2</span><span class="lang-es">Cómo se gana</span><span class="lang-en">How to win</span></a></li>
+        <li><a href="#s3"><span class="n">3</span><span class="lang-es">Las fases</span><span class="lang-en">The phases</span></a></li>
+        <li><a href="#s4"><span class="n">4</span><span class="lang-es">Cómo se cae</span><span class="lang-en">How you go down</span></a></li>
+        <li><a href="#s5"><span class="n">5</span><span class="lang-es">Descubrir a un buitre</span><span class="lang-en">Finding a vulture</span></a></li>
+        <li class="toc-group" aria-hidden="true"><span class="lang-es">A fondo</span><span class="lang-en">In depth</span></li>
+        <li><a href="#s6-1"><span class="n">6.1</span><span class="lang-es">Botín y alijo</span><span class="lang-en">Haul and stash</span></a></li>
+        <li><a href="#s6-2"><span class="n">6.2</span><span class="lang-es">El Confidente y el calor</span><span class="lang-en">The Informant and heat</span></a></li>
+        <li><a href="#s6-3"><span class="n">6.3</span><span class="lang-es">La coartada</span><span class="lang-en">The alibi</span></a></li>
+        <li><a href="#s6-4"><span class="n">6.4</span><span class="lang-es">El Vigía</span><span class="lang-en">The Lookout</span></a></li>
+        <li><a href="#s6-5"><span class="n">6.5</span><span class="lang-es">El reclutamiento</span><span class="lang-en">Recruitment</span></a></li>
+        <li><a href="#s6-6"><span class="n">6.6</span><span class="lang-es">El reparto del botín</span><span class="lang-en">Splitting the haul</span></a></li>
+        <li><a href="#s6-7"><span class="n">6.7</span><span class="lang-es">Los minijuegos</span><span class="lang-en">The mini-games</span></a></li>
+        <li class="toc-group" aria-hidden="true"><span class="lang-es">Consulta</span><span class="lang-en">Reference</span></li>
+        <li><a href="#glosario"><span class="n">7</span><span class="lang-es">Glosario</span><span class="lang-en">Glossary</span></a></li>
       </ol>
     </nav>
 
     <!-- --------------------------- CONTENIDO ------------------------------ -->
     <main class="content" id="main">
 
-      <!-- INTRO: De qué va esto -->
-      <section class="intro" id="intro" data-search>
-        <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">·</span>
-          <h2 class="sec-title"><span class="lang-es">De qué va esto</span><span class="lang-en">What this is about</span></h2>
-        </div>
-        <div class="layer-story">
-          <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
-          <p>
-            <span class="lang-es">"Tengo un trabajo. Una banda, un botín y alguien que va a picotear. Sois una cuadrilla de ladrones de élite: cada noche dais un golpe y lo que sacáis va a una caja común. Repartiréis cuando el plan salga… si llegáis. Porque entre vosotros hay quien mete la mano en cada golpe y, llegado el momento, pensará venderos a la poli. Unos jugáis con honor. Otros juegan a quedarse con vuestra parte. Suerte distinguiendo a unos de otros."</span>
-            <span class="lang-en">"I've got a job. A crew, a haul, and someone who's going to skim. You're a crew of elite thieves: every night you pull a job and whatever you lift goes into a common box. You'll split it when the plan pays off… if you make it there. Because among you there's someone dipping into every job and, when the moment comes, thinking about selling you to the cops. Some of you play with honor. Others play to keep your share. Good luck telling them apart."</span>
-            <span class="attrib">— <span class="lang-es">El Perista</span><span class="lang-en">The Fence</span></span>
-          </p>
-        </div>
-        <p class="lead">
-          <span class="lang-es">Esto es un juego de <strong>robos, mentiras y deducción</strong> para 5 a 20 jugadores, <strong>por turnos</strong> (no en tiempo real: entras cuando puedes). Hay dos bandos ocultos: <strong>Honrados</strong> y <strong>Buitres</strong>. Y hay dos cosas que perseguir: <strong>ganar la partida</strong> y <strong>salir rico</strong>. No siempre van juntas.</span>
-          <span class="lang-en">This is a game of <strong>heists, lies and deduction</strong> for 5 to 20 players, <strong>turn-based</strong> (not real-time: you drop in when you can). There are two hidden sides: <strong>Loyals</strong> and <strong>Vultures</strong>. And there are two things to chase: <strong>winning the game</strong> and <strong>walking away rich</strong>. They don't always go together.</span>
-        </p>
-      </section>
+      <!-- ===================== LO IMPRESCINDIBLE (1–5) ===================== -->
+      <header class="part-head core" id="imprescindible">
+        <span class="eyebrow"><span class="lang-es">Parte 1 · unos 3 minutos</span><span class="lang-en">Part 1 · about 3 minutes</span></span>
+        <h2><span class="lang-es">Lo imprescindible</span><span class="lang-en">The essentials</span></h2>
+        <p><span class="lang-es">Con esto ya puedes jugar. Son los mismos textos que verás dentro de la partida.</span><span class="lang-en">This is enough to play. They're the same texts you'll see inside the game.</span></p>
+      </header>
 
-      <!-- SECCIÓN 1 -->
-      <section class="sec" id="s1" data-search>
+      <!-- 1. QUÉ ES -->
+      <section class="sec core" id="s1" data-search>
         <div class="sec-head">
           <span class="sec-num" aria-hidden="true">1</span>
           <span class="sec-icon"><img src="./como-se-juega/crew.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">Los dos bandos y el objetivo</span><span class="lang-en">The two sides and the goal</span></h2>
+          <h2 class="sec-title"><span class="lang-es">Qué es</span><span class="lang-en">What it is</span></h2>
         </div>
-        <div class="layer-story">
-          <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
-          <p>
-            <span class="lang-es">"Casi todos sois ladrones honrados: queréis repartir la caja con honor, en cuanto descubráis quién se está quedando con vuestra parte. Pero escondidos entre vosotros hay unos cuantos <strong>buitres</strong>. Picotean del botín para su bolsillo y, cuando llegue la hora, piensan delatar a los leales y largarse con todo. Ni ellos saben del todo si fiarse entre sí."</span>
-            <span class="lang-en">"Almost all of you are honest thieves: you want to split the box with honor, the moment you figure out who's been pocketing your share. But hidden among you are a few <strong>vultures</strong>. They skim off the haul for their own pocket and, when the hour comes, they mean to rat out the loyal ones and vanish with the lot. Even they aren't entirely sure they can trust each other."</span>
-          </p>
-        </div>
-        <div class="layer-game">
-          <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <ul class="lang-es">
-            <li>Al empezar, El Perista te reparte un bando <strong>en secreto</strong>: <strong>Honrado</strong> o <strong>Buitre</strong>.</li>
-            <li><strong>Si eres Honrado</strong> (la mayoría): no sabes quién es quién. Tu trabajo es <strong>descubrir a los buitres y echarlos</strong> antes de que te vendan.</li>
-            <li><strong>Si eres Buitre</strong> (la minoría oculta): conoces a los demás buitres y habláis en un <strong>canal secreto</strong>. Robas de la caja común y delatas honrados a la policía.</li>
-            <li><strong>El número de buitres</strong> depende del tamaño de la banda: suele ser <strong>1</strong> en grupos pequeños y sube poco a poco en los grandes.</li>
-            <li><strong>El Perista</strong> es el sistema: lleva las cuentas, canta los resultados y hace cumplir las reglas. Es imparcial y nunca filtra lo que no debe.</li>
-          </ul>
-          <ul class="lang-en">
-            <li>At the start, the Fence deals you a side <strong>in secret</strong>: <strong>Loyal</strong> or <strong>Vulture</strong>.</li>
-            <li><strong>If you're Loyal</strong> (the majority): you don't know who's who. Your job is to <strong>find the vultures and throw them out</strong> before they sell you off.</li>
-            <li><strong>If you're a Vulture</strong> (the hidden minority): you know the other vultures and you talk in a <strong>secret channel</strong>. You steal from the common box and rat loyals out to the police.</li>
-            <li><strong>The number of vultures</strong> depends on the size of the crew: usually <strong>1</strong> in small groups, rising slowly in big ones.</li>
-            <li><strong>The Fence</strong> is the system: it keeps the books, calls the results and enforces the rules. It's impartial and never leaks what it shouldn't.</li>
-          </ul>
-          <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> si te toca buitre, roba <strong>con cabeza</strong>. Si te toca honrado, juega al <strong>detective</strong>: mira, ata cabos y vota bien.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> if you draw vulture, steal <strong>smart</strong>. If you draw loyal, play <strong>detective</strong>: watch, connect the dots and vote well.</span>
-          </div>
-        </div>
+        <p class="lead-plain lang-es">Sois una banda de ladrones: cada noche dais un golpe y el dinero va a una caja común, <strong>el botín</strong>. Pero entre vosotros hay <strong>buitres</strong>: roban de la caja a escondidas y cada noche entregan a uno de vosotros a la policía. Cada día votáis a quién echar: si echáis a todos los buitres, ganáis; si aguantan hasta que solo quedéis dos, ganan ellos.</p>
+        <p class="lead-plain lang-en">You're a crew of thieves: every night you pull a job and the money goes into a shared pot, <strong>the haul</strong>. But some of you are <strong>vultures</strong>: they secretly skim from the pot and every night they hand one of you to the cops. Every day you vote someone out: throw out every vulture and you win; if they last until only two of you are left, they win.</p>
+        <p class="bridge lang-es">¿Conoces el pueblo duerme? Los buitres son los lobos; la delación es su ataque de noche y la votación, la del pueblo. Lo nuevo: además roban.</p>
+        <p class="bridge lang-en">Know Werewolf / Mafia? Vultures are the werewolves; the tip-off is their night kill and the vote is the village's. What's new: they also steal.</p>
+        <ul class="lang-es">
+          <li>Al empezar, <strong>El Perista</strong> (el sistema que lleva las cuentas y las reglas) te reparte un bando <strong>en secreto</strong>: <strong>Honrado</strong> (la mayoría) o <strong>Buitre</strong> (una minoría oculta; cuántos, no se anuncia).</li>
+          <li>Los honrados no saben quién es quién. Los buitres se conocen entre sí y hablan en un chat secreto.</li>
+          <li>De 5 a 20 jugadores, <strong>por turnos</strong>: no hace falta estar a la vez; entras cuando puedes dentro del reloj.</li>
+        </ul>
+        <ul class="lang-en">
+          <li>At the start, <strong>the Fence</strong> (the system that keeps the books and the rules) deals you a side <strong>in secret</strong>: <strong>Loyal</strong> (the majority) or <strong>Vulture</strong> (a hidden minority; how many is not announced).</li>
+          <li>Loyals don't know who's who. Vultures know each other and talk in a secret chat.</li>
+          <li>5 to 20 players, <strong>turn-based</strong>: you don't need to be online at the same time; drop in whenever you can before the clock runs out.</li>
+        </ul>
       </section>
 
-      <!-- SECCIÓN 2 -->
-      <section class="sec" id="s2" data-search>
+      <!-- 2. CÓMO SE GANA -->
+      <section class="sec core" id="s2" data-search>
         <div class="sec-head">
           <span class="sec-num" aria-hidden="true">2</span>
-          <span class="sec-icon"><img src="./como-se-juega/reckoning.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">El ritmo: noche y día</span><span class="lang-en">The rhythm: night and day</span></h2>
+          <span class="sec-icon"><img src="./como-se-juega/loot.png" alt="" width="30" height="30"></span>
+          <h2 class="sec-title"><span class="lang-es">Cómo se gana</span><span class="lang-en">How to win</span></h2>
         </div>
-        <div class="layer-story">
-          <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
-          <p>
-            <span class="lang-es">"Se juega por fases, no a la vez. Cae la noche: estudiáis el plano y dais el golpe. Amanece: contamos los muertos y ajustáis cuentas. Y otra vez. Entra cuando puedas, haz lo tuyo, y yo avanzo cuando estáis todos o se acaba el tiempo."</span>
-            <span class="lang-en">"It's played in phases, not all at once. Night falls: you study the blueprint and pull the job. Dawn breaks: we count the dead and settle the score. And again. Drop in when you can, do your bit, and I'll move things along when everyone's in or time runs out."</span>
-          </p>
-        </div>
-        <div class="layer-game">
-          <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">El juego avanza en <strong>rondas</strong>. Cada ronda tiene dos ventanas: <strong>NOCHE</strong> y <strong>DÍA</strong>, siempre en este orden:</span>
-            <span class="lang-en">The game runs in <strong>rounds</strong>. Each round has two windows: <strong>NIGHT</strong> and <strong>DAY</strong>, always in this order:</span>
-          </p>
-<pre class="cycle lang-es">🌙 NOCHE  1. El reconocimiento (El Plano)  → preparáis el golpe (trivia)
-          2. La Bóveda                     → dais el golpe (los buitres deciden cuánto picotear)
-          3. La delación                   → los buitres entregan a un honrado a la poli
-
-☀️ DÍA    4. El amanecer                   → se cuenta qué pasó anoche
-          5. El ajuste de cuentas          → debatís y votáis a quién echar</pre>
-<pre class="cycle lang-en">🌙 NIGHT  1. The recon (The Blueprint)   → you prep the job (trivia)
-          2. The Vault                   → you pull the job (vultures decide how much to skim)
-          3. The tip-off                 → the vultures hand a loyal to the cops
-
-☀️ DAY    4. Daybreak                     → we count what happened last night
-          5. The Reckoning               → you debate and vote on who to throw out</pre>
-          <p>
-            <span class="lang-es">Y vuelta a empezar, hasta que un bando gana.</span>
-            <span class="lang-en">And around again, until one side wins.</span>
-          </p>
-          <ul class="lang-es">
-            <li>La <strong>duración de cada ventana</strong> la fija el anfitrión: de <strong>un cuarto de hora</strong> (jugar del tirón una tarde) a <strong>un par de días</strong> (jugar "poco a poco").</li>
-            <li><strong>El reconocimiento</strong> tiene su propio reloj corto; el resto de jugadas las haces cuando quieras dentro de la ventana.</li>
-            <li>Si no entras a tiempo, no bloqueas al grupo: El Perista avanza igual.</li>
-          </ul>
-          <ul class="lang-en">
-            <li>The <strong>length of each window</strong> is set by the host: from <strong>a quarter of an hour</strong> (play straight through one evening) to <strong>a couple of days</strong> (play "bit by bit").</li>
-            <li><strong>The recon</strong> has its own short clock; the rest of the plays you make whenever you like within the window.</li>
-            <li>If you don't drop in on time, you don't block the group: the Fence moves on anyway.</li>
-          </ul>
-          <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> entra en cuanto puedas para no perderte tu jugada. El <strong>tablón</strong> se consulta siempre, de día o de noche.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> drop in as soon as you can so you don't miss your play. The <strong>board</strong> can be checked any time, day or night.</span>
+        <div class="sides lang-es">
+          <div class="side loyal">
+            <h3>Honrados <small style="font-size:.8rem;opacity:.75">(la mayoría)</small></h3>
+            <dl>
+              <dt>Ganan si…</dt><dd>No queda <strong>ningún buitre</strong> en la banda.</dd>
+              <dt>Cobran</dt><dd>El botín se reparte entre <strong>todos los honrados, también los caídos</strong>: la mitad a partes iguales y la otra mitad según lo bien que jugaste (aciertos en la preparación y votos que cayeron en un buitre). Si cazáis rápido, hay prima.</dd>
+            </dl>
+          </div>
+          <div class="side vulture">
+            <h3>Buitres <small style="font-size:.8rem;opacity:.75">(minoría oculta)</small></h3>
+            <dl>
+              <dt>Ganan si…</dt><dd>Quedan <strong>solo dos</strong> en la banda y alguno es buitre (o ya no queda ningún honrado).</dd>
+              <dt>Cobran</dt><dd>El botín, entre los <strong>buitres que sigan en la banda</strong>.</dd>
+              <dt>Además</dt><dd>Cada buitre se queda <strong>lo que robó</strong> (su alijo), gane o pierda. Si lo caza el Confidente, pierde una parte.</dd>
+            </dl>
           </div>
         </div>
+        <div class="sides lang-en">
+          <div class="side loyal">
+            <h3>Loyals <small style="font-size:.8rem;opacity:.75">(the majority)</small></h3>
+            <dl>
+              <dt>Win if…</dt><dd>There are <strong>no vultures</strong> left in the crew.</dd>
+              <dt>Get paid</dt><dd>The haul is split among <strong>all loyals, including those knocked out</strong>: half in equal shares and the other half by how well you played (correct answers in the prep and votes that landed on a vulture). Catch them fast and there's a bonus.</dd>
+            </dl>
+          </div>
+          <div class="side vulture">
+            <h3>Vultures <small style="font-size:.8rem;opacity:.75">(hidden minority)</small></h3>
+            <dl>
+              <dt>Win if…</dt><dd>Only <strong>two</strong> are left in the crew and one of them is a vulture (or there are no loyals left).</dd>
+              <dt>Get paid</dt><dd>The haul, among the <strong>vultures still in the crew</strong>.</dd>
+              <dt>Also</dt><dd>Every vulture keeps <strong>what they skimmed</strong> (their stash), win or lose. If the Informant catches them, they lose part of it.</dd>
+            </dl>
+          </div>
+        </div>
+        <p class="lang-es"><strong>La cuenta atrás:</strong> cada ronda cae gente (de noche y de día). La partida acaba en cuanto se cumple una de las dos condiciones. En la app lo verás así:</p>
+        <p class="lang-en"><strong>The countdown:</strong> every round people go down (at night and during the day). The game ends as soon as one of the two conditions is met. In the app you'll see it as:</p>
+        <p><span class="counter lang-es">👥 Quedáis 7 · se acaba al quedar 2</span><span class="counter lang-en">👥 7 of you left · ends at 2</span></p>
       </section>
 
-      <!-- SECCIÓN 3 -->
-      <section class="sec" id="s3" data-search>
+      <!-- 3. LAS FASES -->
+      <section class="sec core" id="s3" data-search>
         <div class="sec-head">
           <span class="sec-num" aria-hidden="true">3</span>
-          <span class="sec-icon"><img src="./como-se-juega/recon.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">El reconocimiento — "El Plano" (la trivia)</span><span class="lang-en">The recon — "The Blueprint" (the trivia)</span></h2>
+          <span class="sec-icon"><img src="./como-se-juega/reckoning.png" alt="" width="30" height="30"></span>
+          <h2 class="sec-title"><span class="lang-es">Las fases</span><span class="lang-en">The phases</span></h2>
         </div>
-        <div class="layer-story">
-          <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
-          <p>
-            <span class="lang-es">"Antes de forzar nada, el plano. Estudiáis el sitio: la gente que entra y sale, los descuidos, la mejor ruta de huida. Si os sabéis la casa, el golpe sale redondo y rendís más. Y si mete la mano un buitre, sabréis exactamente cuánto se ha llevado. Si vais a ciegas… se roba a oscuras, y alguien lo agradecerá."</span>
-            <span class="lang-en">"Before you force anything, the blueprint. You study the place: who comes and goes, the slip-ups, the best way out. If you know the house, the job goes clean and you bring back more. And if a vulture dips in, you'll know exactly how much they took. Go in blind… and you rob in the dark, and someone will be grateful for it."</span>
-          </p>
+        <p class="lang-es">La ronda tiene <strong>dos ventanas</strong>, <strong>noche</strong> y <strong>día</strong>, cada una con <strong>un reloj</strong>. Dentro de la ventana cada uno hace sus pasos a su ritmo. <strong>La ventana se cierra cuando todos han hecho su parte o se acaba el reloj</strong>, y entonces se resuelve todo de golpe. <em>(La duración del reloj la elige el anfitrión: desde un rato para jugar del tirón hasta días para jugar poco a poco.)</em></p>
+        <p class="lang-en">A round has <strong>two windows</strong>, <strong>night</strong> and <strong>day</strong>, each with <strong>one clock</strong>. Inside the window, everyone does their steps at their own pace. <strong>The window closes when everyone has done their part or the clock runs out</strong>, and then everything is resolved at once. <em>(The host picks how long the clock is: from a short while to play in one sitting, to days to play bit by bit.)</em></p>
+<pre class="cycle lang-es" aria-label="Esquema de una ronda">UNA RONDA
+🌙 NOCHE  (un reloj)
+   1. Preparación   (Reconocimiento · La Combinación · La Huida)
+   2. Golpe         (La Bóveda)
+   3. Delación      (El Conclave)
+   ⏱ Al cierre: se da el golpe y se sabe quién cae
+        │
+        ▼
+☀️ DÍA  (un reloj)
+   4. Resultado     (El Amanecer)
+   5. Votación      (Ajuste de cuentas)
+   ⏱ Al cierre: se revelan los votos y el más votado queda fuera
+        │
+        ▼
+   ↻ otra ronda, hasta que gane un bando</pre>
+<pre class="cycle lang-en" aria-label="Diagram of one round">ONE ROUND
+🌙 NIGHT  (one clock)
+   1. Prep      (Recon · The Combination · The Getaway)
+   2. Heist     (The Vault)
+   3. Tip-off   (The Roost)
+   ⏱ At close: the job goes down and we learn who falls
+        │
+        ▼
+☀️ DAY  (one clock)
+   4. Results   (Daybreak)
+   5. Vote      (The Reckoning)
+   ⏱ At close: votes are revealed and whoever has the most is out
+        │
+        ▼
+   ↻ another round, until one side wins</pre>
+        <p class="lang-es">Cada paso tiene un <strong>nombre llano</strong> (el que ves en la barra de arriba de la app) y, al lado, el <strong>nombre de su pantalla</strong>.</p>
+        <p class="lang-en">Each step has a <strong>plain name</strong> (the one in the app's top bar) and, next to it, the <strong>name of its screen</strong>.</p>
+
+        <div class="steps lang-es">
+          <div class="step night">
+            <div class="step-title"><b>🌙 1 · Preparación</b><span class="scr">Reconocimiento · La Combinación · La Huida</span></div>
+            <p>Un minijuego corto que juega toda la banda.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">Si eres honrado</span>Hazlo lo mejor que puedas: cuanto mejor lo haga la banda, <strong>más dinero</strong> da el golpe. Cada acierto es una papeleta para la <strong>coartada</strong> de esta noche. <em>(Vigía: antes eliges a quién vigilar.)</em></div>
+              <div class="r-vulture"><span class="who">Si eres buitre</span>También juegas. Fallar adrede esconde cuánto robáis, pero da menos botín y se ve en el Tablón.</div>
+            </div>
+          </div>
+          <div class="step night">
+            <div class="step-title"><b>🌙 2 · Golpe</b><span class="scr">La Bóveda</span></div>
+            <p>Cada uno pone su parte del golpe.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">Si eres honrado</span>Confirmas tu parte. No decides nada más, pero <strong>mientras, los buitres deciden a quién delatar</strong>: si te eligen, caes al cerrar la noche (salvo coartada).</div>
+              <div class="r-vulture"><span class="who">Si eres buitre</span>Eliges <strong>cuánto robar</strong>; va a tu bolsillo (alijo). Cuanto más robes, y más seguido, más fácil que el Confidente te delate.</div>
+            </div>
+          </div>
+          <div class="step night">
+            <div class="step-title"><b>🌙 3 · Delación</b><span class="scr">El Conclave</span></div>
+            <p>Los buitres eligen a quién entregar a la policía.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">Si eres honrado</span>No haces nada. <strong>Esta noche puedes caer</strong>, salvo que tengas la coartada.</div>
+              <div class="r-vulture"><span class="who">Si eres buitre</span>Elegís a un honrado. <em>(Si quedas solo, puede que puedas reclutar.)</em></div>
+            </div>
+          </div>
+          <div class="step day">
+            <div class="step-title"><b>☀️ 4 · Resultado</b><span class="scr">El Amanecer</span></div>
+            <p>Se cuenta la noche: cuánto dinero entró, cuánto se robó, <strong>quién cayó y por qué</strong>.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">Si eres honrado</span>Léelo: quién cayó y de qué bando era.</div>
+              <div class="r-vulture"><span class="who">Si eres buitre</span>Lo mismo, y mira si tu robo se notó.</div>
+            </div>
+          </div>
+          <div class="step day">
+            <div class="step-title"><b>☀️ 5 · Votación</b><span class="scr">Ajuste de cuentas</span></div>
+            <p>Debatís en el chat y votáis a quién echar.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">Si eres honrado</span>Vota a quien creas buitre. Fíjate en quién vota a quién.</div>
+              <div class="r-vulture"><span class="who">Si eres buitre</span>Desvía los votos lejos de ti y de los tuyos.</div>
+            </div>
+          </div>
         </div>
-        <div class="layer-game">
-          <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">Una <strong>trivia</strong> sobre el sitio del golpe. Contestáis <strong>todos</strong>, honrados y buitres. Cuanto mejor lo hagáis <strong>entre todos</strong>, mejoran <strong>tres cosas</strong> esa noche:</span>
-            <span class="lang-en">A <strong>trivia</strong> about the site of the job. <strong>Everyone</strong> answers, loyals and vultures alike. The better you all do <strong>together</strong>, the better <strong>three things</strong> get that night:</span>
-          </p>
-          <ol class="lang-es" style="padding-left:20px">
-            <li><strong>Entra más dinero</strong> en el golpe (un plan mejor rinde más botín).</li>
-            <li><strong>Las tajadas se ven mejor.</strong> Con un buen plan, El Perista sabe <em>exactamente</em> cuánto debería rendir el golpe, así que cualquier robo <strong>canta</strong>. Con un plan chapucero, la bóveda queda <strong>"a ciegas"</strong> y los robos se esconden en el ruido.</li>
-            <li><strong>Puede salir una coartada</strong> (ver §9).</li>
-          </ol>
-          <ol class="lang-en" style="padding-left:20px">
-            <li><strong>More money comes in</strong> on the job (a better plan pays off more loot).</li>
-            <li><strong>Cuts show up better.</strong> With a good plan, the Fence knows <em>exactly</em> how much the job should bring in, so any theft <strong>stands out</strong>. With a sloppy plan, the vault goes <strong>"blind"</strong> and thefts hide in the noise.</li>
-            <li><strong>An alibi can turn up</strong> (see §9).</li>
-          </ol>
-          <p class="lang-es">Dos avisos:</p>
-          <p class="lang-en">Two warnings:</p>
+        <div class="steps lang-en">
+          <div class="step night">
+            <div class="step-title"><b>🌙 1 · Prep</b><span class="scr">Recon · The Combination · The Getaway</span></div>
+            <p>A short mini-game the whole crew plays.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">If you're loyal</span>Do your best: the better the crew does, the <strong>more money</strong> the job brings in. Every correct answer is a ticket for tonight's <strong>alibi</strong>. <em>(Lookout: first you pick who to watch.)</em></div>
+              <div class="r-vulture"><span class="who">If you're a vulture</span>You play too. Failing on purpose hides how much you skim, but brings in less haul and shows on the Board.</div>
+            </div>
+          </div>
+          <div class="step night">
+            <div class="step-title"><b>🌙 2 · Heist</b><span class="scr">The Vault</span></div>
+            <p>Everyone puts in their part of the job.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">If you're loyal</span>You confirm your part. Nothing else to decide, but <strong>meanwhile, the vultures decide who to tip off</strong>: if they pick you, you fall when the night closes (unless you hold the alibi).</div>
+              <div class="r-vulture"><span class="who">If you're a vulture</span>You choose <strong>how much to skim</strong>; it goes into your pocket (stash). The more you skim, and the more often, the likelier the Informant rats you out.</div>
+            </div>
+          </div>
+          <div class="step night">
+            <div class="step-title"><b>🌙 3 · Tip-off</b><span class="scr">The Roost</span></div>
+            <p>The vultures choose who to hand to the cops.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">If you're loyal</span>Nothing to do. <strong>You may go down tonight</strong>, unless you have the alibi.</div>
+              <div class="r-vulture"><span class="who">If you're a vulture</span>You pick a loyal. <em>(If you're the last one, you may be able to recruit.)</em></div>
+            </div>
+          </div>
+          <div class="step day">
+            <div class="step-title"><b>☀️ 4 · Results</b><span class="scr">Daybreak</span></div>
+            <p>The night is counted: how much money came in, how much was skimmed, <strong>who fell and why</strong>.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">If you're loyal</span>Read it: who fell and which side they were on.</div>
+              <div class="r-vulture"><span class="who">If you're a vulture</span>Same, and check whether your skim showed.</div>
+            </div>
+          </div>
+          <div class="step day">
+            <div class="step-title"><b>☀️ 5 · Vote</b><span class="scr">The Reckoning</span></div>
+            <p>You debate in the chat and vote someone out.</p>
+            <div class="step-roles">
+              <div class="r-loyal"><span class="who">If you're loyal</span>Vote for whoever you think is a vulture. Watch who votes for whom.</div>
+              <div class="r-vulture"><span class="who">If you're a vulture</span>Steer the votes away from you and yours.</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="lang-es"><strong>El Vigía</strong> (solo en partidas de <strong>8 o más jugadores</strong>, si el anfitrión lo activa): un honrado secreto que, al empezar cada noche, elige a quién vigilar y al amanecer sabe si robó. Más en 6.4.</p>
+        <p class="lang-en"><strong>The Lookout</strong> (only in games of <strong>8 or more players</strong>, if the host turns it on): a secret loyal player who picks someone to watch at the start of each night and learns at dawn whether they stole. More in 6.4.</p>
+
+        <h3><span class="lang-es">Qué pasa al cierre</span><span class="lang-en">What happens at close</span></h3>
+        <div class="callout">
           <ul class="lang-es">
-            <li><strong>Cuenta el resultado de la banda entera, no el tuyo solo.</strong> Un buitre que falla a propósito <strong>no basta</strong> para dejar la bóveda a ciegas: harían falta fallos de honrados también.</li>
-            <li><strong>Quién quiere qué:</strong> a todos les viene bien más botín y una coartada. Pero a los buitres <strong>no</strong> les interesa que se vea cuánto hay en la bóveda. Tienen que elegir entre contestar bien (más botín, más coartada) o mal (esconder lo que picotean).</li>
+            <li><strong>Noche:</strong> se da el golpe: se cuenta el dinero, la policía detiene a quien delataron (salvo coartada) y el Confidente puede cazar a un buitre.</li>
+            <li><strong>Día:</strong> se revelan los votos: el más votado queda fuera y se ve su bando. <strong>Si hay empate</strong>, se sortea entre los empatados. <strong>Si nadie vota</strong>, se sortea entre todos los que siguen en la banda. Siempre cae alguien.</li>
+            <li><strong>Si no actúas a tiempo:</strong> la preparación cuenta como fallo; en el golpe, el Perista pone tu parte por ti; en la votación, no votas. No bloqueas al resto: la partida sigue.</li>
+            <li><strong>Día sin votación:</strong> si el Confidente cazó a un buitre esa noche, ese día no se vota (ya cayó uno).</li>
           </ul>
           <ul class="lang-en">
-            <li><strong>It's the whole crew's result that counts, not yours alone.</strong> One vulture flunking on purpose <strong>isn't enough</strong> to leave the vault blind: you'd need loyals flunking too.</li>
-            <li><strong>Who wants what:</strong> everyone benefits from more loot and an alibi. But vultures <strong>don't</strong> want it clear how much is in the vault. They have to choose between answering well (more loot, more alibi) or badly (hiding what they skim).</li>
+            <li><strong>Night:</strong> the job goes down: the money's counted, the cops pick up whoever was tipped off (unless they have an alibi) and the Informant may catch a vulture.</li>
+            <li><strong>Day:</strong> votes are revealed: whoever has the most is out, and their side is shown. <strong>If there's a tie</strong>, it's drawn at random among the tied players. <strong>If nobody votes</strong>, it's drawn among everyone still in the crew. Someone always goes.</li>
+            <li><strong>If you don't act in time:</strong> the prep counts as a fail; in the heist, the Fence puts in your part for you; in the vote, you don't vote. You don't hold anyone up: the game moves on.</li>
+            <li><strong>Day without a vote:</strong> if the Informant caught a vulture that night, there's no vote that day (one has already gone).</li>
           </ul>
-          <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> si eres honrado, <strong>esfuérzate</strong>. No es solo por el dinero: contestar bien <strong>te convierte en mejor detective</strong>, porque destapa las tajadas.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> if you're loyal, <strong>put in the effort</strong>. It's not just about the money: answering well <strong>makes you a better detective</strong>, because it exposes the cuts.</span>
-          </div>
-          <p class="lang-es"><strong>Algunas noches no hay plano: hay que reventar la alarma («La Combinación»).</strong> Si el anfitrión lo eligió (o la sala está en «Mezcla» y esa noche toca), en vez de la trivia cada uno descifra <strong>su propio código</strong> de 4 dígitos del 0 al 9 (sin repetidos) en <strong>60 segundos</strong> y como mucho <strong>8 intentos</strong>. Tras cada intento, cada casilla te dice si el dígito <strong>va ahí</strong> ✅, <strong>está en otra posición</strong> ↔ o <strong>no está</strong> ✗. Cuantos menos intentos, mejor cuenta para la banda: en 4 o menos vale como un 5/5 del Plano, en 5 un 4/5… y sin resolver, 0. Todo lo demás (botín, bóveda nítida o a ciegas, coartada) funciona igual.</p>
-          <p class="lang-en"><strong>Some nights there's no blueprint: you crack the alarm ("The Combination").</strong> If the host picked it (or the room is on "Mixed" and that night draws it), instead of the trivia each of you cracks <strong>your own code</strong> of 4 digits from 0 to 9 (no repeats) in <strong>60 seconds</strong> and at most <strong>8 tries</strong>. After each try, every box tells you whether the digit <strong>goes there</strong> ✅, <strong>is in another position</strong> ↔ or <strong>isn't in the code</strong> ✗. The fewer tries, the better it counts for the crew: 4 or fewer is worth a 5/5 Blueprint, 5 a 4/5… and unsolved, 0. Everything else (loot, clear or blind vault, alibi) works the same.</p>
-          <p class="lang-es"><strong>Otras noches toca ensayar la huida («La Huida»).</strong> En vez de la trivia, cada uno conduce <strong>su propia carretera</strong> de 3 carriles: el coche acelera solo (hasta un tope) y tú lo mueves a izquierda y derecha con ◀ ▶ para esquivar las vallas de la pasma. Hay <strong>5 puntos de control</strong>: cada uno que pases cuenta como un acierto (5 controles = un 5/5 del Plano). <strong>Un choque y se acabó</strong>, y no se puede pausar. Todo lo demás funciona igual.</p>
-          <p class="lang-en"><strong>Other nights you rehearse the getaway ("The Getaway").</strong> Instead of the trivia, each of you drives <strong>your own road</strong> with 3 lanes: the car speeds up on its own (up to a limit) and you steer left and right with ◀ ▶ to dodge the police barriers. There are <strong>5 checkpoints</strong>: each one you pass counts as a correct answer (5 checkpoints = a 5/5 Blueprint). <strong>One crash and it's over</strong>, and there's no pausing. Everything else works the same.</p>
         </div>
       </section>
 
-      <!-- SECCIÓN 4 -->
-      <section class="sec" id="s4" data-search>
+      <!-- 4. CÓMO SE CAE -->
+      <section class="sec core" id="s4" data-search>
         <div class="sec-head">
           <span class="sec-num" aria-hidden="true">4</span>
-          <span class="sec-icon"><img src="./como-se-juega/vault.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">La Bóveda (el golpe) y la tajada</span><span class="lang-en">The Vault (the job) and the cut</span></h2>
+          <span class="sec-icon"><img src="./como-se-juega/tipoff.png" alt="" width="30" height="30"></span>
+          <h2 class="sec-title"><span class="lang-es">Cómo se cae</span><span class="lang-en">How you go down</span></h2>
         </div>
-        <div class="layer-story">
-          <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
-          <p>
-            <span class="lang-es">"Cae la noche, la caja espera. Cada uno deja en la guarida lo que recogió. Si eres honrado, lo dejas todo — tú eres de los honrados, ¿no? Si eres buitre… coge lo tuyo, y lo que puedas. Cada moneda de más deja olor. Lo que falte respecto a lo esperado es, exactamente, lo que alguien metió al bolsillo: la escena del crimen que estudiaréis al amanecer."</span>
-            <span class="lang-en">"Night falls, the box is waiting. Everyone drops in the hideout what they lifted. If you're loyal, you drop it all — you're one of the honest ones, right? If you're a vulture… take yours, and whatever else you can. Every extra coin leaves a smell. Whatever's missing against what was expected is, exactly, what someone pocketed: the crime scene you'll study at dawn."</span>
-          </p>
-        </div>
-        <div class="layer-game">
-          <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">Cada ladrón <strong>aporta su parte</strong> del golpe. <strong>La caja siempre se abre y rinde algo</strong>: no hay que "superar" nada ni se puede fallar el golpe.</span>
-            <span class="lang-en">Each thief <strong>puts in their share</strong> of the job. <strong>The box always opens and pays out something</strong>: there's nothing to "beat" and no way to fail the job.</span>
-          </p>
-          <ul class="lang-es">
-            <li><strong>Si eres honrado:</strong> no decides nada. Das tu parte entera y confirmas. (Si no entras a tiempo, El Perista la aporta por ti: nunca estropeas el golpe por despiste.)</li>
-            <li><strong>Si eres buitre:</strong> además usas tu <strong>dial de tajada</strong> para decidir <strong>cuánto te quedas</strong>, de <strong>0 hasta el tope permitido</strong>. Lo que picoteas sale del botín común y va a tu <strong>alijo</strong> privado.</li>
-          </ul>
-          <ul class="lang-en">
-            <li><strong>If you're loyal:</strong> you decide nothing. You put in your whole share and confirm. (If you don't drop in on time, the Fence puts it in for you: you never wreck the job out of carelessness.)</li>
-            <li><strong>If you're a vulture:</strong> on top of that you use your <strong>cut dial</strong> to decide <strong>how much you keep</strong>, from <strong>0 up to the allowed cap</strong>. What you skim comes out of the common loot and goes into your private <strong>stash</strong>.</li>
-          </ul>
-          <p>
-            <span class="lang-es"><strong>Lo que falte</strong> en el golpe respecto a lo esperado es, exactamente, <strong>lo que se ha picoteado esa noche</strong>. Esa es la primera pista de la banda.</span>
-            <span class="lang-en"><strong>Whatever's missing</strong> on the job against what was expected is, exactly, <strong>what got skimmed that night</strong>. That's the crew's first clue.</span>
-          </p>
-          <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> si eres buitre, el <strong>dinero que te quedas es tuyo pase lo que pase</strong> (ver §5), pero cuanto más robas, <strong>más rastro dejas</strong> (ver §6 y §7). Si eres honrado, mira bien el déficit al amanecer: te dice <em>cuánto</em> robaron (aunque todavía no <em>quién</em>).</span>
-            <span class="lang-en"><strong>What's good for you:</strong> if you're a vulture, the <strong>money you keep is yours no matter what</strong> (see §5), but the more you steal, <strong>the more of a trail you leave</strong> (see §6 and §7). If you're loyal, look hard at the shortfall at dawn: it tells you <em>how much</em> they stole (even if not yet <em>who</em>).</span>
+        <div class="falls lang-es">
+          <div class="fall">
+            <h3><img src="./como-se-juega/tipoff.png" alt="" width="24" height="24">Delación</h3>
+            <dl>
+              <dt>Cuándo</dt><dd>Al cerrar la noche.</dd>
+              <dt>A quién</dt><dd>Solo honrados (la eligen los buitres).</dd>
+              <dt>Se puede evitar</dt><dd>Con la <strong>coartada</strong> de esa noche.</dd>
+              <dt>Qué se ve</dt><dd>Al amanecer: quién cayó; era honrado. Si la coartada lo paró, esa noche nadie cae por delación y el objetivo se entera en privado de que lo intentaron.</dd>
+            </dl>
+          </div>
+          <div class="fall">
+            <h3><img src="./como-se-juega/informant.png" alt="" width="24" height="24">Confidente</h3>
+            <dl>
+              <dt>Cuándo</dt><dd>Al cerrar la noche.</dd>
+              <dt>A quién</dt><dd>Solo buitres (tirada; más probable cuanto más haya robado en las últimas noches).</dd>
+              <dt>Se puede evitar</dt><dd>Robando menos.</dd>
+              <dt>Qué se ve</dt><dd>Al amanecer: quién cayó; era buitre. Ese día no hay votación.</dd>
+            </dl>
+          </div>
+          <div class="fall">
+            <h3><img src="./como-se-juega/reckoning.png" alt="" width="24" height="24">Votación</h3>
+            <dl>
+              <dt>Cuándo</dt><dd>Al cerrar el día.</dd>
+              <dt>A quién</dt><dd>Cualquiera.</dd>
+              <dt>Se puede evitar</dt><dd>Convenciendo a la banda.</dd>
+              <dt>Qué se ve</dt><dd>Quién votó a quién, quién cayó y su bando.</dd>
+            </dl>
           </div>
         </div>
+        <div class="falls lang-en">
+          <div class="fall">
+            <h3><img src="./como-se-juega/tipoff.png" alt="" width="24" height="24">Tip-off</h3>
+            <dl>
+              <dt>When</dt><dd>When the night closes.</dd>
+              <dt>Who</dt><dd>Loyals only (the vultures pick).</dd>
+              <dt>Can it be avoided</dt><dd>With that night's <strong>alibi</strong>.</dd>
+              <dt>What's shown</dt><dd>At daybreak: who fell; they were loyal. If the alibi stopped it, nobody falls by tip-off that night and the target learns in private that someone tried.</dd>
+            </dl>
+          </div>
+          <div class="fall">
+            <h3><img src="./como-se-juega/informant.png" alt="" width="24" height="24">Informant</h3>
+            <dl>
+              <dt>When</dt><dd>When the night closes.</dd>
+              <dt>Who</dt><dd>Vultures only (a roll; likelier the more they've skimmed over recent nights).</dd>
+              <dt>Can it be avoided</dt><dd>By skimming less.</dd>
+              <dt>What's shown</dt><dd>At daybreak: who fell; they were a vulture. No vote that day.</dd>
+            </dl>
+          </div>
+          <div class="fall">
+            <h3><img src="./como-se-juega/reckoning.png" alt="" width="24" height="24">Vote</h3>
+            <dl>
+              <dt>When</dt><dd>When the day closes.</dd>
+              <dt>Who</dt><dd>Anyone.</dd>
+              <dt>Can it be avoided</dt><dd>By convincing the crew.</dd>
+              <dt>What's shown</dt><dd>Who voted for whom, who fell and their side.</dd>
+            </dl>
+          </div>
+        </div>
+        <p class="lang-es"><strong>Cada ronda</strong> pueden caer hasta dos de noche (una delación y un buitre cazado) y uno de día. <strong>Toda caída revela el bando del caído.</strong></p>
+        <p class="lang-en"><strong>Each round</strong> up to two can fall at night (one tip-off and one vulture caught) and one during the day. <strong>Every fall reveals the fallen player's side.</strong></p>
+        <p class="lang-es"><strong>Reclutamiento</strong> (raro): si el último buitre te ofrece unirte y dices que no (o no contestas), te delata.</p>
+        <p class="lang-en"><strong>Recruitment</strong> (rare): if the last vulture offers you to join and you say no (or don't answer), they tip you off.</p>
+
+        <h3><span class="lang-es">Qué cobras si caes</span><span class="lang-en">What you get paid if you go down</span></h3>
+        <p class="lang-es">Caer no te saca de las cuentas: cuando acaba la partida, cobras según tu bando.</p>
+        <p class="lang-en">Going down doesn't take you out of the accounts: when the game ends, you get paid according to your side.</p>
+        <div class="tbl-wrap lang-es">
+          <table>
+            <thead><tr><th>Quién · cómo</th><th>Qué cobras</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Honrado</strong> (por delación o por votación)</td><td>Si los honrados echan a todos los buitres, <strong>cobras tu parte del botín</strong> igual que los que siguen.</td></tr>
+              <tr><td><strong>Buitre · por votación</strong></td><td>Te quedas <strong>todo lo que robaste</strong> (tu alijo), pero el botín ya no es para ti, ganen o no los tuyos.</td></tr>
+              <tr><td><strong>Buitre · por el Confidente</strong></td><td>La policía se queda <strong>una parte de lo que robaste</strong> y el botín ya no es para ti.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-wrap lang-en">
+          <table>
+            <thead><tr><th>Who · how</th><th>What you get</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Loyal</strong> (tipped off or voted out)</td><td>If the loyals throw out every vulture, <strong>you get your share of the haul</strong> just like those still in.</td></tr>
+              <tr><td><strong>Vulture · voted out</strong></td><td>You keep <strong>everything you skimmed</strong> (your stash), but the haul is no longer yours, whether or not your side wins.</td></tr>
+              <tr><td><strong>Vulture · caught by the Informant</strong></td><td>The cops keep <strong>part of your stash</strong> and the haul is no longer yours.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lang-es">Ya no votas, pero puedes mirar el Tablón y opinar en el chat general. Al final verás el <strong>Expediente</strong> con toda la verdad.</p>
+        <p class="lang-en">You no longer vote, but you can check the Board and speak up in the general chat. At the end you'll see <strong>the File</strong> with the whole truth.</p>
       </section>
 
-      <!-- SECCIÓN 5 -->
-      <section class="sec" id="s5" data-search>
+      <!-- 5. CÓMO SE DESCUBRE A UN BUITRE -->
+      <section class="sec core" id="s5" data-search>
         <div class="sec-head">
           <span class="sec-num" aria-hidden="true">5</span>
-          <span class="sec-icon"><img src="./como-se-juega/loot.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">Las dos bolsas de dinero: botín y alijo</span><span class="lang-en">The two money bags: loot and stash</span></h2>
+          <span class="sec-icon"><img src="./como-se-juega/skim.png" alt="" width="30" height="30"></span>
+          <h2 class="sec-title"><span class="lang-es">Cómo se descubre a un buitre</span><span class="lang-en">How to find a vulture</span></h2>
+        </div>
+        <p class="lang-es">El dinero que falta solo dice <strong>cuánto</strong> se robó, no <strong>quién</strong>. Para descubrir a un buitre, cruzad lo que es público (todo queda en el <strong>Tablón</strong>):</p>
+        <p class="lang-en">The missing money only says <strong>how much</strong> was stolen, not <strong>by whom</strong>. To find a vulture, cross-check what's public (it all stays on the <strong>Board</strong>):</p>
+        <ul class="lang-es">
+          <li><strong>Los votos:</strong> al cierre de cada día se ve quién votó a quién. Quien salva siempre a la misma persona, o vota siempre a quien acaba siendo honrado, da pistas.</li>
+          <li><strong>Las delaciones:</strong> los buitres eligen a quién entregar. ¿A quién no tocan nunca?</li>
+          <li><strong>La preparación:</strong> cómo le fue a cada uno. Fallar mucho puede ser despiste… o una forma de esconder lo que se roba.</li>
+          <li><strong>Las caídas:</strong> cada caído revela su bando. Cuando cae un buitre, mira quién le defendía.</li>
+          <li><strong>El Vigía</strong>, si lo hay: sabe si alguien robó, pero tiene que convenceros sin delatarse.</li>
+        </ul>
+        <ul class="lang-en">
+          <li><strong>The votes:</strong> at the close of each day everyone sees who voted for whom. Whoever always saves the same person, or always votes for someone who turns out loyal, is a lead.</li>
+          <li><strong>The tip-offs:</strong> the vultures choose who to hand over. Who do they never touch?</li>
+          <li><strong>The prep:</strong> how each player did. Missing a lot can be carelessness… or a way to hide the stealing.</li>
+          <li><strong>The falls:</strong> every fallen player reveals their side. When a vulture falls, look at who was defending them.</li>
+          <li><strong>The Lookout</strong>, if there is one: they know whether someone stole, but they have to convince you without exposing themselves.</li>
+        </ul>
+        <div class="callout">
+          <p class="lang-es">💬 <strong>Usad el chat en todas las fases.</strong> El chat general está abierto toda la partida, de día y de noche (también escriben los caídos). Contad lo que veis, pedid explicaciones y poneos de acuerdo antes de votar: si los votos se reparten, se salva el buitre. <em>(Los buitres tienen además su chat secreto por la noche.)</em></p>
+          <p class="lang-en">💬 <strong>Use the chat in every phase.</strong> The general chat is open all game, day and night (fallen players can write too). Share what you see, ask for explanations and agree before voting: if the votes are scattered, the vulture walks. <em>(The vultures also have their secret chat at night.)</em></p>
+        </div>
+        <p class="bridge lang-es">"Yo canto lo que es público. El resto lo ponéis vosotros: quién vota a quién, a quién se llevan de noche, quién dice una cosa y hace otra. Atad cabos." — El Perista</p>
+        <p class="bridge lang-en">"I call out what's public. The rest is up to you: who votes for whom, who gets taken at night, who says one thing and does another. Connect the dots." — The Fence</p>
+      </section>
+
+      <!-- ========================= A FONDO (6.x) ========================= -->
+      <header class="part-head part-divider" id="a-fondo">
+        <span class="eyebrow"><span class="lang-es">Parte 2 · para consultar</span><span class="lang-en">Part 2 · for reference</span></span>
+        <h2><span class="lang-es">A fondo</span><span class="lang-en">In depth</span></h2>
+        <p><span class="lang-es">Cada mecánica con más detalle. Primero te lo cuenta El Perista; después, en claro.</span><span class="lang-en">Every mechanic in more detail. First the Fence tells it; then, plainly.</span></p>
+      </header>
+
+      <!-- 6.1 BOTÍN Y ALIJO -->
+      <section class="sec" id="s6-1" data-search>
+        <div class="sec-head">
+          <span class="sec-num sm" aria-hidden="true">6.1</span>
+          <span class="sec-icon"><img src="./como-se-juega/stash.png" alt="" width="30" height="30"></span>
+          <h2 class="sec-title"><span class="lang-es">Botín y alijo: las dos bolsas de dinero</span><span class="lang-en">Haul and stash: the two money bags</span></h2>
         </div>
         <div class="layer-story">
           <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
           <p>
-            <span class="lang-es">"Hay dos bolsillos. El botín: la caja común, que crece cada noche y se reparte al final entre los que ganen. Y el alijo: la mordida privada del buitre. El alijo es dinero seguro — te lo llevas aunque tu bando pierda — pero sale del botín de todos y deja huella. Ni entre ladrones hay honor: el buitre que se pasa también le roba a sus propios compañeros."</span>
-            <span class="lang-en">"There are two pockets. The haul: the common box, which grows every night and gets split at the end among the winners. And the stash: the vulture's private cut. The stash is safe money — you walk away with it even if your side loses — but it comes out of everyone's haul and leaves a mark. There's no honor even among thieves: the vulture who overreaches is stealing from their own partners too."</span>
+            <span class="lang-es">"Hay dos bolsillos. El botín: la caja común, que crece cada noche y se reparte al final entre los que ganen. Y el alijo: la mordida privada del buitre. El alijo es dinero seguro, te lo llevas aunque tu bando pierda, pero sale del botín de todos. Ni entre ladrones hay honor: el buitre que se pasa también le roba a sus propios compañeros."</span>
+            <span class="lang-en">"There are two pockets. The haul: the shared pot, which grows every night and is split at the end among the winners. And the stash: the vulture's private cut. The stash is safe money, you keep it even if your side loses, but it comes out of everyone's haul. No honor among thieves: a vulture who overreaches is robbing their own partners too."</span>
+            <span class="attrib">— <span class="lang-es">El Perista</span><span class="lang-en">The Fence</span></span>
           </p>
         </div>
         <div class="layer-game">
           <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
           <ul class="lang-es">
-            <li><strong>El botín</strong> (la caja común) crece con cada golpe y <strong>se reparte al final solo entre el bando ganador</strong> (ver §15).</li>
-            <li><strong>El alijo</strong> (tu mordida) solo lo tiene el buitre. Es <strong>dinero seguro: te lo quedas aunque pierdas</strong>… pero <strong>sale del botín de todos</strong> y <strong>deja rastro</strong>.</li>
+            <li><strong>El botín</strong> crece con cada golpe y se reparte al final <strong>solo entre el bando ganador</strong> (ver 6.6).</li>
+            <li><strong>El alijo</strong> solo lo tiene el buitre: es lo que se queda en el golpe (su <strong>tajada</strong>). Es <strong>dinero seguro</strong>: se lo queda aunque pierda (salvo la parte que confisca la policía si lo caza el Confidente).</li>
+            <li><strong>Lo que roban los buitres sale del botín de todos.</strong> Al amanecer se canta el <strong>déficit</strong>: el dinero que falta en la caja respecto a lo que debía entrar. Es <strong>dinero que pierde la banda</strong>, y el motivo para cazar buitres cuanto antes. Ojo: dice <strong>cuánto</strong> se robó, no <strong>quién</strong> (en el golpe estáis todos).</li>
+            <li>Si la preparación salió mal, la bóveda queda <strong>a ciegas</strong>: ni siquiera se sabe bien cuánto se ha robado.</li>
           </ul>
           <ul class="lang-en">
-            <li><strong>The loot</strong> (the common box) grows with each job and <strong>is split at the end only among the winning side</strong> (see §15).</li>
-            <li><strong>The stash</strong> (your cut) is held only by the vulture. It's <strong>safe money: you keep it even if you lose</strong>… but it <strong>comes out of everyone's loot</strong> and <strong>leaves a trail</strong>.</li>
+            <li><strong>The haul</strong> grows with every job and is split at the end <strong>only among the winning side</strong> (see 6.6).</li>
+            <li><strong>The stash</strong> belongs to vultures only: it's what they keep from the job (their <strong>cut</strong>). It's <strong>safe money</strong>: they keep it even if they lose (except the part the cops seize if the Informant catches them).</li>
+            <li><strong>What the vultures skim comes out of everyone's haul.</strong> At daybreak the <strong>shortfall</strong> is announced: the money missing from the pot compared to what should have come in. It's <strong>money the crew loses</strong>, and the reason to catch vultures as soon as possible. Note: it tells you <strong>how much</strong> was skimmed, not <strong>who</strong> (you were all on the job).</li>
+            <li>If the prep went badly, the vault goes <strong>blind</strong>: you can't even tell exactly how much was skimmed.</li>
           </ul>
-          <p>
-            <span class="lang-es">Esto crea <strong>el dilema del buitre</strong>, que es el corazón del juego:</span>
-            <span class="lang-en">This creates <strong>the vulture's dilemma</strong>, the heart of the game:</span>
-          </p>
+          <p class="lang-es"><strong>El dilema del buitre</strong>, el corazón del juego:</p>
+          <p class="lang-en"><strong>The vulture's dilemma</strong>, the heart of the game:</p>
           <div class="tbl-wrap lang-es">
             <table>
               <thead><tr><th>Tu jugada (buitre)</th><th>Lo seguro</th><th>Lo posible</th><th>El riesgo</th></tr></thead>
               <tbody>
-                <tr><td><strong>Picotear</strong></td><td>Un pellizco garantizado, pase lo que pase</td><td>—</td><td>Dejas huellas y encoges el botín</td></tr>
-                <tr><td><strong>No picotear y apostar</strong></td><td>Nada</td><td>Una parte del <strong>botín entero</strong></td><td>Tienes que <strong>sobrevivir</strong> hasta el final</td></tr>
+                <tr><td><strong>Robar</strong></td><td>Un pellizco garantizado, pase lo que pase</td><td>—</td><td>Subes tu calor (Confidente) y encoges el botín que podrías ganar</td></tr>
+                <tr><td><strong>No robar y apostar</strong></td><td>Nada</td><td>Una parte del <strong>botín entero</strong></td><td>Tienes que <strong>seguir en la banda</strong> hasta el final</td></tr>
               </tbody>
             </table>
           </div>
           <div class="tbl-wrap lang-en">
             <table>
-              <thead><tr><th>Your play (vulture)</th><th>The sure thing</th><th>The possible thing</th><th>The risk</th></tr></thead>
+              <thead><tr><th>Your play (vulture)</th><th>The sure thing</th><th>The maybe</th><th>The risk</th></tr></thead>
               <tbody>
-                <tr><td><strong>Skim</strong></td><td>A guaranteed pinch, no matter what</td><td>—</td><td>You leave prints and shrink the loot</td></tr>
-                <tr><td><strong>Don't skim and bet</strong></td><td>Nothing</td><td>A share of the <strong>whole loot</strong></td><td>You have to <strong>survive</strong> to the end</td></tr>
+                <tr><td><strong>Skim</strong></td><td>A guaranteed pinch, no matter what</td><td>—</td><td>You raise your heat (Informant) and shrink the haul you could win</td></tr>
+                <tr><td><strong>Don't skim and gamble</strong></td><td>Nothing</td><td>A share of the <strong>whole haul</strong></td><td>You have to <strong>stay in the crew</strong> until the end</td></tr>
               </tbody>
             </table>
           </div>
-          <p>
-            <span class="lang-es">Es <strong>pájaro en mano o dos volando</strong>. Puedes incluso "jugar a perder": picotear sobre seguro y desentenderte del resto. Pero ojo, ni así estás del todo a salvo (ver §6).</span>
-            <span class="lang-en">It's <strong>a bird in the hand or two in the bush</strong>. You can even "play to lose": skim on the safe side and ignore the rest. But careful, even then you're not entirely safe (see §6).</span>
-          </p>
           <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> no hay respuesta única — esa es la gracia. Robar poco y aspirar al botín, o robar sobre seguro y arriesgarte, salen <strong>a cuentas parecidas</strong>. Elige tu estilo.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> there's no single answer — that's the whole point. Stealing a little and going for the loot, or stealing on the safe side and taking the risk, come out <strong>about even</strong>. Pick your style.</span>
+            <span class="lang-es"><strong>Lo que te conviene:</strong> no hay respuesta única. Robar poco y aspirar al botín, o robar sobre seguro y arriesgarte, salen a cuentas parecidas. Elige tu estilo.</span>
+            <span class="lang-en"><strong>What's good for you:</strong> there's no single answer. Skimming little and going for the haul, or skimming on the safe side and taking the risk, come out about even. Pick your style.</span>
           </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 6 -->
-      <section class="sec" id="s6" data-search>
+      <!-- 6.2 CONFIDENTE Y CALOR -->
+      <section class="sec" id="s6-2" data-search>
         <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">6</span>
+          <span class="sec-num sm" aria-hidden="true">6.2</span>
           <span class="sec-icon"><img src="./como-se-juega/informant.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">El Confidente y el "calor" — clave</span><span class="lang-en">The Informant and "heat" — key</span></h2>
+          <h2 class="sec-title"><span class="lang-es">El Confidente y el calor</span><span class="lang-en">The Informant and heat</span></h2>
         </div>
         <div class="layer-story">
           <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
           <p>
-            <span class="lang-es">"Hay un soplón en la ciudad. No sabe quién eres… pero huele el dinero. Cada vez que picoteas dejas un rastro caliente, y cuanto más robas, más fuerte huele. Cada noche el confidente tira los dados: cuanto más caliente estás, más fácil es que cante tu nombre. Si lo hace, la poli te trinca y se entera todo el mundo. ¿La buena noticia? El rastro se enfría si te agazapas: una noche sin tocar nada y el olor baja. Pero un pelotazo grande apesta durante días."</span>
-            <span class="lang-en">"There's a snitch in the city. Doesn't know who you are… but smells the money. Every time you skim you leave a hot trail, and the more you steal, the stronger it reeks. Every night the informant rolls the dice: the hotter you are, the easier it is for them to sing your name. If they do, the cops nab you and the whole world finds out. The good news? The trail cools if you lie low: one night touching nothing and the smell drops. But a big score stinks for days."</span>
+            <span class="lang-es">"Hay un soplón en la ciudad. No sabe quién eres… pero huele el dinero. Cada vez que picoteas dejas un rastro caliente, y cuanto más robas, más fuerte huele. Cada noche el confidente tira los dados: cuanto más caliente estás, más fácil es que cante tu nombre. ¿La buena noticia? El rastro se enfría si te agazapas."</span>
+            <span class="lang-en">"There's a snitch in town. Doesn't know who you are… but smells money. Every time you skim you leave a warm trail, and the more you take, the stronger it smells. Every night the informant rolls the dice: the hotter you are, the likelier they sing your name. The good news? The trail cools if you lie low."</span>
+            <span class="attrib">— <span class="lang-es">El Perista</span><span class="lang-en">The Fence</span></span>
           </p>
         </div>
         <div class="layer-game">
           <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">Esta es <strong>la mecánica más importante de entender</strong>. Picotear <strong>siempre</strong> te expone al confidente, aunque nadie en la banda se dé cuenta de tu robo.</span>
-            <span class="lang-en">This is <strong>the most important mechanic to understand</strong>. Skimming <strong>always</strong> exposes you to the informant, even if no one in the crew notices your theft.</span>
-          </p>
+          <p class="lang-es">El <strong>Confidente</strong> no es un jugador: es una tirada que hace El Perista <strong>cada noche, para cada buitre</strong>.</p>
+          <p class="lang-en">The <strong>Informant</strong> isn't a player: it's a roll the Fence makes <strong>every night, for every vulture</strong>.</p>
           <ul class="lang-es">
-            <li>Cada vez que robas acumulas <strong>"calor"</strong> (proporcional a cuánto robaste esa noche).</li>
-            <li>Cada noche, tras el golpe, se <strong>"tira un dado"</strong> para cada buitre: <strong>cuanto más calor tienes, más probable es que el confidente te delate</strong>.</li>
-            <li>Si te toca, la delación es <strong>automática y pública</strong>: <strong>te detienen y todo el mundo se entera</strong> al amanecer. Si te pillan, se sabe que <strong>eras buitre</strong>.</li>
+            <li>Cada vez que robas acumulas <strong>calor</strong>, según cuánto robaste esa noche.</li>
+            <li>Al cerrar la noche se tira para cada buitre: <strong>cuanto más calor, más probable que el Confidente lo delate</strong>. Si le toca, cae, se ve que <strong>era buitre</strong> y <strong>ese día no hay votación</strong>.</li>
+            <li><strong>El calor es reciente:</strong> una noche sin robar nada lo <strong>enfría</strong> (baja). El dinero robado no baja, solo el rastro.</li>
+            <li><strong>Ningún robo es 100 % seguro:</strong> aunque nadie de la banda lo note, la tirada cuenta tu calor.</li>
+            <li>En el Golpe <strong>ves tu propio riesgo</strong>: un medidor del olfato del Confidente junto a tu calor. Y si la tirada estuvo a punto de pillarte, El Perista te avisa en privado.</li>
+            <li>Si te caza el Confidente, la policía se queda <strong>una parte de tu alijo</strong> y pierdes toda opción al botín.</li>
           </ul>
           <ul class="lang-en">
-            <li>Every time you steal you build up <strong>"heat"</strong> (proportional to how much you stole that night).</li>
-            <li>Each night, after the job, a <strong>"die is rolled"</strong> for each vulture: <strong>the more heat you have, the more likely the informant rats you out</strong>.</li>
-            <li>If you're hit, the tip-off is <strong>automatic and public</strong>: <strong>you're arrested and everyone finds out</strong> at dawn. If you're caught, it becomes known you <strong>were a vulture</strong>.</li>
-          </ul>
-          <p class="lang-es">Lo importante del <strong>calor</strong> (léelo bien):</p>
-          <p class="lang-en">The important thing about <strong>heat</strong> (read this well):</p>
-          <ul class="lang-es">
-            <li><strong>El calor es RECIENTE, no de por vida.</strong> Picotear lo sube; <strong>una noche sin robar nada lo enfría</strong> (baja más o menos a la mitad). Si te agazapas dos noches, baja mucho más.</li>
-            <li><strong>El dinero robado nunca baja</strong> — eso es tuyo. Lo que se enfría es solo el <strong>rastro</strong>.</li>
-            <li><strong>No hay tajada 100 % segura.</strong> Aunque la bóveda esté "a ciegas" y tus compañeros no te deduzcan, el dado del confidente <strong>sigue contando tu calor</strong>. Un robo invisible te puede pillar igual.</li>
-            <li><strong>Verás tu propia probabilidad</strong> de que te pillen: en la Bóveda, un medidor del <strong>olfato del confidente</strong> junto a tu <strong>calor acumulado</strong>. El medidor <strong>sube</strong> a medida que acumulas calor picoteando y <strong>baja</strong> cuando te agazapas (te recuerda que, si te agazapas, se enfría).</li>
-            <li>Si el confidente caza a alguien ese día, <strong>ese día no hay votación</strong> (ver §10): la poli ya se llevó a uno.</li>
-          </ul>
-          <ul class="lang-en">
-            <li><strong>Heat is RECENT, not lifelong.</strong> Skimming raises it; <strong>one night without stealing anything cools it</strong> (drops roughly by half). If you lie low for two nights, it drops much further.</li>
-            <li><strong>Stolen money never goes down</strong> — that's yours. All that cools is the <strong>trail</strong>.</li>
-            <li><strong>There's no 100%-safe cut.</strong> Even if the vault is "blind" and your partners can't deduce you, the informant's die <strong>still counts your heat</strong>. An invisible theft can still catch you.</li>
-            <li><strong>You'll see your own probability</strong> of getting caught: in the Vault, a meter for the <strong>informant's nose</strong> next to your <strong>accumulated heat</strong>. The meter <strong>rises</strong> as you build heat by skimming and <strong>falls</strong> when you lie low (a reminder that, if you lie low, it cools).</li>
-            <li>If the informant bags someone that day, <strong>there's no vote that day</strong> (see §10): the cops already took one.</li>
+            <li>Each time you skim you build up <strong>heat</strong>, based on how much you skimmed that night.</li>
+            <li>When the night closes, there's a roll for each vulture: <strong>the more heat, the likelier the Informant rats them out</strong>. If it hits, they fall, everyone sees they <strong>were a vulture</strong> and <strong>there's no vote that day</strong>.</li>
+            <li><strong>Heat is recent:</strong> a night without skimming <strong>cools</strong> it (it goes down). The skimmed money doesn't go down, only the trail.</li>
+            <li><strong>No skim is 100% safe:</strong> even if nobody in the crew notices, the roll counts your heat.</li>
+            <li>In the Heist <strong>you see your own risk</strong>: a meter of the Informant's nose next to your heat. And if the roll nearly got you, the Fence warns you in private.</li>
+            <li>If the Informant catches you, the cops keep <strong>part of your stash</strong> and you lose any shot at the haul.</li>
           </ul>
           <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene (buitre):</strong> <strong>roba con cabeza.</strong> Un pelotazo grande te deja oliendo varias noches; si lo das, plantéate <strong>enfriarte</strong> después (noches tranquilas) para bajar el riesgo. El que se pasa y de seguido, cae. <strong>Para el honrado:</strong> cuando el confidente caza a alguien, tienes un <strong>buitre confirmado gratis</strong> — aprovéchalo para cruzar quién estaba cerca de ese.</span>
-            <span class="lang-en"><strong>What's good for you (vulture):</strong> <strong>steal smart.</strong> A big score leaves you reeking for several nights; if you pull one, think about <strong>cooling off</strong> afterward (quiet nights) to bring the risk down. Whoever overreaches night after night, falls. <strong>For the loyal:</strong> when the informant bags someone, you get a <strong>confirmed vulture for free</strong> — use it to cross-check who was close to that person.</span>
+            <span class="lang-es"><strong>Lo que te conviene (buitre):</strong> roba con cabeza. Tras un golpe grande, plantéate unas noches tranquilas. <strong>(Honrado):</strong> cuando el Confidente caza a alguien, tienes <strong>un buitre confirmado</strong>: mira con quién votaba y a quién defendía.</span>
+            <span class="lang-en"><strong>What's good for you (vulture):</strong> skim smart. After a big job, consider a few quiet nights. <strong>(Loyal):</strong> when the Informant catches someone, you have <strong>a confirmed vulture</strong>: look at who they voted with and who they defended.</span>
           </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 7 -->
-      <section class="sec" id="s7" data-search>
+      <!-- 6.3 COARTADA -->
+      <section class="sec" id="s6-3" data-search>
         <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">7</span>
-          <span class="sec-icon"><img src="./como-se-juega/skim.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">Cómo te deducen tus compañeros (la huella blanda)</span><span class="lang-en">How your partners deduce you (the soft trail)</span></h2>
-        </div>
-        <div class="layer-story">
-          <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
-          <p>
-            <span class="lang-es">"El confidente es una cosa. Tus compañeros, otra. Al amanecer yo canto cuánto faltó del golpe. No digo quién — en el golpe estabais todos —, pero el número habla. Crúzalo con la trivia, con los votos de cada cual, con a quién han ido delatando… y el cerco se estrecha. Cuanto más picoteas, más clara suena mi campana."</span>
-            <span class="lang-en">"The informant is one thing. Your partners, another. At dawn I call out how much the job fell short. I don't say who — you were all on the job — but the number talks. Cross it with the trivia, with how each of them voted, with who's been getting ratted out… and the net tightens. The more you skim, the louder my bell rings."</span>
-          </p>
-        </div>
-        <div class="layer-game">
-          <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">Aparte del confidente, picotear deja un rastro <strong>que deducen los demás jugadores</strong>:</span>
-            <span class="lang-en">Beyond the informant, skimming leaves a trail <strong>that the other players deduce</strong>:</span>
-          </p>
-          <ul class="lang-es">
-            <li><strong>El déficit es público:</strong> sabréis que <em>alguien</em> robó y <em>cuánto</em>. Por sí solo no dice <strong>quién</strong> (estabais todos en el golpe).</li>
-            <li>Para señalar al culpable, se combina con: <strong>cómo le fue a cada uno en el reconocimiento</strong>, el <strong>historial de votos</strong>, <strong>a quién han ido delatando</strong> los buitres y <strong>quién se contradice</strong>.</li>
-            <li>Cuanto más robas, <strong>más nítida</strong> es la pista que suelta El Perista.</li>
-            <li>Recuerda: con un <strong>buen reconocimiento</strong> el déficit se ve fino y asoma hasta un robo pequeño; con uno malo, la bóveda queda <strong>a ciegas</strong> y los robos se esconden.</li>
-          </ul>
-          <ul class="lang-en">
-            <li><strong>The shortfall is public:</strong> you'll all know that <em>someone</em> stole and <em>how much</em>. On its own it doesn't say <strong>who</strong> (you were all on the job).</li>
-            <li>To finger the culprit, it's combined with: <strong>how each person did in the recon</strong>, the <strong>voting history</strong>, <strong>who the vultures have been ratting out</strong>, and <strong>who contradicts themselves</strong>.</li>
-            <li>The more you steal, <strong>the sharper</strong> the clue the Fence drops.</li>
-            <li>Remember: with a <strong>good recon</strong> the shortfall shows up fine and even a small theft surfaces; with a bad one, the vault goes <strong>blind</strong> and thefts hide.</li>
-          </ul>
-          <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> como honrado, el déficit + los patrones de voto son tus mejores armas. Como buitre, cuida que tu robo no destaque cuando la bóveda esté clara.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> as a loyal, the shortfall + the voting patterns are your best weapons. As a vulture, make sure your theft doesn't stand out when the vault is clear.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECCIÓN 8 -->
-      <section class="sec" id="s8" data-search>
-        <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">8</span>
-          <span class="sec-icon"><img src="./como-se-juega/tipoff.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">La delación (los buitres entregan a un honrado)</span><span class="lang-en">The tip-off (the vultures hand over a loyal)</span></h2>
-        </div>
-        <div class="layer-story">
-          <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
-          <p>
-            <span class="lang-es">"Reunión de carroña. Los buitres hablan bajo, donde los honrados no oyen, y le ponen un nombre a la poli. Esa noche, alguien de los leales no vuelve a casa. Así es como la carroña va limpiando la mesa."</span>
-            <span class="lang-en">"A gathering of carrion. The vultures talk low, where the loyals can't hear, and they give a name to the cops. That night, one of the honest ones doesn't come home. That's how the carrion clears the table."</span>
-          </p>
-        </div>
-        <div class="layer-game">
-          <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">Cada noche, los buitres se reúnen en su <strong>canal secreto</strong> y eligen a <strong>un honrado</strong> para <strong>entregarlo a la policía</strong>. Esa persona <strong>cae detenida</strong> y queda fuera de la partida (lo sabréis al amanecer).</span>
-            <span class="lang-en">Each night, the vultures gather in their <strong>secret channel</strong> and pick <strong>one loyal</strong> to <strong>hand over to the police</strong>. That person <strong>is arrested</strong> and is out of the game (you'll learn it at dawn).</span>
-          </p>
-          <ul class="lang-es">
-            <li>Es la forma que tienen los buitres de ir <strong>reduciendo a los honrados</strong>.</li>
-            <li><strong>Toda caída revela el bando</strong> al amanecer. Como la delación siempre cae en un honrado, el amanecer dirá <em>"era honrado"</em>.</li>
-            <li>Un honrado detenido <strong>no pierde su parte</strong>: si al final <strong>ganan los honrados, cobra igual</strong> (ver §15).</li>
-          </ul>
-          <ul class="lang-en">
-            <li>It's the way vultures have of steadily <strong>thinning the loyals out</strong>.</li>
-            <li><strong>Every fall reveals the side</strong> at dawn. Since the tip-off always lands on a loyal, dawn will say <em>"was loyal"</em>.</li>
-            <li>An arrested loyal <strong>doesn't lose their share</strong>: if the loyals <strong>win in the end, they get paid all the same</strong> (see §15).</li>
-          </ul>
-          <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> como buitre, delatar a quien más os investiga. Como honrado, fíjate en <strong>a quién no delatan nunca</strong>: puede ser un buitre protegiendo a los suyos.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> as a vulture, rat out whoever's investigating you most. As a loyal, watch <strong>who never gets ratted out</strong>: it could be a vulture protecting their own.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECCIÓN 9 -->
-      <section class="sec" id="s9" data-search>
-        <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">9</span>
+          <span class="sec-num sm" aria-hidden="true">6.3</span>
           <span class="sec-icon"><img src="./como-se-juega/alibi.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">La coartada (te libra de la delación esa noche)</span><span class="lang-en">The alibi (gets you off the tip-off that night)</span></h2>
+          <h2 class="sec-title"><span class="lang-es">La coartada</span><span class="lang-en">The alibi</span></h2>
         </div>
         <div class="layer-story">
           <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
           <p>
-            <span class="lang-es">"A veces tienes una buena excusa para esa noche. La poli llama a tu puerta… y no hay nadie en casa. Nadie sabe quién la tiene ni de dónde salió. Puedes presumir de ella, claro. Que te crean ya es cosa tuya."</span>
-            <span class="lang-en">"Sometimes you've got a good excuse for that night. The cops knock on your door… and nobody's home. No one knows who has it or where it came from. You can brag about it, sure. Whether they believe you is your problem."</span>
+            <span class="lang-es">"A veces tienes una buena excusa para esa noche. La poli llama a tu puerta… y no hay nadie en casa. Puedes presumir de ella, claro. Que te crean ya es cosa tuya."</span>
+            <span class="lang-en">"Sometimes you've got a good excuse for the night. The cops knock on your door… and nobody's home. You can brag about it, sure. Getting them to believe you is your problem."</span>
+            <span class="attrib">— <span class="lang-es">El Perista</span><span class="lang-en">The Fence</span></span>
           </p>
         </div>
         <div class="layer-game">
           <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">La <strong>coartada</strong> te protege de la <strong>delación</strong> por una noche.</span>
-            <span class="lang-en">The <strong>alibi</strong> protects you from the <strong>tip-off</strong> for one night.</span>
-          </p>
+          <p class="lang-es">La <strong>coartada</strong> te protege de la <strong>delación</strong> durante una noche.</p>
+          <p class="lang-en">The <strong>alibi</strong> protects you from the <strong>tip-off</strong> for one night.</p>
           <ul class="lang-es">
-            <li>Cada <strong>acierto del reconocimiento es una papeleta</strong> (de 0 a 5; en La Combinación, según los intentos; en La Huida, uno por control).</li>
-            <li>Entre <strong>todos</strong> (¡también los buitres!) se <strong>sortea una</strong> coartada para esa noche: <strong>cuantas más papeletas, más opciones</strong>. Nadie sabe a quién le tocó. Si nadie acierta nada, esa noche no hay coartada.</li>
-            <li>Quien la tiene <strong>no puede ser delatado</strong> esa noche. Si los buitres lo intentan, <strong>la delación falla y no cae nadie</strong>: ellos ven que <em>"no se le pudo incriminar"</em> y el objetivo se entera de que <strong>alguien lo intentó</strong> (sin saber quién).</li>
-            <li><strong>Límites:</strong> la coartada <strong>NO</strong> te libra del confidente, <strong>NI</strong> de la votación del día. Y <strong>no</strong> se hace pública: puedes contarlo, pero los demás deciden si te creen.</li>
+            <li><strong>Cada acierto de la preparación es una papeleta</strong> (en el Reconocimiento, una por pregunta acertada; en La Combinación, según los intentos; en La Huida, una por punto de control).</li>
+            <li>Entre <strong>todos</strong> (también los buitres) se <strong>sortea una</strong> coartada para esa noche: más papeletas, más opciones. Si nadie acierta nada, esa noche no hay coartada.</li>
+            <li>Solo lo sabe <strong>quien la tiene</strong>. No se anuncia.</li>
+            <li>Si los buitres delatan a quien tiene la coartada, <strong>la delación falla</strong>: esa noche no cae nadie por delación y el objetivo se entera en privado de que lo intentaron (sin saber quién).</li>
+            <li><strong>No</strong> te libra del Confidente <strong>ni</strong> de la votación.</li>
           </ul>
           <ul class="lang-en">
-            <li>Every <strong>correct recon answer is a ticket</strong> (0 to 5; in The Combination, based on your tries; in The Getaway, one per checkpoint).</li>
-            <li>Among <strong>everyone</strong> (vultures too!), <strong>one</strong> alibi for that night <strong>is drawn by lot</strong>: <strong>the more tickets, the better your odds</strong>. No one knows who got it. If nobody gets anything right, there's no alibi that night.</li>
-            <li>Whoever holds it <strong>can't be ratted out</strong> that night. If the vultures try, <strong>the tip-off fails and no one falls</strong>: they see that <em>"he couldn't be pinned"</em> and the target learns <strong>someone tried</strong> (without knowing who).</li>
-            <li><strong>Limits:</strong> the alibi does <strong>NOT</strong> get you off the informant, <strong>NOR</strong> off the day's vote. And it's <strong>not</strong> made public: you can tell people, but they decide whether to believe you.</li>
+            <li><strong>Every correct answer in the prep is a ticket</strong> (in Recon, one per correct question; in The Combination, based on your tries; in The Getaway, one per checkpoint).</li>
+            <li><strong>One</strong> alibi is <strong>drawn</strong> among <strong>everyone</strong> (vultures too) for that night: more tickets, better odds. If nobody gets anything right, there's no alibi that night.</li>
+            <li>Only <strong>the holder</strong> knows. It's not announced.</li>
+            <li>If the vultures tip off whoever has the alibi, <strong>the tip-off fails</strong>: nobody falls by tip-off that night and the target learns in private that someone tried (without knowing who).</li>
+            <li>It does <strong>not</strong> protect you from the Informant <strong>or</strong> the vote.</li>
           </ul>
           <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> otra razón para <strong>acertar la trivia</strong>. Y si dices que te intentaron delatar pero tenías coartada, puede ser verdad… o un farol. Juzga la credibilidad, no la palabra.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> another reason to <strong>nail the trivia</strong>. And if you say they tried to rat you out but you had an alibi, it might be true… or a bluff. Judge the credibility, not the word.</span>
+            <span class="lang-es"><strong>Lo que te conviene:</strong> otra razón para hacer bien la preparación. Y si alguien dice «me intentaron delatar pero tenía coartada», puede ser verdad… o un farol.</span>
+            <span class="lang-en"><strong>What's good for you:</strong> another reason to do the prep well. And if someone says "they tried to tip me off but I had an alibi", it may be true… or a bluff.</span>
           </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 10 -->
-      <section class="sec" id="s10" data-search>
+      <!-- 6.4 VIGÍA -->
+      <section class="sec" id="s6-4" data-search>
         <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">10</span>
-          <span class="sec-icon"><img src="./como-se-juega/reckoning.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">El amanecer (qué se cuenta y qué queda oculto)</span><span class="lang-en">Daybreak (what gets told and what stays hidden)</span></h2>
-        </div>
-        <div class="layer-story">
-          <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
-          <p>
-            <span class="lang-es">"Amanece. Recuento. Cuento quién falta en la mesa y por qué. Cuento cuánto entró en la caja y cuánto faltó. Lo que no cuento es lo que no es asunto público: quién sigue siendo qué, eso lo averiguáis vosotros."</span>
-            <span class="lang-en">"Dawn. Headcount. I count who's missing from the table and why. I count how much went into the box and how much fell short. What I don't count is what isn't public business: who's still what — that you figure out yourselves."</span>
-          </p>
-        </div>
-        <div class="layer-game">
-          <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">Al amanecer, El Perista te pone al corriente de lo <strong>público</strong>:</span>
-            <span class="lang-en">At dawn, the Fence brings you up to speed on the <strong>public</strong> stuff:</span>
-          </p>
-          <ul class="lang-es">
-            <li><strong>Quién cayó anoche y por qué vía:</strong> delación de los buitres (el caído era honrado) o caza del confidente (el caído era buitre). <strong>Toda caída revela el bando del caído.</strong></li>
-            <li><strong>Cómo fue el golpe:</strong> cuánto entró y, sobre todo, <strong>si faltó dinero</strong> y cuánto. Con buen reconocimiento, el número es nítido; con uno malo, va emborronado ("a ciegas").</li>
-            <li>Si el <strong>confidente</strong> cazó a alguien, <strong>ese día no hay votación</strong>.</li>
-          </ul>
-          <ul class="lang-en">
-            <li><strong>Who fell last night and by which route:</strong> tip-off from the vultures (the fallen was loyal) or a catch by the informant (the fallen was a vulture). <strong>Every fall reveals the fallen one's side.</strong></li>
-            <li><strong>How the job went:</strong> how much came in and, above all, <strong>whether money fell short</strong> and how much. With a good recon, the number is sharp; with a bad one, it comes smudged ("blind").</li>
-            <li>If the <strong>informant</strong> bagged someone, <strong>there's no vote that day</strong>.</li>
-          </ul>
-          <p>
-            <span class="lang-es"><strong>Qué NO se destapa hasta el final:</strong> el rol de quien sigue vivo, los robos exactos de cada uno, y quién era el <strong>Vigía</strong> (ver §11) — eso solo sale en el expediente (§15).</span>
-            <span class="lang-en"><strong>What does NOT get uncovered until the end:</strong> the role of whoever's still alive, each person's exact thefts, and who was the <strong>Lookout</strong> (see §11) — that only comes out in the dossier (§15).</span>
-          </p>
-          <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> el amanecer es tu <strong>ronda de pistas</strong>. Apúntalas: déficit, quién cayó, de qué bando. Todo suma para el voto.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> daybreak is your <strong>round of clues</strong>. Note them down: shortfall, who fell, which side. It all adds up for the vote.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECCIÓN 11 -->
-      <section class="sec" id="s11" data-search>
-        <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">11</span>
+          <span class="sec-num sm" aria-hidden="true">6.4</span>
           <span class="sec-icon"><img src="./como-se-juega/lookout.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">El Vigía (un honrado que ve si robaste)</span><span class="lang-en">The Lookout (a loyal who sees if you stole)</span></h2>
+          <h2 class="sec-title"><span class="lang-es">El Vigía</span><span class="lang-en">The Lookout</span></h2>
         </div>
         <div class="layer-story">
           <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
           <p>
-            <span class="lang-es">"Entre los honrados puede haber un par de ojos extra: el vigía. Cada noche elige a uno y, cuando sale el sol, sabe si esa persona metió la mano. Información de oro… si consigue usarla sin delatarse. Porque el que sabe de más, desaparece pronto."</span>
-            <span class="lang-en">"Among the loyals there may be an extra pair of eyes: the lookout. Each night they pick one person and, when the sun comes up, they know whether that person dipped in. Gold-grade intel… if they can use it without giving themselves away. Because the one who knows too much disappears early."</span>
+            <span class="lang-es">"Entre los honrados puede haber un par de ojos extra: el vigía. Cada noche elige a uno y, cuando sale el sol, sabe si esa persona metió la mano. Información de oro… si consigue usarla sin delatarse."</span>
+            <span class="lang-en">"Among the loyals there may be an extra pair of eyes: the lookout. Every night they pick someone and, when the sun comes up, they know whether that person dipped in. Golden information… if they can use it without giving themselves away."</span>
+            <span class="attrib">— <span class="lang-es">El Perista</span><span class="lang-en">The Fence</span></span>
           </p>
         </div>
         <div class="layer-game">
           <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">El <strong>Vigía</strong> es un <strong>rol honrado</strong> secreto que activa el anfitrión. <strong>Solo en bandas de 8 o más.</strong></span>
-            <span class="lang-en">The <strong>Lookout</strong> is a secret <strong>loyal role</strong> the host enables. <strong>Only in crews of 8 or more.</strong></span>
-          </p>
+          <p class="lang-es">El <strong>Vigía</strong> es un <strong>honrado</strong> con un poder secreto. Lo activa el anfitrión, <strong>solo en bandas de 8 o más</strong>.</p>
+          <p class="lang-en">The <strong>Lookout</strong> is a <strong>loyal</strong> with a secret power. The host turns it on, <strong>only in crews of 8 or more</strong>.</p>
           <ul class="lang-es">
-            <li><strong>Al empezar el reconocimiento</strong> de cada ronda, el Vigía elige <strong>a una persona</strong> para vigilar (puede repetir).</li>
-            <li><strong>Tras el golpe</strong>, descubre <strong>en privado si esa persona picoteó</strong> esa noche.
-              <ul>
-                <li>Si "picoteó" → es culpable, es un buitre.</li>
-                <li>Si "no picoteó" → puede ser un honrado… o un buitre que esa noche no robó.</li>
-              </ul>
-            </li>
-            <li>Nadie sabe quién es el Vigía (ni siquiera se revela si cae: aparece solo como "honrado"). Se destapa en el expediente final.</li>
+            <li><strong>Antes de la Preparación</strong>, elige a <strong>una persona</strong> para vigilar (puede repetir).</li>
+            <li><strong>Al amanecer</strong> sabe, en privado, <strong>si esa persona robó</strong> esa noche. «Robó» → es buitre seguro. «No robó» → puede ser honrado… o un buitre que esa noche no robó.</li>
+            <li>Nadie sabe quién es el Vigía. Si cae, solo se ve que era «honrado»; se descubre en el Expediente.</li>
           </ul>
           <ul class="lang-en">
-            <li><strong>At the start of the recon</strong> each round, the Lookout picks <strong>one person</strong> to watch (can repeat).</li>
-            <li><strong>After the job</strong>, they find out <strong>privately whether that person skimmed</strong> that night.
-              <ul>
-                <li>If "skimmed" → guilty, a vulture.</li>
-                <li>If "didn't skim" → could be a loyal… or a vulture who didn't steal that night.</li>
-              </ul>
-            </li>
-            <li>No one knows who the Lookout is (it isn't even revealed if they fall: they show up only as "loyal"). It's uncovered in the final dossier.</li>
+            <li><strong>Before the Prep</strong>, they pick <strong>one person</strong> to watch (repeats allowed).</li>
+            <li><strong>At daybreak</strong> they learn, in private, <strong>whether that person skimmed</strong> that night. "Skimmed" → definitely a vulture. "Didn't skim" → could be loyal… or a vulture who didn't skim that night.</li>
+            <li>Nobody knows who the Lookout is. If they fall, they only show as "loyal"; it's revealed in the File.</li>
           </ul>
           <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene (Vigía):</strong> tu info es valiosísima, pero si la cuentas a lo bruto, los buitres te delatan. Convence <strong>sin quemarte</strong>.</span>
-            <span class="lang-en"><strong>What's good for you (Lookout):</strong> your intel is priceless, but if you blurt it out, the vultures rat you out. Convince <strong>without burning yourself</strong>.</span>
+            <span class="lang-es"><strong>Lo que te conviene (Vigía):</strong> tu información vale oro, pero si la cuentas a lo bruto, los buitres te delatan. Convence sin quemarte.</span>
+            <span class="lang-en"><strong>What's good for you (Lookout):</strong> your info is gold, but if you blurt it out, the vultures tip you off. Convince without burning yourself.</span>
           </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 12 -->
-      <section class="sec" id="s12" data-search>
+      <!-- 6.5 RECLUTAMIENTO -->
+      <section class="sec" id="s6-5" data-search>
         <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">12</span>
+          <span class="sec-num sm" aria-hidden="true">6.5</span>
           <span class="sec-icon"><img src="./como-se-juega/recruitment.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">El reclutamiento (la jugada de remontada del último buitre)</span><span class="lang-en">Recruitment (the last vulture's comeback play)</span></h2>
+          <h2 class="sec-title"><span class="lang-es">El reclutamiento</span><span class="lang-en">Recruitment</span></h2>
         </div>
         <div class="layer-story">
           <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
           <p>
-            <span class="lang-es">"Te has quedado solo. El último de los tuyos. Puedes seguir delatando… o tentar a un honrado: comprar su silencio y meterlo en la banda. Un aliado para sobrevivir, a cambio de medio botín. Tú verás si te compensa."</span>
-            <span class="lang-en">"You're on your own. The last of your kind. You can keep ratting people out… or tempt a loyal: buy their silence and bring them into the crew. An ally to survive, in exchange for half the loot. Up to you whether it's worth it."</span>
+            <span class="lang-es">"Te has quedado solo. El último de los tuyos. Puedes seguir delatando… o tentar a un honrado: comprar su silencio y meterlo en la banda. Un aliado para sobrevivir, a cambio de partir el botín."</span>
+            <span class="lang-en">"You're on your own. The last of your kind. You can keep tipping people off… or tempt a loyal: buy their silence and bring them into the flock. An ally to survive, at the price of splitting the haul."</span>
+            <span class="attrib">— <span class="lang-es">El Perista</span><span class="lang-en">The Fence</span></span>
           </p>
         </div>
         <div class="layer-game">
           <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">Si la partida <strong>empezó con dos o más buitres</strong> y queda <strong>uno solo vivo</strong>, esa noche el superviviente puede, <strong>en vez de delatar</strong>, <strong>ofrecer a un honrado unirse a la banda</strong>. Es <strong>opcional</strong> y <strong>de un solo uso</strong>.</span>
-            <span class="lang-en">If the game <strong>started with two or more vultures</strong> and <strong>only one is left alive</strong>, that night the survivor can, <strong>instead of ratting someone out</strong>, <strong>offer a loyal to join the crew</strong>. It's <strong>optional</strong> and <strong>one-time use</strong>.</span>
-          </p>
+          <p class="lang-es">Solo si la partida <strong>empezó con más de un buitre</strong> y queda <strong>uno solo</strong>: esa noche, <strong>en vez de delatar</strong>, puede <strong>ofrecer a un honrado unirse</strong>. Es opcional y <strong>de un solo uso</strong> (se gasta al enviar la oferta).</p>
+          <p class="lang-en">Only if the game <strong>started with more than one vulture</strong> and <strong>just one</strong> is left: that night, <strong>instead of tipping someone off</strong>, they can <strong>offer a loyal to join</strong>. It's optional and <strong>one-use only</strong> (spent once the offer is sent).</p>
           <ul class="lang-es">
-            <li>Si el honrado <strong>acepta</strong>: se vuelve buitre (entra al canal secreto, puede picotear). <strong>Esa noche no cae nadie.</strong></li>
-            <li>Si <strong>rechaza</strong> (o no responde a tiempo): es <strong>delatado</strong> y cae detenido… salvo que tenga <strong>coartada</strong> esa noche. Aun detenido, <strong>si ganan los honrados cobra su parte</strong>.</li>
-            <li><strong>El precio:</strong> pasáis de uno a dos buitres, así que <strong>si ganáis, el botín se parte entre los dos</strong>.</li>
-            <li><strong>Un solo uso:</strong> una vez enviada la oferta (se acepte o no), se gasta para el resto de la partida.</li>
+            <li>Si el honrado <strong>acepta</strong>: pasa a ser buitre (entra al chat secreto y puede robar). Esa noche no cae nadie por delación.</li>
+            <li>Si <strong>rechaza</strong> o <strong>no contesta a tiempo</strong>: queda <strong>delatado</strong>, salvo que tenga la coartada. Aun caído, si ganan los honrados, cobra su parte.</li>
+            <li><strong>El precio:</strong> si los buitres ganan, el botín se parte entre los dos.</li>
           </ul>
           <ul class="lang-en">
-            <li>If the loyal <strong>accepts</strong>: they turn vulture (enter the secret channel, can skim). <strong>No one falls that night.</strong></li>
-            <li>If they <strong>refuse</strong> (or don't answer in time): they're <strong>ratted out</strong> and arrested… unless they hold an <strong>alibi</strong> that night. Even arrested, <strong>if the loyals win they get their share</strong>.</li>
-            <li><strong>The price:</strong> you go from one vulture to two, so <strong>if you win, the loot is split between the two of you</strong>.</li>
-            <li><strong>One-time use:</strong> once the offer is sent (accepted or not), it's spent for the rest of the game.</li>
+            <li>If the loyal <strong>accepts</strong>: they become a vulture (join the secret chat and can skim). Nobody falls by tip-off that night.</li>
+            <li>If they <strong>refuse</strong> or <strong>don't answer in time</strong>: they're <strong>tipped off</strong>, unless they have the alibi. Even if they fall, if the loyals win they get their share.</li>
+            <li><strong>The price:</strong> if the vultures win, the haul is split between the two.</li>
           </ul>
-          <p>
-            <span class="lang-es"><strong>Nota:</strong> si la partida <strong>empezó con un único buitre</strong> (grupos pequeños), el reclutamiento está <strong>desactivado</strong> — es una remontada, no una ventaja de salida.</span>
-            <span class="lang-en"><strong>Note:</strong> if the game <strong>started with a single vulture</strong> (small groups), recruitment is <strong>disabled</strong> — it's a comeback, not a starting advantage.</span>
-          </p>
           <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> como buitre solitario, reclutar te da un aliado para sobrevivir, pero partes el pastel. Como honrado al que le ofrecen entrar… decides a qué juegas.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> as a lone vulture, recruiting gives you an ally to survive, but you split the pie. As a loyal being offered a way in… you decide what game you're playing.</span>
+            <span class="lang-es"><strong>Lo que te conviene:</strong> al buitre solitario, un aliado le da aire pero parte el pastel. Al honrado tentado… decides a qué juegas.</span>
+            <span class="lang-en"><strong>What's good for you:</strong> for the lone vulture, an ally buys time but splits the pie. For the tempted loyal… you decide which game you're playing.</span>
           </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 13 -->
-      <section class="sec" id="s13" data-search>
+      <!-- 6.6 REPARTO -->
+      <section class="sec" id="s6-6" data-search>
         <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">13</span>
-          <span class="sec-icon"><img src="./como-se-juega/reckoning.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">El ajuste de cuentas (la votación del día)</span><span class="lang-en">The Reckoning (the day's vote)</span></h2>
+          <span class="sec-num sm" aria-hidden="true">6.6</span>
+          <span class="sec-icon"><img src="./como-se-juega/loot.png" alt="" width="30" height="30"></span>
+          <h2 class="sec-title"><span class="lang-es">El reparto del botín</span><span class="lang-en">Splitting the haul</span></h2>
         </div>
         <div class="layer-story">
           <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
           <p>
-            <span class="lang-es">"Las cartas, boca arriba. Habláis, acusáis, defendéis. Y luego votáis: ¿a quién entrega la banda? El voto es secreto hasta que cierro el plazo… y entonces se ven todos a la vez. Quien más votos reciba, a la calle — y se sabrá de qué pie cojeaba. Aquí siempre cae alguien. El silencio no os salva."</span>
-            <span class="lang-en">"Cards on the table, face up. You talk, you accuse, you defend. And then you vote: who does the crew hand over? The vote is secret until I close the window… and then they all show at once. Whoever gets the most votes, out they go — and it'll be known which way they leaned. Here someone always falls. Silence won't save you."</span>
+            <span class="lang-es">"Y llega el momento de la verdad: abro el expediente. Quién robó, cuánto, quién fingió mejor y cuánto se lleva cada uno. Los alijos ya están cobrados. El botín, para los que ganaron, y no a partes iguales: el mejor ladrón se lleva más."</span>
+            <span class="lang-en">"And here comes the moment of truth: I open the file. Who skimmed, how much, who faked it best and how much each one walks away with. The stashes are already paid. The haul goes to the winners, and not in equal shares: the best thief takes more."</span>
+            <span class="attrib">— <span class="lang-es">El Perista</span><span class="lang-en">The Fence</span></span>
           </p>
         </div>
         <div class="layer-game">
           <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">La banda debate y <strong>vota a quién expulsar</strong>.</span>
-            <span class="lang-en">The crew debates and <strong>votes on who to throw out</strong>.</span>
-          </p>
+          <p class="lang-es">Al acabar, El Perista <strong>revela todos los roles</strong> y reparte.</p>
+          <p class="lang-en">When it's over, the Fence <strong>reveals every role</strong> and pays out.</p>
           <ul class="lang-es">
-            <li><strong>Mientras se decide, el voto es secreto.</strong> Al cerrarse el plazo, <strong>se revelan todos a la vez</strong>: se ve a quién votó cada uno <strong>de verdad</strong> (más allá de lo que dijera en el debate).</li>
-            <li>El <strong>más votado queda fuera</strong> y se revela si era <strong>honrado</strong> o <strong>buitre</strong>.</li>
-            <li><strong>Empate:</strong> si dos o más reciben los mismos votos, <strong>la poli se lleva a uno al azar</strong> de entre los empatados. (Y si nadie vota, cae uno al azar de toda la banda.) <strong>Siempre cae alguien.</strong></li>
-            <li>El historial de votos <strong>queda consultable</strong>: con quién vota cada cual, ronda tras ronda, es de las mejores pistas.</li>
+            <li><strong>Si ganan los honrados:</strong> el botín se reparte entre <strong>todos los honrados, también los caídos</strong>: <strong>la mitad, a partes iguales</strong>; <strong>la otra mitad, por mérito</strong> (tus aciertos en la preparación y la <strong>puntería de tus votos</strong>: cuántos cayeron en un buitre). Caer pronto no te hunde: cuenta lo bien que jugaste, no cuánto duraste.</li>
+            <li><strong>Prima de golpe limpio:</strong> si echáis a todos los buitres, se suma una prima por las noches que os ahorrasteis. <strong>Cuanto antes, más prima.</strong></li>
+            <li><strong>Si ganan los buitres:</strong> el botín se reparte a partes iguales entre los <strong>buitres que siguen en la banda</strong>. Los buitres caídos no cobran botín, solo su alijo.</li>
+            <li><strong>Los alijos</strong> ya son de quien los robó, gane o pierda su bando (menos la parte confiscada si lo cazó el Confidente).</li>
+            <li>El <strong>Expediente</strong> muestra cuánto se lleva cada uno (alijo + botín): ahí se ve quién fue el mejor ladrón.</li>
           </ul>
           <ul class="lang-en">
-            <li><strong>While it's being decided, the vote is secret.</strong> When the window closes, <strong>they all reveal at once</strong>: you see who each person voted for <strong>for real</strong> (beyond whatever they said in the debate).</li>
-            <li>The <strong>most-voted one is out</strong> and it's revealed whether they were <strong>loyal</strong> or <strong>vulture</strong>.</li>
-            <li><strong>Tie:</strong> if two or more get the same votes, <strong>the cops take one at random</strong> from among the tied. (And if no one votes, one falls at random from the whole crew.) <strong>Someone always falls.</strong></li>
-            <li>The voting history <strong>stays consultable</strong>: who each person votes with, round after round, is one of the best clues.</li>
+            <li><strong>If the loyals win:</strong> the haul is split among <strong>all loyals, including those knocked out</strong>: <strong>half in equal shares</strong>; <strong>the other half by merit</strong> (your correct answers in the prep and your <strong>vote accuracy</strong>: how many of your votes landed on a vulture). Falling early doesn't sink you: what counts is how well you played, not how long you lasted.</li>
+            <li><strong>Clean-job bonus:</strong> if you throw out every vulture, a bonus is added for the nights you saved. <strong>The sooner, the bigger.</strong></li>
+            <li><strong>If the vultures win:</strong> the haul is split equally among the <strong>vultures still in the crew</strong>. Fallen vultures get no haul, only their stash.</li>
+            <li><strong>Stashes</strong> already belong to whoever skimmed them, win or lose (minus the part seized if the Informant caught them).</li>
+            <li><strong>The File</strong> shows what each player takes home (stash + haul): that's where you see who was the best thief.</li>
           </ul>
           <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> es el <strong>arma principal de los honrados</strong> — expulsad a los buitres antes de que os vendan. Vota <strong>en caliente</strong>, con el déficit de anoche fresco, y mira los <strong>patrones de voto</strong> de los demás (quién salva siempre a quién).</span>
-            <span class="lang-en"><strong>What's good for you:</strong> it's the loyals' <strong>main weapon</strong> — throw the vultures out before they sell you off. Vote <strong>while it's hot</strong>, with last night's shortfall fresh, and watch the others' <strong>voting patterns</strong> (who always saves whom).</span>
+            <span class="lang-es"><strong>Lo que te conviene (honrado):</strong> juega bien toda la partida, no solo sobrevive: el mérito sube tu parte.</span>
+            <span class="lang-en"><strong>What's good for you (loyal):</strong> play well the whole game, don't just survive: merit raises your share.</span>
           </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 14 -->
-      <section class="sec" id="s14" data-search>
+      <!-- 6.7 MINIJUEGOS -->
+      <section class="sec" id="s6-7" data-search>
         <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">14</span>
-          <span class="sec-icon"><img src="./como-se-juega/crew.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">Cómo termina la partida y quién gana</span><span class="lang-en">How the game ends and who wins</span></h2>
+          <span class="sec-num sm" aria-hidden="true">6.7</span>
+          <span class="sec-icon"><img src="./como-se-juega/recon.png" alt="" width="30" height="30"></span>
+          <h2 class="sec-title"><span class="lang-es">Los minijuegos de la preparación</span><span class="lang-en">The prep mini-games</span></h2>
         </div>
         <div class="layer-story">
           <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
           <p>
-            <span class="lang-es">"Esto se acaba de una de tres maneras: cuando no queda ni un buitre en pie, cuando ya no queda ni un honrado, o cuando solo quedáis dos. Entonces abro las cartas y se ve quién era quién."</span>
-            <span class="lang-en">"This ends one of three ways: when there isn't a single vulture left standing, when there isn't a single loyal left, or when only two of you remain. Then I open the cards and it's seen who was who."</span>
+            <span class="lang-es">"Antes de forzar nada, el plano. Estudiáis el sitio, la alarma, la ruta de huida. Si os sabéis la casa, el golpe sale redondo y rendís más. Si vais a ciegas… se roba a oscuras, y alguien lo agradecerá."</span>
+            <span class="lang-en">"Before you force anything, the blueprint. You study the place, the alarm, the way out. If you know the house, the job goes clean and you bring back more. Go in blind… and you rob in the dark, and someone will be grateful for it."</span>
+            <span class="attrib">— <span class="lang-es">El Perista</span><span class="lang-en">The Fence</span></span>
           </p>
         </div>
         <div class="layer-game">
           <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">La partida termina en cuanto pasa <strong>una</strong> de estas cosas:</span>
-            <span class="lang-en">The game ends the moment <strong>one</strong> of these happens:</span>
-          </p>
+          <p class="lang-es">Cada noche la Preparación es <strong>uno</strong> de estos tres minijuegos (el anfitrión elige uno fijo o «Mezcla», que los sortea). Lo juega toda la banda, cada uno el suyo.</p>
+          <p class="lang-en">Each night the Prep is <strong>one</strong> of these three mini-games (the host picks a fixed one or "Mixed", which draws them). The whole crew plays, each on their own.</p>
+          <ul class="lang-es">
+            <li><strong>El Plano (Reconocimiento):</strong> una ficha del sitio del golpe que estudias sin prisa y, después, <strong>5 preguntas</strong> con reloj sobre ella.</li>
+            <li><strong>La Combinación:</strong> descifras <strong>tu propio código</strong> de 4 dígitos (del 0 al 9, sin repetir) con un reloj y un máximo de intentos. Tras cada intento, cada casilla te dice si el dígito <strong>va ahí</strong> ✅, <strong>está en otra posición</strong> ↔ o <strong>no está</strong> ✗. Cuantos menos intentos, mejor cuenta para la banda.</li>
+            <li><strong>La Huida:</strong> conduces <strong>tu propia carretera</strong> de 3 carriles y esquivas las vallas de la policía con ◀ ▶. Hay <strong>5 puntos de control</strong>; cada uno que pases cuenta como un acierto. <strong>Un choque y se acabó</strong>, y no se puede pausar.</li>
+          </ul>
+          <ul class="lang-en">
+            <li><strong>The Blueprint (Recon):</strong> a file on the job's location that you study at your own pace and then <strong>5 questions</strong> about it, against the clock.</li>
+            <li><strong>The Combination:</strong> you crack <strong>your own code</strong> of 4 digits (0 to 9, no repeats) against the clock and with a limited number of tries. After each try, every box tells you whether the digit <strong>goes there</strong> ✅, <strong>is in another position</strong> ↔ or <strong>isn't in the code</strong> ✗. The fewer tries, the better it counts for the crew.</li>
+            <li><strong>The Getaway:</strong> you drive <strong>your own road</strong> with 3 lanes and dodge the police barriers with ◀ ▶. There are <strong>5 checkpoints</strong>; each one you pass counts as a correct answer. <strong>One crash and it's over</strong>, and there's no pausing.</li>
+          </ul>
+          <p class="lang-es">En los tres, el resultado de <strong>toda la banda</strong> decide lo mismo:</p>
+          <p class="lang-en">In all three, the result of <strong>the whole crew</strong> decides the same things:</p>
           <ol class="lang-es" style="padding-left:20px">
-            <li><strong>No queda ningún buitre</strong> (los habéis detenido o expulsado a todos) → <strong>ganan los Honrados</strong>.</li>
-            <li><strong>Todos los vivos son buitres</strong> (no queda ningún honrado) → <strong>ganan los Buitres</strong>.</li>
-            <li><strong>Solo quedan dos jugadores</strong> → <strong>ganan los Buitres</strong> (si no acabó antes por la condición 1 o 2 es que al menos uno de los dos es buitre).</li>
+            <li><strong>Cuánto dinero da el golpe</strong>: mejor preparación, más botín.</li>
+            <li><strong>Si la bóveda queda clara o a ciegas</strong>: con buena preparación, el déficit de la noche se sabe con exactitud; con mala, va emborronado.</li>
+            <li><strong>Las papeletas de la coartada</strong> (ver 5.3).</li>
           </ol>
           <ol class="lang-en" style="padding-left:20px">
-            <li><strong>No vulture is left</strong> (you've arrested or thrown them all out) → <strong>the Loyals win</strong>.</li>
-            <li><strong>Everyone alive is a vulture</strong> (no loyal is left) → <strong>the Vultures win</strong>.</li>
-            <li><strong>Only two players remain</strong> → <strong>the Vultures win</strong> (if it didn't end earlier by condition 1 or 2, it means at least one of the two is a vulture).</li>
+            <li><strong>How much money the job brings in</strong>: better prep, bigger haul.</li>
+            <li><strong>Whether the vault is clear or blind</strong>: with good prep, the night's shortfall is known exactly; with bad prep, it's blurred.</li>
+            <li><strong>The alibi tickets</strong> (see 5.3).</li>
           </ol>
           <div class="tip">
-            <span class="lang-es"><strong>Ojo:</strong> mientras quede algún honrado y haya <strong>más de dos</strong> vivos, la partida <strong>sigue</strong> aunque los buitres ya sean mayoría. Es a propósito: les da más noches para <strong>picotear y engordar su parte</strong>.</span>
-            <span class="lang-en"><strong>Careful:</strong> as long as some loyal remains and there are <strong>more than two</strong> alive, the game <strong>goes on</strong> even if the vultures are already the majority. It's on purpose: it gives them more nights to <strong>skim and fatten their share</strong>.</span>
-          </div>
-          <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> como honrado, tienes que <strong>cazarlos a todos antes de que la banda baje a dos</strong>. Como buitre, <strong>basta sobrevivir</strong> (que quede uno).</span>
-            <span class="lang-en"><strong>What's good for you:</strong> as a loyal, you have to <strong>catch them all before the crew drops to two</strong>. As a vulture, <strong>just surviving is enough</strong> (one left standing).</span>
+            <span class="lang-es">Cuenta el resultado de la banda entera, no el tuyo solo: un buitre que falla adrede <strong>no basta</strong> para dejar la bóveda a ciegas. Y <strong>cómo le fue a cada uno</strong> queda en el Tablón.</span>
+            <span class="lang-en">It's the whole crew's result that counts, not yours alone: one vulture failing on purpose <strong>isn't enough</strong> to leave the vault blind. And <strong>how each player did</strong> stays on the Board.</span>
           </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 15 -->
-      <section class="sec" id="s15" data-search>
+      <!-- ========================= CONSULTA: GLOSARIO ========================= -->
+      <section class="cheat" id="glosario" data-search>
         <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">15</span>
+          <span class="sec-num" aria-hidden="true">7</span>
           <span class="sec-icon"><img src="./como-se-juega/file.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">El reparto del botín y el ranking</span><span class="lang-en">The loot split and the ranking</span></h2>
-        </div>
-        <div class="layer-story">
-          <span class="layer-tag"><span class="lang-es">En la guarida</span><span class="lang-en">In the hideout</span></span>
-          <p>
-            <span class="lang-es">"Y llega el momento de la verdad: abro el expediente. Quién picoteó, cuánto, quién fingió mejor y cuánto se lleva cada uno. Los alijos ya están cobrados. El botín que quede, para los que ganaron — y no a partes iguales: el mejor ladrón se lleva más."</span>
-            <span class="lang-en">"And here comes the moment of truth: I open the dossier. Who skimmed, how much, who faked it best and how much each one walks away with. The stashes are already cashed. Whatever loot is left goes to the winners — and not in equal shares: the best thief takes more."</span>
-          </p>
-        </div>
-        <div class="layer-game">
-          <span class="layer-tag"><span class="lang-es">Qué hace</span><span class="lang-en">What it does</span></span>
-          <p>
-            <span class="lang-es">Cuando acaba, El Perista <strong>revela todos los roles</strong> y reparte.</span>
-            <span class="lang-en">When it's over, the Fence <strong>reveals every role</strong> and divides up.</span>
-          </p>
-          <ul class="lang-es">
-            <li><strong>Los alijos ya están cobrados</strong> por quien los picoteó, ganen o pierdan. (Si te pilló el confidente, pierdes <strong>una parte</strong> del alijo; si te expulsaron por voto, lo conservas entero.)</li>
-            <li><strong>El botín común que quede:</strong>
-              <ul>
-                <li><strong>Si ganaron los Honrados:</strong> una <strong>mitad</strong> se reparte <strong>igual entre todos los honrados</strong> (incluidos los detenidos o expulsados: que te delataran no te quita tu parte). La <strong>otra mitad va por mérito</strong>: cuánto acertaste en el reconocimiento y la <strong>puntería de tus votos</strong> (cuántos cayeron en un buitre). Así el mejor detective se lleva más, pero nadie se queda sin su parte. Y <strong>si te delataron pronto no te penaliza</strong>: cuenta lo bien que jugaste, no cuánto duraste.</li>
-                <li><strong>Si sobrevive algún Buitre:</strong> se lo lleva(n) él o ellos (a partes iguales si son dos). Los buitres pillados no cobran botín, solo lo que les quede de alijo.</li>
-              </ul>
-            </li>
-            <li>Además hay un <strong>marcador individual</strong> (alijo + tu parte del botín) para ver quién fue el mejor ladrón.</li>
-          </ul>
-          <ul class="lang-en">
-            <li><strong>The stashes are already cashed</strong> by whoever skimmed them, win or lose. (If the informant caught you, you lose <strong>a portion</strong> of the stash; if you were voted out, you keep it whole.)</li>
-            <li><strong>Whatever common loot is left:</strong>
-              <ul>
-                <li><strong>If the Loyals won:</strong> <strong>one half</strong> is split <strong>equally among all loyals</strong> (including the arrested or thrown-out ones: being ratted out doesn't cost you your share). The <strong>other half goes by merit</strong>: how well you did in the recon and the <strong>accuracy of your votes</strong> (how many landed on a vulture). So the best detective takes more, but no one is left without their share. And <strong>getting ratted out early doesn't penalize you</strong>: what counts is how well you played, not how long you lasted.</li>
-                <li><strong>If any Vulture survives:</strong> he or they take it (in equal shares if there are two). Caught vultures get no loot, only whatever's left of their stash.</li>
-              </ul>
-            </li>
-            <li>There's also an <strong>individual scoreboard</strong> (stash + your share of the loot) to see who was the best thief.</li>
-          </ul>
-          <div class="tip">
-            <span class="lang-es"><strong>Lo que te conviene:</strong> como honrado, <strong>juega bien toda la partida</strong>, no solo sobrevive — el mérito (trivia + votos certeros) sube tu parte. Como buitre, equilibra el alijo que te aseguras con la opción al botín.</span>
-            <span class="lang-en"><strong>What's good for you:</strong> as a loyal, <strong>play well the whole game</strong>, don't just survive — merit (trivia + accurate votes) raises your share. As a vulture, balance the stash you lock in against the shot at the loot.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- CHULETA DE TÉRMINOS -->
-      <section class="cheat" id="chuleta" data-search>
-        <div class="sec-head">
-          <span class="sec-num" aria-hidden="true">☰</span>
-          <span class="sec-icon"><img src="./como-se-juega/file.png" alt="" width="30" height="30"></span>
-          <h2 class="sec-title"><span class="lang-es">Chuleta rápida (términos)</span><span class="lang-en">Quick cheat sheet (terms)</span></h2>
+          <h2 class="sec-title"><span class="lang-es">Glosario</span><span class="lang-en">Glossary</span></h2>
         </div>
         <dl class="cheat-grid lang-es">
+          <div class="cheat-card"><dt>Banda</dt><dd>Todos los jugadores de la partida.</dd></div>
+          <div class="cheat-card"><dt>Honrado</dt><dd>El bando mayoritario. Gana si no queda ningún buitre.</dd></div>
+          <div class="cheat-card"><dt>Buitre</dt><dd>El bando oculto. Roba del botín y delata honrados.</dd></div>
+          <div class="cheat-card"><dt>El Perista</dt><dd>El sistema: reparte roles, lleva las cuentas, cierra las fases y reparte.</dd></div>
           <div class="cheat-card"><dt>Botín</dt><dd>La caja común; se reparte al final entre el bando ganador.</dd></div>
-          <div class="cheat-card"><dt>Alijo</dt><dd>Tu mordida privada (buitre). Segura, pero deja rastro.</dd></div>
-          <div class="cheat-card"><dt>Picotear / tajada</dt><dd>Meter la mano en el golpe y quedarte con parte.</dd></div>
-          <div class="cheat-card"><dt>La Bóveda</dt><dd>El golpe de la noche; cada uno aporta su parte.</dd></div>
-          <div class="cheat-card"><dt>El Plano / reconocimiento</dt><dd>La trivia que prepara el golpe.</dd></div>
-          <div class="cheat-card"><dt>Coartada</dt><dd>Te libra de la delación esa noche (nunca de confidente ni voto).</dd></div>
-          <div class="cheat-card"><dt>Delación</dt><dd>Entregar a un honrado a la poli; queda detenido.</dd></div>
-          <div class="cheat-card"><dt>El Confidente</dt><dd>El soplón que, cuanto más robas, más fácil te delata.</dd></div>
-          <div class="cheat-card"><dt>Calor</dt><dd>Tu rastro reciente de robo; sube al picotear, baja si te agazapas.</dd></div>
-          <div class="cheat-card"><dt>El Vigía</dt><dd>Rol honrado que ve si alguien picoteó (bandas de 8+).</dd></div>
+          <div class="cheat-card"><dt>Alijo</dt><dd>Lo que ha robado un buitre. Es suyo aunque pierda (salvo lo que confisque la policía).</dd></div>
+          <div class="cheat-card"><dt>Picotear / tajada</dt><dd>Robar en el golpe / lo que te quedas esa noche.</dd></div>
+          <div class="cheat-card"><dt>Déficit</dt><dd>El dinero que falta en la caja tras el golpe: lo que se robó esa noche.</dd></div>
+          <div class="cheat-card"><dt>Preparación</dt><dd>El minijuego de cada noche (El Plano, La Combinación o La Huida); decide cuánto da el golpe y las papeletas de coartada.</dd></div>
+          <div class="cheat-card"><dt>Golpe · La Bóveda</dt><dd>Cada uno pone su parte; los buitres eligen cuánto robar.</dd></div>
+          <div class="cheat-card"><dt>A ciegas</dt><dd>Bóveda tras una mala preparación: no se sabe bien cuánto se robó.</dd></div>
+          <div class="cheat-card"><dt>Delación · El Conclave</dt><dd>Los buitres entregan a un honrado a la policía.</dd></div>
+          <div class="cheat-card"><dt>Coartada</dt><dd>Te libra de la delación esa noche (nunca del Confidente ni de la votación).</dd></div>
+          <div class="cheat-card"><dt>Confidente</dt><dd>La tirada nocturna que puede delatar a un buitre; más probable cuanto más calor.</dd></div>
+          <div class="cheat-card"><dt>Calor</dt><dd>Tu rastro reciente de robo; sube al robar y baja si una noche no robas.</dd></div>
+          <div class="cheat-card"><dt>Resultado · El Amanecer</dt><dd>El recuento de la noche: dinero, déficit, quién cayó y por qué.</dd></div>
+          <div class="cheat-card"><dt>Votación · Ajuste de cuentas</dt><dd>La votación del día para echar a alguien; votos públicos al cierre.</dd></div>
+          <div class="cheat-card"><dt>Vigía</dt><dd>Honrado secreto que sabe si la persona que vigila robó (bandas de 8+).</dd></div>
           <div class="cheat-card"><dt>Reclutamiento</dt><dd>El último buitre ofrece a un honrado unirse, en vez de delatar.</dd></div>
-          <div class="cheat-card"><dt>Ajuste de cuentas</dt><dd>La votación del día para expulsar a alguien.</dd></div>
-          <div class="cheat-card"><dt>El Perista</dt><dd>El sistema: lleva las cuentas y reparte.</dd></div>
-          <div class="cheat-card"><dt>Expediente</dt><dd>El informe final con toda la verdad y el ranking.</dd></div>
+          <div class="cheat-card"><dt>Tablón</dt><dd>La pantalla con todo lo público: votos, caídas, resultados de cada noche.</dd></div>
+          <div class="cheat-card"><dt>Prima de golpe limpio</dt><dd>Extra para los honrados si echan a todos los buitres; más cuanto antes.</dd></div>
+          <div class="cheat-card"><dt>Expediente</dt><dd>El informe final: todos los roles, quién robó cuánto y el reparto.</dd></div>
         </dl>
         <dl class="cheat-grid lang-en">
-          <div class="cheat-card"><dt>Loot</dt><dd>The common box; split at the end among the winning side.</dd></div>
-          <div class="cheat-card"><dt>Stash</dt><dd>Your private cut (vulture). Safe, but leaves a trail.</dd></div>
-          <div class="cheat-card"><dt>Skim / cut</dt><dd>Dipping into the job and keeping part of it.</dd></div>
-          <div class="cheat-card"><dt>The Vault</dt><dd>The night's job; everyone puts in their share.</dd></div>
-          <div class="cheat-card"><dt>The Blueprint / recon</dt><dd>The trivia that preps the job.</dd></div>
-          <div class="cheat-card"><dt>Alibi</dt><dd>Gets you off the tip-off that night (never off the informant or the vote).</dd></div>
-          <div class="cheat-card"><dt>Tip-off</dt><dd>Handing a loyal to the cops; they're arrested.</dd></div>
-          <div class="cheat-card"><dt>The Informant</dt><dd>The snitch who, the more you steal, the easier they rat you out.</dd></div>
-          <div class="cheat-card"><dt>Heat</dt><dd>Your recent theft trail; rises when you skim, falls if you lie low.</dd></div>
-          <div class="cheat-card"><dt>The Lookout</dt><dd>Loyal role that sees if someone skimmed (crews of 8+).</dd></div>
-          <div class="cheat-card"><dt>Recruitment</dt><dd>The last vulture offers a loyal to join, instead of ratting someone out.</dd></div>
-          <div class="cheat-card"><dt>The Reckoning</dt><dd>The day's vote to throw someone out.</dd></div>
-          <div class="cheat-card"><dt>The Fence</dt><dd>The system: keeps the books and divides up.</dd></div>
-          <div class="cheat-card"><dt>Dossier</dt><dd>The final report with the whole truth and the ranking.</dd></div>
+          <div class="cheat-card"><dt>Crew</dt><dd>All the players in the game.</dd></div>
+          <div class="cheat-card"><dt>Loyal</dt><dd>The majority side. Wins if no vultures are left.</dd></div>
+          <div class="cheat-card"><dt>Vulture</dt><dd>The hidden side. Skims from the haul and tips off loyals.</dd></div>
+          <div class="cheat-card"><dt>The Fence</dt><dd>The system: deals roles, keeps the books, closes the phases and pays out.</dd></div>
+          <div class="cheat-card"><dt>The haul</dt><dd>The shared pot; split at the end among the winning side.</dd></div>
+          <div class="cheat-card"><dt>Stash</dt><dd>What a vulture has skimmed. Theirs even if they lose (except what the cops seize).</dd></div>
+          <div class="cheat-card"><dt>Skim / cut</dt><dd>Stealing on the job / what you keep that night.</dd></div>
+          <div class="cheat-card"><dt>Shortfall</dt><dd>The money missing from the pot after the job: what was skimmed that night.</dd></div>
+          <div class="cheat-card"><dt>Prep</dt><dd>The nightly mini-game (The Blueprint, The Combination or The Getaway); decides how much the job brings in and the alibi tickets.</dd></div>
+          <div class="cheat-card"><dt>Heist · The Vault</dt><dd>Everyone puts in their part; vultures choose how much to skim.</dd></div>
+          <div class="cheat-card"><dt>Blind</dt><dd>The vault after a bad prep: you can't tell exactly how much was skimmed.</dd></div>
+          <div class="cheat-card"><dt>Tip-off · The Roost</dt><dd>The vultures hand a loyal to the cops.</dd></div>
+          <div class="cheat-card"><dt>Alibi</dt><dd>Protects you from the tip-off that night (never from the Informant or the vote).</dd></div>
+          <div class="cheat-card"><dt>The Informant</dt><dd>The nightly roll that may rat out a vulture; likelier the more heat.</dd></div>
+          <div class="cheat-card"><dt>Heat</dt><dd>Your recent skimming trail; goes up when you skim, down if you skip a night.</dd></div>
+          <div class="cheat-card"><dt>Results · Daybreak</dt><dd>The night's count: money, shortfall, who fell and why.</dd></div>
+          <div class="cheat-card"><dt>Vote · The Reckoning</dt><dd>The day's vote to throw someone out; votes go public at close.</dd></div>
+          <div class="cheat-card"><dt>The Lookout</dt><dd>Secret loyal who learns whether the person they watch skimmed (crews of 8+).</dd></div>
+          <div class="cheat-card"><dt>Recruitment</dt><dd>The last vulture offers a loyal to join, instead of tipping someone off.</dd></div>
+          <div class="cheat-card"><dt>The Board</dt><dd>The screen with everything public: votes, falls, each night's results.</dd></div>
+          <div class="cheat-card"><dt>Clean-job bonus</dt><dd>Extra for the loyals if they throw out every vulture; bigger the sooner.</dd></div>
+          <div class="cheat-card"><dt>The File</dt><dd>The final report: every role, who skimmed how much and the payout.</dd></div>
         </dl>
       </section>
 
       <!-- Sin resultados -->
       <div class="no-results" id="noResults" role="status" aria-live="polite">
         <p>
-          <span class="lang-es">No hay resultados para "<strong id="q-es"></strong>".<br>Prueba con otra palabra: <em>botín, calor, confidente, coartada, voto…</em></span>
-          <span class="lang-en">No results for "<strong id="q-en"></strong>".<br>Try another word: <em>loot, heat, informant, alibi, vote…</em></span>
+          <span class="lang-es">No hay resultados para "<strong id="q-es"></strong>".<br>Prueba con otra palabra: <em>botín, calor, confidente, coartada, votación…</em></span>
+          <span class="lang-en">No results for "<strong id="q-en"></strong>".<br>Try another word: <em>haul, heat, informant, alibi, vote…</em></span>
         </p>
       </div>
 

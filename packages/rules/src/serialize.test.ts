@@ -36,7 +36,7 @@ const state: RoomState = {
     player({ id: "p1", role: "vulture", heatTotal: 30, stashTotal: 80 }),
     player({ id: "p2", role: "vulture" }),
     player({ id: "p3", role: "loyal", isLookout: true }),
-    player({ id: "p4", role: "loyal", status: "detained" }), // caído
+    player({ id: "p4", role: "loyal", status: "detained", fallenRound: 1 }), // caído
   ],
 };
 
@@ -55,6 +55,12 @@ describe("serializeFor — la vista del honrado NO filtra secretos", () => {
   it("SÍ revela el bando de los caídos", () => {
     const fallen = view.players.find((p) => p.id === "p4");
     expect(fallen?.revealedRole).toBe("loyal");
+  });
+
+  it("publica la ronda de la caída solo de los caídos (dato público)", () => {
+    expect(view.players.find((p) => p.id === "p4")?.fallenRound).toBe(1);
+    for (const p of view.players.filter((p) => p.status === "alive"))
+      expect(p.fallenRound).toBeUndefined();
   });
 
   it("NO incluye extras de buitre para un honrado", () => {

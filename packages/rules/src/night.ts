@@ -470,6 +470,7 @@ export function resolveInformant(state: RoomState): RoomState {
       ? {
           ...p,
           status: "detained" as const,
+          fallenRound: state.round,
           stashTotal: Math.round(p.stashTotal * (1 - CONFISCATED_FRACTION)), // confiscación
         }
       : p,
@@ -605,7 +606,8 @@ export function resolveConclave(state: RoomState): RoomState {
 
   const players = state.players.map((p) => {
     if (p.id === recruitedId) return { ...p, role: "vulture" as const };
-    if (p.id === tipOffDetainedId) return { ...p, status: "detained" as const };
+    if (p.id === tipOffDetainedId)
+      return { ...p, status: "detained" as const, fallenRound: state.round };
     return p;
   });
 

@@ -79,7 +79,7 @@ export function CodeLockPoc() {
 
   return (
     <Screen>
-      <MockTopBar title="PoC" steps="recon" />
+      <MockTopBar title="PoC" steps="recon" context={{ minigame: "codeLock" }} />
 
       <CodeLock
         view={view}

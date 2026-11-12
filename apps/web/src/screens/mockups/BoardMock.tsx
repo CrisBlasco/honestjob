@@ -1,13 +1,35 @@
 import { Screen } from "@/components/Screen";
 import { cn } from "@/lib/utils";
+import type { PublicPlayer, RoomView } from "@repo/contract";
 // `Handcuffs` no existe en lucide-react 1.63.0 → usamos `Lock` para "presos/detenidos".
 import { ChevronLeft, Lock, UserX, Users } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { HowToPlay } from "../game/HowToPlay";
+import { GameHud } from "../game/GameHud";
+import { makePlayers, makeRoomView } from "../game/testFixtures";
 import { MockTopBar } from "./MockShell";
 import { PLAYERS, type PlayerStatus, initials, mt } from "./mock";
 
 type Lens = "timeline" | "recon" | "votes" | "band" | "box";
+
+/** Partida de ejemplo para el HUD del Tablón: día de la ronda 3, 5 vivos, 2 presos y 1 fuera. */
+function boardRoom(): RoomView {
+  const players: PublicPlayer[] = makePlayers(8).map((p, i) => {
+    if (i === 5) return { ...p, status: "detained", revealedRole: "loyal", fallenRound: 1 };
+    if (i === 6) return { ...p, status: "detained", revealedRole: "vulture", fallenRound: 2 };
+    if (i === 7) return { ...p, status: "expelled", revealedRole: "loyal", fallenRound: 2 };
+    return p;
+  });
+  const base = makeRoomView();
+  return makeRoomView({
+    code: "MOCK19",
+    phase: "day",
+    step: "amanecer",
+    round: 3,
+    deadline: Date.now() + 2 * 60 * 60 * 1000,
+    players,
+    self: { ...base.self, dawnAcked: true, reckoningToday: true },
+  });
+}
 
 /** S19 — El Tablón del detective: verdad pública/revelada en 5 lentes. */
 export function BoardMock() {
@@ -24,6 +46,8 @@ export function BoardMock() {
   return (
     <Screen>
       <MockTopBar title={mt("Tablón · S19", "The Board · S19")} />
+      {/* Como el Tablón real: el HUD REAL (fase, reloj, pasos, «?») también aquí, en mitad de la ronda. */}
+      <GameHud room={boardRoom()} showRole showBoard={false} />
 
       <header className="flex flex-col gap-3 rounded-xl border border-border bg-card/70 px-4 py-3">
         {/* Fila superior: botón atrás DISCRETO + título. La info manda sobre "volver" (UX-02). */}
@@ -59,9 +83,6 @@ export function BoardMock() {
           />
         </div>
       </header>
-
-      {/* TIP-01: chip plegable "¿Cómo se juega?". El Tablón es público (sin rol) → sin `room`. */}
-      <HowToPlay screen="tablon" />
 
       <Segmented
         items={lenses.map((l) => ({ id: l.id, label: l.label }))}

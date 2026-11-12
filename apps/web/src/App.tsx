@@ -10,6 +10,7 @@ import { Signup } from "@/screens/Signup";
 import { Verify } from "@/screens/Verify";
 import { Board } from "@/screens/game/Board";
 import { Game } from "@/screens/game/Game";
+import { AutoIntroContext } from "@/screens/game/GuideSheet";
 import { Privacy } from "@/screens/legal/Privacy";
 import { Terms } from "@/screens/legal/Terms";
 import { BoardMock } from "@/screens/mockups/BoardMock";
@@ -19,6 +20,7 @@ import { DawnMock } from "@/screens/mockups/DawnMock";
 import { ConclaveMock, ReckoningMock } from "@/screens/mockups/DeliberationMock";
 import { DossierMock } from "@/screens/mockups/DossierMock";
 import { ExpulsionRevealMock } from "@/screens/mockups/ExpulsionRevealMock";
+import { FallenMock } from "@/screens/mockups/FallenMock";
 import { FinaleMock } from "@/screens/mockups/FinaleMock";
 import { GetawayPoc } from "@/screens/mockups/GetawayPoc";
 import { HudMock } from "@/screens/mockups/HudMock";
@@ -29,7 +31,7 @@ import { ReconMock } from "@/screens/mockups/ReconMock";
 import { RecruitmentMock } from "@/screens/mockups/RecruitmentMock";
 import { RevealMock } from "@/screens/mockups/RevealMock";
 import { VaultMock } from "@/screens/mockups/VaultMock";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 export function App() {
   return (
@@ -103,25 +105,35 @@ export function App() {
           }
         />
 
-        {/* Maquetas de pantallas (primera versión visual; datos mock, sin backend) */}
-        <Route path="/mockups" element={<MockupsIndex />} />
-        <Route path="/mockups/hud" element={<HudMock />} />
-        <Route path="/mockups/reveal" element={<RevealMock />} />
-        <Route path="/mockups/recon" element={<ReconMock />} />
-        <Route path="/mockups/codelock" element={<CodeLockPoc />} />
-        <Route path="/mockups/getaway" element={<GetawayPoc />} />
-        <Route path="/mockups/lookout" element={<LookoutMock />} />
-        <Route path="/mockups/vault-loyal" element={<LoyalVaultMock />} />
-        <Route path="/mockups/vault" element={<VaultMock />} />
-        <Route path="/mockups/conclave" element={<ConclaveMock />} />
-        <Route path="/mockups/reckoning" element={<ReckoningMock />} />
-        <Route path="/mockups/recruitment" element={<RecruitmentMock />} />
-        <Route path="/mockups/dawn" element={<DawnMock />} />
-        <Route path="/mockups/board" element={<BoardMock />} />
-        <Route path="/mockups/chat" element={<ChatMock />} />
-        <Route path="/mockups/expulsion-reveal" element={<ExpulsionRevealMock />} />
-        <Route path="/mockups/finale" element={<FinaleMock />} />
-        <Route path="/mockups/dossier" element={<DossierMock />} />
+        {/* Maquetas de pantallas (primera versión visual; datos mock, sin backend). Sin tarjetas de entrada a
+            fase automáticas: no deben gastar las «primeras partidas» del dispositivo. */}
+        <Route
+          element={
+            <AutoIntroContext.Provider value={false}>
+              <Outlet />
+            </AutoIntroContext.Provider>
+          }
+        >
+          <Route path="/mockups" element={<MockupsIndex />} />
+          <Route path="/mockups/hud" element={<HudMock />} />
+          <Route path="/mockups/reveal" element={<RevealMock />} />
+          <Route path="/mockups/recon" element={<ReconMock />} />
+          <Route path="/mockups/codelock" element={<CodeLockPoc />} />
+          <Route path="/mockups/getaway" element={<GetawayPoc />} />
+          <Route path="/mockups/lookout" element={<LookoutMock />} />
+          <Route path="/mockups/vault-loyal" element={<LoyalVaultMock />} />
+          <Route path="/mockups/vault" element={<VaultMock />} />
+          <Route path="/mockups/conclave" element={<ConclaveMock />} />
+          <Route path="/mockups/reckoning" element={<ReckoningMock />} />
+          <Route path="/mockups/recruitment" element={<RecruitmentMock />} />
+          <Route path="/mockups/dawn" element={<DawnMock />} />
+          <Route path="/mockups/board" element={<BoardMock />} />
+          <Route path="/mockups/chat" element={<ChatMock />} />
+          <Route path="/mockups/expulsion-reveal" element={<ExpulsionRevealMock />} />
+          <Route path="/mockups/finale" element={<FinaleMock />} />
+          <Route path="/mockups/dossier" element={<DossierMock />} />
+          <Route path="/mockups/fallen" element={<FallenMock />} />
+        </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

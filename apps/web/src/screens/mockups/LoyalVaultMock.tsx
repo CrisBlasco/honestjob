@@ -2,10 +2,9 @@ import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { HowToPlay } from "../game/HowToPlay";
 import { ownReconFeedback } from "../game/gameCopy";
 import { MockTopBar } from "./MockShell";
-import { HEIST_PITCH, mockHelpRoom, mt } from "./mock";
+import { HEIST_PITCH, mt } from "./mock";
 
 const SHARE = 500; // tu parte esperada
 
@@ -42,9 +41,6 @@ export function LoyalVaultMock() {
         </p>
       </header>
 
-      {/* TIP-01: chip plegable "¿Cómo se juega?" (variante honrado). */}
-      <HowToPlay screen="vault" room={mockHelpRoom("loyal")} />
-
       <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
         <ShieldCheck className="h-14 w-14 text-loyal" strokeWidth={1.4} aria-hidden />
         <div>
@@ -55,8 +51,8 @@ export function LoyalVaultMock() {
         </div>
         <p className="max-w-xs text-balance text-sm text-muted-foreground">
           {mt(
-            "Esta noche no decides nada más. Mañana tocará señalar a quien metió el pico.",
-            "Nothing else to decide tonight. Tomorrow you point at whoever skimmed.",
+            "Esta noche no decides nada más. Mientras, los buitres eligen a quién entregar a la policía: si mañana no estás, ha sido eso (salvo que tengas la coartada).",
+            "Nothing else to decide tonight. Meanwhile, the vultures pick who to hand to the cops: if you're gone tomorrow, that's why (unless you hold the alibi).",
           )}
         </p>
         {/* VAULT-01: feedback del recon PROPIO (tono honrado). */}
@@ -69,7 +65,10 @@ export function LoyalVaultMock() {
 
       <Button size="lg" onClick={() => setConfirmed(true)} disabled={confirmed}>
         {confirmed
-          ? mt("Parte aportada — vuelve al amanecer", "Share handed in — see you at dawn")
+          ? mt(
+              "Parte aportada — cuando acaben todos (o se acabe el reloj) amanece",
+              "Share handed in — when everyone's done (or the clock runs out) dawn breaks",
+            )
           : mt("Aportar mi parte", "Hand in my share")}
       </Button>
     </Screen>

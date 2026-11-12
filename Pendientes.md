@@ -60,6 +60,13 @@
    Solo La Huida; Mezcla sortea los tres a partes iguales). Ver §1 "La Huida entra en el juego" y
    `ideation/Recon-El-Plano-Generacion.md §11`. *A calibrar en playtest:* `GETAWAY_ROW_GAP_END_MS` (§3).
 
+9. 🟡 **EN PRUEBA (2026-11-11) — Explicar el juego (guía + interfaz que se explica sola).** Decidida e
+   implementada la fase 1 (§1 "Explicar el juego: prioridades"; detalle en `diseno/Explicar-El-Juego.md`).
+   **Falta:** validarla en el próximo playtest con las 3 preguntas de su §7 y decidir si hacen falta las
+   piezas de su §6 (briefing en tarjetas, menos jerga, partida de práctica con bots).
+   **Abierto aparte:** `config.vulturesCount` viaja al cliente en `RoomView` pese a estar marcado 🙈 y a la
+   decisión de no mostrar el nº de buitres (la UI no lo pinta) → revisar con `serializeFor`.
+
 > El **reclutamiento** (lo último de mecánica que quedaba) quedó **cerrado** el 2026-10-25 → ver §1.
 > Siguiente paso de build: arquitectura/modelo de datos (§4).
 
@@ -144,6 +151,55 @@
   `advancedBy: "timeout"|"allActed"` en el `eventLog`; el **agregado por partida**
   (`windowsByTimeout`/`windowsByAction`) va en `GameStats`.
 - *Dato nuevo a capturar:* el `advancedBy` de cada cierre de ventana en `advanceStep` (lo demás ya se registra).
+
+#### 3.1.b Propuesta de analíticas (partida + uso) — 🟡 PENDIENTE de que la dueña decida (2026-11-07)
+
+> Notas de la propuesta discutida el 2026-11-06. **Nada decidido ni implementado aún**: al cerrarla, registrar
+> en `Decisiones.md §1`, corregir la entrada "Analítica de testing" (ver desajustes) y quitar de aquí.
+
+**Desajustes encontrados en el código (2026-11-06)** — la decisión del 2026-10-30 decía que casi todo "ya se
+capturaba", pero:
+- **`GameStats` y `advancedBy` NO están implementados.** Al terminar solo se escriben `GameResult` +
+  `PlayerStats` (ranking; `persistIfFinished` en `apps/server/src/index.ts`).
+- **No existe `eventLog`** y el **Expediente no se persiste en D1** → el detalle por ventana no tiene dónde vivir.
+- **Abandono:** solo se abandona en el lobby; nada marca `status = "abandoned"` en partida → el ratio daría siempre 0.
+- **`endReason` real** (`packages/rules/src/dossier.ts`): `vulturesEliminated` / `loyalsEliminated` /
+  `vulturesOutnumber` / `unknown`. **No existen** `massAbandon` ni `twoLeft` (los docs están desfasados).
+- **`RoomIndex.status`** solo pasa a `active`/`closed`; nunca a `finished`.
+- **Cada partida que acaba sin `GameStats` pierde sus datos de balance** (el estado del DO es efímero) → prioridad.
+
+**Propuesta (sin herramientas externas de analítica ni cookies):**
+
+| Pregunta | Fuente | Trabajo |
+|---|---|---|
+| ¿Está equilibrado? (bando ganador, recon por bando, N, Vigía) | `GameStats` (1 fila/partida) | nuevo |
+| ¿Las fases cierran por tiempo o porque todos actuaron? | `advancedBy` + **detalle por ventana en una columna JSON** de `GameStats` | nuevo |
+| ¿Se desengancha gente a media partida? | **vivos que no actuaron al cerrar cada ventana** (proxy del abandono; sale del mismo detalle) | nuevo |
+| Salas creadas → empezadas → terminadas | `RoomIndex` + `GameStats` (añadir `startedAt`) | consulta + campo |
+| Altas, jugadores activos, repetición | `User.createdAt` + `GameResult` | solo consultas |
+| Visitas a la web, dispositivo, país | **Cloudflare Web Analytics** (sin cookies, gratis) | activarlo |
+
+- **`GameStats` también llevaría** `realPlayerCount`/`botCount` (para excluir partidas de prueba con bots) y la
+  duración de fase (para comparar ritmos). **Sin `userId`** y nunca se serializa al cliente.
+- **Privacidad:** actualizar `tecnico/Privacidad-y-Datos.md` (inventario) y la política (`legalContent.ts`, Web
+  Analytics); incluirlo en la revisión legal ya pendiente (§6.1).
+- **Consulta:** skill **`/metricas`** con SQL fijo y solo lectura (la dueña pide el informe sin escribir SQL).
+  Un panel web, cuando haya volumen (mejora futura).
+- **Descartados:** GA / PostHog (proveedor nuevo + aviso de consentimiento; contradicen la política actual) y
+  Workers Analytics Engine (más stack sin necesidad a este volumen).
+- **Limitaciones asumidas:** sin datos retroactivos (cuenta desde el despliegue); altas/activos históricos
+  **bajan al borrar cuentas** (si hicieran falta exactos: contadores anónimos semanales); "activo" = terminó
+  una partida.
+
+**Orden propuesto:** (1) captura — `advancedBy` + detalle por ventana + `GameStats` + `startedAt` (un PR a
+`dev` con tests y migración D1) · (2) lectura — `/metricas` + Web Analytics · (3) docs — decisiones,
+corrección de la entrada del 2026-10-30 y textos de privacidad.
+
+**Decisiones abiertas de la dueña:**
+1. ¿Encajan las métricas de **uso** de la tabla? ¿Falta alguna (p. ej. invitaciones, permisos de push y su efecto)?
+2. ¿Medir el desenganche con **"no actuó en la ventana"** en vez de un abandono real en partida? *(Recomendado:
+   no cambia las reglas y mide lo habitual en asíncrono, dejar de actuar sin avisar.)*
+3. ¿Puede **`/metricas` leer la D1 de producción** (solo `SELECT`)? Sin ello, los informes solo ven staging.
 
 ---
 
@@ -251,6 +307,9 @@ Cada capa = **un PR pequeño**, con CI en verde y tests (reglas puras ~100 %, fi
   jugadores**, el déficit **no localiza** (solo magnitud) → la deducción recae en recon + votos +
   delaciones + contradicciones + confidente (+ Vigía). Cuando se implementen, validar que la UX **recomiende
   activarlas** en bandas medianas y que degraden bien al final de partida. *(Deduccion §5, Tematica §4.1)*
+  **Confirmado en playtest (2026-11-11):** los jugadores no ven el déficit como pista («alguien robó, pero
+  puede ser cualquiera»). La UI deja de venderlo como pista (`diseno/Explicar-El-Juego.md §1`); queda
+  abierto si el MVP necesita **más fuentes de deducción** sin esperar a las cuadrillas.
 
 ---
 

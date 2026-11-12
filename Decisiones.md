@@ -7,9 +7,91 @@
 > **Pendientes, abiertas y parámetros a calibrar** → `Pendientes.md`. · **Índice de documentos** → `Pendientes.md §0`.
 >
 > Numeración de secciones **estable entre los dos archivos**: **§1 vive aquí**; §0 y §2–§6 en `Pendientes.md`.
-> Última actualización: 2026-11-08
+> Última actualización: 2026-11-11
 
 ## 1. Decisiones CERRADAS
+
+- **Ajuste de cuentas: una sola acción (votar) y el debate en el chat lateral (2026-11-12).** Había dos chats a
+  la vez: el de la propia pantalla del ajuste y el panel lateral de la burbuja 💬 del HUD (mismo canal general).
+  Se **quita el chat de la pantalla**; queda solo el voto y una tarjeta que invita a *«decidir con la banda en
+  el chat a quién entregar»* con el botón **[Abrir el chat de la banda]**, que abre **el mismo panel lateral**
+  del HUD (`GeneralChatButton` controlable vía `GameHud chatOpen/onChatOpenChange`). El chat sigue en vivo
+  (WebSocket) de día. El Conclave conserva su chat secreto en pantalla. *Porqué:* la dueña — una sola vía para
+  cada cosa, como con la ayuda. *Código:* `Reckoning.tsx`; maqueta `DeliberationMock` (skin `reckoning`).
+
+- **Una sola fuente de ayuda: el «?» del HUD abre la ficha del paso actual (2026-11-12).** La dueña: «No
+  podemos tener múltiples fuentes de ayuda. Siempre se busca en el mismo sitio». Revisando la maqueta de la
+  bóveda vio además que al buitre no le hablaba de robar ni del Confidente (la tira de las maquetas fijaba
+  el rol a honrado; el juego real sí distinguía).
+  - El **«?»** del HUD abre la **ficha del paso en que estás**, según tu **rol** y tu **situación** (qué
+    minijuego toca esta noche; buitre acompañado, solo o que puede reclutar; Vigía). Desde la ficha, «Ver la
+    guía completa». El marcador «Quedáis N» sigue abriendo la guía (cómo se gana).
+  - **Se elimina el chip «¿Qué hago aquí?» (`HowToPlay`, TIP-01) de todas las pantallas**; su contenido
+    específico pasa a la ficha (`stepGuide` + `StepContext` en `phaseGuide.ts`). **Sustituye** a «Mini "cómo
+    se juega" por rol en TODA pantalla (2026-10-27)» y a la parte «ayudas abiertas en las primeras partidas»
+    de la entrada del 2026-11-11. Se mantiene la tarjeta de entrada a fase automática (la misma ficha), que
+    ahora recuerda que se vuelve a ver con el «?».
+  - **Golpe del honrado:** su ficha avisa de que, mientras, los buitres deciden a quién delatar y que si le
+    eligen cae al cerrar la noche (salvo coartada); el honrado no pasa por el paso de Delación.
+  - **El paso «Delación» va en el color de los buitres** (y con su pluma) en la tira del HUD y en la guía,
+    para todos: es exclusivo de ellos (regla pública, no filtra nada).
+  - **Minijuegos:** sin cambios de momento (la dueña prefiere centrarse en las ayudas contextuales).
+  - **Maquetas:** `MockTopBar` recibe el rol (`viewer`) y la situación (`context`) y lleva el mismo «?»;
+    `VaultMock` y el Conclave van como buitre.
+  *Docs:* `diseno/Explicar-El-Juego.md §5.1/§5.7`, `diseno/i18n-Strings.md §12`, `apps/web/src/screens/mockups/CLAUDE.md`.
+
+- **Guía: «Cómo se descubre a un buitre» y el chat pasan a lo imprescindible; Vigía solo con 8+ (2026-11-12).**
+  Petición de la dueña tras ver la guía nueva. La guía (`Como-Se-Juega-Jugador.md`/`.en.md`, página
+  `/como-se-juega` y hoja «?» del HUD) pasa a **1 Qué es · 2 Cómo se gana · 3 Las fases · 4 Cómo se cae ·
+  5 Cómo se descubre a un buitre** (antes 5.8, en «a fondo») · 6 A fondo · 7 Glosario. La sección 5 incluye el
+  consejo de **usar el chat en todas las fases** (el general está abierto día y noche; también escriben los
+  caídos). En «Las fases» se aclara que **el Vigía solo existe en partidas de 8 o más jugadores** y si el
+  anfitrión lo activa (`roles.ts`). *Porqué:* sin cuadrillas, saber de dónde salen las pistas y coordinarse por
+  el chat es lo que permite cazar buitres; el Vigía aparecía sin decir cuándo existe. *Docs:*
+  `diseno/Explicar-El-Juego.md §3.6/§4`; textos en `apps/web/src/screens/game/phaseGuide.ts`.
+
+- **Explicar el juego: prioridades (2026-11-11).** Playtest: la gente (incluso quien conoce el pueblo
+  duerme) no entendía **el objetivo**, **por qué y cuándo caía** ni **el flujo**; los minijuegos sí. Acordado:
+  - **Primero, una interfaz que se explique sola**; la partida de práctica con bots queda para después.
+  - **Reescribir la guía** en este orden: qué es → cómo se gana → las fases → cómo se cae → mecánicas a fondo
+    → glosario. Las 4 primeras secciones comparten texto con el HUD.
+  - **HUD:** visible en todas las pantallas de partida, pasos más grandes y que expliquen cada fase.
+  - **Pantalla propia para el jugador caído**, según rol y causa (el buitre caído nunca cobra botín, solo su
+    alijo; el honrado caído cobra si ganan los honrados).
+  - **El déficit no se presenta como pista** en la UI: sin cuadrillas solo dice cuánto se robó, no quién.
+  *Porqué:* feedback de playtest; las ayudas actuales eran pequeñas, en metáfora y la guía no se enlazaba.
+  El detalle y lo que queda por decidir, en `diseno/Explicar-El-Juego.md` (propuesta) y `Pendientes.md §2.9`.
+  **Cerradas las 5 decisiones abiertas (2026-11-11, la dueña: «avanza con el plan» → se aplican las
+  recomendaciones de `Explicar-El-Juego.md §9`):**
+  1. Marcador del HUD **«Quedáis N · se acaba al quedar 2»**, **sin** nº de buitres (se mantiene la decisión
+     de no mostrarlo).
+  2. Pasos en llano: **Preparación · Golpe · Delación | Resultado · Votación** (EN: Prep · Heist · Tip-off |
+     Results · Vote); el nombre heist queda como título de pantalla.
+  3. Tarjetas de entrada a fase y ayudas abiertas **en las 2 primeras partidas** del jugador (contador local
+     del dispositivo); después, solo al tocar el paso.
+  4. Empate y «nadie vota»: **los docs se corrigen al código** (sorteo directo entre empatados; si nadie vota,
+     sorteo entre todos los vivos). Sin segunda vuelta (costaría otra ventana asíncrona).
+  5. La guía corta (secciones 1–4) es un **componente de la app** que comparte los textos con el HUD; la
+     página estática conserva la guía completa.
+  Además: el servidor publica **en qué ronda cayó cada jugador** (`PublicPlayer.fallenRound`, dato público)
+  para que el amanecer cuente solo las caídas de esa noche con su causa (antes listaba todas las de la partida).
+  **Implementado (2026-11-11, fase 1 — interfaz que se explica sola):**
+  - **Textos compartidos** en `apps/web/src/screens/game/phaseGuide.ts` (fuente: `Explicar-El-Juego.md §3`).
+  - **HUD:** tira de pasos **dentro** de la cabecera fija, en llano y tocable (ficha del paso), línea «Al
+    cierre (hora)», marcador «Quedáis N · se acaba al quedar 2» y botón «?» → **guía corta** en hoja
+    (`GuideSheet.tsx`). Ahora también en el Tablón.
+  - **Tarjeta de entrada a fase** la 1.ª vez en cada paso, en las 2 primeras partidas del dispositivo (contador
+    local `ahj.learning.rooms`); las maquetas la apagan con `AutoIntroContext`.
+  - **Pantalla del caído** (`Fallen.tsx`, S22) por rol × causa, con lo que pasó en la última ventana.
+  - **Amanecer:** solo las caídas de la noche, con su causa; «nadie ha caído»; si hoy se vota; déficit como
+    dinero perdido. **Esperas** y bóveda honrada explican qué pasa al cierre y avisan de la delación.
+  - **Reparto:** tres líneas por rol. **Ayudas** reescritas en llano y abiertas en las primeras partidas.
+  - **Guía** `Como-Se-Juega-Jugador.md`/`.en.md` + `como-se-juega.html` reescritas con la estructura nueva y
+    enlazadas desde el pie de todas las pantallas y la hoja del HUD.
+  - Corrección de reglas en los textos: el riesgo del Confidente depende de lo robado **en las últimas noches**
+    (el calor se enfría), no del total; empate y «nadie vota» corregidos en `Reglas-del-Juego.md` y `Guia-Rapida`.
+  *Maquetas:* `MockTopBar` monta la `StepStrip` real; `DawnMock` y la nueva `FallenMock` montan el componente
+  real; `HudMock` añade la variante de día; `LoyalVaultMock` con el copy nuevo.
 
 - **Desenlace nocturno como llamada entrante (2026-11-10).** Feedback: al reveal final le faltaba "swag". En
   un final de noche, el beat previo al ganador deja de ser un bloque de texto y pasa a ser una **tarjeta de
@@ -1281,7 +1363,7 @@
   máx. 1") y evita cascadas de capturas. *Docs:* `ideation/Mecanica-Huella-Confidente §2.2`, Flujo S16.
   *(Pendiente de contenido: variante de copy "confidente-por-los-pelos" para el banco de `Copys`.)*
 
-- **Mini "cómo se juega" por rol en TODA pantalla (2026-10-27).** Componente transversal: cada pantalla lleva
+- **Mini "cómo se juega" por rol en TODA pantalla (2026-10-27).** *(SUSTITUIDA el 2026-11-12 por «Una sola fuente de ayuda»: el chip se eliminó.)* Componente transversal: cada pantalla lleva
   un ayudante breve **"¿Cómo se juega?"** que explica, **según el rol de quien mira** (honrado / buitre /
   vigía), **qué es esta pantalla y qué busca su bando aquí**. Requisitos: **role-aware** vía `serializeFor`
   (la ayuda del buitre puede hablar de picotear/alijo; la del honrado **nunca** insinúa info de buitres — no

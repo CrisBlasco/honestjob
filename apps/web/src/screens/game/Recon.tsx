@@ -13,7 +13,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronUp, Eye, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GameHud } from "./GameHud";
-import { HowToPlay } from "./HowToPlay";
 import { mt, nickOf } from "./gameCopy";
 
 type LocalPhase = "reveal" | "study" | "test" | "submitting";
@@ -199,7 +198,6 @@ export function Recon({
     return (
       <Screen className="justify-between">
         <GameHud room={room} showRole />
-        <HowToPlay screen="recon" room={room} />
         <motion.div
           className="flex flex-1 flex-col justify-center gap-5 text-center"
           initial={{ opacity: 0, y: 12 }}
@@ -271,8 +269,6 @@ export function Recon({
             )}
           </p>
         </header>
-
-        <HowToPlay screen="recon" room={room} />
 
         <DossierList dossier={recon.dossier} />
 

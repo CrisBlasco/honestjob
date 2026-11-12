@@ -6,6 +6,7 @@ import { Eye, Feather, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { nickOf } from "./gameCopy";
 import { mt } from "./gameCopy";
+import { roleBrief } from "./phaseGuide";
 
 /** Clave del flag local que recuerda que este jugador ya vio su reveal en esta sala. */
 export function revealFlagKey(code: string, selfId: string): string {
@@ -121,6 +122,22 @@ export function Reveal({ room, onDone }: { room: RoomView; onDone: () => void })
             )
           )}
         </AnimatePresence>
+
+        {/* Lo imprescindible del rol en tres líneas (diseno/Explicar-El-Juego.md §5.6): objetivo, qué haces
+            cada noche y qué cobras. Solo tras girar la carta y en el último tiempo. */}
+        {flipped && atLastBeat && (
+          <motion.ul
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reduce ? 0 : 0.3 }}
+            aria-label={mt("Tu papel", "Your part")}
+            className="flex w-full max-w-xs flex-col gap-1.5 rounded-xl border border-border bg-card/70 p-3 text-left text-sm text-foreground"
+          >
+            {roleBrief(isVulture, isLookout).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </motion.ul>
+        )}
       </div>
 
       {/* REVEAL-05: con cómplices, el CTA del 1.er tiempo es "Ver a mis cómplices" (no un "Entendido"

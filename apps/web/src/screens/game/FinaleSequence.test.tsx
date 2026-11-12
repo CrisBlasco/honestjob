@@ -15,9 +15,21 @@ function nightEnding(overrides: Partial<DossierView> = {}): RoomView {
     round: 3,
     loot: 2400,
     players: [
-      { id: "u1", nickname: "Jugador 1", status: "detained", revealedRole: "loyal" },
+      {
+        id: "u1",
+        nickname: "Jugador 1",
+        status: "detained",
+        revealedRole: "loyal",
+        fallenRound: 1,
+      },
       { id: "movil", nickname: "Movil", status: "alive" },
-      { id: "firefox", nickname: "Firefox", status: "detained", revealedRole: "loyal" },
+      {
+        id: "firefox",
+        nickname: "Firefox",
+        status: "detained",
+        revealedRole: "loyal",
+        fallenRound: 3,
+      },
     ],
     heist: {
       reconTeamScore: 0.67,
@@ -102,7 +114,9 @@ describe("FinaleSequence — fin en la noche (FIN-01)", () => {
       if (tap) await user.click(tap);
     }
     expect(screen.getByText("600")).toBeInTheDocument(); // déficit público (bóveda clara)
-    expect(screen.getByText("Firefox")).toBeInTheDocument(); // quién cayó, como siempre
+    // Quién cayó ESTA noche y por qué (solo los de la ronda; Jugador 1 cayó en la 1).
+    expect(screen.getByText(/Los buitres delataron a Firefox/)).toBeInTheDocument();
+    expect(screen.queryByText(/delataron a Jugador 1/)).not.toBeInTheDocument();
     expect(screen.queryByText(/picoteó 600/)).not.toBeInTheDocument();
     expect(screen.queryByText(/coartada/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Ganan los buitres/)).not.toBeInTheDocument();

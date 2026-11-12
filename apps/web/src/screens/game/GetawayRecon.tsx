@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { useCallback, useRef, useState } from "react";
 import { GameHud } from "./GameHud";
 import { GETAWAY_COUNTDOWN_MS, Getaway } from "./Getaway";
-import { HowToPlay } from "./HowToPlay";
 import { WatchPicker } from "./Recon";
 import { mt } from "./gameCopy";
 
@@ -122,7 +121,6 @@ export function GetawayRecon({
     return (
       <Screen className="justify-between">
         <GameHud room={room} showRole />
-        <HowToPlay screen="getaway" room={room} />
         <motion.div
           className="flex flex-1 flex-col justify-center gap-5 text-center"
           initial={{ opacity: 0, y: 12 }}

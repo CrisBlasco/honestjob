@@ -4,10 +4,9 @@ import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { Flame, Lock } from "lucide-react";
 import { useState } from "react";
-import { HowToPlay } from "../game/HowToPlay";
 import { ownReconFeedback } from "../game/gameCopy";
 import { MockTopBar } from "./MockShell";
-import { HEIST_PITCH, mockHelpRoom, mt } from "./mock";
+import { HEIST_PITCH, mt } from "./mock";
 
 // VAULT-01: resultados mock del recon PROPIO (2/5 aciertos → recon flojo). El tono buitre lo pone
 // `ownReconFeedback` (reutilizado del front para no desincronizar el copy).
@@ -39,7 +38,11 @@ export function VaultMock() {
 
   return (
     <Screen>
-      <MockTopBar title={mt("Bóveda · S12", "The Vault · S12")} steps="vault" />
+      <MockTopBar
+        title={mt("Bóveda · S12", "The Vault · S12")}
+        steps="vault"
+        viewer={{ isVulture: true, isLookout: false }}
+      />
 
       <header className="rounded-xl border border-primary/20 bg-card/70 p-4">
         <div className="mb-1 flex items-center justify-between">
@@ -66,9 +69,6 @@ export function VaultMock() {
           <span className="opacity-60">· {mt("tocar para alternar", "tap to toggle")}</span>
         </button>
       </header>
-
-      {/* TIP-01: chip plegable "¿Cómo se juega?" (variante buitre). */}
-      <HowToPlay screen="vault" room={mockHelpRoom("vulture")} />
 
       {/* VAULT-01: feedback del recon PROPIO (tono por rol). */}
       {ownRecon && (

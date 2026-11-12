@@ -1,7 +1,7 @@
 import { setLocale } from "@/lib/i18n";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import type { RoomView, ServerChatMessage } from "@repo/contract";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Conclave } from "./Conclave";
 import { Reckoning } from "./Reckoning";
@@ -89,11 +89,10 @@ describe("Conclave con chat", () => {
   });
 });
 
-describe("Reckoning con chat", () => {
-  it("monta el chat general y marca el mensaje propio", () => {
+describe("Reckoning: una sola acción (votar) + invitación al chat lateral", () => {
+  it("no pinta el chat en la pantalla; el botón abre el chat general del HUD", () => {
     useChatSpy.mockReturnValue(
       chatResult([
-        msg({ id: "r1", senderId: "u1", senderNickname: "Yo", text: "voto a nadie" }),
         msg({ id: "r2", senderId: "u2", senderNickname: "La Gata", text: "sospechosa" }),
       ]),
     );
@@ -104,12 +103,14 @@ describe("Reckoning con chat", () => {
         pending={false}
       />,
     );
-    expect(useChatSpy).toHaveBeenCalledWith("AB9Z4Q", "general", true);
-    expect(screen.getByText("voto a nadie")).toBeInTheDocument();
-    expect(screen.getByText("sospechosa")).toBeInTheDocument();
-    // El mensaje propio se marca con "(tú)" (nick + sufijo en el mismo bloque).
-    expect(
-      screen.getByText((_content, el) => el?.tagName === "P" && el?.textContent === "Yo (tú)"),
-    ).toBeInTheDocument();
+    // Sin río de chat en la pantalla del voto.
+    expect(screen.queryByText("sospechosa")).not.toBeInTheDocument();
+    expect(screen.getByText(/decidid con la banda en el chat/)).toBeInTheDocument();
+    // El botón de la invitación (con texto visible; la burbuja del HUD solo lleva aria-label).
+    const invite = screen.getByText("Abrir el chat de la banda").closest("button");
+    if (!invite) throw new Error("falta el botón de la invitación");
+    fireEvent.click(invite);
+    // Se abre el MISMO panel lateral que la burbuja 💬 del HUD.
+    expect(screen.getByRole("dialog", { name: "Chat de la banda" })).toBeInTheDocument();
   });
 });

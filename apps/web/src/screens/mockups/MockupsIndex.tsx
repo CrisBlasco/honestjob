@@ -139,6 +139,15 @@ const ENTRIES: Entry[] = [
     },
   },
   {
+    to: "fallen",
+    code: "S22",
+    title: { es: "El caído", en: "The fallen" },
+    desc: {
+      es: "Por qué has caído, qué cobras y qué puedes seguir haciendo.",
+      en: "Why you fell, what you get and what you can still do.",
+    },
+  },
+  {
     to: "dossier",
     code: "S24",
     title: { es: "El Expediente", en: "The Dossier" },
@@ -149,8 +158,25 @@ const ENTRIES: Entry[] = [
   },
 ];
 
+/**
+ * Fecha y hora de la última actualización de las maquetas (último commit que tocó `mockups/` o `game/`,
+ * fijado en el build por `vite.config.ts`), en la hora local de quien mira. `null` si no hay dato.
+ */
+function mockupsUpdatedAt(): { iso: string; label: string } | null {
+  const iso = import.meta.env.VITE_MOCKUPS_UPDATED_AT as string | undefined;
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  const label = new Intl.DateTimeFormat(mt("es-ES", "en-GB"), {
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(date);
+  return { iso, label };
+}
+
 /** Galería de maquetas: punto de entrada para revisar la primera versión de cada pantalla. */
 export function MockupsIndex() {
+  const updatedAt = mockupsUpdatedAt();
   return (
     <Screen>
       <Reveal>
@@ -165,6 +191,12 @@ export function MockupsIndex() {
               "First visual pass of the game screens. Sample data, not wired yet.",
             )}
           </p>
+          {updatedAt && (
+            <p className="mt-2 font-mono text-xs text-muted-foreground">
+              {mt("Última actualización: ", "Last updated: ")}
+              <time dateTime={updatedAt.iso}>{updatedAt.label}</time>
+            </p>
+          )}
         </header>
       </Reveal>
 

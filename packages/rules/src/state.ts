@@ -28,6 +28,8 @@ export interface PlayerState {
   status: PlayerStatus;
   stashTotal: number;
   heatTotal: number;
+  /** Ronda en la que cayó (detenido o expulsado); ausente mientras sigue vivo. Público: explica el amanecer. */
+  fallenRound?: number;
 }
 
 export interface RoomConfig {

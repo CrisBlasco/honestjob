@@ -11,6 +11,8 @@ export interface PublicPlayer {
   status: PlayerStatus;
   /** El bando solo se revela cuando el jugador cae (regla "toda eliminación revela el bando"). */
   revealedRole?: Role;
+  /** Ronda en la que cayó (presente solo si ya no está vivo). Público: el amanecer cuenta las caídas de esa noche. */
+  fallenRound?: number;
 }
 
 /** 🔒 Informe del Vigía: lo recibe en el amanecer, sobre a quién vigiló esa noche. */

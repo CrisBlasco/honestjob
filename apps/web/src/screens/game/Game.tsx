@@ -12,6 +12,7 @@ import { Conclave } from "./Conclave";
 import { Dawn } from "./Dawn";
 import { Dossier } from "./Dossier";
 import { ExpulsionReveal, hasSeenExpulsionReveal } from "./ExpulsionReveal";
+import { Fallen } from "./Fallen";
 import { FinaleSequence, hasSeenFinale } from "./FinaleSequence";
 import { GetawayRecon } from "./GetawayRecon";
 import { LoyalVault } from "./LoyalVault";
@@ -179,15 +180,7 @@ export function GameRouter({
 
   if (room.phase === "night") {
     // Caídos: fuera del golpe; miran desde la barrera.
-    if (!alive) {
-      return (
-        <Waiting
-          room={room}
-          title={mt("Estás fuera del golpe", "You're out of the job")}
-          body={mt("Observa cómo se desarrolla la noche.", "Watch the night unfold.")}
-        />
-      );
-    }
+    if (!alive) return <Fallen room={room} />;
     // La noche es UNA ventana y cada jugador fluye a su ritmo (sin esperar al resto); se resuelve al cierre.
     // Oferta de reclutamiento pendiente para mí (honrado): tiene prioridad.
     if (room.self.recruitmentOffer) {
@@ -274,8 +267,8 @@ export function GameRouter({
           room={room}
           title={mt("La banda conspira…", "The crew is scheming…")}
           body={mt(
-            "Ya has echado tus cartas. El resto, al amanecer.",
-            "Your cards are down. The rest, at dawn.",
+            "Ya has hecho tu parte. Cuando acaben todos (o se acabe el reloj) se da el golpe y amanece: verás quién ha caído.",
+            "You've done your part. When everyone's done (or the clock runs out) the job goes down and dawn breaks: you'll see who fell.",
           )}
         />
       );
@@ -286,15 +279,7 @@ export function GameRouter({
 
   if (room.phase === "day") {
     // Caídos: fuera del día, miran desde la barrera (pueden seguir el Tablón).
-    if (!alive) {
-      return (
-        <Waiting
-          room={room}
-          title={mt("Ya no participas", "You're out")}
-          body={mt("Mira el día desde la barrera.", "Watch the day from the sidelines.")}
-        />
-      );
-    }
+    if (!alive) return <Fallen room={room} />;
     // El día es UNA ventana y cada jugador fluye a su ritmo: primero el amanecer (noticias) y, si hoy hay
     // ajuste, el voto — sin esperar a los demás. El reloj cubre toda la ventana; se resuelve al cierre.
     if (!room.self.dawnAcked) {
@@ -321,8 +306,8 @@ export function GameRouter({
         room={room}
         title={mt("El día se cierra", "The day winds down")}
         body={mt(
-          "El confidente ya se llevó a alguien; hoy no hay votación.",
-          "The informant already took someone; no vote today.",
+          "Hoy no se vota: el Confidente ya cazó a un buitre esta noche. Cuando se cierre el día, empieza otra noche.",
+          "No vote today: the Informant already caught a vulture tonight. When the day closes, a new night begins.",
         )}
       />
     );
