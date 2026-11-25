@@ -1,4 +1,5 @@
 import { EnableNotifications } from "@/components/EnableNotifications";
+import { GameIntro, isGameIntroHidden } from "@/components/GameIntro";
 import { HelpNote } from "@/components/HelpNote";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import type { PublicPlayer, ReconMinigame } from "@repo/contract";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Copy, Crown, Eye, Loader2, LogOut, Share2 } from "lucide-react";
+import { Check, Copy, Crown, Eye, HelpCircle, Loader2, LogOut, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -42,6 +43,9 @@ export function Lobby() {
   const [lookoutDialogOpen, setLookoutDialogOpen] = useState(false);
   // Diálogo de confirmación del host al cerrar la sala (afecta a toda la banda).
   const [closeDialogOpen, setCloseDialogOpen] = useState(false);
+  // Intro del juego: se abre sola al entrar (tiempo muerto de espera) salvo «No volver a mostrar»;
+  // el «?» de la cabecera la reabre siempre.
+  const [introOpen, setIntroOpen] = useState(() => !isGameIntroHidden());
 
   function flashCopied(kind: "code" | "link") {
     setCopied(kind);
@@ -193,11 +197,23 @@ export function Lobby() {
 
   return (
     <Screen>
-      <header className="flex flex-col items-center gap-3">
+      {/* Cabecera: título + «?» (reabre la intro del juego), con el mismo botón que el HUD. */}
+      <div className="flex items-center justify-between gap-3">
         <p className="font-display text-sm uppercase tracking-[0.2em] text-muted-foreground">
           {t("ui.lobby.titulo")}
         </p>
+        <button
+          type="button"
+          onClick={() => setIntroOpen(true)}
+          aria-label={t("ui.lobby.btnIntro")}
+          className="grid h-8 w-8 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+        >
+          <HelpCircle className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+      <GameIntro open={introOpen} onOpenChange={setIntroOpen} />
 
+      <header className="flex flex-col items-center gap-3">
         {/* Codigo de sala: pieza protagonista, laton sobre carbon con halo tenue. */}
         <button
           type="button"

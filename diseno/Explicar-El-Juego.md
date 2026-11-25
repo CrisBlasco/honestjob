@@ -251,7 +251,30 @@ puede reclutar, Vigía. Desde la ficha se llega a la guía completa.
 
 ### 5.8 Enlaces
 
-Enlazar la guía desde portada, lobby y HUD (hoy no se enlaza desde ninguna parte).
+La guía `/como-se-juega` se enlaza desde el **pie de todas las pantallas**, la **hoja del HUD**, la **intro
+del lobby** («Guía completa») y, desde el 2026-11-12, con un **botón propio en la portada** (S0).
+
+### 5.9 Intro del juego en el lobby (2026-11-12)
+
+Al entrar al **lobby** (S7) se abre sola una hoja **«Cómo funciona el juego»** con 4 puntos, aprovechando
+el tiempo muerto mientras llega la banda. **Tono neutro**, sin la voz de El Perista: la partida aún no ha
+empezado y lo que importa es la mecánica. **Igual para todos** (todavía no hay rol). Textos en `i18n.ts`
+(`ui.intro.*`), que derivan de §3.1–§3.2 y §3.6:
+
+1. **Sois una banda de ladrones.** Cada noche dais un golpe y el dinero va a una caja común: **el botín**.
+   Cuanto mejor salga la preparación (un minijuego corto), más dinero entra.
+2. **Entre vosotros hay buitres.** No sabes quiénes son. Roban del botín a escondidas y cada noche
+   **entregan a uno de vosotros a la policía**.
+3. **Cada día votáis a quién echar.** Debatís en el chat y el más votado queda fuera. Fíjate en quién vota a
+   quién y en a quién entregan.
+4. **Cómo se gana.** Si echáis a **todos los buitres**, ganan los honrados y se reparten el botín. Si los
+   buitres aguantan hasta que **solo quedéis dos**, ganan ellos.
+
+Pie: *«Al empezar la partida sabrás de qué lado estás.»* · casilla **«No volver a mostrar»** (se guarda en
+el **dispositivo**, `ahj.gameIntro.hidden`) · [Entendido] · enlace «Guía completa». El lobby estrena una
+**cabecera** (título + **«?»**, el mismo botón que el HUD) que **reabre la intro siempre**, también con la
+casilla marcada (y deja desmarcarla). Coartada, Confidente, alijo y Vigía quedan fuera: se explican al
+llegar a cada fase (§5.2). *Código:* `components/GameIntro.tsx`, `screens/Lobby.tsx`.
 
 ## 6. Fuera de esta fase
 

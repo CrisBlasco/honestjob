@@ -43,6 +43,13 @@ describe("Landing", () => {
     expect(navigate).toHaveBeenCalledWith("/join");
   });
 
+  it("enlaza la guía «Cómo se juega» (además del pie)", () => {
+    renderWithProviders(<Landing />, { route: "/" });
+    const links = screen.getAllByRole("link", { name: "¿Cómo se juega?" });
+    expect(links.length).toBeGreaterThanOrEqual(2);
+    for (const link of links) expect(link).toHaveAttribute("href", "/como-se-juega");
+  });
+
   it("saluda al usuario con sesion", () => {
     authState = { user: { userId: "u1", nickname: "El Cerebro" }, loading: false, logout: vi.fn() };
     renderWithProviders(<Landing />, { route: "/" });

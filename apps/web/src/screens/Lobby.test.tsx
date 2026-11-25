@@ -72,6 +72,8 @@ function players(n: number): PublicPlayer[] {
 
 beforeEach(() => {
   setLocale("es");
+  // La intro se abre sola al entrar: los tests de lobby parten de «No volver a mostrar» (ver su describe).
+  localStorage.setItem("ahj.gameIntro.hidden", "1");
   navigate.mockReset();
   startMutate.mockReset();
   roomData = undefined;
@@ -242,5 +244,61 @@ describe("Lobby — cerrar / abandonar (2026-11-05)", () => {
     expect(screen.queryByRole("button", { name: "Cerrar la sala" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Salir del lobby" }));
     expect(leaveMutate).toHaveBeenCalled();
+  });
+});
+
+describe("Lobby — intro del juego", () => {
+  beforeEach(() => {
+    localStorage.removeItem("ahj.gameIntro.hidden");
+    currentUser = { userId: "u2", nickname: "Jugador 2" };
+    roomData = makeRoom(players(3));
+  });
+
+  it("se abre sola al entrar con los 4 puntos y sin revelar el rol", () => {
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    const dialog = screen.getByRole("dialog", { name: "Cómo funciona el juego" });
+    expect(dialog).toHaveTextContent("Sois una banda de ladrones.");
+    expect(dialog).toHaveTextContent("Entre vosotros hay buitres.");
+    expect(dialog).toHaveTextContent("Cada día votáis a quién echar.");
+    expect(dialog).toHaveTextContent("Cómo se gana.");
+    // Texto neutro: igual para todos, sin el rol del jugador.
+    expect(dialog).not.toHaveTextContent(/eres (honrado|buitre)/i);
+  });
+
+  it("«No volver a mostrar» la oculta en este dispositivo", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    await user.click(screen.getByRole("checkbox", { name: "No volver a mostrar" }));
+    await user.click(screen.getByRole("button", { name: "Entendido" }));
+    expect(localStorage.getItem("ahj.gameIntro.hidden")).toBe("1");
+    unmount();
+
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("cerrar sin marcar la casilla la vuelve a mostrar la próxima vez", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+
+    await user.click(screen.getByRole("button", { name: "Entendido" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(localStorage.getItem("ahj.gameIntro.hidden")).toBeNull();
+  });
+
+  it("el «?» de la cabecera la reabre aunque esté oculta, y se puede reactivar", async () => {
+    localStorage.setItem("ahj.gameIntro.hidden", "1");
+    const user = userEvent.setup();
+    renderWithProviders(<Lobby />, { route: "/room/AB9Z4Q" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Cómo funciona el juego" }));
+    const box = screen.getByRole("checkbox", { name: "No volver a mostrar" });
+    expect(box).toBeChecked();
+    await user.click(box);
+    await user.click(screen.getByRole("button", { name: "Entendido" }));
+    expect(localStorage.getItem("ahj.gameIntro.hidden")).toBeNull();
   });
 });

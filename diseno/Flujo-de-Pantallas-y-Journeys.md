@@ -114,7 +114,7 @@ amigo."*).
 
 | Zona | Elementos / botones |
 |---|---|
-| Principal | **[Crear partida]** · **[Unirme con código]** |
+| Principal | **[Crear partida]** · **[Unirme con código]** · [Clasificación] · **[¿Cómo se juega?]** (→ guía `/como-se-juega`, 2026-11-12) |
 | Si hay sesión activa | **[Mis partidas]** (lista de salas activas con "te toca a ti" destacado) · avatar/nick |
 | Si NO hay sesión | ‹Ya tengo cuenta — entrar› (abre S6 modo login por email) |
 | Pie | ‹Cómo se juega› (tutorial) · ‹Términos› · ‹Privacidad› (RGPD) · **sin selector de idioma** (auto por locale del navegador: `es*`→ES, resto→EN) |
@@ -250,6 +250,8 @@ El punto de reunión. Se refresca por polling (y push cuando entra gente).
 
 | Zona | Elementos |
 |---|---|
+| Barra superior | «Sala de espera» · **«?»** que reabre la **intro del juego** (2026-11-12) |
+| **Intro del juego** | Hoja **«Cómo funciona el juego»** con 4 puntos, que se **abre sola al entrar** salvo «No volver a mostrar» (por dispositivo). Neutra, igual para todos. Detalle: `Explicar-El-Juego.md §5.9` |
 | Cabecera | Nombre de la sala · **código grande** · **[Compartir enlace]** (copia/na­tivo share) · estado "Esperando banda (5/8)" |
 | Lista de jugadores | avatar + nick de cada uno; marca **(host)**; "conectado/esperando"; placeholders para huecos libres |
 | Resumen de reglas | duración de fase, Vigía sí/no. **El nº de buitres NO se muestra** (MVP): solo "la banda tendrá topos" — mantiene la intriga y no simplifica la deducción |

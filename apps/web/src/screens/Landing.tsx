@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { getActiveRoom } from "@/lib/activeRoom";
 import { slug, t } from "@/lib/i18n";
 import { useAuth } from "@/providers/AuthProvider";
-import { KeyRound, Plus, Trophy } from "lucide-react";
+import { BookOpen, KeyRound, Plus, Trophy } from "lucide-react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -52,6 +52,13 @@ export function Landing() {
           <Button size="lg" variant="outline" onClick={() => navigate(slug("ranking"))}>
             <Trophy aria-hidden />
             {t("ui.landing.btnRanking")}
+          </Button>
+          {/* La guía es una página estática (no ruta del SPA): enlace normal, no navigate(). */}
+          <Button size="lg" variant="outline" asChild>
+            <a href={slug("howToPlay")}>
+              <BookOpen aria-hidden />
+              {t("ui.common.comoSeJuega")}
+            </a>
           </Button>
 
           {user ? (
